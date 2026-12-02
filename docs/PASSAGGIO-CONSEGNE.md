@@ -44,10 +44,10 @@ Prossimo E libero: E62.
 
 ## Messaggi di Mario di questa sessione
 Scritti dallo script (C469): dopo «→» cosa ne è stato (C…, file, commit o «risposta alla domanda N»).
-- 2026-12-02 12:05 · [AVVIO] Sessione #149 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → 
+- 2026-12-02 12:05 · [AVVIO] Sessione #149 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → avvio fatto, scorta #145 unita (commit 58649a0)
 - 2026-12-02 12:13 · ora? → passo 1 Google, guida
-- 2026-12-02 12:27 · Così va bene?… → spiegato: ognuno col suo Gmail
-- 2026-12-02 12:32 · Allora, io ho una Gmail del ristorante, io no questa qui è la mia mail privata. … → D61
+- 2026-12-02 12:27 · Così va bene? E poi mi confermi che ogni persona, staff, che si dimentica magari… → risposta: ognuno col suo Gmail (D60 in docs/DA-FARE.md)
+- 2026-12-02 12:32 · Allora, io ho una Gmail del ristorante, io no questa qui è la mia mail privata. … → D61 in docs/DA-FARE.md
 - 2026-12-02 12:38 · Ma adesso cosa devo fare? Devo scollegare e mettere la mail del ristorante? Oppu… → D61, guida A/B
 - 2026-12-02 13:30 · Puoi farmi una guida più dettagliata? Nel senso, partendo dal punto A, mhmm, non… → guida A/B con link
 - 2026-12-02 14:23 · Appena poi pubblica perché cioè sono tutta la mattina che non riesco a entrare. … → v123 online 14:33
