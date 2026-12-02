@@ -1,22 +1,9 @@
-# Ultima risposta di Claude (02/12/2026 21:37 ora italiana)
+# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
 
-Ho capito: hai dato l'ok al ponte verso RVC.
+Ho capito: sono la sessione #151. Ho fatto i controlli di avvio e continuo dalle consegne.
 
-───
 ✅ FATTO
-- RVC è collegato in sola lettura e ho scaricato il kit nuovo: è il **Kit 69** del 02/12/2026. Qui eravamo fermi al Kit 47.
-- Ho fatto una prova a vuoto, che non scrive niente: 65 file sono già uguali, 31 strumenti cambiano e 21 file delle mie regole automatiche cambiano.
-- Per ogni file cambiato resta una copia del vecchio, quindi si può tornare indietro.
-
-───
-💡 PARERE
-- Le preferenze del kit nuovo sono la **v42**, più nuove delle tue (v40). Finita l'installazione ti do il testo nuovo da incollare in claude.ai.
-- Il kit nuovo …
-
-## Domande a Mario
-
-❓ DOMANDE
-🛑 **DOMANDA 1 · Installo il Kit 69?**
-📌 Di cosa parliamo: il kit cambia le mie regole e i miei controlli automatici, non l'app del ristorante. Il kit stesso chiede il tuo ok scritto prima di toccarli.
-1 · Sì, installa (consiglio)
-2 · No
+- Il ramo è uguale a GitHub. L'ultimo commit `5e797cf` è salvato online: l'ho verificato.
+- Ho tolto le 67 copie dei file di prima del kit, che finivano in `.prima-del-kit`. Il Kit 69 funziona: l'avvio è partito con gli hook nuovi (gli **hook** sono controlli automatici che partono da soli, per esempio a ogni avvio).
+- Ho rivisto l'unica domanda aperta, la foto della v124. È di oggi e vale ancora, quindi resta.
+- Ho controllato le sveglie: nessuna era della sessione vecchia, non c'era niente …

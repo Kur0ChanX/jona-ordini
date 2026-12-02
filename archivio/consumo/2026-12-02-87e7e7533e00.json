@@ -1,0 +1,22 @@
+{
+"account": "108763",
+"sessione": "87e7e7533e00",
+"giorno": "2026-12-02",
+"turni": 1,
+"peso": 0,
+"uscita": 0,
+"contesto_max": 94886,
+"anomalie": [],
+"blocchi": {
+"Stop 7 · Posto da aprire senza collegamento": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Posto da aprire senza collegamento": [
+"23:56 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri il file che ti ho mandato, `PREFERENZE-CHAT.txt`.». Su quella riga il li"
+]
+},
+"remota": "01WTjqUx5spd",
+"aiutanti": 0,
+"strumenti": 0,
+"bilancia": 2
+}
