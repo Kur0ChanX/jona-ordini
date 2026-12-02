@@ -9,7 +9,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 02/12 · 🟢 Principale 150 · ok al ponte verso RVC per aggiornare il kit (📌 Di cosa parliamo: la chiave non basta più, GitHub chiude RVC a questa sessione; 1 Sì, a fine lavori · 2 No)
+- 02/12 · 🛑 · 🟡 Principale 150 · ok al ponte verso RVC per aggiornare il kit (📌 Di cosa parliamo: GitHub non dà più il kit a questa sessione, serve collegare RVC in sola lettura per poco; 1 · Sì, a fine lavori · 2 · Sì, subito · 3 · No)
 - 02/12 · 🟢 Principale 149 · ok alla foto della v124 (📌 Di cosa parliamo: «Avevi già l'app?» sotto «Benvenuto», per chi riscansiona il QR; 1 Sì, pubblica · 2 Cambia)
 - 20/11 · 🟢 Principale 147 · ok al kit 48 (📌 Di cosa parliamo: regole nuove «sviluppatore compreso» e «allineamenti misurati»; 1 Sì · 2 No)
 
