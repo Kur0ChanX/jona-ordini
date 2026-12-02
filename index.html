@@ -287,6 +287,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .lbl{display:block;font:500 13.5px var(--font);color:var(--ink2);margin:14px 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.two.stack{grid-template-columns:1fr}}
+.btn.gg-btn{background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.btn.gg-btn .gg-g{flex:none}.gg-or{text-align:center;margin:14px 0 2px}.gg-ask .gg-g{flex:none}
 .obx{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ocra-soft);color:var(--ocra);border:1px solid var(--ocra);border-radius:14px;padding:12px 14px;margin:10px 0 4px}
 .obx>.ic{width:24px;height:24px;flex:none}.obx-i{flex:1 1 200px;min-width:0}.obx-i b{display:block;font-size:16px}.obx-i span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
 .obx-b{display:flex;gap:8px;flex-wrap:wrap}.obx-b .btn{min-height:42px}
@@ -1236,8 +1237,12 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=122;
+const APP_VER=123;
 const NEWS=[
+  {v:123,data:'2026-12-02',titolo:'Entra con Google: cambi telefono e ritrovi tutto',
+    chef:['Nella prima schermata c\'è «Entra con Google»: scegli il tuo Gmail e sei di nuovo nel tuo profilo, con tutto quello che avevi. Anche se cambi telefono o l\'app si svuota.','Ognuno collega il suo Gmail una volta sola: in alto compare «Collega il tuo Gmail», oppure dal proprio profilo.','Aprendo una persona in Staff vedi «Rientro con Google: collegato» oppure «non ancora».','Sull\'iPhone, con l\'app aperta dall\'icona, Google non si può usare (limite di Apple): lì si rientra con nome utente e password.'],
+    staff:['Tocca «Collega il tuo Gmail»: se un giorno cambi telefono o l\'app si svuota, tocchi «Entra con Google» e sei di nuovo nel tuo profilo.'],
+    dev:['D60 Entra con Google: accesso per persona come il salvagente (`membri/<uid Google>` con `gg:true`, `mail`, `sid`, approvato dal telefono che collega con l\'app secondaria `sv`; `staff.gg`/`ggu`). `ggEnter` in «Avevi già l\'app?» (non su iPhone con l\'app sulla Home, `ggIosApp`), `ggLink` (striscia `ggAsk`, riga `ggRow` nel proprio profilo, cambio Gmail toglie il vecchio), `ggProbe` (Google acceso? `createAuthUri`, una volta al giorno in `svTick`). Porta dello sviluppatore: campo `dev` di `chiave/ristorante` (solo dalla console) → regole `devMail()`: legge la chiave, crea `membri` approvato, profilo con ruolo dev. Prova `tools/test-firebase-google.mjs` (nelle veloci).']},
   {v:122,data:'2026-11-20',titolo:'Telefono svuotato? Rientri da solo con nome utente e password',
     chef:['Ognuno può mettere al sicuro il suo accesso: in alto compare «Metti al sicuro il tuo accesso», si scrive la password una volta e il telefono la salva.','Se un telefono si svuota, nella prima schermata c\'è «Avevi già l\'app?»: nome utente, password, «Rientra», e la persona è di nuovo nel suo profilo, senza aspettare nessuno.','Aprendo una persona in Staff vedi «Rientro da solo con la password: pronto» oppure «non ancora».'],
     staff:['Tocca «Metti al sicuro il tuo accesso» e scrivi la tua password: se un giorno l\'app si svuota, tocchi «Rientra» e sei di nuovo nel tuo profilo, da solo.'],
@@ -1298,10 +1303,7 @@ const NEWS=[
   {v:104,data:'2026-10-13',titolo:'Promemoria del turno',
     tutti:['Se hai le notifiche attive, 1 ora prima del tuo turno arriva un promemoria con l\'orario, anche con l\'app chiusa. Per i turni spezzati arriva prima di ogni parte.'],
     chef:['Il promemoria parte solo per i turni pubblicati negli Orari. Si spegne in Impostazioni → Funzioni → «Promemoria del turno».'],
-    dev:['D33: `turPlan`/`turSrv` (in `deadlineTick` per `orPlanner`) mandano al Worker `/turni` {pp: persona → iscrizioni, ev:[{k,at,x,u}]} dei turni `tp` pubblicati (`orPubAt` per reparto) della settimana corrente e dopo, finestra 8 giorni; `turTickSrv` nel cron dei 5 minuti. Funzione `turni` accesa di partenza; spenta → piano vuoto. Impronta in `jona_tupl`. Prova `tools/test-turni.mjs`.']},
-  {v:103,data:'2026-10-13',titolo:'Ricette più leggere',
-    chef:['Le Ricette e il costo dei piatti si scaricano solo quando le apri: l\'app parte un po\' più in fretta. Funzionano anche senza rete.'],
-    dev:['D50 passo 3: Ricette in `moduli/ricette.js` (`modLoad(\'ricette\')` al primo `rcOpen` → `rcApri`). In index restano `RC_*`, `rcAll`, `rcU`, `rcFatt`, `rcPct`, `rcPrezzo`, `rcCalc`, `rcSalito`, `rcSnap`, `rcPut`, `rcOn`, `rcCta`, `rcStrip`, `rcVisto` (home e Chiedi a Jona). Prova `test-moduli` anche per le Ricette.']}
+    dev:['D33: `turPlan`/`turSrv` (in `deadlineTick` per `orPlanner`) mandano al Worker `/turni` {pp: persona → iscrizioni, ev:[{k,at,x,u}]} dei turni `tp` pubblicati (`orPubAt` per reparto) della settimana corrente e dopo, finestra 8 giorni; `turTickSrv` nel cron dei 5 minuti. Funzione `turni` accesa di partenza; spenta → piano vuoto. Impronta in `jona_tupl`. Prova `tools/test-turni.mjs`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
@@ -1899,10 +1901,10 @@ function mpSave(){if(DEMO||!S.me||S.mp===undefined||!S.db||S.db.kind!=='firebase
 /* per i gestori, nella scheda della persona: i suoi telefoni con memoria protetta e ultima apertura (letti al massimo ogni 5 minuti) */
 const MPL={};
 function mpRow(id){if(!S.db||S.db.kind!=='firebase'||!isMgr(meU()))return'';const c=MPL[id];
-  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>d.data()).filter(x=>x.ok!==false&&!x.sv).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
+  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>d.data()).filter(x=>x.ok!==false&&!x.sv&&!x.gg).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
   const l=MPL[id].l;if(!l)return'';
   const g=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
-  return`<div class="panel mp-row" style="margin-top:14px;padding:12px 16px"><b>Telefono</b>${l.length?l.slice(0,3).map(x=>`<p class="muted small" style="margin:4px 0 0">${phDev(x.ua)} · memoria protetta: <b>${x.mp?'sì':'no'}</b> · aperto il ${g(x.visto)}</p>`).join(''):'<p class="muted small" style="margin:4px 0 0">Nessun telefono aggiornato: si vede dopo la prossima apertura dell\'app.</p>'}<p class="muted small" style="margin:6px 0 0">Rientro da solo con la password: <b>${svOk(D().staff[id])?'pronto':'non ancora'}</b></p></div>`}
+  return`<div class="panel mp-row" style="margin-top:14px;padding:12px 16px"><b>Telefono</b>${l.length?l.slice(0,3).map(x=>`<p class="muted small" style="margin:4px 0 0">${phDev(x.ua)} · memoria protetta: <b>${x.mp?'sì':'no'}</b> · aperto il ${g(x.visto)}</p>`).join(''):'<p class="muted small" style="margin:4px 0 0">Nessun telefono aggiornato: si vede dopo la prossima apertura dell\'app.</p>'}<p class="muted small" style="margin:6px 0 0">Rientro da solo con la password: <b>${svOk(D().staff[id])?'pronto':'non ancora'}</b></p><p class="muted small" style="margin:2px 0 0">Rientro con Google: <b>${(D().staff[id]||{}).gg?'collegato':'non ancora'}</b></p></div>`}
 /* salvagente (D59, v122): ogni persona ha un accesso Firebase di riserva, indipendente dai telefoni: email finta dal nome utente
    (svMail), password = sha di nome utente e password (svPw), copiata in staff.svh come staff.pass. Telefono svuotato → «Avevi già
    l'app?» → stesso accesso → membri/<uid> (sv:true) → chiave → profilo controllato con staff.pass → dentro. Lo crea e lo ripara
@@ -1949,7 +1951,7 @@ async function svProbe(){const c=ls('jona_sv_on');if(c&&Date.now()-c.t<864e5)ret
 // una volta al giorno, sul telefono di chi è dentro: ripara l'accesso di riserva o controlla se si può creare
 function svTick(){const me=realU();if(DEMO||svTick.go||!me||!S.db||S.db.kind!=='firebase'||!S.db.status().ready||!ls('jona_key'))return;
   if(Date.now()-(ls('jona_sv_t')||0)<20*36e5||Date.now()<(svTick.n||0))return;svTick.go=1;svTick.n=Date.now()+6e5;
-  (async()=>{if(svOk(me)){if(await svEnsure(me.id))ls('jona_sv_t',Date.now())}else if(await svProbe()!==null)ls('jona_sv_t',Date.now());render()})().catch(()=>{}).finally(()=>{svTick.go=0})}
+  (async()=>{await ggProbe().catch(()=>{});if(svOk(me)){if(await svEnsure(me.id))ls('jona_sv_t',Date.now())}else if(await svProbe()!==null)ls('jona_sv_t',Date.now());render()})().catch(()=>{}).finally(()=>{svTick.go=0})}
 function svNeed(){const me=realU();if(DEMO||S.wallMode||!me||me.stato!=='attivo'||!me.username||!me.pass||svOk(me)||!S.db||S.db.kind!=='firebase'||!S.db.status().ready)return false;
   const c=ls('jona_sv_on');return!!(c&&c.on)&&Date.now()-(ls('jona_sv_dopo')||0)>864e5}
 function svAsk(){if(!svNeed())return'';
@@ -1990,10 +1992,90 @@ async function svEnter(){const u=normUser(S.sv.u),p=S.sv.p;if(!u||!p)return toas
   catch(e){await out('Serve la connessione: controlla la rete e riprova.')}
   finally{S.sv.busy=0}
 }
-function screenJoin(){const V=S.sv;
+/* Entra con Google (D60, v123): come il salvagente, un accesso Firebase PER PERSONA. Il Gmail collegato da dentro («Collega il tuo Gmail»)
+   ha membri/<uid Google> {k, ok, sid, gg:true, mail} approvato dal telefono che lo collega; da un telefono nuovo o svuotato «Entra con
+   Google» → stesso profilo, senza approvazioni. Porta dello sviluppatore: il Gmail scritto nella console nel campo «dev» di
+   chiave/ristorante entra anche senza collegamento (regole: devMail) e finisce nel profilo con ruolo dev. iPhone con l'app sulla Home:
+   Google non torna nell'app (limite di Apple, popup senza memoria comune) → lì niente pulsante, resta nome utente e password (v122). */
+const ggIosApp=()=>iosDev()&&!iosWeb();
+const ggMail=u=>String(u&&u.email||'').trim().toLowerCase();
+const GG_G='<svg class="gg-g" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+// finestra di Google (nelle prove con l'emulatore: credenziale finta in window.ggFinto, la finestra non si può toccare)
+function ggPop(auth){const f=ls('jona_fb_emu')&&window.ggFinto;
+  if(f)return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify(f)));
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return auth.signInWithPopup(p)}
+// '' = annullato da chi usa l'app (niente avviso)
+function ggErr(e){const s=svCode(e);
+  if(/popup-closed|cancelled-popup|user-cancelled/.test(s))return'';
+  if(/popup-blocked/.test(s))return'Il telefono ha bloccato la finestra di Google: tocca di nuovo il pulsante.';
+  if(/operation-not-allowed|OPERATION_NOT_ALLOWED|unauthorized-domain|configuration-not-found|CONFIGURATION_NOT_FOUND/.test(s)){ls('jona_gg_on',{t:Date.now(),on:false});errLog('Google: non attivo ('+s.slice(0,80)+')');return'Entrare con Google non è ancora attivo: usa nome utente e password.'}
+  if(/network|unavailable|deadline|timeout/i.test(s))return'Serve la connessione: controlla la rete e riprova.';
+  if(/web-storage|operation-not-supported/.test(s))return'Su questo telefono Google non si apre: usa nome utente e password.';
+  errLog('Google: '+s.slice(0,120));return'Non riuscito: riprova.'}
+// Google è acceso in Firebase per questo indirizzo? (una prova al giorno, senza aprire finestre)
+async function ggProbe(){const c=ls('jona_gg_on');if(c&&Date.now()-c.t<864e5)return c.on;if(DEMO)return null;let on=ls('jona_fb_emu')?true:null;
+  if(on===null)try{const cfg=fbCfg();if(!cfg||!cfg.apiKey)return null;
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key='+encodeURIComponent(cfg.apiKey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({providerId:'google.com',continueUri:location.origin+'/'})});
+    const j=await r.json();const s=JSON.stringify(j);on=j.authUri?true:/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND|UNAUTHORIZED_DOMAIN/.test(s)?false:null}catch(e){}
+  if(on!==null)ls('jona_gg_on',{t:Date.now(),on});return on}
+function ggNeed(){const me=realU();if(DEMO||S.wallMode||!me||me.stato!=='attivo'||me.gg||ggIosApp()||!S.db||S.db.kind!=='firebase'||!S.db.status().ready)return false;
+  const c=ls('jona_gg_on');return!!(c&&c.on)&&Date.now()-(ls('jona_gg_dopo')||0)>864e5}
+function ggAsk(){if(!ggNeed())return'';
+  return`<div class="obx gg-ask" role="status">${GG_G}<div class="obx-i"><b>Collega il tuo Gmail</b><span>Se cambi telefono o l'app si svuota, rientri nel tuo profilo con un tocco.</span></div><div class="obx-b"><button type="button" class="btn ghost sm" data-a="ggDopo">Più tardi</button><button type="button" class="btn primary sm" data-a="ggLink">Collega</button></div></div>`}
+// nel proprio profilo: collegato o no, e il pulsante (anche per cambiare Gmail)
+function ggRow(){const me=realU();if(!me||DEMO||ggIosApp()||!S.db||S.db.kind!=='firebase')return'';
+  return`<div class="panel gg-row" style="margin-top:14px;padding:12px 16px"><b>Rientro con Google</b><p class="muted small" style="margin:4px 0 10px">${me.gg?`Collegato: <b>${esc(me.gg)}</b>. Da un telefono nuovo tocca «Entra con Google».`:'Collega il tuo Gmail: se cambi telefono o l\'app si svuota, rientri nel tuo profilo con un tocco.'}</p><button type="button" class="btn gg-btn sm" data-a="ggLink">${GG_G} ${me.gg?'Cambia Gmail':'Collega il tuo Gmail'}</button></div>`}
+// da dentro: collega il Gmail di chi è entrato (app secondaria «sv», così il telefono resta com'è)
+async function ggLink(){const me=realU();if(!me||DEMO||S.ggBusy)return;
+  if(!S.db||S.db.kind!=='firebase'||!ls('jona_key'))return toast('Serve il database centrale.','warn');
+  if(navigator.onLine===false)return toast('Serve la connessione: controlla la rete e riprova.','warn');
+  S.ggBusy=1;let A=null,c=null;
+  try{A=svAux();
+    try{c=await ggPop(A.auth)}catch(e){const m=ggErr(e);if(m)toast(m,'warn');return}
+    const uid=c.user.uid,mail=ggMail(c.user),k=ls('jona_key'),F=fbInit();if(!mail)return toast('Questo account Google non ha un Gmail: scegline un altro.','warn');
+    toast('Un attimo…');
+    const m=await fbTmo(A.fs.doc('membri/'+uid).get({source:'server'}),12000);
+    if(!m.exists)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:me.id,gg:true,mail,creato:now(),ua:'google'}),12000);
+    await fbTmo(F.fs.doc('membri/'+uid).update({k,ok:true,sid:me.id,gg:true,mail,approvato:now(),da:me.id}),12000);
+    // Gmail cambiato: il vecchio non apre più questo profilo (tranne se è l'accesso di questo stesso telefono)
+    const io=F.auth.currentUser&&F.auth.currentUser.uid;
+    if(me.ggu&&me.ggu!==uid&&me.ggu!==io)await fbTmo(F.fs.doc('membri/'+me.ggu).delete(),12000).catch(()=>{});
+    for(const [id,s] of Object.entries(D().staff))if(id!==me.id&&s&&s.gg===mail)await upd('staff',id,{gg:'',ggu:''});
+    await upd('staff',me.id,{gg:mail,ggu:uid});ls('jona_gg_on',{t:Date.now(),on:true});
+    render();refreshSheet();toast('Fatto! Da ora entri anche con Google: '+mail)}
+  catch(e){console.warn('google',e);errLog('Google: collegamento non riuscito '+svCode(e).slice(0,100));toast('Non riuscito: controlla la connessione e riprova.','err')}
+  finally{S.ggBusy=0;if(c&&A)A.auth.signOut().catch(()=>{})}}
+// telefono nuovo o svuotato: Google → membri/<uid> → chiave e profilo di prima, senza approvazioni
+async function ggEnter(){if(S.ggBusy)return;if(navigator.onLine===false)return toast('Serve la connessione: controlla la rete e riprova.','warn');
+  S.ggBusy=1;let auth=null;const out=async(m,t)=>{if(auth)await auth.signOut().catch(()=>{});toast(m,t||'warn')};
+  try{await need('firebase');const F=fbInit();let c;
+    try{c=await ggPop(F.auth);auth=F.auth}catch(e){const m=ggErr(e);if(m)toast(m,'warn');return}
+    const uid=c.user.uid,mail=ggMail(c.user);toast('Controllo…');
+    const m=await fbTmo(F.fs.doc('membri/'+uid).get({source:'server'}),12000);let d=m.exists?m.data():null;
+    if(!d||d.ok===false||!d.k){
+      // porta dello sviluppatore: solo il Gmail scritto nella console può leggere la chiave
+      let k=null;try{const ch=await fbTmo(F.fs.doc('chiave/ristorante').get({source:'server'}),12000);k=ch.exists?ch.data().v:null}catch(e){}
+      if(!k)return out('Questo Gmail ('+mail+') non è ancora collegato a un profilo. Entra con nome utente e password, poi nel tuo profilo tocca «Collega il tuo Gmail».');
+      const nd={k,ok:true,gg:true,dev:true,mail,creato:now(),ua:navigator.userAgent.slice(0,120)};
+      await fbTmo(m.exists?F.fs.doc('membri/'+uid).update(nd):F.fs.doc('membri/'+uid).set(nd),12000);d=Object.assign({},d||{},nd);
+      if(!d.sid){const q=await fbTmo(F.fs.collection('staff').where('ruolo','==','dev').get({source:'server'}),12000);
+        const l=q.docs.filter(s=>s.data().stato!=='disattivato');
+        if(l.length===1){d.sid=l[0].id;await fbTmo(F.fs.doc('membri/'+uid).update({sid:d.sid}),12000);await fbTmo(F.fs.doc('staff/'+d.sid).update({gg:mail,ggu:uid}),12000).catch(()=>{})}}}
+    let x=null;if(d.sid){const s=await fbTmo(F.fs.doc('staff/'+d.sid).get({source:'server'}),12000);if(s.exists)x=Object.assign({},s.data(),{id:s.id})}
+    if(x&&x.stato==='disattivato')return out('Questo profilo è disattivato. Chiedi a Maurizio di riattivarlo.');
+    ls('jona_key',d.k);ls('jona_member',uid);ls('jona_me',x?x.id:null);ls('jona_gg_on',{t:Date.now(),on:true});
+    toast(x?'Bentornato '+x.nome+'!':'Sei dentro: scegli il tuo profilo.');setTimeout(()=>location.reload(),600)}
+  catch(e){console.warn('google',e);await out('Serve la connessione: controlla la rete e riprova.')}
+  finally{S.ggBusy=0}}
+// entrato con Google ma senza profilo (porta dello sviluppatore con più profili dev): il primo «Entra» lo lega a quel Gmail
+function ggDopoLogin(id){try{if(!S.db||S.db.kind!=='firebase')return;const F=fbInit(),u=F.auth.currentUser;
+  if(!u||!(u.providerData||[]).some(p=>p&&p.providerId==='google.com'))return;const mail=ggMail(u);
+  F.fs.doc('membri/'+u.uid).get().then(m=>{const d=m.exists?m.data():null;if(!d||!d.gg||d.sid)return;
+    return F.fs.doc('membri/'+u.uid).update({sid:id}).then(()=>upd('staff',id,{gg:mail,ggu:u.uid}))}).catch(()=>{})}catch(e){}}
+function screenJoin(){const V=S.sv;need('firebase').catch(()=>{});
   return`<div class="wall linen"><div class="logo-full" role="img" aria-label="Jona Ristorante"></div>
   <form class="wall-card login sv-in" data-form="sv" autocomplete="on" onsubmit="return false"><h1>Avevi già l'app?</h1>
-  <p class="muted" style="margin-top:0">Rientra nel tuo profilo con nome utente e password.</p>
+  ${ggIosApp()?'<p class="muted" style="margin-top:0">Rientra nel tuo profilo con nome utente e password.</p>':`<p class="muted" style="margin-top:0">Rientra nel tuo profilo con un tocco.</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`}
   <label class="lbl" for="sv-u">Nome utente</label><input class="inp" id="sv-u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(V.u)}" data-in="sv" data-k="u">
   <label class="lbl" for="sv-p">Password</label><input class="inp" id="sv-p" type="password" autocomplete="current-password" value="${esc(V.p)}" data-in="sv" data-k="p" enterkeyhint="go">
   <div style="margin-top:18px"><button type="submit" class="btn primary block big" data-a="svEnter">Rientra</button></div></form>
@@ -2179,7 +2261,7 @@ async function doLogin(){
   if(!x||await sha(x.id+':'+p)!==x.pass){const c=$('.login');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}return toast('Nome utente o password non corretti.','err')}
   if(x.stato==='in_attesa')return toast('Il tuo profilo aspetta l\'approvazione di Maurizio o dello sviluppatore.','warn');
   if(x.stato==='disattivato')return toast('Questo profilo è disattivato. Chiedi a Maurizio di riattivarlo.','warn');
-  S.login={u:'',p:''};login(x.id);svEnsure(x.id,p);
+  S.login={u:'',p:''};login(x.id);svEnsure(x.id,p);ggDopoLogin(x.id);
 }
 function login(id){S.me=id;ls('jona_me',id);S.cart=ls('jona_cart_'+id)||[];S.tab=null;S.q='';S.cat='';window.scrollTo(0,0);render();pushSync();const u=D().staff[id];if(u)toast('Ciao '+u.nome)}
 function logout(){pushUnlink();while(sheets.length)closeSheet(true);if(CHAT.box)chClose();CHAT.seen=null;S.me=null;ls('jona_me',null);S.cart=[];S.drafts={};S.removed={};S.gmn={};window.scrollTo(0,0);render()}
@@ -2205,7 +2287,7 @@ function shell(me){
   <main class="main${nc?' has-bar':''}"><header class="top"><div class="mark" aria-hidden="true"></div><div class="top-t">${esc(cfg().nomeLocale)}</div>${syncPill()}${newsBtn(me)}${agBtn(me)}${htBtn(me)}
   ${(()=>{const c=chUnread(realU());return`<button type="button" class="icon-btn bell" data-a="chatOpen" aria-label="Chat${c?', '+c+' messaggi nuovi':''}">${ic('msg')}${c?`<span class="dot">${c>9?'9+':c}</span>`:''}</button>`})()}
   <button type="button" class="icon-btn bell" data-a="notifs" aria-label="Notifiche${n?', '+n+' nuove':''}">${ic('bell')}${n?`<span class="dot">${n>9?'9+':n}</span>`:''}</button>
-  <button type="button" class="me-btn" data-a="meMenu" aria-label="Il tuo profilo">${avatar(me,36)}</button></header>${obxBar()}${banner()}${oldUrl()}${pushAsk()}${svAsk()}${errStrip()}${phStrip(me)}${agStrip(me)}${rsStrip(me)}${rcStrip(me)}${htStrip(me)}${testBar()}${V[S.tab](me)}</main>${nc?cartBar(nc):''}${isMgr(me)?`<button type="button" class="mic-fab ask-fab" data-a="jonaOpen" aria-label="Chiedi a Jona" title="Chiedi a Jona">${ic('sparkle')}</button>`:micBtn()}`;
+  <button type="button" class="me-btn" data-a="meMenu" aria-label="Il tuo profilo">${avatar(me,36)}</button></header>${obxBar()}${banner()}${oldUrl()}${pushAsk()}${ggAsk()||svAsk()}${errStrip()}${phStrip(me)}${agStrip(me)}${rsStrip(me)}${rcStrip(me)}${htStrip(me)}${testBar()}${V[S.tab](me)}</main>${nc?cartBar(nc):''}${isMgr(me)?`<button type="button" class="mic-fab ask-fab" data-a="jonaOpen" aria-label="Chiedi a Jona" title="Chiedi a Jona">${ic('sparkle')}</button>`:micBtn()}`;
 }
 // Staff: barra fissa sopra il menu in basso, porta al carrello per inviare allo chef.
 // Staff: microfono sempre visibile in basso a destra (ordine a voce).
@@ -3707,6 +3789,7 @@ function profileSheet(id){
   openSheet({render:()=>{const u=D().staff[id]||{};return`<div class="grab"></div><div class="sh-h"><div class="sh-t">${self?'Il tuo profilo':esc(fullName(u))}</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   ${profileForm('pf',{roles:mgr&&!self?['staff','gm','dev']:null,pwLabel:'Nuova password (facoltativa)',noRep:isMgr(S.form),contr:mgr})}
   ${mgr?mpRow(id):''}
+  ${self?ggRow():''}
   ${mgr&&!isMgr(u)?sblRow(u):''}
   ${mgr&&!self&&u.stato==='invitato'&&S.db&&S.db.kind==='firebase'?`<div class="panel" style="margin-top:18px;padding:14px 16px"><b>Invito non ancora usato.</b> Se il link si è perso, mandane uno nuovo: quello vecchio smette di funzionare.<div style="margin-top:10px"><button type="button" class="btn primary sm" data-a="invMono" data-u="${id}">Nuovo link d'invito</button></div></div>`:''}
   <div class="btns" style="margin-top:22px">${mgr&&!self?`<button type="button" class="btn ghost danger" data-a="sdel" data-u="${id}">${ic('trash')} Elimina</button><button type="button" class="btn ghost" data-a="stoggle" data-u="${id}">${u.stato==='disattivato'?'Riattiva':'Disattiva'}</button>`:''}<button type="button" class="btn primary" data-a="psaveProfile" data-u="${id}">${ic('check')} Salva</button></div>`}});
@@ -5898,7 +5981,7 @@ syncRetry:()=>{if(!S.db||!S.db.netRetry)return;S.db.netRetry().catch(()=>{});if(
   addGo:()=>createProfile('admin'),
   doLogin:()=>doLogin(),
   logout:()=>logout(),
-  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
+  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),ggEnter:()=>ggEnter(),ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
   photoCam:()=>{regKeep();pickFile({accept:'image/*',capture:'user'},setPhoto)},
   photoLib:()=>{regKeep();pickFile({accept:'image/*'},setPhoto)},
   tab:d=>{if(d.v==='carrello')animPrefetch();if(S.tab&&S.tab!==d.v){NAV.tabs=NAV.tabs.filter(t=>t!==S.tab).slice(-9);NAV.tabs.push(S.tab)}S.tab=d.v;while(sheets.length)closeSheet(true);window.scrollTo(0,0);render()},
