@@ -18,3 +18,6 @@ firebase ovviamente che figura ci faccio se no il creatore che rimane chiuso fuo
 
 ## 2026-11-20 21:40 · 01WTjqUx33up
 domanda 4 va bene come consiglio guarda se c'è nel kit una soluzione simile per tutti per evitare problemi
+
+## 2026-12-02 11:40 · 01WTjqUy2As5
+Sblocca subito questa cosa, fammi entrare con come abbiamo fatto con altri progetti, fammi entrare con Google Gmail, così se cambio telefono, si cancella la memoria, mi fa rientrare con lo stesso profilo mio. Magari permettimi di entrare con Gmail, così mi ritrova il mio account. E mi sembra assurdo che devo chiedere allo chef, visto che sono io che ho creato io il programma e sono io il dev.

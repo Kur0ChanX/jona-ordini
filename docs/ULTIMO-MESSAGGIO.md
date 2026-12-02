@@ -1,5 +1,3 @@
-# Ultimo messaggio di Mario (20/11/2026 20:55 ora italiana)
+# Ultimo messaggio di Mario (02/12/2026 11:40 ora italiana)
 
-Ok, mi confermi che per i prossimi progetti non succederà mai più questo problema? Anche per i prossimi progetti si salva in quel modo, salvagente, per evitare che cancellando la cronologia e i dati dal telefono posso loggare tranquillamente?
-
-firebase ovviamente che figura ci faccio se no il creatore che rimane chiuso fuori dall'app che chiede aiuto agli utenti... dai cerca di capirmi, per questo non deve ricapitare mai più
+Sblocca subito questa cosa, fammi entrare con come abbiamo fatto con altri progetti, fammi entrare con Google Gmail, così se cambio telefono, si cancella la memoria, mi fa rientrare con lo stesso profilo mio. Magari permettimi di entrare con Gmail, così mi ritrova il mio account. E mi sembra assurdo che devo chiedere allo chef, visto che sono io che ho creato io il programma e sono io il dev.
