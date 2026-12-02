@@ -23,6 +23,8 @@ Modi:
              controlla`: niente handoff con foto aperte).
   --arretrati [GIORNI]   stima una tantum (di base 14 giorni): cartelle di foto aggiunte da chiunque e mai citate in
              una riga «- gg/mm ·» nella storia di `docs/DA-FARE.md` che c'è (copia corta = stima); sempre uscita 0.
+Bacheca (Kit 57, K1, C555): se c'è `tools/atlante/bacheca.mjs`, anche `--controlla` (tetto 10 s); la sua riga
+             «BACHECA: …» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
 Secondo giro (`stop_hook_active`), progetto senza `archivio/` o senza sezione 0, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-foto-chieste.py
 """
@@ -43,6 +45,7 @@ SEZIONE_0 = re.compile(r'^## 0\. Aspetta Mario.*?$(.*?)(?=^## |\Z)', re.M | re.S
 RIGA_ASPETTA = re.compile(r'^\+- \d\d/\d\d ·')
 DI_LAVORO = ('lavoro', 'rapporti', 'collaudo')
 MEMORIA = 'foto-chieste.json'
+TETTO_BACHECA = float(os.environ.get('BACHECA_TETTO_PROVA') or 10)  # secondi per `bacheca.mjs --controlla` (K1, C555; la variabile solo per la prova)
 TOLLERANZA = 5  # secondi fra l'ora del file e l'ora dell'invio
 
 
@@ -290,6 +293,24 @@ def arretrati(progetto, giorni):
     return 0
 
 
+def bacheca(progetto):
+    """Kit 57 (K1, C555): le schede della 📌 Bacheca. Se il progetto ha `tools/atlante/bacheca.mjs` lancia
+    `node … --controlla` (tetto TETTO_BACHECA): uscita 1 → la sua riga «BACHECA: …»; strumento o Node che manca, tempo
+    scaduto, qualunque altro esito → None (silenzio: un controllo che non parte non ferma il lavoro)."""
+    strumento = os.path.join(progetto, 'tools', 'atlante', 'bacheca.mjs')
+    if not os.path.isfile(strumento):
+        return None
+    try:
+        esito = subprocess.run(['node', strumento, '--controlla'], cwd=progetto, capture_output=True, text=True,
+                               timeout=TETTO_BACHECA)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if esito.returncode != 1:
+        return None
+    righe = [r.strip() for r in esito.stdout.splitlines() if r.strip().startswith('BACHECA:')]
+    return righe[0][:1500] if righe else None
+
+
 def main():
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     argomenti = sys.argv[1:]
@@ -307,8 +328,12 @@ def main():
         return 0
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or progetto
     fuori = aperte(progetto, dati.get('transcript_path') or '')
+    riga_bacheca = bacheca(progetto)  # prima del ritorno «niente foto»: foto e Bacheca insieme = una fermata, due righe
+    if riga_bacheca:
+        print(f'📌 {riga_bacheca} (Kit 57, C555): fai ciò che dice la riga (scheda in atlante/bacheca.json, riga in '
+              '«## 0. Aspetta Mario» o pacco), poi commit. A Mario non riscrivere il messaggio.', file=sys.stderr)
     if not fuori:
-        return 0
+        return 2 if riga_bacheca else 0
     print('📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» '
           f'(C516, E498): {elenco(fuori)}. Per Mario → mandali ORA con la domanda, oppure scrivi subito la riga col '
           'percorso (anche se dorme o il piano dice «alla fine»). Ricevuti da lui → nome o cartella con «mario»; di '

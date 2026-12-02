@@ -94,6 +94,11 @@ uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern":
 controlla(uscite == ["", "", "", ""], "tool: stesso comando in 4 aiutanti diversi = muto", uscite)
 uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id="ag9")[1] for _ in range(4)]
 controlla("4 volte" in uscite[3], "tool: 4 volte nello stesso aiutante = avviso", uscite)
+# C560: il pannello «Sessioni» (mod) rilegge le sessioni sempre uguale, ogni 15 s: non è spreco del modello.
+lancia("inizio", sessione="s5")
+uscite = [lancia("tool", sessione="s5", tool_name="mcp__claude-code-remote__list_sessions", tool_input={"limit": 100, "mine": True},
+                 tool_use_id=f"toolu_plugin_{i}")[1] for i in range(6)]
+controlla(uscite == [""] * 6, "C560: 6 letture uguali di un mod = muto", uscite)
 # Totale del giorno della sessione.
 # C434: il totale sta in .git/consumo (la scorta lo copia nel ramo), mai fra i file del progetto.
 with open(os.path.join(TMP, ".git", "consumo", "2026-11-03-s1.json"), encoding="utf-8") as f:

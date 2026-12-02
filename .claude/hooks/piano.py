@@ -26,6 +26,7 @@ import sys
 import time
 
 SILENZIO = 'aspetta'  # a piano pronto, Mario muto per MINUTI: 'opus' (sessione nuova) · 'aspetta' · 'fable' (esegue Fable)
+# 'aspetta' fisso dal kit 56 (B123, Mario 27/11 «togli la regola che scegli tu»): il silenzio non sceglie mai il motore.
 MINUTI = 20
 
 APERTE = ('diario', 'per fable', 'collaudo')

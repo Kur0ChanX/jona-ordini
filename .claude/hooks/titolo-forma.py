@@ -12,6 +12,8 @@ Su `set_session_title` e `create_session` (strumenti di claude-code-remote) cont
   facoltativo, « ❓N» = N risposte che Mario deve dare alle domande di QUESTA sessione (righe in «## 0. Aspetta Mario»
   con il suo nome e numero), su verde e giallo; mai sulle chiuse (rosso o nero), mai «→ NN» (B48, Mario 20/11 00:22
   «risolvimi i punti di domanda falsi … [solo quando] qualcuno mi ha fatto una domanda»). Mai il «❔».
+- C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): `create_session` mai col «❓»: la sessione nuova non ha
+  ancora chiesto niente (le domande di prima restano in «⚠️ Aspettano te»).
 I cerchi sono solo della catena «Principale». Se `docs/CHI-FA-COSA.md` ha la tabella «## Catene» (| Catena | Forma | …),
 il segno deve essere della forma di quella catena.
 Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
@@ -64,7 +66,7 @@ def linee(progetto):
     return uscita
 
 
-def controlla(titolo, tabella=None):
+def controlla(titolo, tabella=None, nuova=False):
     """→ '' se il titolo va bene, sennò il motivo (una riga)."""
     t = ' '.join(str(titolo or '').split())
     if t.startswith('✗ DOPPIONE'):
@@ -93,6 +95,9 @@ def controlla(titolo, tabella=None):
     stato = FORME[forma].index(segno)  # 0 verde · 1 giallo · 2 rosso · 3 nero
     if m.group(4):
         return '«→ NN» non si usa più (B48): le domande di una sessione chiusa restano nella 📌 Bacheca e in «⚠️ Aspettano te»'
+    if m.group(3) and nuova:
+        return ('sessione nuova: niente «❓», non ha ancora chiesto niente a Mario; le domande della sessione di prima '
+                'restano in «⚠️ Aspettano te» (C536)')
     if m.group(3) and stato >= 2:
         return 'sessione chiusa (rosso o nero): niente «❓» (B48, Mario 20/11: il «❓» solo sulla chat che aspetta la risposta)'
     if nome == PRINCIPALE and forma != 'cerchi':
@@ -117,13 +122,14 @@ def main():
         dati = json.load(sys.stdin)
     except Exception:
         return 0
-    if not STRUMENTO.search(str(dati.get('tool_name', ''))):
+    strumento = STRUMENTO.search(str(dati.get('tool_name', '')))
+    if not strumento:
         return 0
     titolo = (dati.get('tool_input') or {}).get('title')
     if titolo is None:
         return 0
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
-    motivo = controlla(titolo, linee(progetto))
+    motivo = controlla(titolo, linee(progetto), nuova=strumento.group(1) == 'create_session')
     if not motivo:
         return 0
     print(json.dumps({'hookSpecificOutput': {

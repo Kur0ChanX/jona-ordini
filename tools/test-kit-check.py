@@ -35,8 +35,16 @@ def scrivi(progetto, rel, testo):
 
 
 class Muto(http.server.SimpleHTTPRequestHandler):
+    chiave = None  # Kit 58: con una chiave, fonte finta privata come su GitHub: 404 a chi non la manda
+
     def log_message(self, *a):
         pass
+
+    def do_GET(self):
+        if Muto.chiave and self.headers.get("Authorization") != f"token {Muto.chiave}":
+            self.send_error(404)
+            return
+        super().do_GET()
 
 
 def pref(v, data="23/10/2026"):
@@ -64,6 +72,8 @@ try:
     progetto_buono(cartella)
     u = riga(cartella)
     controlla(u.startswith("Kit 23.0 (23/10/2026), Preferenze v23.") and "ATTENZIONE" not in u, "kit allineato: una riga sola", u)
+    controlla(u.endswith("anche di altre persone).") and "AMBIENTE (Kit 58)" in u and "condiviso con l'organizzazione" in u,
+              "Kit 58: al primo avvio la riga dell'ambiente, in fondo", u)
     controlla("PREFERENZE-CHAT.txt" in u and "più nuove" in u, "dice cosa fare in tutti e due i casi", u)
     controlla("fine giornata" in u and "NON adesso" in u, "Preferenze vecchie: a Mario solo a fine giornata", u)
 
@@ -111,9 +121,9 @@ try:
     controlla("manca docs/kit-progetto/PREFERENZE-CHAT.txt" in riga(cartella), "manca il testo della chat: avviso")
 
     progetto_buono(cartella)
-    scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * 1600)
+    scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * 1700)
     u = riga(cartella)
-    controlla("REGOLE.md ha ~" in u and "(tetto 6475)" in u, "REGOLE.md oltre 6.475 token: avviso", u)
+    controlla("REGOLE.md ha ~" in u and "(tetto 7160)" in u, "REGOLE.md oltre 7.160 token: avviso", u)
 
     progetto_buono(cartella)
     scrivi(cartella, "CLAUDE.md", "# Progetto\n@docs/kit-progetto/REGOLE.md\n" + "riga\n" * 450)
@@ -148,7 +158,19 @@ try:
         scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 24.1 · 24/10/2026 · Preferenze v24\n")
         controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url), "senza scarica-kit.py: niente controllo", riga(cartella, RVC_KIT_URL=url))
         shutil.copy(os.path.join(QUI, "scarica-kit.py"), os.path.join(cartella, "tools", "scarica-kit.py"))
-        controlla("KIT NUOVO" not in riga(cartella) and "Kit della fonte" not in riga(cartella), "senza chiave: zitto", riga(cartella))
+        # Kit 58 (Mario 29/11): senza variabile si guarda lo stesso (la chiave del modulo sicuro la mette il proxy);
+        # fonte privata come su GitHub (404 senza la chiave giusta) → i passi della chiave, mai a schermo.
+        Muto.chiave = "segreto"
+        u = riga(cartella, RVC_KIT_URL=url)
+        controlla(u.startswith("ATTENZIONE kit: CHIAVE DEL KIT mancante") and "request_credential" in u and "prefisso Token" in u
+                  and "github.com/settings/personal-access-tokens/new" in u and "guarda l'ambiente" in u
+                  and "KIT NUOVO" not in u, "senza chiave: modulo sicuro, ambiente, pagina della chiave", u)
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="sbagliata")
+        controlla("CHIAVE DEL KIT senza " in u and "Repository access" in u and "sbagliata" not in u,
+                  "chiave nella variabile che non vede la fonte: prima la pagina, chiave mai a schermo", u)
+        Muto.chiave = None
+        u = riga(cartella, RVC_KIT_URL=url)
+        controlla("KIT NUOVO nella fonte del kit" in u and "ATTENZIONE" not in u, "chiave del proxy, nessuna variabile: guarda lo stesso", u)
         u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
         controlla("KIT NUOVO nella fonte del kit: «kit 24.1 · 24/10/2026 · Preferenze v24» (qui Kit 23)" in u and "scarica-kit.py --cartella" in u
                   and "segreto" not in u, "kit più nuovo nella fonte: avviso con i passi, chiave mai a schermo", u)

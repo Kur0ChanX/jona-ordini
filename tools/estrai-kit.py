@@ -25,7 +25,8 @@ RECINTO = "~" * 5  # come in fai-pacchetto.py del kit (scritto così: il segno i
 SEGNAPOSTO = tuple("<" + n + ">" for n in ("PROGETTO", "ICONA", "REPO", "OWNER", "NOME-REPO", "RAMO", "ALTRI", "INDIRIZZO-ANTEPRIMA"))
 PROTETTI = (".claude/", ".mcp.json", ".github/", "CLAUDE.md")  # solo Write della sessione (E69)
 SOLO_SE_MANCA = ("docs/ERRORI.md", "docs/DA-FARE.md", "docs/PASSAGGIO-CONSEGNE.md", "docs/STORIA-REGOLE.md",  # file del progetto
-                 "docs/CHI-FA-COSA.md", "docs/ACCOUNT.md", "docs/GUIDE-GIUSTE.md", ".gitattributes")  # C511 p.13 p.15 p.25
+                 "docs/CHI-FA-COSA.md", "docs/ACCOUNT.md", "docs/GUIDE-GIUSTE.md", ".gitattributes",  # C511 p.13 p.15 p.25
+                 "atlante/bacheca.json")  # Kit 57: le schede della Bacheca del progetto
 TETTO_CLAUDE = 1000  # token stimati di CLAUDE.md: uguale a TETTO_CLAUDE di tools/fai-kit.py e TETTI di kit-check.py
 CARATTERI_PER_TOKEN = 2.1  # come tools/fai-kit.py e .claude/hooks/kit-check.py
 PYCACHE = "__pycache__/"

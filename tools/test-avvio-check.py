@@ -3,7 +3,7 @@
 # fermato a 90 s da Claude Code e l'avviso intero si perdeva. Qui un git finto si ferma sul fetch e il tetto è a 3 s:
 # l'avviso deve uscire lo stesso, entro il tetto, con cosa manca e come rifarlo, e il segno «avvio-in-corso» tolto.
 # Repo finto in una cartella temporanea: niente rete, niente push. Uso: python3 -I tools/test-avvio-check.py
-import json, os, shutil, subprocess, sys, tempfile, time
+import datetime, json, os, shutil, subprocess, sys, tempfile, time
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".claude", "hooks", "avvio-check.py")
 errori = 0
@@ -161,17 +161,43 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(giri[0] == "⚠️ Aspettano te: 5" and len(giri) == 5, "Giri: conto di tutte, 3 righe e il resto: " + repr(giri))
     controlla(giri[1].startswith("- 🛑 Giri 48 · Versione 17") and giri[2].startswith("- Giri 30 · PC di casa"),
               "Giri: prima la mia catena, la 🛑 in cima: " + repr(giri[1:3]))
-    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte nell'Atlante › 📌 Bacheca",
+    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte in «## 0. Aspetta Mario» di docs/DA-FARE.md",
               "Giri: poi le altre catene con la 🛑 prima, il resto contato: " + repr(giri[3:]))
     controlla(all("(C" not in r and "?" not in r for r in giri), "niente sigle tra parentesi né «?» nelle righe")
     principale = blocco("Principale", "2")
     controlla(principale[1].startswith("- 🛑 Principale 599") and principale[2].startswith("- Principale 590")
-              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte nell'Atlante › 📌 Bacheca",
+              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte in «## 0. Aspetta Mario» di docs/DA-FARE.md",
               "Principale, 2 righe: la sua 🛑, la sua più vecchia, poi il conto con le 🛑 nascoste: " + repr(principale))
+    # Kit 57 (K1, C555): l'Atlante e il suo link solo dove c'è la Bacheca (tools/atlante/bacheca.mjs)
+    os.makedirs(os.path.join(tmp, "tools", "atlante"))
+    open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w").write("\n")
+    con = blocco("Principale", "2")
+    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nell'Atlante › 📌 Bacheca (https://rvc-atlante.pages.dev/#bacheca)",
+              "Kit 57: con la Bacheca il link dell'Atlante: " + repr(con[3:]))
+    shutil.rmtree(os.path.join(tmp, "tools"))
     controlla(any(r.startswith("- Dov'è 50 · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     controlla(blocco("Giri")[2].startswith("- 🛑 Principale 599"), "Mario risponde a una (riga tolta) → sale la successiva")
+    # C561 (Mario 30/11 13:44, B170 = 1): i controlli 🔎 fuori dalla lista e dal conto; in fondo una riga col loro conto.
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(da_fare.replace("- 09/11 · 🟨 Dov'è 50", "- 09/11 · 🔎 · 🟨 Dov'è 50")
+                .replace("- 11/11 · 📒 Giri 30", "- 11/11 · 🔴 · 🔎 · 📒 Giri 30"))
+    ctl = blocco("Giri")
+    controlla(ctl[0] == "⚠️ Aspettano te: 3" and ctl[1].startswith("- 🛑 Giri 48") and not any("Giri 30" in r or "Dov'è 50" in r for r in ctl),
+              "C561: 2 controlli (anche dopo 🔴) fuori dalla lista e dal conto: " + repr(ctl))
+    controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): righe con 🔎 in «## 0. Aspetta Mario» di docs/DA-FARE.md",
+              "C561: in fondo la riga col conto dei controlli: " + repr(ctl[-1]))
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 09/11 · 🔎 · 🟨 Dov'è 50 · v151 online: guarda il pacco\n\n## 1. Lavori\n")
+    controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): righe con 🔎 in «## 0. Aspetta Mario» di docs/DA-FARE.md"],
+              "C561: solo controlli: zero domande e il conto: " + repr(blocco("Giri")))
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
+                                "- 30/11 · 📗 Giri 49 · Nella foto 🔎 la lente: va bene? 1 · sì · 2 · no\n"))
+    controlla(blocco("Giri", "9")[0] == "⚠️ Aspettano te: 6", "C561: «🔎» nel testo dopo la chat non fa controllo")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
+        f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     BACHECA = os.path.join(os.path.dirname(HOOK), "..", "..", "tools", "atlante", "bacheca.mjs")
     if os.path.isfile(BACHECA):  # solo dove c'è la Bacheca dell'Atlante (nella prova del pacchetto no)
         # C518 (Bacheca 2): la riga con la sua scheda della 📌 Bacheca → numero B e titolo semplice; «📌» dentro il testo
@@ -199,6 +225,36 @@ with tempfile.TemporaryDirectory() as tmp:
               "C511 p.13: senza CHI-FA-COSA.md il blocco c'è lo stesso, catena Principale: " + repr(senza))
 
 # C505: riga dei difetti dei giri lanciati da Mario (attrezzo del progetto, in sottofondo, al massimo il tetto)
+# Kit 69 (Mario 02/12 «fai un follow up… sennò rimane nel dimenticatoio»): le cose aperte della MIA catena non si
+# nascondono mai dietro «poi altre N»: tutte le mie, poi le altre fino a 3 righe in tutto.
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "docs"))
+    with open(os.path.join(tmp, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 600 | `s` | — |\n| Giri | libri | 📗 📒 📕 📓 | 49 | `s` | — |\n")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n"
+                "- 10/11 · 🟡 Principale 590 · Colori del menu chiari o scuri\n"
+                "- 11/11 · 🟡 Principale 591 · Nome del tasto nuovo in alto\n"
+                "- 08/11 · 📒 Giri 30 · Guida del PC di casa da leggere\n"
+                "- 09/11 · 📒 Giri 31 · Impostazione della corrente da cambiare\n"
+                "- 10/11 · 📒 Giri 32 · Foto della scatola da mandare\n"
+                "- 11/11 · 📒 Giri 33 · Idea per il nome della macchina\n"
+                "\n## 1. Lavori\n")
+
+    def blocco69(*a):
+        return subprocess.run([sys.executable, "-I", HOOK, "--aspettano", *a], cwd=tmp, capture_output=True, text=True,
+                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+
+    mie = blocco69("Giri")
+    controlla(mie[0] == "⚠️ Aspettano te: 6" and len(mie) == 6
+              and [x[:9] for x in mie[1:5]] == ["- Giri 30", "- Giri 31", "- Giri 32", "- Giri 33"]
+              and mie[5].startswith("- poi altre 2"), "Kit 69 follow-up: tutte le righe della mia catena: " + repr(mie))
+    poche = blocco69("Principale")
+    controlla(len(poche) == 5 and poche[1].startswith("- Principale 590") and poche[2].startswith("- Principale 591")
+              and poche[3].startswith("- Giri 30") and poche[4].startswith("- poi altre 3"),
+              "Kit 69 follow-up: con meno di 3 righe mie il blocco resta di 3: " + repr(poche))
+
 import importlib.util
 spec = importlib.util.spec_from_file_location("avvio_check", HOOK)
 av = importlib.util.module_from_spec(spec)
@@ -218,6 +274,41 @@ with tempfile.TemporaryDirectory() as tmp:
     open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
     r = av.risposte_atlante()
     controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
+    # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
+    open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
+    r = av.risposte_atlante()
+    controlla(r.startswith("ATTENZIONE Atlante: risposte non lette (file rotto)"), "Kit 57: errore di risposte.mjs: " + r)
+    vero = av.subprocess.run
+    def lento(*a, **k):
+        raise av.subprocess.TimeoutExpired(a[0] if a else "node", 10)
+    av.subprocess.run = lento
+    try:
+        r = av.risposte_atlante()
+    finally:
+        av.subprocess.run = vero
+    controlla(r.startswith("ATTENZIONE Atlante: risposte non lette (oltre 10 s)"), "Kit 57: tempo scaduto: " + r)
+# Kit 57 (K1, C555): negli altri progetti le risposte della Bacheca comune (tools/atlante/posta.mjs nuove, K2)
+with tempfile.TemporaryDirectory() as tmp:
+    av.CWD = tmp
+    controlla(av.risposte_bacheca() == "", "Kit 57: senza posta.mjs niente riga")
+    os.makedirs(os.path.join(tmp, "tools", "atlante"))
+    finto = os.path.join(tmp, "tools", "atlante", "posta.mjs")
+    open(finto, "w").write("\n")
+    controlla(av.risposte_bacheca() == "", "Kit 57: posta.mjs zitto (centro o niente di nuovo) = niente riga")
+    open(finto, "w").write("if (process.argv[2] === 'nuove') console.log('Mario ha risposto dalla 📌 Bacheca alla B7: 1');\n")
+    r = av.risposte_bacheca()
+    controlla(r.startswith("RISPOSTE DI MARIO DALLA BACHECA (1, valgono come suoi messaggi)") and r.endswith("alla B7: 1"),
+              "Kit 57: la risposta della Bacheca arriva alla chat: " + r)
+    open(finto, "w").write("console.error('rete assente'); process.exit(1);\n")
+    r = av.risposte_bacheca()
+    controlla(r.startswith("ATTENZIONE Bacheca: risposte non lette (rete assente)"), "Kit 57: errore di posta.mjs: " + r)
+    vero = av.subprocess.run
+    av.subprocess.run = lento
+    try:
+        r = av.risposte_bacheca()
+    finally:
+        av.subprocess.run = vero
+    controlla(r.startswith("ATTENZIONE Bacheca: risposte non lette (oltre 10 s)"), "Kit 57: posta.mjs oltre il tetto: " + r)
 with tempfile.TemporaryDirectory() as tmp:
     av.CWD = tmp
     controlla(av.avvia_difetti() is None and av.riga_difetti(None) == "", "C505: senza l'attrezzo niente")
@@ -277,6 +368,132 @@ controlla("SEI CHIUSA" in av.sei_chiusa("32mia", dopo) and "33dopo" in av.sei_ch
 chiusa = {"nome": "Prova", "ids": ["32mia"], "attiva": "", "chiusa": True}
 controlla("nessuna (catena chiusa)" in av.sei_chiusa("32mia", chiusa), "E503: catena chiusa → avviso")
 controlla(not av.precedente_della_catena("31vecchia", "32mia", chiusa), "E503: catena chiusa → niente da unire")
+# E527 (Codice 43, 21/11): la sessione di prima mi apre e scrive un'ora in «Chiusa il» → l'avviso dice la causa probabile.
+controlla("E527" in av.sei_chiusa("32mia", chiusa), "E527: prima della riga e catena «chiusa» → suggerisce la colonna sbagliata")
+vecchia = {"nome": "Prova", "ids": ["33dopo", "32mia"], "attiva": "", "chiusa": True}
+controlla("E527" not in av.sei_chiusa("32mia", vecchia), "E527: non sono la prima della riga → niente suggerimento")
+controlla("E527" not in av.sei_chiusa("32mia", dopo), "E527: catena aperta da un'altra → niente suggerimento")
 controlla(av.sei_chiusa("32mia", None) == "" and av.sei_chiusa("", dopo) == "", "E503: catena sconosciuta → nessun avviso")
+
+# C544 (Mario 26/11): scrematura di «## 0. Aspetta Mario» una volta a settimana; data dell'ultima in un file suo (E540).
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "docs", "misure"))
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu\n"
+                "- 12/11 · 📒 Giri 48 · Versione 17\n\n## 1. Lavori\n- 01/11 · Giri 1 · non conta\n")
+    vecchio_cwd, av.CWD = av.CWD, tmp
+    data = os.path.join(tmp, "docs", "misure", "scrematura-domande.txt")
+
+    def scrivi_data(giorni_fa):
+        with open(data, "w", encoding="utf-8") as f:
+            f.write((datetime.date.today() - datetime.timedelta(days=giorni_fa)).strftime("%d/%m/%Y") + "\n")
+
+    u = av.scrematura()
+    controlla(u.startswith("SCREMATURA (C544): 2 righe") and "mai fatta" in u, "C544: senza file → avviso, 2 righe: " + u[:80])
+    scrivi_data(8)
+    u = av.scrematura()
+    controlla("8 giorni fa" in u and "scrematura-domande.txt" in u, "C544: 8 giorni fa → avviso col conto: " + u[:120])
+    scrivi_data(2)
+    controlla(av.scrematura() == "", "C544: 2 giorni fa → silenzio")
+    scrivi_data(9)
+    controlla(av.scrematura(True) == "", "C544: al riavvio → silenzio")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\nNiente.\n\n## 1. Lavori\n- 01/11 · Giri 1 · x\n")
+    controlla(av.scrematura() == "", "C544: lista vuota → silenzio")
+    av.CWD = vecchio_cwd
+# C560 (Colonna 3, E583): il ramo aggiornato dall'hook porta un mod in .claude/skills/<nome>/ dopo l'avvio del motore →
+# copiato nella cartella dei mod della sessione (senza i tipi del motore) e l'avviso dice di caricare plugin-authoring;
+# mod che c'era già o nessun cambio di commit → silenzio.
+with tempfile.TemporaryDirectory() as tmp:
+    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    open(os.path.join(repo, "a.txt"), "w").write("a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "primo")
+    prima = git(repo, "rev-parse", "HEAD")
+    mod = os.path.join(repo, ".claude", "skills", "pannello")
+    os.makedirs(os.path.join(mod, ".claude-plugin", "types"))
+    os.makedirs(os.path.join(mod, "hooks"))
+    os.makedirs(os.path.join(mod, "types"))
+    open(os.path.join(mod, ".claude-plugin", "plugin.json"), "w").write('{"name": "pannello"}\n')
+    open(os.path.join(mod, ".claude-plugin", "types", "x.d.ts"), "w").write("// del motore\n")
+    open(os.path.join(mod, "hooks", "hooks.json"), "w").write('{"modules": ["./register.tsx"]}\n')
+    open(os.path.join(mod, "types", "index.d.ts"), "w").write("// contratto\n")
+    os.makedirs(os.path.join(repo, ".claude", "skills", "solo-skill"))
+    open(os.path.join(repo, ".claude", "skills", "solo-skill", "SKILL.md"), "w").write("x\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "mod")
+    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
+    av.CWD, av.INIZIO = repo, time.time()
+    vero_motore, av.avvio_motore = av.avvio_motore, lambda: None  # ora del motore ignota: si confronta con prima
+    os.environ["CLAUDE_CONFIG_DIR"] = conf
+    sid = "32fbded6-bc9c-5a1c-b4a8-357a000d17d6"
+    r = av.pannelli_arrivati(prima, {"session_id": sid})
+    dest = os.path.join(conf, "dev-mods", sid, "pannello")
+    controlla(r.startswith("PANNELLI DA ACCENDERE (C560)") and "pannello" in r and "plugin-authoring" in r
+              and "solo-skill" not in r, "C560: mod arrivato dopo l'avvio → avviso: " + r[:90])
+    controlla(os.path.isfile(os.path.join(dest, ".claude-plugin", "plugin.json"))
+              and os.path.isfile(os.path.join(dest, "hooks", "hooks.json"))
+              and os.path.isfile(os.path.join(dest, "types", "index.d.ts")),
+              "C560: manifesto, hooks e contratto copiati nella cartella dei mod della sessione")
+    controlla(not os.path.exists(os.path.join(dest, ".claude-plugin", "types")), "C560: i tipi del motore non si copiano")
+    controlla(av.pannelli_arrivati(git(repo, "rev-parse", "HEAD"), {"session_id": sid}) == "",
+              "C560: stesso commit (il motore l'ha già visto) → silenzio")
+    controlla(av.pannelli_arrivati("", {"session_id": sid}) == "", "C560: commit di prima ignoto → silenzio")
+    r = av.pannelli_arrivati(prima, {})
+    controlla(r.startswith("PANNELLI SPENTI (C560)") and "plugin-authoring" in r, "C560: senza session_id → dice cosa fare: " + r[:60])
+    av.CWD = vecchio
+    if vecchia_conf is None:
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+    else:
+        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
+
+# E584 (Colonna 4): la piattaforma porta il mod DOPO la partenza del motore e PRIMA dell'hook, quindi HEAD all'avvio
+# dell'hook ha già il mod: conta il commit del reflog all'ora del motore. Già copiato → silenzio; motore partito dopo
+# il mod → silenzio.
+with tempfile.TemporaryDirectory() as tmp:
+    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
+    os.makedirs(repo)
+
+    def git_alle(ora, *a):
+        env = dict(os.environ, GIT_COMMITTER_DATE=f"{ora} +0000", GIT_AUTHOR_DATE=f"{ora} +0000")
+        subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True, env=env)
+
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git_alle(1700000000, "commit", "-q", "--allow-empty", "-m", "copia vecchia")
+    mod = os.path.join(repo, ".claude", "skills", "pannello")
+    os.makedirs(os.path.join(mod, ".claude-plugin"))
+    open(os.path.join(mod, ".claude-plugin", "plugin.json"), "w").write('{"name": "pannello"}\n')
+    git(repo, "add", "-A")
+    git_alle(1700000200, "commit", "-q", "-m", "mod portato dalla piattaforma")
+    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
+    av.CWD, av.INIZIO = repo, time.time()
+    os.environ["CLAUDE_CONFIG_DIR"] = conf
+    sid = "b282adcf-5d33-5f89-bf10-57646e45412b"
+    testa = git(repo, "rev-parse", "HEAD")
+    av.avvio_motore = lambda: 1700000100.5
+    r = av.pannelli_arrivati(testa, {"session_id": sid})
+    controlla(r.startswith("PANNELLI DA ACCENDERE (C560)") and "pannello" in r,
+              "E584: mod arrivato dopo il motore ma prima dell'hook → copiato e avviso: " + r[:70])
+    controlla(os.path.isfile(os.path.join(conf, "dev-mods", sid, "pannello", ".claude-plugin", "plugin.json")),
+              "E584: manifesto nella cartella dei mod della sessione")
+    controlla(av.pannelli_arrivati(testa, {"session_id": sid}) == "", "E584: avvio rifatto, già copiato → silenzio")
+    av.avvio_motore = lambda: 1700000300
+    controlla(av.pannelli_arrivati(testa, {"session_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12}) == "",
+              "E584: motore partito dopo il mod (l'ha caricato da solo) → silenzio")
+    av.avvio_motore = lambda: 1600000000
+    controlla(av.commit_visto_dal_motore(testa) == testa, "E584: nessuna riga del reflog prima del motore → HEAD dell'hook")
+    av.avvio_motore = vero_motore
+    controlla(av.avvio_motore() is None or av.avvio_motore() < time.time(), "E584: ora del motore letta da /proc o ignota")
+    av.CWD = vecchio
+    if vecchia_conf is None:
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+    else:
+        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

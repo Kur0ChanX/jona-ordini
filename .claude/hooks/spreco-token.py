@@ -625,6 +625,8 @@ def peso_uscita(r):
 
 
 def tool(dati):
+    if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
+        return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
     # C469 fase 2 (rapporto 13 M6): ogni aiutante conta i suoi comandi (aiutanti lanciati insieme fanno lo stesso primo Glob)
     k = (str(dati.get('agent_id') or '') + str(dati.get('tool_name', ''))
          + json.dumps(dati.get('tool_input'), sort_keys=True, ensure_ascii=False))

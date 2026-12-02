@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Prova di tools/scarica-kit.py (C259): versione e parti del pacchetto da un RVC finto (server locale), chiave mancante,
-# rete chiusa. Uso: python3 -I tools/test-scarica-kit.py
+# rete chiusa. Kit 58: RVC finto privato come GitHub (404 senza la chiave giusta), chiave messa dal proxy (nessuna variabile). Uso: python3 -I tools/test-scarica-kit.py
 import functools, http.server, os, subprocess, sys, tempfile, threading
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -25,12 +25,16 @@ def esegui(*arg, **env_extra):
 
 class Muto(http.server.SimpleHTTPRequestHandler):
     visti = []
+    chiave = None  # Kit 58: con una chiave, RVC finto privato come su GitHub: 404 a chi non la manda
 
     def log_message(self, *a):
         pass
 
     def do_GET(self):
         Muto.visti.append(self.headers.get("Authorization"))
+        if Muto.chiave and self.headers.get("Authorization") != f"token {Muto.chiave}":
+            self.send_error(404)
+            return
         super().do_GET()
 
 
@@ -47,13 +51,27 @@ with tempfile.TemporaryDirectory() as rvc, tempfile.TemporaryDirectory() as fuor
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}"
 
-    c, out = esegui("--versione")
-    controlla(c == 2 and "RVC_KIT_TOKEN" in out, "senza chiave: uscita 2 e lo dice", out)
+    # Kit 58 (Mario 29/11): chiave mancante = il modulo sicuro, mai le variabili; chiave che non vede RVC = prima la pagina
+    Muto.chiave = "segreto"
+    c, out = esegui("--versione", RVC_KIT_URL=url)
+    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out and "request_credential" in out and "raw.githubusercontent.com" in out
+              and "prefisso Token" in out and "mai nelle variabili" in out, "senza chiave: uscita 2 e il modulo sicuro", out)
+    c, out = esegui("--versione", RVC_KIT_TOKEN="sbagliata", RVC_KIT_URL=url)
+    controlla(c == 2 and "CHIAVE DEL KIT senza RVC" in out and "Repository access" in out and "sola lettura" in out
+              and "sbagliata" not in out, "chiave che non vede RVC: prima la pagina della chiave, mai a schermo", out)
+    c, out = esegui("--cartella", os.path.join(fuori, "mai"), RVC_KIT_URL=url)
+    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out and not os.path.exists(os.path.join(fuori, "mai")),
+              "--cartella senza chiave: uscita 2, niente cartella", out)
 
     c, out = esegui("--versione", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
     controlla(c == 0 and out == "kit 31.2 · 1/11/2026 · Preferenze v31", "versione letta da RVC", out)
     controlla(Muto.visti[-1] == "token segreto", "la chiave va nell'intestazione", str(Muto.visti[-1:]))
     controlla("segreto" not in out, "la chiave non esce mai a schermo", out)
+    Muto.chiave = None
+    c, out = esegui("--versione", RVC_KIT_URL=url)
+    controlla(c == 0 and "Preferenze v31" in out and Muto.visti[-1] is None,
+              "chiave del modulo sicuro (la mette il proxy): nessuna variabile, nessuna intestazione", out)
+    Muto.chiave = "segreto"
 
     dove = os.path.join(fuori, "kit-nuovo")
     c, out = esegui("--cartella", dove, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
@@ -74,8 +92,24 @@ with tempfile.TemporaryDirectory() as rvc, tempfile.TemporaryDirectory() as fuor
     c, out = esegui("--cartella", dove3, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
     controlla(c == 0 and len(os.listdir(dove3)) == 25, "38.52: 25 parti scaricate", out)
 
+    # Kit 57 (K2, C555): --leggi stampa un file del ramo di RVC (risposte della Bacheca), 404 = uscita 4
+    fuori_dir = os.path.join(rvc, "atlante", "risposte-fuori")
+    os.makedirs(fuori_dir)
+    with open(os.path.join(fuori_dir, "kur0chanx--jona-ordini.json"), "w") as f:
+        f.write('{"risposte": []}\n')
+    c, out = esegui("--leggi", "atlante/risposte-fuori/kur0chanx--jona-ordini.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 0 and out == '{"risposte": []}' and Muto.visti[-1] == "token segreto", "--leggi: il file con la chiave", out)
+    c, out = esegui("--leggi", "atlante/risposte-fuori/nessuno--niente.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 4 and "404" in out, "--leggi: file che non c'è → uscita 4", out)
+    c, out = esegui("--leggi", "../segreti.txt", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 1 and "Uso" in out, "--leggi: percorso con «..» rifiutato", out)
+    c, out = esegui("--leggi", "atlante/risposte-fuori/kur0chanx--jona-ordini.json", RVC_KIT_URL=url)
+    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out, "--leggi senza chiave: uscita 2 (mai «il file non c'è»)", out)
+
     server.shutdown()
     c, out = esegui("--versione", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
     controlla(c == 3 and "non raggiungibile" in out, "rete chiusa: uscita 3, nessun errore lungo", out)
+    c, out = esegui("--leggi", "atlante/x.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 1 and "non raggiungibile" in out, "--leggi a rete chiusa: uscita 1", out)
 
 print(f"OK: {ok_n} controlli di scarica-kit.py")

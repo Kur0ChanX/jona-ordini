@@ -4,7 +4,7 @@
 #     stesso comando (E20), prove + push nello stesso comando (E310), script + commit mentre un merge è a metà (E286),
 #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
 #     CLAUDE_CODE_EFFORT_LEVEL.
-#   - list_sessions senza limit o con limit oltre 4 (E23).
+#   - list_sessions senza limit o con limit oltre 4 (E23); non le chiamate di un mod, che non spendono token (C560).
 #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
 #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
 #     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
@@ -178,7 +178,11 @@ def main():
             esito("deny", "5stelle Pocket solo dal lettore guardato (tools/pocket/lettore.mjs), mai con WebFetch.")
     elif nome.endswith("__list_sessions"):
         limite = ingresso.get("limit")
-        if not isinstance(limite, int) or limite > 4:
+        # C560: il mod «sessioni» (pannello sul PC) chiama con limit 100; la sua risposta non entra nel contesto,
+        # quindi niente token. Le chiamate di un mod hanno tool_use_id «toolu_plugin_…» (provato il 30/11, Colonna 2);
+        # quelle del modello «toolu_01…», assegnate dall'API: il modello non può fingersi un mod.
+        da_un_mod = str(dati.get("tool_use_id") or "").startswith("toolu_plugin_")
+        if not da_un_mod and (not isinstance(limite, int) or limite > 4):
             esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
     elif nome.endswith("__merge_pull_request"):
         testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"

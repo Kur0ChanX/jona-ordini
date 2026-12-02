@@ -74,7 +74,8 @@ with tempfile.TemporaryDirectory() as t18:
         # un'altra chat scrive nell'archivio del ramo intanto: l'unione della scorta tiene tutto
         os.makedirs(os.path.join(r, "archivio", "messaggi-mario"), exist_ok=True)
         arch = os.path.join(r, "archivio", "messaggi-mario", f"{mese}.md")
-        altra = [(f"{mese}-01 08:00", "01CCCCCCCCCC", "dell'altra chat")]
+        # alle 00:00 del primo giorno: sempre la più vecchia del mese (alle 08:00 il 1° del mese, prima delle 8, non lo era)
+        altra = [(f"{mese}-01 00:00", "01CCCCCCCCCC", "dell'altra chat")]
         open(arch, "w").write(sc9.scrivi_archivio(altra))
         git(r, "add", "-A"); git(r, "commit", "-q", "-m", "archivio dell'altra chat")
         git(r, "merge", "-q", "--no-edit", rif)
