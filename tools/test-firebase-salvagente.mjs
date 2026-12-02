@@ -32,7 +32,8 @@ const n0=await nStaff();
 ok(await A.evaluate(()=>!!D().staff.test_u1),'dati di prova pronti '+await A.evaluate(()=>JSON.stringify(Object.values(D().staff).map(u=>[u.id,u.username]))+$('#toasts').innerText));
 ok(await A.evaluate(()=>svMail('maria.rossi')==='maria_2erossi@utenti.jona-ristorante-by-ynoy-corp.pages.dev'&&/^[a-z0-9_]+@/.test(svMail('nicolò d\'amico'))),'svMail: email valida da ogni nome utente');
 
-// A. «Metti al sicuro il tuo accesso»
+// A. «Metti al sicuro il tuo accesso» (v123: prima c'è «Collega il tuo Gmail»: «Più tardi» e sotto compare quella della password)
+await A.evaluate(()=>{ls('jona_gg_dopo',Date.now());render()});
 ok(await wait(A,()=>!!document.querySelector('.sv-ask [data-a="svSheet"]'),null,15000),'A: compare «Metti al sicuro il tuo accesso» '+await A.evaluate(()=>JSON.stringify(ls('jona_sv_on'))));
 await A.click('.sv-ask [data-a="svSheet"]');await A.waitForTimeout(300);
 ok(await A.inputValue('#sv-u2')==='mario'&&await A.getAttribute('#sv-p2','autocomplete')==='current-password','A: modulo con nome utente già scritto e password salvabile dal telefono');
