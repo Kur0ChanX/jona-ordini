@@ -63,7 +63,8 @@ def main(arg):
         print(f"Scaricato: {versione}, {parti} parti. Ora la parte 1: «Come si applica».")
         return 0
     except (urllib.error.URLError, OSError, ValueError) as e:
-        print(f"RVC non raggiungibile o chiave rifiutata ({type(e).__name__}: {str(e)[:80]}).")
+        print(f"RVC non raggiungibile o chiave rifiutata ({type(e).__name__}: {str(e)[:80]}). "
+              "404 con la chiave presente = il proxy chiude i repo fuori dalla sessione (E62): serve il ponte con l'ok di Mario (skill chat-parallela).")
         return 3
 
 
