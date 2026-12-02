@@ -1,3 +1,13 @@
-# Ultima risposta di Claude (02/12/2026 13:49 ora italiana)
+# Ultima risposta di Claude (02/12/2026 14:21 ora italiana)
 
-Le 5 prove legate sono verdi qui (Google 31 su 31 in 2 giri, salvagente, rientro, memoria protetta), solo su Chrome. La correzione è su GitHub e il giro completo è ripartito. Stima della fine: fra circa 35 minuti. Questa correzione non è ancora provata sul server di GitHub, dove prima falliva: se fallisce di nuovo, mi fermo e ti spiego cosa succede.
+Ho capito: passo 4 fatto, il campo `dev` è giusto (tutto minuscolo). ✅
+
+⚠️ In questa foto si vede anche il campo `v`: è la **chiave del ristorante**. Questa foto non la salvo da nessuna parte. Tu non mandarla ad altri, perché con quella chiave si può chiedere di entrare nell'app.
+
+───
+
+👉 **Passo 5 · Regole nuove** (l'ultimo)
+**A cosa serve**: fa riconoscere a Firebase il tuo Gmail come sviluppatore, così ti lascia entrare. Le regole di adesso non lo conoscono ancora.
+
+**A · Copia le regole**
+1. Apri una nuova scheda con questo link: …
