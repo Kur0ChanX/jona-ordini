@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "3670961f5174",
 "giorno": "2026-12-02",
-"turni": 3,
-"peso": 44846,
-"uscita": 844,
-"contesto_max": 180284,
+"turni": 8,
+"peso": 460204,
+"uscita": 9187,
+"contesto_max": 205573,
 "anomalie": [],
 "blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": 1,
@@ -13,7 +13,9 @@
 "Stop 5 · Notifica non letta (in coda": 1,
 "Stop 15 · There are 2 unpushed commit(s)": 1,
 "Stop 15 · There are 1 unpushed commit(s)": 2,
-"Stop 3 · Hai scritto a Mario che": 1
+"Stop 3 · Hai scritto a Mario che": 1,
+"Stop 15 · There are 14 unpushed commit(s)": 3,
+"Stop 15 · There are 15 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": [
@@ -34,23 +36,31 @@
 ],
 "Stop 3 · Hai scritto a Mario che": [
 "12:16 · Hai scritto a Mario che è su GitHub, ma HEAD non è ancora su origin/claude/jona-ramo-definitivo. Fai il push e controlla HEAD = origin, oppure correggi il messaggio («in locale, push dopo …»)."
+],
+"Stop 15 · There are 14 unpushed commit(s)": [
+"12:27 · There are 14 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
+"12:30 · There are 14 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
+"12:33 · There are 14 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 15 · There are 15 unpushed commit(s)": [
+"12:38 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUx8udn",
-"aiutanti": 0,
-"strumenti": 1,
+"aiutanti": 1,
+"strumenti": 14,
 "bilancia": 2,
 "motori": {
-"opus": 44846
+"opus": 460204
 },
 "grezzi": {
 "opus": [
-4,
-356079,
-4011,
+46,
+3862243,
+22398,
 0,
-844
+9187
 ]
 },
-"costo": 0.1202
+"costo": 1.1355
 }
