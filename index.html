@@ -1920,6 +1920,8 @@ function svAux(){fbInit();const a=firebase.apps.find(x=>x.name==='sv')||firebase
   if(!svAux.on){svAux.on=1;if(ls('jona_fb_lp'))try{fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){}
     const emu=ls('jona_fb_emu');if(emu){fs.useEmulator(emu,8080);auth.useEmulator('http://'+emu+':9099',{disableWarnings:true})}}
   return{auth,fs}}
+// app secondaria nuova: su GitHub la scrittura di membri restava appesa (fb_slow) col canale vecchio dell'app «sv» già usata
+async function svNuova(){const v=firebase.apps.find(x=>x.name==='sv');if(v){try{await fbTmo(v.delete(),5000)}catch(e){}svAux.on=0}return svAux()}
 // accesso di riserva: null = credenziali sbagliate (o accesso che non c'è), altri errori passano
 async function svIn(auth,em,pw){try{return await fbTmo(auth.signInWithEmailAndPassword(em,pw))}catch(e){if(SV_BAD.test(svCode(e)))return null;throw e}}
 // crea o ripara l'accesso di riserva di una persona: 'ok', 'vecchia' (password di prima sconosciuta) o '' (non riuscito, si riprova)
@@ -2030,7 +2032,7 @@ async function ggLink(){const me=realU();if(!me||DEMO||S.ggBusy)return;
   if(!S.db||S.db.kind!=='firebase'||!ls('jona_key'))return toast('Serve il database centrale.','warn');
   if(navigator.onLine===false)return toast('Serve la connessione: controlla la rete e riprova.','warn');
   S.ggBusy=1;let A=null,c=null,passo='google';
-  try{A=svAux();
+  try{A=await svNuova();
     try{c=await ggPop(A.auth)}catch(e){const m=ggErr(e);if(m)toast(m,'warn');return}
     const uid=c.user.uid,mail=ggMail(c.user),k=ls('jona_key'),F=fbInit();if(!mail)return toast('Questo account Google non ha un Gmail: scegline un altro.','warn');
     toast('Un attimo…');passo='leggo';
