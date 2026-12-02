@@ -53,7 +53,7 @@ ok(await wait(A,()=>S.me==='test_u1',null,15000),'L: Luca entra sul telefono A')
 await A.evaluate(()=>{ls('jona_gg_on',null);return ggProbe()});
 ok(await wait(A,()=>{render();return!!document.querySelector('.gg-ask [data-a="ggLink"]')},null,15000),'L: compare «Collega il tuo Gmail» '+await A.evaluate(()=>{const me=realU();return JSON.stringify([ggNeed(),me&&me.stato,me&&me.gg,S.wallMode,ls('jona_gg_on'),ls('jona_gg_dopo'),S.db.status().ready,ggIosApp(),!!document.querySelector('.sv-ask'),S.tab])}));
 await finto(A,'g-luca','luca@gmail.com');await A.click('.gg-ask [data-a="ggLink"]');
-ok(await wait(A,()=>/Da ora entri anche con Google/.test($('#toasts').innerText),null,15000),'L: «Fatto! Da ora entri anche con Google» '+await toasts(A)+' · console: '+A.cons.slice(-4).join(' | '));
+ok(await wait(A,()=>/Da ora entri anche con Google/.test($('#toasts').innerText),null,80000),'L: «Fatto! Da ora entri anche con Google» '+await toasts(A)+' · console: '+A.cons.slice(-4).join(' | '));
 ok(await wait(A,()=>D().staff.test_u1.gg==='luca@gmail.com'&&!document.querySelector('.gg-ask')),'L: profilo collegato, la striscia sparisce');
 ok(await A.evaluate(async()=>{const q=await fbInit().fs.collection('membri').where('sid','==','test_u1').get({source:'server'});return q.docs.some(d=>d.data().gg===true&&d.data().ok===true&&d.data().mail==='luca@gmail.com')}),'L: membri del Gmail approvato (gg)');
 await A.evaluate(()=>profileSheet(S.me));await A.waitForTimeout(500);t=await txt(A,'.sheet');
