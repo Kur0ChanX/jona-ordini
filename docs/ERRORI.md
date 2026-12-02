@@ -30,7 +30,7 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E13** Ramo locale stantio con storia diversa («unrelated histories»): lo ripara `avvio-check.py` rinominandolo `vecchio-<ramo>-<data>`; non cancellare niente.
 - **E7** Gli appunti (`DA-FARE.md`, consegne) si cambiano in un solo ramo; unire `main` subito dopo ogni squash.
 - **E44** Dopo `git merge` controllare SEMPRE l'esito prima di altri comandi (mai `git commit -a` nella stessa riga); in conflitto sugli appunti tenere la versione del ramo con `git checkout <commit> -- file`.
-- **E39** Mentre `prove` gira sulla PR non fare push (annulla e rifà ripartire le prove): commit in locale, push dopo lo squash.
+- **E39** Mentre `prove` gira sulla PR non fare push (annulla e rifà ripartire le prove): commit in locale, push dopo lo squash. Anche la scorta all'avvio (C87 salta solo dopo un giro VERDE).
 - **E11** Push rifiutato con «Internal Server Error»: non forzare, far controllare a Mario githubstatus.com («Git Operations»), riprovare quando è verde.
 - **E9** Se i comandi non partono all'avvio (controllo permessi guasto): leggere le consegne, riprovare più tardi, non insistere.
 
