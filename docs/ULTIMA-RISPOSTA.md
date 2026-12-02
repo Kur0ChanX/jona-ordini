@@ -1,12 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 13:30 ora italiana)
+# Ultima risposta di Claude (02/12/2026 13:49 ora italiana)
 
-Ho capito: vuoi la guida passo passo per mettere la Gmail del ristorante al posto della tua, con i link diretti.
-
-**A cosa serve**: nel menù «Email dell'assistenza» compare solo l'email di chi ha aperto Firebase. Quindi prima la Gmail del ristorante deve entrare nel progetto (parte A), poi apri Firebase con quella e la scegli (parte B).
-
-───
-
-**PARTE A · Fai entrare la Gmail del ristorante** (la fai col tuo Gmail, come adesso)
-1. Clicca questo link, ti porta dritto alla pagina giusta:
-   https://console.firebase.google.com/project/jona-ordini/settings/iam
-2. Vedi una pagina con un elenco di …
+Le 5 prove legate sono verdi qui (Google 31 su 31 in 2 giri, salvagente, rientro, memoria protetta), solo su Chrome. La correzione è su GitHub e il giro completo è ripartito. Stima della fine: fra circa 35 minuti. Questa correzione non è ancora provata sul server di GitHub, dove prima falliva: se fallisce di nuovo, mi fermo e ti spiego cosa succede.

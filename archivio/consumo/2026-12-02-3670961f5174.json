@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "3670961f5174",
 "giorno": "2026-12-02",
-"turni": 12,
-"peso": 1013638,
-"uscita": 19567,
-"contesto_max": 227189,
+"turni": 14,
+"peso": 1279981,
+"uscita": 23622,
+"contesto_max": 239055,
 "anomalie": [],
 "blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": 1,
@@ -15,7 +15,8 @@
 "Stop 15 · There are 1 unpushed commit(s)": 2,
 "Stop 3 · Hai scritto a Mario che": 1,
 "Stop 15 · There are 14 unpushed commit(s)": 3,
-"Stop 15 · There are 15 unpushed commit(s)": 2
+"Stop 15 · There are 15 unpushed commit(s)": 2,
+"Stop 15 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": [
@@ -47,23 +48,26 @@
 "Stop 15 · There are 15 unpushed commit(s)": [
 "12:38 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
 "13:07 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 15 · There are uncommitted changes in": [
+"13:48 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
 "remota": "01WTjqUx8udn",
-"aiutanti": 2,
-"strumenti": 32,
+"aiutanti": 3,
+"strumenti": 40,
 "bilancia": 2,
 "motori": {
-"opus": 1013638
+"opus": 1279981
 },
 "grezzi": {
 "opus": [
-91,
-8637462,
-41572,
+112,
+10973498,
+51526,
 0,
-19567
+23622
 ]
 },
-"costo": 2.4518
+"costo": 3.0798
 }
