@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 12:46 ora italiana)
+# Ultima risposta di Claude (02/12/2026 13:07 ora italiana)
 
-La correzione delle prove fa parte della v123, che è già nella voce D60 con 👁.
+Il giro con la diagnosi è ancora in corso: aspetto l'avviso di GitHub. La scorta unita, che contiene solo il registro dei messaggi, la mando su GitHub dopo il giro.
