@@ -33,3 +33,6 @@ ora?
 
 ## 2026-12-02 12:27 · 01WTjqUx8udn
 Così va bene? E poi mi confermi che ogni persona, staff, che si dimentica magari la password oppure hai cancellato i dati, può entrare col proprio account, non col mio ovviamente, ma entra col proprio account e quell'utente è legato al suo account. In modo molto facile, plug and play, senza che lo staff fa nulla, clicca, fa accendi con la mail e è tipo un salvagente, ecco. Adesso io sto mettendo la mia mail qui in questa pagina sul sito che mi stai dicendo, ma non è valido per tutti gli utenti la mia mail, giusto?
+
+## 2026-12-02 12:32 · 01WTjqUx8udn
+Allora, io ho una Gmail del ristorante, io no questa qui è la mia mail privata. Ovviamente io voglio che io entro con la mia Gmail e lo staff entra con la propria. La mia Gmail non deve essere divulgata agli altri. Cioè, forse non ci stiamo capendo. Io cosa devo mettere lì? Email dell'assistenza per il progetto. Io ce l'ho una mail del ristorante, devo mettere quella? E adesso che ho salvato con la mia mail personale, cosa devo fare su Firebase?
