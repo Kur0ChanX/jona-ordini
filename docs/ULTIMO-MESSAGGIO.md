@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (02/12/2026 12:38 ora italiana)
+# Ultimo messaggio di Mario (02/12/2026 13:30 ora italiana)
 
-Ma adesso cosa devo fare? Devo scollegare e mettere la mail del ristorante? Oppure posso lasciare la mia? Io non voglio che gli altri vedano la mia mail, neanche il nome.
+Puoi farmi una guida più dettagliata? Nel senso, partendo dal punto A, mhmm, non ho capito se dove devo andare di preciso. Mandami il link, più dettagliata, prova di stupido.
