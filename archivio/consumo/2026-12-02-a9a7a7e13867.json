@@ -1,0 +1,45 @@
+{
+"account": "108763",
+"sessione": "a9a7a7e13867",
+"giorno": "2026-12-02",
+"turni": 2,
+"peso": 1531869,
+"uscita": 48200,
+"contesto_max": 321333,
+"anomalie": [
+"48k token scritti in un turno"
+],
+"blocchi": {
+"Stop 5 · Notifica non letta (in coda": 1,
+"Stop 10 · Promessa a Mario senza voce": 1,
+"Stop 15 · There are 1 unpushed commit(s)": 1
+},
+"esempi_blocchi": {
+"Stop 5 · Notifica non letta (in coda": [
+"11:48 · Notifica non letta (in coda dalle 11:48: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
+],
+"Stop 10 · Promessa a Mario senza voce": [
+"11:58 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Il lavoro è salvato qui ma non ancora su GitHub: lo carico appena finiscono le prove delle schermate vicine, che stanno girando adesso». Nella"
+],
+"Stop 15 · There are 1 unpushed commit(s)": [
+"11:58 · There are 1 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+]
+},
+"remota": "01WTjqUuFkom",
+"aiutanti": 0,
+"strumenti": 43,
+"bilancia": 2,
+"motori": {
+"opus": 1531869
+},
+"grezzi": {
+"opus": [
+86,
+11721658,
+94894,
+0,
+48200
+]
+},
+"costo": 4.0678
+}

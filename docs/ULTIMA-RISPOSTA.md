@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (20/11/2026 21:47 ora italiana)
+# Ultima risposta di Claude (02/12/2026 11:58 ora italiana)
 
-Le notifiche da GitHub sono finite: nessuna novità per te, aspetto ancora il tuo «fatto» su Firebase e a che passo sei del rientro.
+Ho caricato su GitHub il lavoro (resta in bozza, non ancora online); ti riscrivo quando finiscono le prove delle schermate vicine.
