@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 13:50 ora italiana)
+# Ultima risposta di Claude (02/12/2026 14:33 ora italiana)
 
-Si è spento da solo anche il finto Firebase delle prove locali: non serve più, quindi non lo riaccendo. Il lavoro continua nella Principale 149.
+La notifica era solo la conferma da GitHub che la PR #131 è unita: per te non cambia niente. Apri l'app → «Entra con Google».
