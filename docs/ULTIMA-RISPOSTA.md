@@ -1,3 +1,13 @@
-# Ultima risposta di Claude (02/12/2026 13:49 ora italiana)
+# Ultima risposta di Claude (02/12/2026 14:13 ora italiana)
 
-Le 5 prove legate sono verdi qui (Google 31 su 31 in 2 giri, salvagente, rientro, memoria protetta), solo su Chrome. La correzione è su GitHub e il giro completo è ripartito. Stima della fine: fra circa 35 minuti. Questa correzione non è ancora provata sul server di GitHub, dove prima falliva: se fallisce di nuovo, mi fermo e ti spiego cosa succede.
+Ho capito: passo 3 fatto. Ho ricontrollato da qui alle 14:12.
+
+✅ **Passo 1 Google** acceso · **Passo 2 Email/password** acceso · **Passo 3 indirizzo dell'app** aggiunto. Tutti e 3 a posto. 👍
+
+👉 **Passo 4 · Il tuo Gmail da sviluppatore**
+**A cosa serve**: è la tua porta personale. Con «Entra con Google» e il tuo Gmail privato entri subito nel tuo profilo, senza chiedere a nessuno.
+
+1. Nel menù a sinistra clicca **Database e spazio di archiviazione** → **Firestore**.
+2. Si apre la scheda **Dati**: vedi 3 colonne.
+3. Nella prima colonna clicca **chiave**.
+4. Nella seconda colonna clicca …
