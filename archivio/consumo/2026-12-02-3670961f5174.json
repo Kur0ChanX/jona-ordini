@@ -1,0 +1,22 @@
+{
+"account": "108763",
+"sessione": "3670961f5174",
+"giorno": "2026-12-02",
+"turni": 1,
+"peso": 0,
+"uscita": 0,
+"contesto_max": 161620,
+"anomalie": [],
+"blocchi": {
+"Stop 3 · Consegne non su GitHub (C226,": 1
+},
+"esempi_blocchi": {
+"Stop 3 · Consegne non su GitHub (C226,": [
+"12:10 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md nel commit ma non pushati. Fai commit e push adesso (`git push -u origin claude/jona-ramo-definitivo`), controlla `git "
+]
+},
+"remota": "01WTjqUx8udn",
+"aiutanti": 0,
+"strumenti": 0,
+"bilancia": 2
+}
