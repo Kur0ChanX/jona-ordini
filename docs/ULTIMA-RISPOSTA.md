@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 13:49 ora italiana)
+# Ultima risposta di Claude (02/12/2026 14:03 ora italiana)
 
-Le 5 prove legate sono verdi qui (Google 31 su 31 in 2 giri, salvagente, rientro, memoria protetta), solo su Chrome. La correzione è su GitHub e il giro completo è ripartito. Stima della fine: fra circa 35 minuti. Questa correzione non è ancora provata sul server di GitHub, dove prima falliva: se fallisce di nuovo, mi fermo e ti spiego cosa succede.
+Alle 14:00 la chat #148, già chiusa, ha ricevuto da te una sola foto senza testo: una schermata di Claude per RVC. Credo sia finita lì per sbaglio: per Jona non serve niente, e se invece volevi dirmi qualcosa, scrivimelo qui. Il giro delle prove della v123 è ancora in corso: aspetto l'esito.
