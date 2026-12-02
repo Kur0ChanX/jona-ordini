@@ -1,17 +1,21 @@
-# Ultima risposta di Claude (02/12/2026 20:26 ora italiana)
+# Ultima risposta di Claude (02/12/2026 20:41 ora italiana)
 
-Ho capito: sei rientrato con Google. 🎉
+Ho capito: vuoi «Entra con Google» anche nella schermata «Benvenuto».
 
-✅ **FATTO**
-- La v123 è online e tu sei di nuovo dentro, nel tuo profilo.
-- Su Firebase, con la Gmail del ristorante, hai fatto tutti e 5 i passi.
-- Ho tolto la riga «5 passi» da quello che aspetta te.
+✅ **FATTO: v124 pronta (non ancora online)**
+- Chi riscansiona il QR dopo aver svuotato il telefono adesso vede, sotto «Benvenuto», la scheda **«Avevi già l'app?»** con due pulsanti: **Entra con Google** e **Rientra con nome utente e password**. Entra subito nel suo profilo, senza aspettare l'approvazione.
+- Dopo il rientro la sua richiesta in attesa sparisce: chef e responsabili non si ritrovano un telefono fantasma da approvare.
+- **Prove**: 7 prove legate verdi qui (Google 37 su 37, salvagente, rientro, telefoni, …
 
-───
+## Domande a Mario
 
-👉 **Due cose piccole da fare tu**
-1. **Foto della tua schermata dentro l'app.**
-   - **A cosa serve**: è la prova per chiudere davvero il lavoro «Entra con Google».
-   - Nella foto non deve vedersi il tuo Gmail.
-2. **Avvisa lo staff.**
-   - **A cosa serve**: dentro l'app ognuno vede la striscia **«Collega il tuo Gmail»**. Basta un tocco, una volta …
+❓ **DOMANDA 1 · La foto qui sopra va bene?**
+È la schermata «Benvenuto» con sotto la scheda nuova «Avevi già l'app?».
+1. **Sì, pubblica**: faccio partire il giro completo su GitHub (circa 35 minuti) e, se è verde, la metto online. ← mio consiglio
+2. **Cambia**: dimmi cosa.
+
+Rispondi col numero.
+
+⚠️ Aspettano te: 2
+- Principale 149 · ok alla foto della v124
+- Principale 147 · ok al kit 48
