@@ -2,29 +2,29 @@
 "account": "108763",
 "sessione": "3670961f5174",
 "giorno": "2026-12-02",
-"turni": 9,
-"peso": 634323,
-"uscita": 12916,
-"contesto_max": 213029,
+"turni": 10,
+"peso": 728354,
+"uscita": 13612,
+"contesto_max": 217261,
 "anomalie": [],
 "blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": 1,
-"Stop 10 · Promessa a Mario senza voce": 3,
+"Stop 10 · Promessa a Mario senza voce": 4,
 "Stop 5 · Notifica non letta (in coda": 1,
 "Stop 15 · There are 2 unpushed commit(s)": 1,
 "Stop 15 · There are 1 unpushed commit(s)": 2,
 "Stop 3 · Hai scritto a Mario che": 1,
 "Stop 15 · There are 14 unpushed commit(s)": 3,
-"Stop 15 · There are 15 unpushed commit(s)": 1
+"Stop 15 · There are 15 unpushed commit(s)": 2
 },
 "esempi_blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": [
 "12:10 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md nel commit ma non pushati. Fai commit e push adesso (`git push -u origin claude/jona-ramo-definitivo`), controlla `git "
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"12:10 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Con la v123, in alto su quella schermata compare «».». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto ",
 "12:40 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Un aiutante la sta rifacendo qui per trovare la causa vera; poi correggo e rifaccio il giro.». Nella sua voce (o in una nuova) scrivi «👁 Lo ve",
-"12:46 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi correggo la causa vera e rifaccio il giro.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lett"
+"12:46 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi correggo la causa vera e rifaccio il giro.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lett",
+"13:07 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La scorta unita, che contiene solo il registro dei messaggi, la mando su GitHub dopo il giro.». Nella sua voce (o in una nuova) scrivi «👁 Lo v"
 ],
 "Stop 5 · Notifica non letta (in coda": [
 "12:10 · Notifica non letta (in coda dalle 12:08: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
@@ -45,24 +45,25 @@
 "12:33 · There are 14 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 15 · There are 15 unpushed commit(s)": [
-"12:38 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+"12:38 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
+"13:07 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUx8udn",
 "aiutanti": 1,
-"strumenti": 20,
+"strumenti": 23,
 "bilancia": 2,
 "motori": {
-"opus": 634323
+"opus": 728354
 },
 "grezzi": {
 "opus": [
-59,
-5331405,
-29234,
+66,
+6193233,
+32723,
 0,
-12916
+13612
 ]
 },
-"costo": 1.5587
+"costo": 1.7729
 }
