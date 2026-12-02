@@ -84,6 +84,20 @@ ok(await wait(W4,()=>/non è ancora collegato/.test($('#toasts').innerText),null
 await W4.evaluate(()=>{$('#toasts').innerHTML=''});await finto(W4,'g-luca2','luca.nuovo@gmail.com');await W4.click('[data-a="ggEnter"]');
 ok(await dentro(W4,'test_u1'),'G: con il Gmail nuovo rientra come Luca');
 
+// P (v124): telefono in attesa (QR riscansionato) → «Avevi già l'app?» → «Entra con Google» → Luca, e la richiesta in attesa sparisce
+const link=await A.evaluate(()=>inviteLink());
+const P=await mk(null);await P.goto(link);
+ok(await wait(P,()=>S.db&&S.db.status().wait==='attesa'&&!!document.querySelector('.ph-rie [data-a="ggEnter"]'),null,20000),'P: telefono in attesa: «Avevi già l\'app?» con «Entra con Google» '+await txt(P).catch(()=>''));
+const pUid=await P.evaluate(()=>fbInit().auth.currentUser&&fbInit().auth.currentUser.uid);
+await P.click('.ph-rie [data-a="phPass"]');
+ok(await wait(P,()=>!!document.querySelector('.sv-in [data-a="svEnter"]')&&!!document.querySelector('[data-a="phBack"]'),null,8000),'P: «Rientra con nome utente e password» apre il modulo, con «Indietro»');
+await P.click('[data-a="phBack"]');
+ok(await wait(P,()=>!!document.querySelector('.ph-rie'),null,8000),'P: «Indietro» torna alla schermata di attesa');
+await finto(P,'g-luca2','luca.nuovo@gmail.com');t0=Date.now();await P.click('.ph-rie [data-a="ggEnter"]');
+ok(await dentro(P,'test_u1'),'P: dal telefono in attesa «Entra con Google» → di nuovo Luca ('+Math.round((Date.now()-t0)/1000)+' s) '+await P.evaluate(()=>JSON.stringify([S.me,$('#toasts').innerText])));
+ok(await A.evaluate(async u=>!(await fbInit().fs.doc('membri/'+u).get({source:'server'})).exists,pUid),'P: la richiesta in attesa di quel telefono è sparita (niente telefono fantasma per i gestori)');
+ok(await nStaff()===n0,'P: nessun profilo nuovo');
+
 // scheda del gestore: Google collegato, e non è un telefono
 await A.evaluate(()=>logout());await A.waitForTimeout(500);
 await A.fill('#li-u','mario');await A.fill('#li-p','prova1234');await A.click('[data-a="doLogin"]');await wait(A,id=>S.me===id,devId,15000);
