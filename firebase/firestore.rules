@@ -25,11 +25,22 @@ service cloud.firestore {
       return request.auth != null
         && getAfter(/databases/$(db)/documents/membri/$(request.auth.uid)).data.get('tk', '') != '';
     }
-    // la chiave del ristorante: si crea una volta sola e nessuno la può leggere
+    // porta dello sviluppatore (v123, D60): il Gmail scritto a mano nella console di Firebase nel campo «dev» di chiave/ristorante
+    // (un testo o un elenco) entra sempre con «Entra con Google», anche da un telefono nuovo o svuotato. Lo cambia solo chi ha Firebase.
+    function devOk(d, m) {
+      return m is string && m.size() > 3 && ((d is string && d.lower() == m.lower()) || (d is list && m.lower() in d));
+    }
+    function devMail() {
+      return request.auth != null && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && devOk(get(/databases/$(db)/documents/chiave/ristorante).data.get('dev', ''), request.auth.token.get('email', ''));
+    }
+    // la chiave del ristorante: si crea una volta sola e la legge solo lo sviluppatore entrato con Google
     match /chiave/ristorante {
       allow create: if request.auth != null && request.resource.data.v is string && request.resource.data.v.size() >= 16
         && request.resource.data.get('uid', request.auth.uid) == request.auth.uid;
-      allow read, update, delete: if false;
+      allow read: if devMail();
+      allow update, delete: if false;
     }
     // stato pubblico: dice solo se il database è già stato attivato
     match /pubblico/stato {
@@ -50,10 +61,13 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.k == get(/databases/$(db)/documents/chiave/ristorante).data.v
         && (request.resource.data.get('ok', true) == false
-            || get(/databases/$(db)/documents/chiave/ristorante).data.get('uid', '') == request.auth.uid);
+            || get(/databases/$(db)/documents/chiave/ristorante).data.get('uid', '') == request.auth.uid
+            || devMail());
       allow read: if request.auth != null && (request.auth.uid == uid || membro());
       allow update: if request.auth != null && ((request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['req'])) || membro()
+        || (request.auth.uid == uid && devMail()
+          && request.resource.data.k == get(/databases/$(db)/documents/chiave/ristorante).data.v)
         || (request.auth.uid == uid && portaAperta() && request.resource.data.ok == true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'approvato', 'da']))
         || (request.auth.uid == uid && invitoBuono(request.resource.data.get('tk', '')) && request.resource.data.ok == true

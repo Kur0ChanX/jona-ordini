@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (20/11/2026 21:47 ora italiana)
+# Ultima risposta di Claude (02/12/2026 11:48 ora italiana)
 
-Le notifiche da GitHub sono finite: nessuna novità per te, aspetto ancora il tuo «fatto» su Firebase e a che passo sei del rientro.
+Erano solo le prove della bozza su GitHub: per te non cambia niente, valgono i 4 passi su Firebase qui sopra.
