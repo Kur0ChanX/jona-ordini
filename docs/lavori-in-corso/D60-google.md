@@ -14,3 +14,6 @@
 - Porta dello sviluppatore: campo `dev` (Gmail, solo da console) in `chiave/ristorante`; le regole lasciano entrare quel Gmail anche senza collegamento → entra nel profilo con ruolo dev. Serve per Mario adesso e per sempre («sviluppatore compreso», kit 48).
 - iPhone con l'app sulla Home: Google non funziona (limite di Apple: popup senza memoria comune, ricerca 02/12) → lì il pulsante Google non c'è e resta nome utente e password (v122). In Safari sì.
 - Ricerca: manuale Firebase google-signin (20/11/2026), domini autorizzati (Security > Authentication > Settings), iOS PWA (31/10/2026).
+
+## Prossimo (#149)
+- v124: «Entra con Google» e nome utente+password anche nella schermata del telefono in attesa (`screenPhone`: «Benvenuto! Dicci chi sei» e «Richiesta inviata»); oggi ci sono solo in «Avevi già l'app?» (`screenJoin`). Chi riscansiona il QR dopo aver svuotato il telefono finisce lì e deve aspettare l'approvazione. Prima: togliere la richiesta in attesa del telefono anonimo, così ai gestori non resta un telefono fantasma.
