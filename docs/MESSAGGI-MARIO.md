@@ -42,3 +42,9 @@ Ma adesso cosa devo fare? Devo scollegare e mettere la mail del ristorante? Oppu
 
 ## 2026-12-02 13:30 · 01WTjqUx8udn
 Puoi farmi una guida più dettagliata? Nel senso, partendo dal punto A, mhmm, non ho capito se dove devo andare di preciso. Mandami il link, più dettagliata, prova di stupido.
+
+## 2026-12-02 14:23 · 01WTjqUx8udn
+Appena poi pubblica perché cioè sono tutta la mattina che non riesco a entrare. ho inserito tutte le nuove regole e publicato
+
+## 2026-12-02 20:26 · 01WTjqUx8udn
+fatto va
