@@ -51,3 +51,9 @@ fatto va
 
 ## 2026-12-02 20:32 · 01WTjqUx8udn
 vai aggiungilo
+
+## 2026-12-02 21:14 · 01WTjqUx1vwN
+Mi raccomando aggiorna il kit, eh.
+
+## 2026-12-02 21:35 · 01WTjqUx1vwN
+Sì, ti do l'ok io.
