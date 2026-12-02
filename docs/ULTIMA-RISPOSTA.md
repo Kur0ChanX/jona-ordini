@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 12:17 ora italiana)
+# Ultima risposta di Claude (02/12/2026 12:30 ora italiana)
 
-La foto è salvata solo qui. La mando su GitHub quando finiscono le prove della v123: se la mando adesso, le prove ripartono da capo.
+Le prove della v123 sono ancora in corso. Appena finiscono mando su GitHub i 14 commit (solo foto e registro dei messaggi), così non le faccio ripartire da capo.
