@@ -2,21 +2,22 @@
 "account": "108763",
 "sessione": "a9a7a7e13867",
 "giorno": "2026-12-02",
-"turni": 3,
-"peso": 1599132,
-"uscita": 48347,
-"contesto_max": 324510,
+"turni": 5,
+"peso": 1636473,
+"uscita": 48473,
+"contesto_max": 359154,
 "anomalie": [
 "48k token scritti in un turno"
 ],
 "blocchi": {
-"Stop 5 · Notifica non letta (in coda": 1,
+"Stop 5 · Notifica non letta (in coda": 2,
 "Stop 10 · Promessa a Mario senza voce": 1,
 "Stop 15 · There are 1 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 5 · Notifica non letta (in coda": [
-"11:48 · Notifica non letta (in coda dalle 11:48: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
+"11:48 · Notifica non letta (in coda dalle 11:48: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat",
+"12:06 · Notifica non letta (in coda dalle 12:05: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "11:58 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Il lavoro è salvato qui ma non ancora su GitHub: lo carico appena finiscono le prove delle schermate vicine, che stanno girando adesso». Nella"
@@ -30,16 +31,16 @@
 "strumenti": 44,
 "bilancia": 2,
 "motori": {
-"opus": 1599132
+"opus": 1636473
 },
 "grezzi": {
 "opus": [
-90,
-12368099,
-96398,
+92,
+12726561,
+97088,
 0,
-48347
+48473
 ]
 },
-"costo": 4.2121
+"costo": 4.2918
 }

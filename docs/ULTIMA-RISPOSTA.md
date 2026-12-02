@@ -1,5 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 11:58 ora italiana)
+# Ultima risposta di Claude (02/12/2026 12:50 ora italiana)
 
-Solo il controllo della bozza su GitHub, niente di nuovo per te; aspetto la fine delle prove locali.
-
-⚠️ **ATTENZIONE**: questo turno ha scritto circa 48.000 token, perché c'erano il codice e la prova di Google. Da qui in avanti lavoro nel modo che costa meno.
+Il server locale delle prove si è spento da solo allo scadere del tempo: non serve più, le prove erano già finite tutte verdi. Questa sessione è chiusa e il lavoro continua nella Principale 149.
