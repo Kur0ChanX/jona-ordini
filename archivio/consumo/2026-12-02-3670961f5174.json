@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "3670961f5174",
 "giorno": "2026-12-02",
-"turni": 3,
-"peso": 44846,
-"uscita": 844,
-"contesto_max": 180284,
+"turni": 4,
+"peso": 91299,
+"uscita": 2421,
+"contesto_max": 182967,
 "anomalie": [],
 "blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": 1,
@@ -38,19 +38,19 @@
 },
 "remota": "01WTjqUx8udn",
 "aiutanti": 0,
-"strumenti": 1,
+"strumenti": 2,
 "bilancia": 2,
 "motori": {
-"opus": 44846
+"opus": 91299
 },
 "grezzi": {
 "opus": [
-4,
-356079,
-4011,
+8,
+719532,
+5786,
 0,
-844
+2421
 ]
 },
-"costo": 0.1202
+"costo": 0.2386
 }
