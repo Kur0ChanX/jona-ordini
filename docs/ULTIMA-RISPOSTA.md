@@ -1,5 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 11:58 ora italiana)
+# Ultima risposta di Claude (02/12/2026 12:11 ora italiana)
 
-Solo il controllo della bozza su GitHub, niente di nuovo per te; aspetto la fine delle prove locali.
-
-⚠️ **ATTENZIONE**: questo turno ha scritto circa 48.000 token, perché c'erano il codice e la prova di Google. Da qui in avanti lavoro nel modo che costa meno.
+Consegne su GitHub (HEAD = origin). Le prove della v123 sono ripartite, persi solo 5 minuti: nuova stima per la fine 12:45–12:55. I 5 passi sono gli stessi che ti aveva già dato la #148: se ne hai già fatti, scrivimi solo i numeri.
