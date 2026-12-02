@@ -1,13 +1,13 @@
 # Passaggio di consegne (02/12/2026, chiusura della #148)
 
-Sessione attuale: #149 (dopo la #148 `session_01WTjqUuFkomvQcB5q61j1dK`, chiusa alla soglia 02/12 12:04; la apre la #148 con `create_session` (catena 3 di 8)).
+Sessione attuale: #149 (dopo la #148 `session_01WTjqUuFkomvQcB5q61j1dK`, chiusa alla soglia 02/12 12:05; la apre la #148 con `create_session` (catena 3 di 8)).
 
 - **Già deciso da Mario (non richiedere)**: «Entra con Google» per tutti, sviluppatore compreso (02/12, parole intere in `docs/lavori-in-corso/D60-google.md`); «Vai avanti da solo fino a risoluzione del problema». Foto della v122 approvate (20/11). Niente sblocco dallo chef («assurdo che devo chiedere allo chef»).
 - **Da non rifare**: v123 scritta e provata (prove legate verdi in locale, solo Chrome: `test-firebase-google` 31/31, salvagente 30/30, rientro, telefoni, news, moduli, giro); PR #131 già PRONTA con etichetta `giro-github` (giro partito 02/12 ~12:00); stato di Firebase già letto con le API (vedi Stato); kit 48 già scaricato e confrontato; CLAUDE.md già sotto il tetto (985 token).
 - **Cosa preme a Mario adesso**: rientrare in Jona SUBITO, col suo Gmail, e che nessuno (lui, colleghi, clienti) resti più fuori cambiando telefono o svuotando la memoria.
 
-## Stato (02/12 12:04 ora italiana)
-- Ramo comune = origin (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Giri in corso: «prove» sulla PR #131 (v122+v123), avviato quando è stata segnata pronta (~12:00). La nuova si iscrive alla #131 con `subscribe_pr_activity`.
+## Stato (02/12 12:05 ora italiana)
+- Ramo comune = origin (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Giri in corso: Prove automatiche. PR aperte: #131 v122+v123 · Salvagente e Entra con Googl.
 - v121 ONLINE (sito con `APP_VER=121`: `curl -s https://jona-ristorante-by-ynoy-corp.pages.dev/ | grep -o 'APP_VER=[0-9]*'`). v122 e v123 solo sul ramo (`APP_VER=123` in `index.html`, `CACHE` v127).
 - Firebase (controllato 02/12 11:45 con le API, si rifà così): Google SPENTO (`POST identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$K` con `{"providerId":"google.com","continueUri":"https://jona-ristorante-by-ynoy-corp.pages.dev/"}` e Referer del sito → `OPERATION_NOT_ALLOWED` = spento, `authUri` = acceso); Email/password SPENTO (`signInWithPassword` con email inesistente → `PASSWORD_LOGIN_DISABLED`); domini autorizzati SENZA `jona-ristorante-by-ynoy-corp.pages.dev` (`GET identitytoolkit.googleapis.com/v1/projects?key=$K` → `authorizedDomains`). `K=$(grep -o "apiKey: '[^']*" firebase-config.js | cut -d"'" -f2)`. Il campo `dev` della chiave non si può leggere da qui (lo vede solo la console): chiedere a Mario la foto o provare con «Entra con Google» a v123 online.
 - Regole nuove (`firebase/firestore.rules`, porta dello sviluppatore `devMail()`) NON ancora incollate in Firebase: aggiungono permessi solo al Gmail del campo `dev`, si possono incollare anche prima della v123 online.
@@ -37,11 +37,16 @@ Sessione attuale: #149 (dopo la #148 `session_01WTjqUuFkomvQcB5q61j1dK`, chiusa 
 Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal registro della sessione): la sessione nuova nasce con questi (C474, `create_session` con `model` ed `effort`), mai chiesti a Mario (E277).
 
 ## Numeri liberi
-Prossimo E libero: E62. Prossimo D libero: D61.
+Prossimo E libero: E62.
 
 ## Ultimo messaggio di Mario (02/12/2026 11:43)
 «Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.»
 
 ## Messaggi di Mario di questa sessione
-- 2026-12-02 (nella #145 per errore, girato con `send_message`) · «Sblocca subito questa cosa… fammi entrare con Google Gmail… fatto» → D60, v123; il «fatto» non era arrivato a Firebase (controllato).
-- 2026-12-02 11:43 · «Vai avanti da solo fino a risoluzione…» → v123, PR #131 pronta, voce D60.
+Scritti dallo script (C469): dopo «→» cosa ne è stato (C…, file, commit o «risposta alla domanda N»).
+- 2026-11-20 21:42 · [AVVIO] Sessione #148 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → avvio fatto, consegne seguite, scorte unite
+- 2026-12-02 11:43 · Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare … → D60, v123 Entra con Google, PR #131 pronta (prima il messaggio nella #145, girato: «fatto» non arrivato a Firebase)
+
+Ultimo, intero:
+> Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.
+
