@@ -1,37 +1,37 @@
-# Passaggio di consegne (20/11/2026, chiusura della #146)
+# Passaggio di consegne (02/12/2026, chiusura della #148)
 
-Sessione attuale: #147 (dopo la #146 `session_01WTjqUuMXapFYVzQRUuie8s`, chiusa alla soglia 20/11 20:51; la apre la #146 con `create_session` (catena 2 di 8)).
+Sessione attuale: #149 (dopo la #148 `session_01WTjqUuFkomvQcB5q61j1dK`, chiusa alla soglia 02/12 12:05; la apre la #148 con `create_session` (catena 3 di 8)).
 
-- **Già deciso da Mario (non richiedere)**: v121 approvata («va bene, mettila online», 20/11). D59 salvagente: «vai di tuo consiglio, basta che funziona … iPhone che Android … plug and play» → strada scelta da Claude: accesso Firebase nome utente + password collegato al telefono (`docs/RIENTRO.md`, «Pezzo 3 NUOVA STRADA»), poi passkey. Kit 47 applicato («Si applica»). «Comunicalo in tutto l'account» (fatto, sotto). Causa del telefono svuotato: Mario ha usato «Cancella dati di navigazione» di Chrome con tutto spuntato tranne le password (E59).
-- **Da non rifare**: installazione del kit 47 (43/43 prove degli hook verdi, commit `11b9c1e`); messaggi a RVC (Accessi 6 e Codice 39, 20/11 ~20:50); controllo del provider Firebase (oggi `PASSWORD_LOGIN_DISABLED`); domanda «conferma che tutto l'account ragiona» (risposta data: Jona sì, RVC ha la regola e Accessi 6 lavora, SPA/EdilCannas col kit; RVC Accessi 6 ha confermato alle 20:50: stessa strada già in uso in RVC, email finta `<utente>@utenti.rvc-villacarola.pages.dev`; da dire a Mario se non l'ho detto).
-- **Cosa preme a Mario adesso**: è ANCORA FUORI da Jona e vuole una soluzione definitiva, in tutti i progetti: «le app devono avere una base stabile, non pendente a una cronologia».
+- **Già deciso da Mario (non richiedere)**: «Entra con Google» per tutti, sviluppatore compreso (02/12, parole intere in `docs/lavori-in-corso/D60-google.md`); «Vai avanti da solo fino a risoluzione del problema». Foto della v122 approvate (20/11). Niente sblocco dallo chef («assurdo che devo chiedere allo chef»).
+- **Da non rifare**: v123 scritta e provata (prove legate verdi in locale, solo Chrome: `test-firebase-google` 31/31, salvagente 30/30, rientro, telefoni, news, moduli, giro); PR #131 già PRONTA con etichetta `giro-github` (giro partito 02/12 ~12:00); stato di Firebase già letto con le API (vedi Stato); kit 48 già scaricato e confrontato; CLAUDE.md già sotto il tetto (985 token).
+- **Cosa preme a Mario adesso**: rientrare in Jona SUBITO, col suo Gmail, e che nessuno (lui, colleghi, clienti) resti più fuori cambiando telefono o svuotando la memoria.
 
-## Stato (20/11 20:51 ora italiana)
-- Ramo comune ≠ origin: PUSH DA FARE (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Giri in corso: Prove automatiche. PR aperte: #130 v121 · Ricollega un telefono al profilo . Scorte NON unite: scorta-principale-20261120-01WTjqUuMXap/claude/jona-ramo-definitivo.
-- PR #130 (v121 + kit 47) aperta e pronta, controllo «prove» partito alle 19:47 UTC (giro 44805394325). Verifica: `pull_request_read get_check_runs` della #130. Verde → squash con `commit_message` corto, poi merge di `main` sul ramo e «v121 online» a Mario (sito: `APP_VER=121` nell'HTML). Rosso → causa vera.
-- Commit di soli documenti fatti durante il giro: pushati dopo il giro (E39), prima di questa chiusura.
-- Firebase Email/password: SPENTO finché Mario non lo accende. Verifica senza creare account: `curl -s -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=<apiKey di firebase-config.js>" -H "content-type: application/json" -H "Referer: https://jona-ristorante-by-ynoy-corp.pages.dev/" -d '{"email":"prova-inesistente@jona.app","password":"xxxxxx99","returnSecureToken":true}'` → `PASSWORD_LOGIN_DISABLED` = spento; `INVALID_LOGIN_CREDENTIALS`/`EMAIL_NOT_FOUND` = acceso.
-- v120 online (verificato: `APP_VER=120` nel sito, `main` `e875eb9`).
+## Stato (02/12 12:05 ora italiana)
+- Ramo comune = origin (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Giri in corso: Prove automatiche. PR aperte: #131 v122+v123 · Salvagente e Entra con Googl.
+- v121 ONLINE (sito con `APP_VER=121`: `curl -s https://jona-ristorante-by-ynoy-corp.pages.dev/ | grep -o 'APP_VER=[0-9]*'`). v122 e v123 solo sul ramo (`APP_VER=123` in `index.html`, `CACHE` v127).
+- Firebase (controllato 02/12 11:45 con le API, si rifà così): Google SPENTO (`POST identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$K` con `{"providerId":"google.com","continueUri":"https://jona-ristorante-by-ynoy-corp.pages.dev/"}` e Referer del sito → `OPERATION_NOT_ALLOWED` = spento, `authUri` = acceso); Email/password SPENTO (`signInWithPassword` con email inesistente → `PASSWORD_LOGIN_DISABLED`); domini autorizzati SENZA `jona-ristorante-by-ynoy-corp.pages.dev` (`GET identitytoolkit.googleapis.com/v1/projects?key=$K` → `authorizedDomains`). `K=$(grep -o "apiKey: '[^']*" firebase-config.js | cut -d"'" -f2)`. Il campo `dev` della chiave non si può leggere da qui (lo vede solo la console): chiedere a Mario la foto o provare con «Entra con Google» a v123 online.
+- Regole nuove (`firebase/firestore.rules`, porta dello sviluppatore `devMail()`) NON ancora incollate in Firebase: aggiungono permessi solo al Gmail del campo `dev`, si possono incollare anche prima della v123 online.
 
 ## Prossimi passi
-1. PR #130: se non è ancora unita, esito di «prove» → squash → merge di `main` sul ramo → «v121 online» a Mario.
-2. Codice v122 salvagente (`docs/RIENTRO.md` «Pezzo 3 NUOVA STRADA»): `linkWithCredential` (EmailAuthProvider, email `<nome utente>@utenti.jona`) a registrazione, `doLogin`, cambio password (`updatePassword`), scheda una tantum «Metti al sicuro il tuo accesso»; «Bentornato!» in `screenJoin` con `<form>` e `autocomplete`; `signInWithEmailAndPassword` → legge `membri/<uid>` (`k`, `sid`) → dentro; `PasswordCredential` su Chrome. Persona con più telefoni: email già usata → entra con quell'account. Tablet di cucina già collegato a un'altra persona: non toccare. Prova nuova `tools/test-firebase-salvagente.mjs` (emulatore auth: email e password vanno sempre) nelle VELOCI; a ogni versione `CACHE`, `NEWS`, `APP_VER`, riga in `struttura.md`. Il codice si può scrivere e provare anche prima che Mario accenda il provider; online solo dopo.
-3. Rifare a Mario le domande aperte («## 0. Aspetta Mario»): come rientra stasera (consiglio: da solo da Firebase, approvando `membri/<uid>` del suo telefono dalla console), passo Firebase Email/password.
-4. Dopo la v122: passkey (impronta o viso) dal Worker, D59 seconda parte.
-5. Risposte di RVC (Accessi 6, Codice 39): se usano un'altra strada, allinearsi. Preferenze: kit 47 = Preferenze v38 = quelle di Mario, niente da mandare.
+1. A Mario, se non l'ha già fatto, il 5° passo (le regole): link da aprire `https://raw.githubusercontent.com/Kur0ChanX/jona-ordini/claude/jona-ramo-definitivo/firebase/firestore.rules` → tieni premuto → «Seleziona tutto» → «Copia»; poi console Firebase → menù a sinistra → icona **Firestore** → scheda **Regole** (E6: il link diretto porta alla home) → cancella tutto → incolla → **Pubblica**. Prima di darlo: l'evento della PR, e controllare i nomi dei pulsanti.
+2. Quando Mario scrive «fatto 1 2 3 4» (passi del messaggio della #148: Google acceso con email di supporto, Email/password, dominio `jona-ristorante-by-ynoy-corp.pages.dev`, campo `dev` = suo Gmail minuscolo in `chiave/ristorante`): rifare i 3 controlli dello Stato; un passo non arrivato → dirgli quale, con i pulsanti.
+3. «prove» verde sulla #131 → squash con `commit_message` corto → merge di `main` sul ramo (in conflitto: `git checkout --ours`, il contenuto di `main` = commit provato) → sito con `APP_VER=123` → a Mario: «apri l'app → Entra con Google». Rosso → causa vera, correggere, rifare il giro.
+4. Se su Android l'app sulla Home non torna dalla finestra di Google (popup): ipotesi da provare = `signInWithRedirect` di ripiego (Chrome non blocca i cookie di terzi). Prima la foto di Mario.
+5. Dopo che Mario è dentro: foto della sua schermata (👁 di D60, D58, D59 → chiuderle con la prova); ricordare a tutti «Collega il tuo Gmail»; kit 48 (domanda aperta); proporre a RVC (kit) la ricetta del salvagente + Google (prossimo passo 4 della #147, ora con D60).
+6. Più avanti: passkey (impronta o viso); D58 pezzi 2b e 4.
 
 ## Strade provate e scartate
-- Pezzo 3 col «telefono del server» (robot nel Worker, vecchio piano di `docs/RIENTRO.md`): scartato per il salvagente perché richiede molto più codice e un segreto potente in D1; l'accesso Firebase fa lo stesso con meno rischio e Firebase blocca da solo i tentativi in serie.
-- Google come salvagente: non funziona sull'iPhone con l'app dalla Home (Maurizio ha l'iPhone).
-- `navigator.storage.persist` (v120) da solo: non ferma la cancellazione fatta a mano da Chrome.
+- Pezzo 3 col «telefono del server» (robot nel Worker): troppo codice e un segreto potente in D1.
+- Accesso di riserva legato al telefono anonimo (`linkWithCredential`): cambio password e sganciamento chiedono accesso recente, tablet condiviso, togliere un telefono toglierebbe il salvagente. Scelto: accesso per persona (v122) e lo stesso per Google (v123).
+- Google sull'iPhone con l'app sulla Home: impossibile (Google rifiuta la webview, il popup non torna: ricerca 02/12, articolo 31/10/2026 e issue firebase): lì resta nome utente e password.
+- Sblocco di Mario da console (passi #147, Firestore a mano): Mario non l'ha fatto e lo trova assurdo; sostituito dalla porta dello sviluppatore (campo `dev`).
+- Gmail dello sviluppatore scritto nelle regole: scartato, il repo è pubblico (privacy); va nel campo `dev` della chiave, solo dalla console.
 
-## Sessione #146 in breve
-- v120 confermata online; domande aperte rifatte con le 3 bozze del salvagente.
-- Kit 27.3 → 47: `tools/scarica-kit.py` cercava solo 12 parti (E60, corretto); applicato con `estrai-kit.py --scrivi --anche-claude` + 9 file a mano (segnaposto, `settings.json` unito tenendo `impegno-check.py`, `CLAUDE.md` con i titoli nuovi). 43/43 prove verdi.
-- Mario arrabbiato perché il creatore deve farsi abilitare da Maurizio: ammesso l'errore (E61).
-- PR #130 aperta; salvagente progettato; RVC avvisata.
-- File toccati: `tools/scarica-kit.py`, `tools/estrai-kit.py`, file del kit (`.claude/`, `tools/test-*.py`, `docs/kit-progetto/`, `.mcp.json`, `.github/workflows/pulisci-scorte.yml`, `.gitattributes`, `docs/ACCOUNT.md`, `docs/CHI-FA-COSA.md`, `docs/GUIDE-GIUSTE.md`), `CLAUDE.md` (copia vecchia in `archivio/CLAUDE-prima-del-kit47.md`), `docs/ERRORI.md`, `docs/ERRORI-STORIA.md`, `docs/RIENTRO.md`, `docs/DA-FARE.md`.
-- Controllo Da fare: 0 voci aggiunte (D59 aggiornata con la strada scelta; «Aspetta Mario» con 2 righe).
+## Sessione #148 in breve
+- Avvio: scorte #146 e #148 unite (messaggio di Mario 20:55 del 20/11 archiviato); CLAUDE.md 1060 → 985 token; kit 48 pronto in attesa del «1».
+- 02/12: Mario fermo su «Collega questo telefono» da 12 giorni, scrive per errore nella #145 (girato qui) e poi qui. v123 «Entra con Google» fatta: accesso per persona come v122, porta dello sviluppatore, striscia «Collega il tuo Gmail», riga nel profilo, iPhone con l'app sulla Home senza Google.
+- File toccati: `index.html`, `sw.js`, `data/news.json` (v103 spostata), `firebase/firestore.rules`, `tools/test-firebase-google.mjs` (nuovo), `tools/test-firebase-salvagente.mjs` (striscia Google prima), `tools/prova-ci.sh`, `tools/README.md`, `.claude/rules/struttura.md`, `CLAUDE.md`, `docs/RIENTRO.md`, `docs/DA-FARE.md`, `docs/CHI-FA-COSA.md`, `docs/lavori-in-corso/D60-google.md` (nuovo).
+- Controllo Da fare: 1 voce aggiunta (D60) + riga «Aspetta Mario» dei 4 passi; K48 aggiunta all'avvio.
 
 ## Motore e forza di pensiero
 Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal registro della sessione): la sessione nuova nasce con questi (C474, `create_session` con `model` ed `effort`), mai chiesti a Mario (E277).
@@ -39,15 +39,14 @@ Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal regist
 ## Numeri liberi
 Prossimo E libero: E62.
 
-## Ultimo messaggio di Mario (20/11/2026 ~20:50)
-«Questo messaggio va bene, comunicalo in tutto l'account. Mi sono ricordato che la memoria del telefono che mi si è cancellata, se tu stai provando a indagare il motivo, te lo dico io. Probabilmente la colpa è la mia, però non è proprio una colpa, nel senso che io sono entrato, volevo cancellare la cronologia. Mi diceva un giorno, io ho messo tutto quello che c'era e ho cancellato anche dati. Mi ricordo che c'è su Chrome, c'era scritto dati, cronologia, tranne forse accessi non ho toccato, e probabilmente sono stato io, però nel senso non me ne do una colpa, io l'ho toccato su Chrome, quindi diciamo che le colpe sono 50-50, 50 mie e 50 tue. Tu dovevi salvarlo in modo in sicurezza e io non sapevo che cancellando la cronologia e dati da Chrome, io volevo cancellare solo la cronologia ma ho lasciato flaggato anche il resto, mi andasse a cancellare queste cose. Anche immaginati se un cliente, un collega cancella la cronologia, non li si deve cancellare tutto, memoria e quant'altro. Cioè, le app devono avere una base stabile, non pendente a una cronologia, dati volatili così. Mi confermi che in tutto l'account state ragionando per risolvere questo problema definitivamente?»
+## Ultimo messaggio di Mario (02/12/2026 11:43)
+«Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.»
 
 ## Messaggi di Mario di questa sessione
 Scritti dallo script (C469): dopo «→» cosa ne è stato (C…, file, commit o «risposta alla domanda N»).
-- 2026-11-20 20:44 · Domanda 1. Ma com'è possibile che sono io il creatore e mi deve abilitare Mauriz… → risposto: errore mio ammesso (E61), scelte per rientrare rifatte; Mario non ha ancora scelto (riga in «Aspetta Mario»)
-- 2026-11-20 20:45 · Domanda 2, va bene, mettila online. Domanda 3, vai di tuo consiglio, basta che f… → v121 in PR #130 (prove in corso); salvagente: strada accesso Firebase scelta, piano in `docs/RIENTRO.md`, passo Firebase chiesto a Mario
-- 2026-11-20 20:49 · Questo messaggio va bene, comunicalo in tutto l'account. Mi sono ricordato che l… → mandato a RVC Accessi 6 e Codice 39; Accessi 6 ha risposto: in RVC stessa strada già in uso; causa scritta in E59
+- 2026-11-20 21:42 · [AVVIO] Sessione #148 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → avvio fatto, consegne seguite, scorte unite
+- 2026-12-02 11:43 · Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare … → D60, v123 Entra con Google, PR #131 pronta (prima il messaggio nella #145, girato: «fatto» non arrivato a Firebase)
 
 Ultimo, intero:
-> Questo messaggio va bene, comunicalo in tutto l'account. Mi sono ricordato che la memoria del telefono che mi si è cancellata, se tu stai provando a indagare il motivo, te lo dico io. Probabilmente la colpa è la mia, però non è proprio una colpa, nel senso che io sono entrato, volevo cancellare la cronologia. Mi diceva un giorno, io ho messo tutto quello che c'era e ho cancellato anche dati. Mi ricordo che c'è su Chrome, c'era scritto dati, cronologia, tranne forse accessi non ho toccato, e probabilmente sono stato io, però nel senso non me ne do una colpa, io l'ho toccato su Chrome, quindi diciamo che le colpe sono 50-50, 50 mie e 50 tue. Tu dovevi salvarlo in modo in sicurezza e io non sapevo che cancellando la cronologia e dati da Chrome, io volevo cancellare solo la cronologia ma ho lasciato flaggato anche il resto, mi andasse a cancellare queste cose. Anche immaginati se un cliente, un collega cancella la cronologia, non li si deve cancellare tutto, memoria e quant'altro. Cioè, le app devono avere una base stabile, non pendente a una cronologia, dati volatili così. Mi confermi che in tutto l'account state ragionando per risolvere questo problema definitivamente?
+> Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.
 

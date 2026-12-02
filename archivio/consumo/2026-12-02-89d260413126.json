@@ -1,0 +1,65 @@
+{
+"account": "108763",
+"sessione": "89d260413126",
+"giorno": "2026-12-02",
+"turni": 1,
+"peso": 457309,
+"uscita": 2075,
+"contesto_max": 316089,
+"anomalie": [
+"un turno ha aggiunto 316k token al contesto"
+],
+"blocchi": {
+"Stop 7 · There are 4 unpushed commit(s)": 1,
+"Stop 7 · There are 5 unpushed commit(s)": 1,
+"Stop 3 · Consegne non su GitHub (C226,": 3,
+"Stop 7 · There are 6 unpushed commit(s)": 1,
+"Stop 7 · There are 7 unpushed commit(s)": 1
+},
+"esempi_blocchi": {
+"Stop 7 · There are 4 unpushed commit(s)": [
+"20:15 · There are 4 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 7 · There are 5 unpushed commit(s)": [
+"20:16 · There are 5 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 3 · Consegne non su GitHub (C226,": [
+"20:16 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md nel commit ma non pushati. Fai commit e push adesso (`git push -u origin claude/jona-ramo-definitivo`), controlla `git ",
+"20:19 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md, docs/PASSAGGIO-CONSEGNE.md nel commit ma non pushati. Fai commit e push adesso (`git push -u origin claude/jona-ramo-d",
+"20:19 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md, docs/PASSAGGIO-CONSEGNE.md nel commit ma non pushati. Fai commit e push adesso (`git push -u origin claude/jona-ramo-d"
+],
+"Stop 7 · There are 6 unpushed commit(s)": [
+"20:19 · There are 6 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 7 · There are 7 unpushed commit(s)": [
+"20:19 · There are 7 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+]
+},
+"remota": "01WTjqUy2As5",
+"aiutanti": 0,
+"strumenti": 5,
+"motori": {
+"opus": 457309
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+10,
+1314488,
+252380,
+0,
+2075
+]
+},
+"costo": 2.3235,
+"costo_fredde": 1.9618,
+"memoria_scaduta": 1,
+"ricreati": 245223,
+"fredde": [
+[
+308,
+1,
+0
+]
+]
+}

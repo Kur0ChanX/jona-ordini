@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (20/11/2026 20:51 ora italiana)
+# Ultima risposta di Claude (02/12/2026 13:50 ora italiana)
 
-Le consegne sono su GitHub. Il push ha fatto ripartire le prove della v121 da capo: ci vogliono circa 10 minuti in più.
+Si è spento da solo anche il finto Firebase delle prove locali: non serve più, quindi non lo riaccendo. Il lavoro continua nella Principale 149.
