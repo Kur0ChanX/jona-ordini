@@ -27,3 +27,9 @@ fatto
 
 ## 2026-12-02 11:43 · 01WTjqUuFkom
 Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.
+
+## 2026-12-02 12:13 · 01WTjqUx8udn
+ora?
+
+## 2026-12-02 12:27 · 01WTjqUx8udn
+Così va bene? E poi mi confermi che ogni persona, staff, che si dimentica magari la password oppure hai cancellato i dati, può entrare col proprio account, non col mio ovviamente, ma entra col proprio account e quell'utente è legato al suo account. In modo molto facile, plug and play, senza che lo staff fa nulla, clicca, fa accendi con la mail e è tipo un salvagente, ecco. Adesso io sto mettendo la mia mail qui in questa pagina sul sito che mi stai dicendo, ma non è valido per tutti gli utenti la mia mail, giusto?
