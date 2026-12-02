@@ -2,28 +2,28 @@
 "account": "108763",
 "sessione": "35ae7a90793e",
 "giorno": "2026-12-02",
-"turni": 2,
-"peso": 103717,
-"uscita": 2477,
-"contesto_max": 101789,
+"turni": 3,
+"peso": 295475,
+"uscita": 8836,
+"contesto_max": 123219,
 "anomalie": [],
 "remota": "01WTjqUx1vwN",
 "aiutanti": 0,
-"strumenti": 6,
+"strumenti": 18,
 "motori": {
-"opus": 103717
+"opus": 295475
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-12,
-431634,
-38525,
+35,
+1810445,
+56172,
 0,
-2477
+8836
 ]
 },
-"costo": 0.4441,
+"costo": 0.9883,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1
