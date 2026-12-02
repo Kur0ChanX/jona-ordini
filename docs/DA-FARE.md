@@ -9,7 +9,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 02/12 · 🛑 · 🟢 Principale 148 · 4 passi su Firebase per «Entra con Google» (📌 Di cosa parliamo: accendere Google e Email/password, aggiungere l'indirizzo dell'app, scrivere il tuo Gmail nel campo `dev`; D60)
+- 02/12 · 🛑 · 🟢 Principale 148 · 5 passi su Firebase per «Entra con Google» (📌 Di cosa parliamo: accendere Google e Email/password, aggiungere l'indirizzo dell'app, scrivere il tuo Gmail nel campo `dev`, incollare le regole nuove; D60)
 - 20/11 · 🟢 Principale 147 · ok al kit 48 (📌 Di cosa parliamo: regole nuove «sviluppatore compreso» e «allineamenti misurati»; 1 Sì · 2 No)
 
 ## Riassunto: cosa manca, in ordine
