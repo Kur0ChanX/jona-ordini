@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "3670961f5174",
 "giorno": "2026-12-02",
-"turni": 3,
-"peso": 44846,
-"uscita": 844,
-"contesto_max": 180284,
+"turni": 4,
+"peso": 91299,
+"uscita": 2421,
+"contesto_max": 182967,
 "anomalie": [],
 "blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": 1,
@@ -13,7 +13,8 @@
 "Stop 5 · Notifica non letta (in coda": 1,
 "Stop 15 · There are 2 unpushed commit(s)": 1,
 "Stop 15 · There are 1 unpushed commit(s)": 2,
-"Stop 3 · Hai scritto a Mario che": 1
+"Stop 3 · Hai scritto a Mario che": 1,
+"Stop 15 · There are 14 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 3 · Consegne non su GitHub (C226,": [
@@ -34,23 +35,26 @@
 ],
 "Stop 3 · Hai scritto a Mario che": [
 "12:16 · Hai scritto a Mario che è su GitHub, ma HEAD non è ancora su origin/claude/jona-ramo-definitivo. Fai il push e controlla HEAD = origin, oppure correggi il messaggio («in locale, push dopo …»)."
+],
+"Stop 15 · There are 14 unpushed commit(s)": [
+"12:27 · There are 14 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUx8udn",
 "aiutanti": 0,
-"strumenti": 1,
+"strumenti": 2,
 "bilancia": 2,
 "motori": {
-"opus": 44846
+"opus": 91299
 },
 "grezzi": {
 "opus": [
-4,
-356079,
-4011,
+8,
+719532,
+5786,
 0,
-844
+2421
 ]
 },
-"costo": 0.1202
+"costo": 0.2386
 }
