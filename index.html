@@ -2029,21 +2029,21 @@ function ggRow(){const me=realU();if(!me||DEMO||ggIosApp()||!S.db||S.db.kind!=='
 async function ggLink(){const me=realU();if(!me||DEMO||S.ggBusy)return;
   if(!S.db||S.db.kind!=='firebase'||!ls('jona_key'))return toast('Serve il database centrale.','warn');
   if(navigator.onLine===false)return toast('Serve la connessione: controlla la rete e riprova.','warn');
-  S.ggBusy=1;let A=null,c=null;
+  S.ggBusy=1;let A=null,c=null,passo='google';
   try{A=svAux();
     try{c=await ggPop(A.auth)}catch(e){const m=ggErr(e);if(m)toast(m,'warn');return}
     const uid=c.user.uid,mail=ggMail(c.user),k=ls('jona_key'),F=fbInit();if(!mail)return toast('Questo account Google non ha un Gmail: scegline un altro.','warn');
-    toast('Un attimo…');
-    const m=await fbTmo(A.fs.doc('membri/'+uid).get({source:'server'}),12000);
-    if(!m.exists)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:me.id,gg:true,mail,creato:now(),ua:'google'}),12000);
-    await fbTmo(F.fs.doc('membri/'+uid).update({k,ok:true,sid:me.id,gg:true,mail,approvato:now(),da:me.id}),12000);
+    toast('Un attimo…');passo='leggo';
+    const m=await fbTmo(A.fs.doc('membri/'+uid).get({source:'server'}),25000);passo='creo';
+    if(!m.exists)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:me.id,gg:true,mail,creato:now(),ua:'google'}),25000);passo='approvo';
+    await fbTmo(F.fs.doc('membri/'+uid).update({k,ok:true,sid:me.id,gg:true,mail,approvato:now(),da:me.id}),25000);passo='profilo';
     // Gmail cambiato: il vecchio non apre più questo profilo (tranne se è l'accesso di questo stesso telefono)
     const io=F.auth.currentUser&&F.auth.currentUser.uid;
     if(me.ggu&&me.ggu!==uid&&me.ggu!==io)await fbTmo(F.fs.doc('membri/'+me.ggu).delete(),12000).catch(()=>{});
     for(const [id,s] of Object.entries(D().staff))if(id!==me.id&&s&&s.gg===mail)await upd('staff',id,{gg:'',ggu:''});
     await upd('staff',me.id,{gg:mail,ggu:uid});ls('jona_gg_on',{t:Date.now(),on:true});
     render();refreshSheet();toast('Fatto! Da ora entri anche con Google: '+mail)}
-  catch(e){console.warn('google',e);errLog('Google: collegamento non riuscito '+svCode(e).slice(0,100));toast('Non riuscito: controlla la connessione e riprova.','err')}
+  catch(e){console.warn('google '+passo+' '+svCode(e));errLog('Google: collegamento non riuscito ('+passo+') '+svCode(e).slice(0,100));toast('Non riuscito: controlla la connessione e riprova.','err')}
   finally{S.ggBusy=0;if(c&&A)A.auth.signOut().catch(()=>{})}}
 // telefono nuovo o svuotato: Google → membri/<uid> → chiave e profilo di prima, senza approvazioni
 async function ggEnter(){if(S.ggBusy)return;if(navigator.onLine===false)return toast('Serve la connessione: controlla la rete e riprova.','warn');
