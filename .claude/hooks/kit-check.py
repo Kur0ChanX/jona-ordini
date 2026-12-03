@@ -6,7 +6,10 @@ controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M�
 testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
 importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (CLAUDE.md ~1.000 token,
 REGOLE.md ~6.475, stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
-negli altri, con la chiave RVC_KIT_TOKEN, `tools/scarica-kit.py --versione`: kit più nuovo nella fonte → «KIT NUOVO» (C259).
+negli altri `tools/scarica-kit.py --versione`: kit più nuovo nella fonte → «KIT NUOVO» (C259). Kit 58 (Mario 29/11): anche
+senza la variabile RVC_KIT_TOKEN (la chiave del modulo sicuro la mette il proxy); fonte che non si legge → «ATTENZIONE kit»
+coi passi della chiave, scritti da scarica-kit.py (modulo sicuro, mai variabili; 404 con la chiave → prima la pagina). Al primo avvio anche
+«AMBIENTE»: la sessione guarda se l'ambiente è condiviso con l'organizzazione (un hook non lo può sapere).
 Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle Preferenze ricevute da claude.ai.
 Prende il posto della riga «Preferenze del kit» di avvio-check.py. Non blocca mai (uscita 0).
 Prova: python3 -I tools/test-kit-check.py
@@ -20,7 +23,7 @@ import time
 
 KIT = "docs/kit-progetto"
 IMPORTA = "@docs/kit-progetto/REGOLE.md"
-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 6475))  # token, tetti di Mario (23/10; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530), uguali a tools/fai-kit.py
+TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7160))  # token, tetti di Mario (23/10; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
 CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10), come tools/fai-kit.py
 PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
 # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
@@ -61,18 +64,30 @@ def controlla_fonte(base):
     return "ATTENZIONE kit: " + (prima[0] if prima else "fai-kit.py --controlla fallito") + " (python3 -I tools/fai-kit.py)."
 
 
+# Kit 58 (Mario 29/11): cosa fa la sessione quando la fonte non si legge (scarica-kit.py esce con 2 e scrive i passi della chiave).
+PASSI_CHIAVE = ("Prima di aprire il modulo guarda l'ambiente (condiviso con l'organizzazione, o non riesci a saperlo → «⚠️ "
+                "ATTENZIONE» a Mario: la chiave la vedrebbero tutte le sessioni dell'ambiente). Poi apri tu il modulo e spiega "
+                "a Mario cosa incollare, coi pulsanti controllati sulla guida (skill domande «Passi a mano»). Prova: "
+                "python3 -I tools/scarica-kit.py --versione stampa la riga di VERSIONE.")
+AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
+            "tuoi strumenti); condiviso, o non riesci a saperlo → una riga a Mario nel blocco «⚠️» del messaggio (le chiavi "
+            "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
+
+
 def controlla_rvc(base, qui):
-    # Progetti che non sono la fonte (C259): nel repo fonte c'è un kit più nuovo? Serve la chiave RVC_KIT_TOKEN; senza, niente.
+    # Progetti che non sono la fonte (C259): nel repo fonte c'è un kit più nuovo? Kit 58: sempre, anche senza variabile.
     script = os.path.join(base, "tools", "scarica-kit.py")
-    if (os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script)
-            or not (os.environ.get("RVC_KIT_TOKEN") or os.environ.get("RVC_KIT_URL"))):
+    if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
         return ""
     try:
         r = subprocess.run([sys.executable, "-I", script, "--versione"], capture_output=True, text=True, timeout=20, cwd=base)
     except Exception:
         return "Kit della fonte: non raggiungibile (tempo scaduto), riprova al prossimo avvio."
+    prima = ((r.stdout or r.stderr).strip().splitlines() or ["scarica-kit.py fallito"])[0]
+    if r.returncode == 2:
+        return f"ATTENZIONE kit: {prima} {PASSI_CHIAVE}"
     if r.returncode != 0:
-        return "Kit della fonte: " + ((r.stdout or r.stderr).strip().splitlines() or ["scarica-kit.py fallito"])[0]
+        return "Kit della fonte: " + prima
     m = RE_VERSIONE.search(r.stdout)
     if not m or numero(m) <= qui:
         return ""
@@ -124,6 +139,7 @@ def controlla(base):
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   f"vecchie o senza riga → NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5); più nuove → aggiorna il kit e dillo in una riga.")
+    avvisi.append(AMBIENTE)
     return " ".join(a for a in avvisi if a)
 
 
@@ -135,7 +151,7 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|KIT NUOVO|Kit \d)", testo)
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|KIT NUOVO|AMBIENTE|Kit \d)", testo)
                     if p.startswith(("ATTENZIONE", "KIT NUOVO")))
 
 

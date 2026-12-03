@@ -61,6 +61,7 @@ VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
 SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
 CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
 NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
+PERCORSO_DA = 558  # E574: le promesse dalla C558 col percorso passo passo; le vecchie si riscrivono via via
 LO_VEDI = re.compile(r'👁\s*Lo vedi:\s*(?P<dove>[^|]+?)\s*·\s*prova:\s*(?P<prova>[^|]+)', re.I)
 VISTO = re.compile(r'👁\s*Visto da Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)', re.I)
 TITOLO = re.compile(r'\*\*(.+?)\*\*')
@@ -116,6 +117,11 @@ def controlla(progetto):
         return [f'manca {DA_FARE}']
     difetti = [f'{v["n"]}: con 👁 servono «Lo vedi: <dove la vede Mario> · prova: <foto o lettura>»'
                for v in aperte(progetto) if not v['dove'] or not v['prova']]
+    # 🧭 E574 (Mario 29/11 12:10 «non mi trovo»): dalla C558 «Lo vedi» è un percorso dall'apertura, almeno 2 passi «→»
+    # coi nomi scritti sullo schermo (es. «Apri l'app → in basso «Gruppi» → ⚙️ → «Minuti per tipo di camera»»).
+    difetti += [f'{v["n"]}: «Lo vedi» senza percorso: almeno 2 passi «→» dall\'apertura, coi nomi dello schermo (E574)'
+                for v in aperte(progetto) if v['dove'] and numero_voce(v) < 10**9 and numero_voce(v) >= PERCORSO_DA
+                and v['dove'].count('→') + v['dove'].count('›') < 2]
     for c in righe_tabelle(leggi(progetto, FATTE)):
         cosa = ' '.join(c[1:2])
         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):

@@ -1,0 +1,39 @@
+{
+"account": "108763",
+"sessione": "35ae7a90793e",
+"giorno": "2026-12-02",
+"turni": 3,
+"peso": 295475,
+"uscita": 8836,
+"contesto_max": 123219,
+"anomalie": [],
+"remota": "01WTjqUx1vwN",
+"aiutanti": 0,
+"strumenti": 18,
+"motori": {
+"opus": 295475
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+35,
+1810445,
+56172,
+0,
+8836
+]
+},
+"costo": 0.9883,
+"blocchi": {
+"Stop 8 · Il turno finisce con una": 1,
+"Stop 7 · Domanda a Mario poco chiara": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Il turno finisce con una": [
+"21:15 · Il turno finisce con una domanda o un passo a mano per Mario: il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «## 0. Aspetta Mario» («- gg/mm · 🛑 · <segno giallo> <Nome> "
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"21:15 · Domanda a Mario poco chiara («❓ DOMANDE 🛑 **DOMANDA 1 · Ponte verso RVC per aggiornare il », C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
+]
+}
+}

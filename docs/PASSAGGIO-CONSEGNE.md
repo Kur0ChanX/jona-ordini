@@ -1,52 +1,54 @@
-# Passaggio di consegne (02/12/2026, chiusura della #148)
+# Passaggio di consegne (02/12/2026, chiusura della #150)
 
-Sessione attuale: #149 (dopo la #148 `session_01WTjqUuFkomvQcB5q61j1dK`, chiusa alla soglia 02/12 12:05; la apre la #148 con `create_session` (catena 3 di 8)).
+Sessione attuale: #151 (dopo la #150 `session_01WTjqUx1vwNVBE38Ya5NAPw`, chiusa dopo il ponte verso RVC (hook spenti con 2 repo) 02/12; la apre la #150 con `create_session` (catena 6 di 8)).
 
-- **Già deciso da Mario (non richiedere)**: «Entra con Google» per tutti, sviluppatore compreso (02/12, parole intere in `docs/lavori-in-corso/D60-google.md`); «Vai avanti da solo fino a risoluzione del problema». Foto della v122 approvate (20/11). Niente sblocco dallo chef («assurdo che devo chiedere allo chef»).
-- **Da non rifare**: v123 scritta e provata (prove legate verdi in locale, solo Chrome: `test-firebase-google` 31/31, salvagente 30/30, rientro, telefoni, news, moduli, giro); PR #131 già PRONTA con etichetta `giro-github` (giro partito 02/12 ~12:00); stato di Firebase già letto con le API (vedi Stato); kit 48 già scaricato e confrontato; CLAUDE.md già sotto il tetto (985 token).
-- **Cosa preme a Mario adesso**: rientrare in Jona SUBITO, col suo Gmail, e che nessuno (lui, colleghi, clienti) resti più fuori cambiando telefono o svuotando la memoria.
+- **Già deciso da Mario (non richiedere)**: «Entra con Google» per tutti, sviluppatore compreso (D60); il suo Gmail privato non deve vederlo nessuno: email dell'assistenza di Google = Gmail del ristorante (D61); «vai aggiungilo» = v124 (Google anche sul telefono in attesa).
+- **Da non rifare**: v123 ONLINE e Mario dentro («fatto va» 20:26); 5 passi su Firebase fatti e controllati con le API (Google, Email/password, dominio acceso; `dev` scritto; regole pubblicate); Gmail del ristorante già messa come Editor del progetto (Mario lavora con lei in InPrivate); v124 scritta e provata in locale (7 prove verdi, Chrome), PR #132 in BOZZA, foto mandata; **Kit 69 installato** (#150, «installa» di Mario, prove del kit 46/46 verdi, commit 40b6037).
+- **Cosa preme a Mario adesso**: che nessuno dello staff resti più fuori; privacy del suo Gmail.
 
-## Stato (02/12 12:05 ora italiana)
-- Ramo comune = origin (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Giri in corso: Prove automatiche. PR aperte: #131 v122+v123 · Salvagente e Entra con Googl.
-- v121 ONLINE (sito con `APP_VER=121`: `curl -s https://jona-ristorante-by-ynoy-corp.pages.dev/ | grep -o 'APP_VER=[0-9]*'`). v122 e v123 solo sul ramo (`APP_VER=123` in `index.html`, `CACHE` v127).
-- Firebase (controllato 02/12 11:45 con le API, si rifà così): Google SPENTO (`POST identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$K` con `{"providerId":"google.com","continueUri":"https://jona-ristorante-by-ynoy-corp.pages.dev/"}` e Referer del sito → `OPERATION_NOT_ALLOWED` = spento, `authUri` = acceso); Email/password SPENTO (`signInWithPassword` con email inesistente → `PASSWORD_LOGIN_DISABLED`); domini autorizzati SENZA `jona-ristorante-by-ynoy-corp.pages.dev` (`GET identitytoolkit.googleapis.com/v1/projects?key=$K` → `authorizedDomains`). `K=$(grep -o "apiKey: '[^']*" firebase-config.js | cut -d"'" -f2)`. Il campo `dev` della chiave non si può leggere da qui (lo vede solo la console): chiedere a Mario la foto o provare con «Entra con Google» a v123 online.
-- Regole nuove (`firebase/firestore.rules`, porta dello sviluppatore `devMail()`) NON ancora incollate in Firebase: aggiungono permessi solo al Gmail del campo `dev`, si possono incollare anche prima della v123 online.
+## Stato (02/12 23:53 ora italiana)
+- Ramo comune ≠ origin: PUSH DA FARE (verifica: `git rev-parse HEAD` = `origin/claude/jona-ramo-definitivo`). Nessun giro in corso. PR aperte: #132 (bozza) v124 · «Avevi già l'app?» anche sul tele. Scorte NON unite: scorta-principale-20261202-01WTjqUx1vwN/claude/jona-ramo-definitivo.
+- v123 ONLINE (`curl -s https://jona-ristorante-by-ynoy-corp.pages.dev/ | grep -o 'APP_VER=[0-9]*'` → 123). v124 solo sul ramo (`APP_VER=124`, `CACHE` v128; v104 spostata in `data/news.json`).
+- Firebase (02/12 14:12, API come in `docs/lavori-in-corso/D60-google.md`): Google acceso (`createAuthUri` → `authUri`), Email/password acceso (`signInWithPassword` finto → `INVALID_LOGIN_CREDENTIALS`), dominio in `authorizedDomains`. Campo `dev` in `chiave/ristorante` e regole nuove: messi da Mario (foto 14:21, non salvata: c'erano la chiave e il suo Gmail).
+- Email dell'assistenza di Google: da confermare con la Gmail del ristorante (D61, Mario ha aperto Google con lei in InPrivate, foto senza il campo).
 
 ## Prossimi passi
-1. A Mario, se non l'ha già fatto, il 5° passo (le regole): link da aprire `https://raw.githubusercontent.com/Kur0ChanX/jona-ordini/claude/jona-ramo-definitivo/firebase/firestore.rules` → tieni premuto → «Seleziona tutto» → «Copia»; poi console Firebase → menù a sinistra → icona **Firestore** → scheda **Regole** (E6: il link diretto porta alla home) → cancella tutto → incolla → **Pubblica**. Prima di darlo: l'evento della PR, e controllare i nomi dei pulsanti.
-2. Quando Mario scrive «fatto 1 2 3 4» (passi del messaggio della #148: Google acceso con email di supporto, Email/password, dominio `jona-ristorante-by-ynoy-corp.pages.dev`, campo `dev` = suo Gmail minuscolo in `chiave/ristorante`): rifare i 3 controlli dello Stato; un passo non arrivato → dirgli quale, con i pulsanti.
-3. «prove» verde sulla #131 → squash con `commit_message` corto → merge di `main` sul ramo (in conflitto: `git checkout --ours`, il contenuto di `main` = commit provato) → sito con `APP_VER=123` → a Mario: «apri l'app → Entra con Google». Rosso → causa vera, correggere, rifare il giro.
-4. Se su Android l'app sulla Home non torna dalla finestra di Google (popup): ipotesi da provare = `signInWithRedirect` di ripiego (Chrome non blocca i cookie di terzi). Prima la foto di Mario.
-5. Dopo che Mario è dentro: foto della sua schermata (👁 di D60, D58, D59 → chiuderle con la prova); ricordare a tutti «Collega il tuo Gmail»; kit 48 (domanda aperta); proporre a RVC (kit) la ricetta del salvagente + Google (prossimo passo 4 della #147, ora con D60).
-6. Più avanti: passkey (impronta o viso); D58 pezzi 2b e 4.
+1. Avvio: gli hook del Kit 69 partono da qui (nuovi: `chiave-ambiente.py`, `riquadro-sessioni.py`). Se l'avvio dice ATTENZIONE, avvisa Mario. Poi `git rm` delle copie `*.prima-del-kit` se tutto va (lo dice `estrai-kit.py`). Preferenze del kit = v42, Mario ha v40: a fine giornata il testo di `docs/kit-progetto/PREFERENZE-CHAT.txt` a Mario (skill `nuova-regola` §5).
+2. Risposta di Mario alla foto della v124 («1» = pubblica): PR #132 pronta, giro «prove» verde → squash corto (dentro c'è anche il Kit 69) → merge di `main` sul ramo → sito `APP_VER=124` → a Mario. «2» = cambia come dice.
+3. Chiudere D60/D58/D59 con la foto di Mario dentro l'app (chiesta 20:26, senza il suo Gmail).
+4. D61: chiedere a Mario se l'email dell'assistenza è ora quella del ristorante (foto del campo).
+5. E62: proporre a RVC che `scarica-kit.py` dica «serve il ponte» al 404 (il proxy chiude i repo fuori dalla sessione); la mia correzione l'ha coperta il kit.
+6. Più avanti: passkey; D58 pezzi 2b e 4; proporre a RVC la ricetta salvagente + Google.
 
 ## Strade provate e scartate
+- Kit con la chiave `RVC_KIT_TOKEN`: il proxy del cloud ora chiude RVC alla sessione (404). Fatto col ponte (`add_repo` in lettura, ok di Mario 21:35): spegne gli hook, per questo sessione nuova.
 - Pezzo 3 col «telefono del server» (robot nel Worker): troppo codice e un segreto potente in D1.
 - Accesso di riserva legato al telefono anonimo (`linkWithCredential`): cambio password e sganciamento chiedono accesso recente, tablet condiviso, togliere un telefono toglierebbe il salvagente. Scelto: accesso per persona (v122) e lo stesso per Google (v123).
 - Google sull'iPhone con l'app sulla Home: impossibile (Google rifiuta la webview, il popup non torna: ricerca 02/12, articolo 31/10/2026 e issue firebase): lì resta nome utente e password.
 - Sblocco di Mario da console (passi #147, Firestore a mano): Mario non l'ha fatto e lo trova assurdo; sostituito dalla porta dello sviluppatore (campo `dev`).
 - Gmail dello sviluppatore scritto nelle regole: scartato, il repo è pubblico (privacy); va nel campo `dev` della chiave, solo dalla console.
 
-## Sessione #148 in breve
-- Avvio: scorte #146 e #148 unite (messaggio di Mario 20:55 del 20/11 archiviato); CLAUDE.md 1060 → 985 token; kit 48 pronto in attesa del «1».
-- 02/12: Mario fermo su «Collega questo telefono» da 12 giorni, scrive per errore nella #145 (girato qui) e poi qui. v123 «Entra con Google» fatta: accesso per persona come v122, porta dello sviluppatore, striscia «Collega il tuo Gmail», riga nel profilo, iPhone con l'app sulla Home senza Google.
-- File toccati: `index.html`, `sw.js`, `data/news.json` (v103 spostata), `firebase/firestore.rules`, `tools/test-firebase-google.mjs` (nuovo), `tools/test-firebase-salvagente.mjs` (striscia Google prima), `tools/prova-ci.sh`, `tools/README.md`, `.claude/rules/struttura.md`, `CLAUDE.md`, `docs/RIENTRO.md`, `docs/DA-FARE.md`, `docs/CHI-FA-COSA.md`, `docs/lavori-in-corso/D60-google.md` (nuovo).
-- Controllo Da fare: 1 voce aggiunta (D60) + riga «Aspetta Mario» dei 4 passi; K48 aggiunta all'avvio.
+## Sessione #150 in breve
+- Avvio: scorte mie unite. Mario: «Mi raccomando aggiorna il kit» → causa del 404 trovata (E62), ok al ponte, Kit 47 → Kit 69 installato.
+- File toccati: tutto il kit (`.claude/`, `tools/`, `.github/workflows/bacheca-invio.yml` e `pulisci-scorte.yml`, `atlante/`), `.claude/settings.json` (unito: resta `impegno-check.py`), `CLAUDE.md` (Guida Disneyland 🏰; vecchio in `archivio/claude-md/`), `docs/DA-FARE.md` (K48 → Kit 69), `docs/ERRORI.md` (E62), `docs/ERRORI-STORIA.md`, `docs/CHI-FA-COSA.md`.
+- Controllo Da fare: 0 voci aggiunte (kit: K48 aggiornata; domande del kit 48 e 69 chiuse).
 
 ## Motore e forza di pensiero
-Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal registro della sessione): la sessione nuova nasce con questi (C474, `create_session` con `model` ed `effort`), mai chiesti a Mario (E277).
+Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Medio** (`medium`, dal registro della sessione): la sessione nuova nasce con questi (C474, `create_session` con `model` ed `effort`), mai chiesti a Mario (E277).
 
 ## Numeri liberi
-Prossimo E libero: E62.
+Prossimo E libero: E63.
 
-## Ultimo messaggio di Mario (02/12/2026 11:43)
-«Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.»
+## Ultimo messaggio di Mario (02/12/2026 ~21:40)
+«installa»
 
 ## Messaggi di Mario di questa sessione
 Scritti dallo script (C469): dopo «→» cosa ne è stato (C…, file, commit o «risposta alla domanda N»).
-- 2026-11-20 21:42 · [AVVIO] Sessione #148 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → avvio fatto, consegne seguite, scorte unite
-- 2026-12-02 11:43 · Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare … → D60, v123 Entra con Google, PR #131 pronta (prima il messaggio nella #145, girato: «fatto» non arrivato a Firebase)
+- 2026-12-02 20:42 · [AVVIO] Sessione #150 di Jona Ordini (repo Kur0ChanX/jona-ordini, ramo claude/jo… → avvio fatto, scorta mia unita
+- 2026-12-02 21:14 · Mi raccomando aggiorna il kit, eh. → E62, ponte, Kit 69 (commit 40b6037)
+- 2026-12-02 21:35 · Sì, ti do l'ok io. → ponte verso RVC fatto
+- 2026-12-02 ~21:40 · installa → Kit 69 installato, prove 46/46
 
 Ultimo, intero:
-> Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.
+> installa
 

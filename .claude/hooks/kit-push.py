@@ -4,7 +4,7 @@ cambiato senza rigenerare il pacchetto; `tools/test-pacchetto-nuovo.py` è rimas
 
 PreToolUse (Bash): prima di un `git push` (anche «commit && push» nello stesso comando), solo nel progetto che FA il kit
 (c'è `tools/fai-pacchetto.py`), se i MIEI file cambiati (rispetto al punto comune con `origin/<ramo>`: commit non ancora
-mandati, file non salvati e file nuovi) stanno in `.claude/`, `tools/` o `docs/kit-progetto/`: lancia
+mandati, file non salvati e file nuovi) stanno in `.claude/`, `tools/`, `docs/kit-progetto/` o `.github/workflows/` (Kit 57): lancia
 `python3 -I tools/fai-pacchetto.py --controlla` (~0,5 s; controlla anche il kit) e ferma il push («deny» col motivo) se non
 è allineato. Chi non tocca quei file non viene fermato (un pacchetto indietro per colpa d'altri non blocca il suo lavoro).
 Negli altri progetti (niente `fai-pacchetto.py`) e a qualunque errore: silenzio, uscita 0.
@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come numeri-doppi.py: solo il comando vero, non la parola in un testo
-ZONE = ('.claude/', 'tools/', 'docs/kit-progetto/')
+ZONE = ('.claude/', 'tools/', 'docs/kit-progetto/', '.github/workflows/')  # Kit 57: anche il lavoro «Bacheca: invio»
 SCRIPT = os.path.join('tools', 'fai-pacchetto.py')
 
 

@@ -62,6 +62,8 @@ evento = ("SessionStart" if "compact" in sys.argv[1:] else "PostToolUse" if "too
           else "Stop" if "stop" in sys.argv[1:] else "UserPromptSubmit")
 if evento in ("PostToolUse", "Stop") and data.get("agent_id"):
     sys.exit(0)  # C469 fase 2 (rapporto 14 voce 3): al secondo giro dello Stop sì (il giallo arriva spesso dopo un blocco)
+if evento == "PostToolUse" and str(data.get("tool_use_id") or "").startswith("toolu_plugin_"):
+    sys.exit(0)  # C560: chiamata di un mod (pannello «Sessioni»), non del modello: non sposta i token della chat
 sid = str(data.get("session_id") or "x").replace("/", "_")
 state_dir = os.path.join(os.path.expanduser("~"), ".claude", "handoff-check")
 os.makedirs(state_dir, exist_ok=True)

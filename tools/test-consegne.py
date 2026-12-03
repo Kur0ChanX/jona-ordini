@@ -514,6 +514,14 @@ def main():
             sh(["git", "remote", "add", "origin", url], altro_progetto)
             controlla(c.progetto() == ("Bottega Due", "🧵", "Ditta/bottega"), "nome e icona dal titolo di CLAUDE.md, repo da " + url)
         c.CWD = cwd_prima
+    # E532: le voci M di «3. Mario a mano» possono essere righe a elenco («- M24 🔴 …»), non di tabella: prima «M24 libero» con M24 aperta.
+    vero = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".claude", "progetto.json")
+    if os.path.exists(vero):
+        for n in json.load(open(vero, encoding="utf-8")).get("numeri", []):
+            if n.get("sigla") == "M":
+                righe = ("- M24 🔴 (10/11, Giri 13) testo", "| M9 | testo |", "- M4: chiusa 19/11")
+                controlla(all(re.search(n["modello"], r, re.M) for r in righe), "E532: il modello delle M legge anche le righe a elenco «- M24»")
+                controlla(not re.search(n["modello"], "- Mario a mano", re.M), "E532: «- Mario» non è una voce M")
     print("ERRORI:", ERRORI)
     return 1 if ERRORI else 0
 

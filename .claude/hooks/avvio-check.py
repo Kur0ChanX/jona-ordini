@@ -179,6 +179,88 @@ def ripara():
     return f"Avvio: ramo {ramo} {stato}. {dettagli}Fetch e merge già fatti dall'hook: non rifarli."
 
 
+def avvio_motore():
+    """E584: ora (secondi dal 1970) in cui è partito il motore di Claude Code che ha lanciato questo hook, letta da
+    /proc (Linux, contenitore del cloud); None se non si sa (Mac, Windows, nessun antenato «claude»)."""
+    try:
+        with open("/proc/stat", encoding="ascii") as f:
+            btime = next(int(r.split()[1]) for r in f if r.startswith("btime "))
+        hz = os.sysconf("SC_CLK_TCK")
+        pid = os.getppid()
+        for _ in range(12):
+            if pid <= 1:
+                return None
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as f:
+                campi = f.read().rsplit(")", 1)[1].split()  # il nome fra parentesi può avere spazi
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                argv = f.read().split(b"\0")[:2]
+            if any(os.path.basename(a.decode(errors="replace")) == "claude" for a in argv):
+                return btime + int(campi[19]) / hz  # campo 22 di stat: partenza in tic dall'accensione
+            pid = int(campi[1])
+    except (OSError, ValueError, StopIteration, IndexError, AttributeError):
+        return None
+    return None
+
+
+def commit_visto_dal_motore(prima):
+    """E584: la piattaforma può spostare i file DOPO la partenza del motore e PRIMA di questo hook (Colonna 4: motore
+    13:01:37, `git reflog` 13:02:01, hook 13:02:04): il commit che il motore ha visto è l'ultimo del reflog non più nuovo
+    della sua partenza. Senza ora del motore o senza una riga così: `prima` (HEAD all'avvio dell'hook)."""
+    t0 = avvio_motore()
+    if t0 is None:
+        return prima
+    for riga in git("reflog", "--date=unix", "--format=%H %gd", "-n", "50").splitlines():
+        h, _, sel = riga.partition(" ")
+        m = re.search(r"\{(\d+)\}", sel)
+        if m and int(m.group(1)) <= t0:
+            return h
+    return prima
+
+
+def pannelli_arrivati(prima, dati):
+    """C560 (Colonna 3, E583): Claude Code carica i mod di `.claude/skills/<nome>/` (cartella con
+    `.claude-plugin/plugin.json`) solo quando parte; questo hook gira DOPO e il ramo aggiornato può portare un mod che il
+    motore non ha visto (contenitore dalla copia vecchia: motore partito 13:29:08, cartella `sessioni` arrivata 13:29:33,
+    pannello spento). Il mod arrivato va nella cartella dei mod della sessione: si accende caricando la skill
+    `plugin-authoring` (la cartella con il manifesto conta come prima scrittura). Quelli che c'erano già li ricarica il
+    motore da solo quando cambiano (guida dei mod, «skills folder ... is watched»)."""
+    dopo = git("rev-parse", "HEAD")
+    prima = commit_visto_dal_motore(prima)  # E584: i file che il motore ha visto, non HEAD all'avvio dell'hook
+    cartella = os.path.join(CWD or ".", ".claude", "skills")
+    if not prima or not dopo or prima == dopo or not os.path.isdir(cartella):
+        return ""
+    nuovi = [n for n in sorted(os.listdir(cartella))
+             if os.path.isfile(os.path.join(cartella, n, ".claude-plugin", "plugin.json"))
+             and not ok("cat-file", "-e", f"{prima}:.claude/skills/{n}/.claude-plugin/plugin.json")]
+    if not nuovi:
+        return ""
+    sid = dati.get("session_id") if isinstance(dati, dict) else ""
+    if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", sid or ""):
+        return (f"PANNELLI SPENTI (C560): il ramo aggiornato ha portato {', '.join(nuovi)} dopo l'avvio del motore, che non "
+                "li ha caricati, e non so il numero della sessione: carica la skill `plugin-authoring` e copia ogni "
+                "cartella (senza `.claude-plugin/types/`) nella cartella dei mod che la skill indica.")
+    import shutil
+    base = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "dev-mods", sid)
+
+    def salta(cartella_ora, nomi):  # i tipi li scrive il motore quando carica il mod (guida: mai copiarli)
+        return {"types", ".gitignore"} & set(nomi) if os.path.basename(cartella_ora) == ".claude-plugin" else set()
+
+    copiati = []
+    for n in nuovi:
+        if os.path.isfile(os.path.join(base, n, ".claude-plugin", "plugin.json")):
+            continue  # già copiato (avvio rifatto dopo una ripresa o una compressione): niente avviso doppio
+        try:
+            shutil.copytree(os.path.join(cartella, n), os.path.join(base, n), ignore=salta, dirs_exist_ok=True)
+            copiati.append(n)
+        except OSError as e:
+            return f"ATTENZIONE pannelli (C560): copia di {n} in {base} fallita ({e}). Avvisa Mario."
+    if not copiati:
+        return ""
+    return (f"PANNELLI DA ACCENDERE (C560): il ramo aggiornato ha portato {', '.join(copiati)} dopo l'avvio del motore, "
+            f"che non li ha caricati; li ho copiati in {base}. Nel primo turno carica la skill `plugin-authoring` "
+            "(strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarli.")
+
+
 FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
 
 
@@ -301,7 +383,10 @@ def sei_chiusa(mia, catena):
         return ""
     aperta = catena.get("attiva") or "nessuna (catena chiusa)"
     return (f"ATTENZIONE: SEI CHIUSA (E503): la sessione aperta della catena «{catena.get('nome', '')}» è {aperta}, non tu "
-            "(docs/CHI-FA-COSA.md). Niente lavoro nuovo e nessuna scorta della catena da unire: avvisa Mario e digli dove continuare.")
+            "(docs/CHI-FA-COSA.md). Niente lavoro nuovo e nessuna scorta della catena da unire: avvisa Mario e digli dove continuare."
+            + (" Sei la PRIMA sessione della riga: se ti ha appena aperta la sessione di prima e tu non hai fatto consegne di "
+               "chiusura, è sbagliata la colonna «Chiusa il» (E527, Codice 43): rimettila a «—», commit e push, poi lavora."
+               if catena.get("chiusa") and (catena.get("ids") or [""])[0] == mia else ""))
 
 
 def di_chi(remoto, mia, chi=""):
@@ -582,16 +667,45 @@ def risposte_atlante():
         return ""
     try:
         r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, timeout=10, cwd=CWD or ".")
-    except Exception:  # noqa: BLE001
-        return ""
+    except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
+        return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
+    except Exception as e:  # noqa: BLE001
+        return f"ATTENZIONE Atlante: risposte non lette ({type(e).__name__}): node tools/atlante/risposte.mjs nuove"
     testo = r.stdout.strip()
-    if r.returncode or not testo or testo.startswith("Nessuna risposta"):
+    if r.returncode:
+        motivo = (r.stderr.strip().splitlines() or [f"uscita {r.returncode}"])[-1][:200]
+        return f"ATTENZIONE Atlante: risposte non lette ({motivo}): node tools/atlante/risposte.mjs nuove"
+    if not testo or testo.startswith("Nessuna risposta"):
         return ""
     righe = testo.splitlines()
     corte = " | ".join(righe)[:1500]
     return (f"RISPOSTE DI MARIO DALL'ATLANTE ({len(righe)}, valgono come suoi messaggi): fai quelle della tua catena e "
             f"accettale; le altre restano per la loro chat. {corte}"
             + (" … (tutte: node tools/atlante/risposte.mjs nuove)" if len(" | ".join(righe)) > 1500 else ""))
+
+
+def risposte_bacheca():
+    # Kit 57 (K1, C555): negli altri progetti le risposte che Mario tocca nella 📌 Bacheca comune tornano dal centro
+    # (`tools/atlante/posta.mjs nuove`, K2); nel centro posta.mjs esce zitto: lì le legge risposte_atlante.
+    script = os.path.join(CWD or ".", "tools", "atlante", "posta.mjs")
+    if not os.path.isfile(script):
+        return ""
+    try:
+        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, timeout=10, cwd=CWD or ".")
+    except subprocess.TimeoutExpired:
+        return "ATTENZIONE Bacheca: risposte non lette (oltre 10 s): node tools/atlante/posta.mjs nuove"
+    except Exception as e:  # noqa: BLE001
+        return f"ATTENZIONE Bacheca: risposte non lette ({type(e).__name__}): node tools/atlante/posta.mjs nuove"
+    testo = r.stdout.strip()
+    if r.returncode:
+        motivo = (r.stderr.strip().splitlines() or [f"uscita {r.returncode}"])[-1][:200]
+        return f"ATTENZIONE Bacheca: risposte non lette ({motivo}): node tools/atlante/posta.mjs nuove"
+    if not testo:
+        return ""
+    righe = testo.splitlines()
+    corte = " | ".join(righe)[:1500]
+    return (f"RISPOSTE DI MARIO DALLA BACHECA ({len(righe)}, valgono come suoi messaggi): {corte}"
+            + (" … (tutte: node tools/atlante/posta.mjs nuove)" if len(" | ".join(righe)) > 1500 else ""))
 
 
 def aspetta_mario(riavvio=False):
@@ -610,6 +724,7 @@ def aspetta_mario(riavvio=False):
         elif dentro and riga.lstrip().startswith("- "):
             righe.append(riga)
     principale = sum(1 for r in righe if re.search(r"(?:^|[\s·])(?:#|⭐|Principale )\d+\b", r))
+    controlli = sum(1 for r in righe if CONTROLLO.match(r))
     vecchia = ""
     try:
         with open(os.path.join(CWD or ".", "docs", "PASSAGGIO-CONSEGNE.md"), encoding="utf-8") as f:
@@ -623,8 +738,10 @@ def aspetta_mario(riavvio=False):
         stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
         return (f"🛑 DECISIVE (C422): {len(stop)}: " + " | ".join(stop[:5]) + ". " if stop else "") + testa
     testa = (f"ASPETTA MARIO (C369, skill `domande`): {len(righe)} righe in «## 0. Aspetta Mario» di docs/DA-FARE.md "
-             f"(Principale: {principale}; altre catene: {len(righe) - principale}): titolo VERDE della tua catena, « ❓N» solo per righe con il TUO numero di sessione "
-             "(appena aperta: niente «❓»; C454, B48, E245); in fondo a ogni messaggio il blocco «⚠️ Aspettano te: N» a turno (le prime 3, prima la tua catena), stampato da `python3 -I .claude/hooks/avvio-check.py --aspettano <tua catena>` (skill `domande`) "
+             f"(Principale: {principale}; altre catene: {len(righe) - principale}"
+             + (f"; 🔎 Da provare: {controlli}, controlli e non domande: fuori da « ❓N» e dalla lista, nel blocco solo il loro conto, C561"
+                if controlli else "") + "): titolo VERDE della tua catena, « ❓N» solo per righe di domande con il TUO numero di sessione "
+             "(appena aperta: niente «❓»; C454, B48, E245); in fondo a ogni messaggio il blocco «⚠️ Aspettano te: N» (tutte le righe della tua catena, poi le altre a turno fino a 3), stampato da `python3 -I .claude/hooks/avvio-check.py --aspettano <tua catena>` (skill `domande`) "
              "(C347, E179, C469); la domanda intera quando Mario scrive, una per messaggio con foto e video (E240, E247): "
              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
@@ -673,10 +790,53 @@ def riga_difetti(proc, tetto=25):
             "docs/DA-FARE.md, commit, poi `consegnati <id>` (C505).")
 
 
+def scrematura(riavvio=False):
+    # C544 (Mario 26/11: «se siamo andati avanti col progetto e quella domanda non è più valida, non farmela … però devi
+    # valutare bene»): una volta a settimana la chat principale rivaluta tutte le righe di «## 0. Aspetta Mario» (skill
+    # `domande` «Domande scadute»). La data dell'ultima sta in un file suo (E540): docs/misure/scrematura-domande.txt.
+    if riavvio:
+        return ""
+    try:
+        with open(os.path.join(CWD or ".", "docs", "DA-FARE.md"), encoding="utf-8") as f:
+            testo = f.read()
+    except OSError:
+        return ""
+    righe, dentro = 0, False
+    for riga in testo.split("\n"):
+        if riga.startswith("## "):
+            dentro = riga.startswith("## 0. Aspetta Mario")
+        elif dentro and riga.lstrip().startswith("- "):
+            righe += 1
+    if not righe:
+        return ""
+    ultima = None
+    try:
+        with open(os.path.join(CWD or ".", "docs", "misure", "scrematura-domande.txt"), encoding="utf-8") as f:
+            m = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", f.read())
+        ultima = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+    except (OSError, ValueError):
+        ultima = None
+    giorni = (datetime.date.today() - ultima).days if ultima else None
+    if giorni is not None and giorni < 7:
+        return ""
+    quando = f"l'ultima il {ultima:%d/%m}, {giorni} giorni fa" if ultima else "mai fatta"
+    return (f"SCREMATURA (C544): {righe} righe in «## 0. Aspetta Mario», {quando}: la chat principale le rivaluta adesso, "
+            "una per una (skill `domande` «Domande scadute»: superata con prova → via, con la sua riga in "
+            "docs/DA-FARE-FATTE.md e una riga a Mario; nel dubbio resta; righe di una catena ancora attiva → a lei), "
+            "poi scrive la data di oggi (gg/mm/aaaa) in docs/misure/scrematura-domande.txt. ")
+
+
+# C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … mettili in un'altra … di kit»): riga di «0. Aspetta Mario»
+# che è un controllo (Mario guarda o tocca una cosa già fatta): «🔎» fra i segni subito dopo la data. Stessa regola in
+# titolo-giallo.py (`CONTROLLO`) e in tools/atlante/bacheca.mjs (SEGNI_INIZIO), E158.
+CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
+
+
 def aspettano_te(catena="", quante=3):
     # Mario 12/11 12:3x (Giri 49): «meno righe una volta che ne faccio una però ritorna una nuova che non si vedeva o
     # nuova appena uscita in ordine di sessione catena corrente poi le altre e di urgenza». Il blocco in fondo a ogni
-    # messaggio mostra a turno le prime `quante` righe di «## 0. Aspetta Mario»: prima la mia catena, poi le altre;
+    # messaggio mostra le righe di «## 0. Aspetta Mario»: prima la mia catena (tutte, Kit 69), poi le altre a turno
+    # fino a `quante` righe in tutto;
     # in ognuna prima le 🛑, poi le più vecchie. Risposta a una → sale la successiva. Il resto: solo il conto.
     try:
         with open(os.path.join(CWD or ".", "docs", "DA-FARE.md"), encoding="utf-8") as f:
@@ -694,8 +854,15 @@ def aspettano_te(catena="", quante=3):
             dentro = riga.startswith("## 0. Aspetta Mario")
         elif dentro and riga.lstrip().startswith("- "):
             righe.append(riga.strip()[2:])
+    # C561: i controlli 🔎 fuori dalla lista delle domande; in fondo solo il loro conto, una riga (non si perdono).
+    controlli = sum(1 for r in righe if CONTROLLO.match(r))
+    righe = [r for r in righe if not CONTROLLO.match(r)]
+    script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
+    riga_controlli = ("- 🔎 Da provare: " + str(controlli) + " (prove nell'app, non sono domande)"
+                      + (": Atlante › 📌 Bacheca › 🔎 (https://rvc-atlante.pages.dev/#bacheca)" if os.path.isfile(script)
+                         else ": righe con 🔎 in «## 0. Aspetta Mario» di docs/DA-FARE.md")) if controlli else ""
     if not righe:
-        return ""
+        return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
     nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| \d+ \|", tabella, re.M) or ["Principale"]
 
     def di_chi(r):
@@ -729,7 +896,6 @@ def aspettano_te(catena="", quante=3):
     # risponde «B7: 1». Chi è la scheda di una riga lo dice tools/atlante/bacheca.mjs --titoli (una regola sola, E158:
     # «trova» intero o parole vicine); senza Node o senza lo script, il testo corto come prima.
     titoli = []
-    script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
     if os.path.isfile(script):
         try:
             uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, timeout=10,
@@ -749,14 +915,22 @@ def aspettano_te(catena="", quante=3):
         mia = 0 if catena and nome == catena else 1
         voci.append(((mia, 0 if "🛑" in r else 1, quando, i), nome, numero, scheda(r) or corto(r, fine), "🛑" in r))
     voci.sort(key=lambda v: v[0])
+    # Kit 69 (Mario 02/12, «fai un follow up… sennò rimane nel dimenticatoio»): le cose aperte della MIA catena le ho
+    # chieste io e non si nascondono mai dietro «poi altre N»: tutte le mie, poi le altre fino a `quante` righe in tutto.
+    quante = max(quante, sum(1 for v in voci if v[0][0] == 0))
     fuori = [f"⚠️ Aspettano te: {len(voci)}"]
     for _, nome, numero, titolo, stop in voci[:quante]:
         fuori.append("- " + ("🛑 " if stop else "") + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
     altre = voci[quante:]
     if altre:
         stop = sum(1 for v in altre if v[4])
-        fuori.append(f"- poi altre {len(altre)}" + (f" ({stop} decisive 🛑)" if stop else "")
-                     + ": tutte nell'Atlante › 📌 Bacheca")
+        # Kit 57 (K1, rapporto 04 MEDIA 8): l'Atlante solo dove c'è la Bacheca, col suo link (Mario 27/11: «mandami il
+        # collegamento sempre»); sennò il posto dove stanno nel progetto.
+        dove = (": tutte nell'Atlante › 📌 Bacheca (https://rvc-atlante.pages.dev/#bacheca)" if os.path.isfile(script)
+                else ": tutte in «## 0. Aspetta Mario» di docs/DA-FARE.md")
+        fuori.append(f"- poi altre {len(altre)}" + (f" ({stop} decisive 🛑)" if stop else "") + dove)
+    if riga_controlli:
+        fuori.append(riga_controlli)
     return "\n".join(fuori)
 
 
@@ -796,7 +970,9 @@ if __name__ == "__main__":
     except (ImportError, AttributeError, ValueError):  # senza SIGALRM (Windows) resta il tetto dei comandi git
         pass
     try:
+        prima = git("rev-parse", "HEAD")  # C560: i file che il motore ha visto partendo (per pannelli_arrivati)
         avvisi.append(fase("ramo", ripara))
+        avvisi.append(pannelli_arrivati(prima, dati))
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
@@ -820,8 +996,10 @@ if __name__ == "__main__":
                           "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")
         else:
             avvisi += [fase("messaggi di Mario", messaggi_dopo_handoff, mia),
-                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("promesse", promesse_aperte, riavvio),
-                       fase("risposte dell'Atlante", risposte_atlante)]
+                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("scrematura", scrematura, riavvio),
+                       fase("promesse", promesse_aperte, riavvio),
+                       fase("risposte dell'Atlante", risposte_atlante),
+                       fase("risposte della Bacheca", risposte_bacheca)]
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
         if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento

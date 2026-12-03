@@ -81,6 +81,12 @@ with tempfile.TemporaryDirectory() as tmp:
     scrivi(repo, "app/a.js", "b\n")
     c, u = push(repo)
     controlla(c == 0 and u == {}, "solo app/ cambiato → passa anche col pacchetto indietro", str(u))
+    # 4b. Kit 57: un lavoro di .github/workflows/ (es. «Bacheca: invio») va nel pacchetto → pacchetto indietro = deny
+    scrivi(repo, ".github/workflows/invio.yml", "name: x\n")
+    c, u = push(repo)
+    controlla(u.get("permissionDecision") == "deny" and ".github/workflows/invio.yml" in u.get("permissionDecisionReason", ""),
+              "Kit 57: workflow cambiato + pacchetto indietro → deny", str(u))
+    os.remove(os.path.join(repo, ".github", "workflows", "invio.yml"))
     # 5. Non è un push: la parola dentro un testo non conta
     scrivi(repo, "tools/altro.py", "y = 2\n")
     c, u = push(repo, 'git commit -m "prima del git push controlla"')

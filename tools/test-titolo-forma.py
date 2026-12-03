@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory() as d:
     prova('principale chiusa', '🔴 🧪 Principale 465 · kit 30.6', True, cartella=d)
     prova('altro progetto', '🟢 🌊 Principale 120 · menù estate', True, cartella=d)
     prova('create_session giusto', '🟢 🧪 Principale 467 · import clienti', True, 'mcp__claude-code-remote__create_session', d)
+    prova('create_session col ❓ (sessione nuova: nessuna domanda, C536)', '🟩 🧪 Dov\'è 9 ❓1 · bancarelle', False, 'mcp__claude-code-remote__create_session', d)
     prova('altro strumento', 'qualsiasi cosa', True, 'mcp__claude-code-remote__send_message', d)
     prova('doppione', '✗ DOPPIONE di 466', True, cartella=d)
     prova('formato ⭐ di stasera', '🟢 🧪 ⭐466 · kit titoli', False, cartella=d)

@@ -72,8 +72,10 @@ class Registro:
                 {"type": "tool_result", "tool_use_id": ident, "is_error": fallito, "content": "x"}]}}) + "\n")
 
 
-def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=()):
+def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), tetto=None):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto)
+    if tetto is not None:
+        env["BACHECA_TETTO_PROVA"] = str(tetto)
     entrata = grezzo if grezzo is not None else json.dumps(
         {"transcript_path": registro.file if registro else "", "stop_hook_active": secondo_giro})
     r = subprocess.run([sys.executable, "-I", HOOK, *argomenti], input=entrata, capture_output=True, text=True,
@@ -259,6 +261,31 @@ try:
     codice, _, uscita = hook(prog, None, argomenti=("--arretrati", "14"))
     controlla("archivio/C9/nuova/ · 1 file" in uscita and "5 cartelle su 5" in uscita and "storia corta" not in uscita,
               f"--arretrati su copia intera: 5 cartelle, il file aggiunto due volte conta una ({uscita[-160:]})")
+
+    # 13 · Bacheca (Kit 57, K1, C555): `tools/atlante/bacheca.mjs --controlla` finto nel progetto.
+    def strumento(prog, corpo):
+        scrivi(prog, "tools/atlante/bacheca.mjs", "if (process.argv[2] === '--controlla') { " + corpo + " }\n")
+    prog, reg = progetto_nuovo(base, "bacheca")
+    controlla(hook(prog, reg)[0] == 0, "bacheca: strumento assente → silenzio")
+    strumento(prog, "console.log('BACHECA: B9: storia vuota'); process.exitCode = 1;")
+    codice, errore, _ = hook(prog, reg)
+    controlla(codice == 2 and "BACHECA: B9: storia vuota" in errore and len(errore.splitlines()) == 1,
+              "bacheca: difetto → ferma con una riga")
+    controlla(hook(prog, reg, secondo_giro=True)[0] == 0, "bacheca: secondo giro → silenzio")
+    strumento(prog, "process.exitCode = 0;")
+    controlla(hook(prog, reg)[0] == 0, "bacheca: tutto a posto → passa")
+    strumento(prog, "console.log('altro'); process.exitCode = 1;")
+    controlla(hook(prog, reg)[0] == 0, "bacheca: uscita 1 senza riga BACHECA → silenzio")
+    strumento(prog, "setTimeout(() => { console.log('BACHECA: tardi'); process.exitCode = 1; }, 4000);")
+    t0 = time.time()
+    codice, errore, _ = hook(prog, reg, tetto=1)
+    controlla(codice == 0 and not errore and time.time() - t0 < 3.5, "bacheca: oltre il tetto → silenzio")
+    strumento(prog, "console.log('BACHECA: B9: storia vuota'); process.exitCode = 1;")
+    scrivi(prog, "archivio/C9/foto/a.png", nato=ADESSO - 900)
+    salva(prog, "foto C9")
+    codice, errore, _ = hook(prog, reg)
+    controlla(codice == 2 and "BACHECA:" in errore and "📸" in errore and len(errore.splitlines()) == 2,
+              "bacheca e foto insieme → una fermata, due righe")
 
     # 10 · Tempo: l'hook gira a ogni fine turno (E224).
     prog, reg = progetto_nuovo(base, "f")

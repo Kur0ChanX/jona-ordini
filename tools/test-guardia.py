@@ -6,9 +6,11 @@ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARDIA = os.path.join(QUI, ".claude", "hooks", "guardia.py")
 
 
-def decide(nome, ingresso, corpo="", **finti):
+def decide(nome, ingresso, corpo="", uso="", **finti):
     # CORPO_PR_PROVA: corpo finto della PR, così le prove dell'unione non chiedono niente a GitHub.
-    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps({"tool_name": nome, "tool_input": ingresso}),
+    # uso: tool_use_id della chiamata («toolu_plugin_…» = un mod, C560).
+    dati = {"tool_name": nome, "tool_input": ingresso, **({"tool_use_id": uso} if uso else {})}
+    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps(dati),
                        capture_output=True, text=True, timeout=10, cwd=QUI,
                        env={**os.environ, "CLAUDE_PROJECT_DIR": QUI, "CORPO_PR_PROVA": corpo, **finti})
     if r.returncode != 0:
@@ -101,6 +103,18 @@ for nome, ingresso, atteso in ALTRI:
     if avuto != atteso:
         errori += 1
         print(f"✗ {nome} {ingresso}: atteso {atteso}, avuto {avuto}")
+# C560: il pannello «sessioni» (un mod) legge 100 sessioni per volta; il modello resta a 4 (E23).
+MOD = [
+    ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "passa"),
+    ({"limit": 100, "mine": True}, "toolu_016qodH1cqffX2WNA3PGPSu6", "deny"),
+    ({"limit": 20}, "toolu_01plugin_finto", "deny"),
+    ({"limit": 4}, "toolu_016qodH1cqffX2WNA3PGPSu6", "passa"),
+]
+for ingresso, uso, atteso in MOD:
+    avuto = decide("mcp__claude-code-remote__list_sessions", ingresso, uso=uso)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ list_sessions {ingresso} da {uso}: atteso {atteso}, avuto {avuto}")
 # Pubblicità di Blacksmith nel corpo della PR (Mario #295): l'unione si ferma finché non è tolta.
 BUONA = {"pullNumber": 75, "commit_title": "v78 (#75)", "commit_message": "Errori dei telefoni a Sentry."}
 CORPI = [
@@ -157,6 +171,6 @@ for s in STRUMENTI:
     if s not in matcher.split("|"):
         errori += 1
         print(f"✗ {s} non arriva alla guardia (matcher di .claude/settings.json)")
-totale = len(BASH) + len(ALTRI) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI)
+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI)
 print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
 sys.exit(1 if errori else 0)

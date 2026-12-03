@@ -43,6 +43,7 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E4** Si lavora solo in Claude Code, mai nella chat di claude.ai; ogni file ricevuto si salva subito nel progetto e si committa.
 - **E45** Un agente appena creato in `.claude/agents/` si carica solo dalla sessione dopo: nella stessa usare `general-purpose` con «Prima leggi .claude/agents/<nome>.md».
 
+- **E62** Kit da RVC con chiave presente → 404: il proxy del cloud chiude i repo fuori dalla sessione (anche raw). Si passa dal ponte in lettura con l'ok di Mario (skill `chat-parallela`).
 - **E60** `scarica-kit.py` cercava al massimo 12 parti del pacchetto (il kit 47 ne ha 27) → «pacchetto non trovato»: portato a 60; il kit 47 lo porta a 100. Se il pacchetto «non c'è», provare prima più parti.
 
 ## Scorta automatica (`scorta.py`)

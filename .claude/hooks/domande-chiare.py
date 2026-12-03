@@ -18,6 +18,14 @@ sempre»): blocca UNA volta anche se nel turno lo strumento dei file (SendUserFi
     «## Catene» di docs/CHI-FA-COSA.md) in «## 0. Aspetta Mario» che il messaggio ricorda («Scorte 70»), o i file
     citati nel blocco della domanda.
 «👉 DA FARE TU» senza la riga «A cosa serve» nel suo blocco: blocca UNA volta (kit 37.2).
+Posto da aprire senza collegamento (kit 55, E562; Mario 27/11 «quando mi dici vai lì, vai là, mandami il collegamento
+sempre, in tutti i progetti»): una riga che dice a Mario «apri …» o «vai in/su/a …» senza un link http(s) sulla stessa
+riga blocca UNA volta. Non contano: blocchi ```, righe citate (>), «Ho capito:», il blocco «Aspettano te» (copia di
+righe d'altri, E414).
+Scelta al posto di Mario (kit 56, B123; Mario 27/11 01:10 «se non rispondo scegli tu, a me non mi va bene», 22:52
+«togli la regola che scegli tu»): una riga che dice che senza risposta la chat sceglie («⏭ vado col 1 (consiglio)
+finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blocca UNA volta. Non contano: blocchi ```,
+righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
 Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
 Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-domande-chiare.py
@@ -70,6 +78,52 @@ def manca_a_cosa_serve(testo):
     fine = FINE.search(resto)
     return not re.search(r'a cosa serve', resto[:fine.start()] if fine else resto, re.I)
 
+
+# kit 55 (E562): «Apri l'Atlante», «vai in «📌 Bacheca»», «vai su Settings»: il posto si apre da un link. Solo le forme
+# rivolte a Mario: «apri» + articolo o «vai» + preposizione di luogo («la apri tu», «vai col consiglio» non contano).
+# «(?<!«)»: un «Apri l'Atlante» fra virgolette basse è una citazione, non un posto da aprire (falso del 27/11, E414).
+VAI_LI = re.compile(r"(?<![\w'’«])(?:apri\s+(?:l['’]|la\s|il\s|lo\s|le\s|i\s|gli\s|«)|vai\s+(?:(?:in|su|a|al|alla|allo|ai|"
+                    r"alle|nella|nel|nello|negli|nelle|sulla|sul|sullo|sui|sulle)\s|(?:all|nell|sull)['’]))", re.I)
+LINK = re.compile(r'https?://\S')
+# Come RIGA_CORTA, anche col titolo in grassetto («⚠️ **Aspettano te: 34**», forma vera del 27/11).
+ASPETTANO = re.compile(r'^[\s>*_]*(?:⚠️\s*)?[*_]*Aspettano te\b.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+
+
+def posti_senza_link(testo):
+    """→ le righe (corte) che mandano Mario in un posto senza il suo link sulla stessa riga o sulla riga dopo."""
+    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    piene = [r.strip() for r in pulito.splitlines() if r.strip()]
+    righe = []
+    for i, r in enumerate(piene):
+        if r.startswith('>') or re.match(r'[*_]*Ho capito\s*:', r, re.I):
+            continue
+        dopo = piene[i + 1] if i + 1 < len(piene) else ''
+        # Sul PC di Mario (icona, cartella) un indirizzo non c'è: lo dice la riga (7 casi veri su 231, 27/11).
+        locale = re.search(r"senza link|niente link|sul desktop|dall['’]icona|sul tuo (?:PC|computer)", r, re.I)
+        if VAI_LI.search(r) and not LINK.search(r) and not LINK.match(dopo.lstrip('-*•<( ')) and not locale:
+            righe.append(' '.join(r.split())[:70])
+    return righe
+
+
+
+# Kit 56 (B123): ogni scelta chiesta aspetta Mario; il silenzio non è mai un «sì» al consiglio.
+VERBO_SCELGO = r"(?:(?:vado|parto|procedo)\s+(?:col|colla|con\s+(?:il|la|lo)|sul|sulla)\b|(?:scelgo|decido)\s+(?:io\b|(?:il|la)\s|\d))"
+SCELGO_IO = re.compile(r"⏭\s*vado\b"
+                       r"|\bvado\s+col(?:la)?\s*(?:\d+\s*)?\(?\s*(?:il\s+)?(?:mio\s+)?consiglio\b[^.\n]{0,30}\bfinch[eé]\b"
+                       r"|\b(?:se\s+non\s+(?:mi\s+)?rispondi|senza\s+(?:la\s+)?(?:tua\s+)?risposta)\b[^.\n]{0,40}?\b" + VERBO_SCELGO,
+                       re.I)
+CITATO = re.compile(r'«[^»\n]*»')
+
+
+def scelte_al_posto_di_mario(testo):
+    """→ le righe (corte) che dicono a Mario che senza la sua risposta la chat va avanti con una scelta."""
+    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    righe = []
+    for r in pulito.splitlines():
+        r = r.strip()
+        if r and not r.startswith('>') and SCELGO_IO.search(CITATO.sub(' ', r)):
+            righe.append(' '.join(r.split())[:70])
+    return righe
 
 # Risparmio 25 (blocco falso del 12/11 14:38): «❓ Resta la DOMANDA 1 del messaggio di prima: …» ricorda una domanda
 # già fatta (contesto e scelte sono là): non è una domanda nuova. Con le scelte «1 ·» invece è una domanda vera.
@@ -234,6 +288,20 @@ def main():
             print('«👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del '
                   'blocco «A cosa serve: …» (cosa ottiene Mario, l\'app o il lavoro). Riscrivi solo quel blocco.',
                   file=sys.stderr)
+            return 2
+        senza = posti_senza_link(finale)
+        if senza:
+            print('Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti '
+                  'i progetti»): «' + '» · «'.join(senza[:3]) + '». Su quella riga il link intero e cliccabile (mai in un '
+                  'riquadro di codice; con l\'indirizzo diretto della pagina se c\'è, es. …/#bacheca). Cosa sul PC di Mario senza '
+                  'indirizzo: scrivi dove sta («sul desktop», «sul tuo PC, senza link»). Riscrivi solo quelle righe.',
+                  file=sys.stderr)
+            return 2
+        scelte = scelte_al_posto_di_mario(finale)
+        if scelte:
+            print('Scelta al posto di Mario (kit 56, B123; Mario 27/11: «togli la regola che scegli tu»): «'
+                  + '» · «'.join(scelte[:3]) + '». Ogni scelta chiesta aspetta Mario: il lavoro che ne dipende si ferma, il '
+                  'resto va avanti, la domanda resta in «Aspettano te». Riscrivi solo quelle righe.', file=sys.stderr)
             return 2
     b = blocco(finale)
     if b is None:

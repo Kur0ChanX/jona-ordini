@@ -196,7 +196,7 @@ c, err = stop_media(BLOCCO + "\n\nPoi: colori del logo (Scorte 71) da rifare.", 
 controlla(c == 2 and "archivio/c1/logo.png" in err, "il blocco finisce alla riga vuota: la catena nominata DOPO chiede ancora la foto", f"{c} {err}")
 
 # kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
-SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
+SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina https://esempio.test/\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
 CON = SENZA.replace("👉 DA FARE TU\n", "👉 DA FARE TU\nA cosa serve: così l'app vede la chiave.\n")
 c, err = stop(SENZA)
 controlla(c == 2 and "A cosa serve" in err, "«👉 DA FARE TU» senza «A cosa serve»: blocca una volta", f"{c} {err}")
@@ -212,4 +212,42 @@ passa("✅ FATTO\n- Avvio.\n───\n❓ Resta la DOMANDA 1 del messaggio di p
       "promemoria di una domanda già fatta")
 blocca("❓ DOMANDA 1\nVuoi il tasto verde nella scheda camere?", "domanda nuova senza contesto né scelte", "📌")
 blocca("❓ Resta la DOMANDA 1: il tasto.\n1 · Verde · 2 · Blu", "promemoria con le scelte = domanda vera", "📌")
+# kit 55 (E562; Mario 27/11 «quando mi dici vai lì, vai là, mandami il collegamento sempre»): caso vero del 27/11
+VERO = ("✅ FATTO\n- ok\n───\n👉 DA FARE TU\nA cosa serve: esce la v169.\n1. Apri l'Atlante e tocca 🔄.\n"
+        "2. Vai in «📌 Bacheca» › **B125**: rispondi «1».\n───\n⚠️ **Aspettano te: 34**\n- Principale 653 · 📌 Bacheca: apri "
+        "l'Atlante, tocca 🔄\n- Le altre 31 sono tutte nell'Atlante")
+c, err = stop(VERO)
+controlla(c == 2 and "E562" in err and "Apri l'Atlante" in err and "Vai in «📌 Bacheca»" in err,
+          "«Apri l'Atlante» e «Vai in «📌 Bacheca»» senza link: blocca una volta, con le due righe", f"{c} {err}")
+controlla("tocca 🔄\n" not in err and "Principale 653" not in err, "il blocco «Aspettano te» (righe d'altri) non conta", err)
+c, err = stop(VERO, attivo=True)
+controlla(c == 0 and not err, "posto senza link al secondo giro: passa", f"{c} {err}")
+GIUSTO = VERO.replace("1. Apri l'Atlante e tocca 🔄.", "1. Apri l'Atlante https://atlante.esempio.test/#bacheca e tocca 🔄.")
+GIUSTO = GIUSTO.replace("2. Vai in «📌 Bacheca» › **B125**: rispondi «1».", "2. Vai in «📌 Bacheca» › **B125**:\n   https://atlante.esempio.test/#bacheca")
+passa(GIUSTO, "link sulla stessa riga o sulla riga subito dopo: passa")
+for frase in ("- A3 entra nella v170 e la v169 resta piccola.", "- La sessione nuova la apri tu da docs/PROSSIMA-SESSIONE.md.",
+              "- Vai col consiglio 1.", "- L'app si apre da sola.", "> Mario: «apri l'Atlante»",
+              "```\napri la pagina\nvai su GitHub\n```", "Ho capito: vuoi che apra la Bacheca: apri l'Atlante.",
+              "1. Apri la cartella «Prove» (è sul desktop).", "1. Apri «Prove - Stato» dall'icona sul PC.",
+              "1. Apri il Terminale (sul tuo PC, senza link).",
+              # falso del 27/11 (E414): una citazione fra virgolette basse non è un posto da aprire
+              "- **Errore mio (E562):** stanotte ti ho scritto «Apri l'Atlante» senza collegamento."):
+    passa("✅ FATTO\n" + frase, f"non è un posto da aprire per Mario: {frase[:30]}")
+for frase in ("- Poi vai su GitHub › Settings.", "- Apri «Impostazioni» › Notifiche.", "- vai nell'app e tocca ⋯",
+              "- Apri la pagina dei giri."):
+    c, err = stop("✅ FATTO\n" + frase)
+    controlla(c == 2 and "E562" in err, f"posto senza link: blocca ({frase[:30]})", f"{c} {err}")
+# kit 56 (B123; Mario 27/11 «togli la regola che scegli tu»): il silenzio non è mai un «sì» al consiglio.
+# Casi veri dalle risposte del ramo (4 su 1.725 messaggi dal 20/10, tutti giusti) e frasi simili.
+for frase in ("- ⏭ vado col 1 (consiglio) finché non dici altro.", "Consiglio: 2. Se non rispondi, vado con la 2.",
+              "DOMANDA 1 (non ti blocca: se non rispondi vado col consiglio)", "- Senza tua risposta scelgo io il 1.",
+              "- Se non mi rispondi, procedo con la scelta 1.", "- ⏭ vado avanti col consiglio."):
+    c, err = stop("✅ FATTO\n" + frase)
+    controlla(c == 2 and "B123" in err, f"scelta al posto di Mario: blocca ({frase[:30]})", f"{c} {err}")
+c, err = stop("✅ FATTO\n- Se non rispondi, scelgo io.", attivo=True)
+controlla(c == 0 and not err, "scelta al posto di Mario al secondo giro: passa", f"{c} {err}")
+for frase in ("- Ho tolto la regola «se non rispondi, scelgo io» da tutte le chat.", "- Hai scelto 1: vado col 1.",
+              "- Se non rispondi, la domanda resta in «Aspettano te» e vado avanti con il resto.",
+              "> Mario: «se non rispondo scegli tu, a me non mi va bene»", "```\nse non rispondi vado col 1\n```"):
+    passa("✅ FATTO\n" + frase, f"non è una scelta al posto di Mario: {frase[:30]}")
 print(f"OK domande-chiare: {ok_n} controlli")
