@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (02/12/2026 21:35 ora italiana)
+# Ultimo messaggio di Mario (03/12/2026 02:20 ora italiana)
 
-Sì, ti do l'ok io.
+preferenze fatto
