@@ -1,10 +1,5 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:50 ora italiana)
 
-Riga corretta del passo 1:
+Carico su GitHub quando le prove finiscono. La scheda non si può fare: in questa chat manca lo strumento.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
-
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+Domanda ancora aperta: sistemo dopo la v124 gli altri 4 buchi del ponte con l'hotel? Scegli 1 · Sì oppure 2 · Più tardi. Consiglio: **1**.
