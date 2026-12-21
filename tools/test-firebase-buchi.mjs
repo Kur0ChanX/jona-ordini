@@ -68,7 +68,7 @@ if(fai(3)){await persona('b3','piero');await A.ctx.route(/accounts:signInWithPas
   const Z=await mk();const v=await rientra(Z,'piero','prima1234');ok(/password di prima/.test(v),'3: con la password di prima: usa la nuova ('+v+')');
   const n=await rientra(Z,'piero','dopo56789');ok(await dentro(Z,'b3'),'3: e la nuova ora apre, senza aspettare nessuno ('+n+')');await Z.ctx.close();
   await persona('b3b','rita');await A.ctx.route(/accounts:signInWithPassword/,r=>r.abort());await cambia('b3b','dopo56789');await fermo(A);await A.ctx.unroute(/accounts:signInWithPassword/);
-  await A.reload();await dentro(A,capo);ok(await A.evaluate(async()=>{for(let i=0;i<20;i++){svTick.n=0;svTick({subito:1});await new Promise(r=>setTimeout(r,500));if(svOk(D().staff.b3b))return true}return false})&&await apre('rita','dopo56789'),'3: riaperta l\'app del gestore, il lavoro di un altro si finisce da solo')}
+  await A.evaluate(()=>fbInit().fs.doc('staff/b3b').update({'svn.t':Date.now()-12e4}));await A.reload();await dentro(A,capo);ok(await A.evaluate(async()=>{for(let i=0;i<20;i++){svTick.n=0;svTick();await new Promise(r=>setTimeout(r,500));if(svOk(D().staff.b3b))return true}return false})&&await apre('rita','dopo56789'),'3: riaperta l\'app del gestore, il lavoro di un altro si finisce da solo')}
 
 if(fai(4)){await persona('b4','sara');await A.ctx.route(/accounts:update/,r=>r.abort());await cambia('b4','dopo56789');await fermo(A);
   ok(await A.evaluate(()=>!svOk(D().staff.b4)&&!!svAtt(D().staff.b4)),'4: password vera non cambiata: resta «da finire», mai «pronto»');await A.ctx.unroute(/accounts:update/);
