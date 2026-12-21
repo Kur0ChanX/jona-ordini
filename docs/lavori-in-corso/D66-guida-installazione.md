@@ -12,6 +12,7 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - 22/12 00:27 · Copia arrivata dalla chat di servizio (commit 712763c) in archivio/D66/lavoro/da-pronti-in-tavola/: i video sono disegni animati fatti dal codice, per iPhone Safari, iPhone Chrome e Android Chrome. PC e iPad: solo passi scritti, nessun video nemmeno là.
 - 22/12 00:28 · Nomi dei tasti ricontrollati (22/12, guide Apple, Google, Microsoft, Mozilla + prova su telefoni veri di addtohome.com 11-12/2026): Android Chrome «Installa e crea scorciatoia» → «Installa» → «Installa»; iPhone iOS 27/26 dopo Condividi può servire «Mostra altro» (⌄), sennò «Modifica azioni» in fondo; iPad Condividi → Mostra altro; PC Chrome «Trasmetti, salva e condividi» → «Installa questa pagina come app…» o icona a destra dell'indirizzo; Edge «…» → Altri strumenti → App → «Installa questo sito come app»; Mac Safari (macOS 14+) Condividi → «Aggiungi al Dock» (mancava in Pronti); Firefox Windows 143+ tasto nell'indirizzo; Samsung Internet menu → «Aggiungi pagina a» → Schermata Home. related_applications: webapp + url + id assoluto (Chrome Android 84+, PC 140+). iOS 17.2+ copia i cookie di Safari nell'app sulla Home: idea per portare il codice d'invito (da verificare).
 - 22/12 00:34 · Video di prova con icona e nome di Jona mandati a Mario (archivio/D66/video-prova-iphone.mp4 e -android.mp4). Chiesto alla chat Ponte il sistema notifiche di Pronti in Tavola.
+- 22/12 00:36 · Notifiche di Pronti in Tavola arrivate (notifiche.txt, commit 4cdd800): là NON bloccano mai l'app per scelta scritta di Mario (21/11 e 04/12): un tasto solo, niente «No», torna finché non sono accese; iPhone prima l'icona; permesso negato = passi per browser + «Riprova», riparte da sola. Jona ha già pushAsk/pushHelp/PUSH_DENY: si migliorano quelli.
 
 ## Richiesta aggiunta di Mario, 22/12 ~00:33 (parole sue)
 «Fammi vedere qualcosa e poi quando hai fatto dei video da mettere con tutto il sistema di attivazione delle notifiche che avevo fatto pronti in tavola, cioè io voglio che un cliente che sia o un collega quando entra nella web app la deve installare ad home. E per i più stupidi, quindi voglio creare una cosa anche per i più stupidi, con i meno pratici, quindi con i video, e poi forzare come ho fatto su pronti in tavola per le notifiche, cioè devono attivare le notifiche.»
@@ -26,4 +27,11 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - «Non occupa spazio, meno di una foto» NON è vero in Jona (3,7 MB): non scriverlo.
 - `index.html` si tocca solo DOPO le correzioni di D65.
 
-PUNTO ESATTO (22/12 00:34): aspetto la chat Ponte (notifiche.txt); intanto D65: prove rosse in tools/test-firebase-buchi.mjs, poi le correzioni; poi il codice di D66.
+## Richiesta di Mario, 22/12 ~00:40 (parole sue; risponde anche alla domanda «Pubblico la 126 appena i buchi sono chiusi e le prove verdi?»)
+«Sì, appena fatto tutto, e hai preso le cose giuste da pronti in tavola, fanne una skill generica che vada bene in modo accurato su tutti i miei futuri progetti, ecco. Quindi con i video per far capire come si installa la web app su Home, sia su Android, sia su iOS e sia su PC, e la questione delle notifiche, importantissimo, incentivare ad attivare le notifiche in qualche modo, geniale e strategico.»
+- «Sì» = v126 si pubblica a buchi chiusi e giro completo verde (non vale per D66: aspetto nuovo, foto e video prima).
+- Vuole il video ANCHE per il computer (là non c'era): si fa.
+- Skill generica del kit (come `accesso`, D64): si scrive a lavoro finito e provato in Jona, la proposta va alla Casa del Kit; non prima.
+- Notifiche: idea forte per invogliarle, senza bloccare l'app (sua scelta là, 21/11 e 04/12).
+
+PUNTO ESATTO (22/12 00:41): D65 prima: prove in `tools/test-firebase-buchi.mjs` (scritte, la n. 1 da sistemare), poi correzioni, versione, giro, pubblicazione; poi D66 (codice, video PC, notifiche), poi la skill.
