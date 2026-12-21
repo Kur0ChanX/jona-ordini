@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 // con le camere al tocco, moduli «Manda all'hotel» con i controlli, stati, «Ho letto/Fatto/Annulla», agenda → «Mando l'evento
 // all'hotel?», consiglio nell'ordine suggerito. Parte 2 con il Worker vero (/ponte con D1 finto) dietro l'app: messaggi che partono,
 // «arrivato» solo quando l'hotel legge, coda senza rete, vassoio dall'hotel con «Fatto» che arriva al server.
+// v125 (D63): 401 → lo stato resta in coda; elenco ospiti oltre 10 giorni tolto dal telefono; evento annullato e ripreso → id nuovo.
 const BASE='http://localhost:8765/';
 const bad=[];const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad.push(m)};
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
@@ -141,6 +142,31 @@ const top=p=>txt(p,'.sheet-wrap:last-child .sheet');
   await p.click('.ht-strip [data-a="htSt"]');await w(800);
   h=await W('/ponte/messaggi?dopo=0',KEY);const v=h.m.find(m=>m.id==='rvc_vassoio_x1');
   ok(v.stato==='fatto'&&v.statoDa.nome==='Mario','«Fatto» sul vassoio arriva all\'hotel con il nome');
+  // v125 (D63): 401 (gettone scaduto) → «Fatto» resta in coda e riparte col gettone buono (prima si perdeva)
+  await W('/ponte/messaggi',KEY,{m:[{id:'rvc_vassoio_x2',tipo:'vassoio',camera:'302',testo:'Vassoio da ritirare'}]});
+  await p.evaluate(()=>{HT.at=0;return htPoll()});await w(300);
+  await p.evaluate(()=>{window.algTok=async()=>'gettone-scaduto';htStato('rvc_vassoio_x2','fatto')});await w(600);
+  ok(await p.evaluate(()=>HT.q.some(x=>x.k==='s'&&x.id==='rvc_vassoio_x2')),'401 (gettone scaduto): «Fatto» resta in coda, non si perde');
+  await p.evaluate(tok=>{window.algTok=async()=>tok;HT.at=0;return htPoll()},TOK);await w(500);
+  h=await W('/ponte/messaggi?dopo=0',KEY);
+  ok(h.m.find(m=>m.id==='rvc_vassoio_x2').stato==='fatto'&&!await p.evaluate(()=>HT.q.length),'gettone di nuovo buono: «Fatto» arriva all\'hotel');
+  // nomi degli ospiti: 10 giorni anche sul telefono (scelta di Mario 21/12)
+  await p.evaluate(()=>{const v=agAdd(today(),-11),id='rvc_oggi_'+v;HT.m[id]={id,tipo:'oggi',da:'rvc',stato:'arrivato',quando:new Date().toISOString(),agg:Date.now(),dati:{giorni:[{g:v,ospiti:3,elenco:[{camera:'1',nome:'Anna',cognome:'Vecchia'}]}]}};htSave()});
+  ok(await p.evaluate(()=>!HT.m['rvc_oggi_'+agAdd(today(),-11)]&&!!HT.m.rvc_oggi_x1&&!JSON.stringify(ls('jona_ponte')).includes('Vecchia')),'elenco ospiti di 11 giorni fa: tolto anche dal telefono, quello di oggi resta');
+  // evento annullato (da un altro telefono) mentre l'agenda lo ha ancora: risalvato arriva con un id nuovo
+  await p.evaluate(()=>{while(sheets.length)closeSheet(true);funzSet('agenda',true)});await w(400);
+  await p.evaluate(()=>{agOpen();agForm({t:'Cena di prova',h:'20:00',cop:'12'})});await w(400);
+  await p.click('[data-a="agSave"]');await w(700);await p.click('#ask-ok');await w(800);
+  const e1=await p.evaluate(()=>Object.values(HT.m).find(m=>m.tipo==='evento'&&m.dati.titolo==='Cena di prova'));const aid=e1.id.slice(3);
+  await p.evaluate(a=>htAgDel(a),aid);await w(800);
+  h=await W('/ponte/messaggi?dopo=0',KEY);
+  ok(h.m.find(m=>m.id===e1.id).stato==='annullato','evento annullato sul server');
+  await p.evaluate(a=>{htAgenda(a,agGet(a))},aid);await w(500);await p.click('#ask-ok');await w(800);
+  h=await W('/ponte/messaggi?dopo=0',KEY);const e2=h.m.find(m=>m.id.startsWith(e1.id+'_'));
+  ok(e2&&e2.stato!=='annullato'&&e2.dati.titolo==='Cena di prova'&&h.m.find(m=>m.id===e1.id).stato==='annullato','evento annullato e poi ripreso: arriva all\'hotel con un id nuovo, il vecchio resta annullato');
+  await p.evaluate(a=>htAgDel(a),aid);await w(800);
+  h=await W('/ponte/messaggi?dopo=0',KEY);
+  ok(e2&&h.m.find(m=>m.id===e2.id).stato==='annullato','eliminato di nuovo: si annulla quello nuovo');
   ok(chiamate>0&&!p.errs.length,'nessun errore nella pagina '+p.errs.join(' | '));
   globalThis.fetch=nodeFetch;await c.close();
 }

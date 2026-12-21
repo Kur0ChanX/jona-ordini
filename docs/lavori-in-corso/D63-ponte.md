@@ -15,5 +15,6 @@
 
 ## Diario
 - 21/12 22:09 · Server fatto: 16 prove rosse prima, 43 PASS dopo (anche TZ=Europe/Rome); test-gemini-server e test-turni verdi. App v125 scritta (htOggiG/htSave 10 giorni, 401 riprova, htEv id nuovo), prova in test-hotel da scrivere.
+- 21/12 22:15 · App v125: test-hotel 5 rosse con l app di prima, 49 PASS con la nuova; test-news 95, test-moduli 75, test-agenda 61, test-ponte-server 43, tutte verdi. Mario «continua» 22:1x (da solo). Server vero: /salute ponte:false = PONTE_KEY non ancora messa, quindi oggi RVC non può entrare.
 
-PUNTO ESATTO (21/12 22:09): Prossimo: prove app in tools/test-hotel.mjs parte 2 (401 resta in coda, oggi vecchio tolto dal telefono, evento annullato e ripreso → ev_<id>_<n>); poi APP_VER 125, CACHE v130, NEWS (v105 in data/news.json), struttura.md, docs/PONTE-RVC.md; PR bozza.
+PUNTO ESATTO (21/12 22:15): PR v125 su GitHub (etichetta giro-github): verde → squash → sito APP_VER=125, server 401 senza chiave → merge main sul ramo → campi nuovi a RVC (session_01WTjqUugijeHTF361XcZ6rG). Niente push col giro in corso (E64).

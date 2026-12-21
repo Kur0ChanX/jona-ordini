@@ -9,8 +9,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 21/12 · 🟡 Principale r1 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
-- 21/12 · 🟡 Principale r1 · scrivi «vai» per far partire i buchi del ponte con RVC (D63, già approvati; il kit ha fermato i lavori da solo; non è nella pagina «Da fare»: qui lo strumento manca)
+- 21/12 · 🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
 
 ## Riassunto: cosa manca, in ordine
 
@@ -18,7 +17,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 |----|------|--------|--------|
 | 🟡 D60 | **Entra con Google, per tutti** (✅ v123 online 02/12 14:33, Mario dentro: «fatto va» 14:3x; manca v124 e il Gmail collegato dallo staff) (Mario 02/12, parole in `docs/lavori-in-corso/D60-google.md`): v123 sopra la v122 (PR #131), porta dello sviluppatore (`dev` in `chiave/ristorante`), regole nuove da incollare; poi v124: Google anche su «Benvenuto! Dicci chi sei» (#149). 👁 Lo vedi: apri l'app → «Entra con Google» (anche dopo aver riscansionato il QR) → sei nel tuo profilo, anche dopo aver svuotato il telefono · prova: tua foto dentro l'app | Claude → Mario | oggi |
 | D62 | **v124 online** (21/12 ~21:00, PR #132 squash `182af5b`; sito con `APP_VER=124` verificato): «Entra con Google» anche in «Accedi» e sul telefono in attesa. 👁 Lo vedi: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro · prova: tua foto o il tuo «fatto» | Claude → Mario | ora |
-| D63 | **Buchi del ponte con RVC** (sì di Mario 21/12; elenco in `docs/lavori-in-corso/D60-google.md`, 21/12 20:38). 👁 Lo vedi: la chat di RVC conferma che il ponte regge tutti i casi · prova: prove `test-ponte-server` verdi | Claude → Mario | dopo la v124 |
+| D63 | **Buchi del ponte con RVC** (`docs/lavori-in-corso/D63-ponte.md`): v125 scritta e provata in locale; manca giro completo, pubblicazione e campi nuovi a RVC. 👁 Lo vedi: nelle Novità «Messaggi con l'hotel più sicuri» · prova: `APP_VER=125` nel sito e 401 dal server vero | Claude → Mario | ora |
 | D64 | **Skill «accesso garantito» per tutti i progetti** (Mario 21/12, parole in `docs/lavori-in-corso/D64-skill-accesso.md`). 👁 Lo vedi: in un progetto qualsiasi, dopo l'aggiornamento del kit, la skill «accesso-garantito» nell'elenco · prova: il file nel kit e il messaggio della casa del kit | Claude → Mario | stasera |
 | D65 | **3 punti deboli del rientro** (skill `accesso`, 21/12): cambio password e telefono rientrato con la password (ipotesi: prima una prova); iPhone con l'app sulla Home solo password; «almeno 2 che sbloccano» conta i profili, non i telefoni; prove tablet condiviso, due persone, senza rete | Claude | dopo D63 |
 | D61 | **Email dell'assistenza di Google = Gmail del ristorante** (Mario 02/12: il suo Gmail privato non va mostrato): aggiungere la Gmail del ristorante al progetto Firebase, poi Authentication → Metodo di accesso → Google → cambiare l'email; pulsanti da controllare sul manuale. 👁 Lo vedi: nella pagina di Google su Firebase c'è la Gmail del ristorante · prova: tua foto | Claude → Mario | dopo che sei rientrato |

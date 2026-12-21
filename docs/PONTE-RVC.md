@@ -99,7 +99,7 @@ Mario (#31): «2 e 3 dopo guardo l'app» → mandare a Jona le scelte senza aspe
 Mario ha approvato (#67, «Sì») l'immagine `docs/img/ponte/d17-unita.png`: icona 🏨 «Hotel» in alto in Jona, con le 3 idee unite.
 - **Pagina «Hotel»**: in cima «Oggi in hotel» (P1, solo numeri e camere, mai nomi); 4 pulsanti «Manda all'hotel»: 🔧 Guasto (P4), 🛎 Richiesta ospite (P5), 📅 Evento (P7), 📦 Serve a noi (`serve-a-noi`, nuovo); sotto il filo dei messaggi con l'hotel, come una chat con etichette, con stati ✓ arrivato · ✓✓ visto · ✔ fatto, e risposta libera.
 - **Da soli nel resto di Jona**: vassoio (P3) → compito «Ritira vassoio · camera N» nella home dello staff con **✔ Fatto**; ospiti di domani (P1) → ordine suggerito in Invii; evento dell'agenda → domanda «Mando l'evento all'hotel?» (Sì/No, mai in automatico); richieste dall'hotel → campanella.
-- **Chi vede «Oggi in hotel»**: tutti, staff compreso (Mario #67: «anche i nomi se clicchi non sono un problema direi tutti»). In vista solo i numeri; al tocco l'elenco per camera con **nome e cognome** dell'ospite (Mario in RVC #56, confermato due volte; niente telefono, nazionalità, allergie). I cognomi stanno nel ponte solo per oggi e domani e si cancellano con il messaggio `oggi` del giorno dopo.
+- **Chi vede «Oggi in hotel»**: tutti, staff compreso (Mario #67: «anche i nomi se clicchi non sono un problema direi tutti»). In vista solo i numeri; al tocco l'elenco per camera con **nome e cognome** dell'ospite (Mario in RVC #56, confermato due volte; niente telefono, nazionalità, allergie). I nomi restano 10 giorni dal giorno dell'elenco, uguale per tutti (Mario 21/12/2026, «2»), sul server e sui telefoni.
 - **«Serve a noi»** (`serve-a-noi`, nuovo, Jona → RVC): necessità del ristorante verso l'hotel (es. 20 tovaglie pulite per stasera). Richiesta di Mario in Jona #66 («necessità del Ristorante Jona all'hotel»). Copre in parte la vecchia P6 biancheria, ma come richiesta libera.
 
 ### Nomi dei campi (accordo con RVC #55, 10/10/2026)
@@ -110,7 +110,7 @@ Valgono i nomi di RVC (§4 aggiornato nel repo RVC, commit `dba35f1`, già usati
 - Aggiunte chieste da Jona, **accettate da RVC #55**: `oggi` anche con i numeri di **domani** (servono all'ordine suggerito); `rif` = id del messaggio a cui si risponde; `nome` breve di chi manda da mostrare; evento con id fisso `ev_<id agenda>` (cambiato → si rimanda, cancellato → `annullato`).
 
 ### Dove vive il ponte (proposta tecnica di Jona)
-Dentro il Worker di Jona già online (`worker/`, D1 `jona-allegati-0`, deploy automatico), indirizzi `/ponte/...` di §4, tabella `ponte` a parte e chiave segreta `PONTE_KEY` diversa dalla chiave del ristorante: RVC chiama con `Authorization: Bearer <PONTE_KEY>`, Jona con il gettone Firebase dei membri (come `/gemini`). Così il ponte funziona prima che il Worker di RVC (D5) esista; si può spostare in un Worker a sé più avanti senza cambiare gli indirizzi. Foto: `POST /ponte/allegati` (stesso sistema di `/allegati`), nel messaggio solo l'id. Messaggi cancellati dopo 30 giorni (proposta §2).
+Dentro il Worker di Jona già online (`worker/`, D1 `jona-allegati-0`, deploy automatico), indirizzi `/ponte/...` di §4, tabella `ponte` a parte e chiave segreta `PONTE_KEY` diversa dalla chiave del ristorante: RVC chiama con `Authorization: Bearer <PONTE_KEY>`, Jona con il gettone Firebase dei membri (come `/gemini`). Così il ponte funziona prima che il Worker di RVC (D5) esista; si può spostare in un Worker a sé più avanti senza cambiare gli indirizzi. Foto: `POST /ponte/allegati` (stesso sistema di `/allegati`), nel messaggio solo l'id. Messaggi cancellati dopo 30 giorni dall'ultimo cambio; gli elenchi `oggi` dopo 10 giorni dal loro giorno (vedi «Regole del server»).
 
 **Risposta di RVC #55**: ponte nel Worker di Jona va bene. La chiave `PONTE_KEY` non va nei telefoni RVC: lato RVC parla con `/ponte/` il server di RVC (Worker D5), che legge e scrive nel Firestore di RVC. Prima di D5 il collegamento vero non parte. La linguetta «🍽️ Ristorante» di RVC è già costruita e provata col simulatore (commit `afa8b8b`).
 
@@ -124,6 +124,19 @@ Tutti i messaggi di Jona hanno anche `testo` leggibile (riassunto) e `nome` di c
 | `serve-a-noi` | `cosa`, `quanti` (testo), `giorno`, `ora` (entro), `nota` |
 | `testo` | `dati` vuoto, solo `testo` |
 Da RVC Jona legge: `oggi` → `dati.giorni: [{g, camere, ospiti, arrivi, partenze, elenco?: [{camera, nome, cognome, persone, arrivo, partenza}]}]` (numeri; se `camere`/`arrivi` sono elenchi conta la lunghezza; senza `giorni` prende `dati` come il giorno di `quando`); `richiesta` → `dati.sottotipo`, `giorno`, `ora`, `persone`, `nota`; `vassoio` → `camera`. Foto dei guasti: non ancora (servono allegati leggibili da RVC).
+
+### Regole del server (v125, D63, 21/12/2026: valgono per RVC)
+| Cosa | Come si comporta |
+|---|---|
+| Quanti per chiamata | massimo 20; di più → **413** `{errore, max: 20}` e non si salva niente: dividere e rimandare |
+| Risposta del POST | `{ok, m: [{id, stato, agg}], scartati: [{id, motivo}]}`; 200 se almeno uno passa, 400 se tutti scartati. Uno scartato è definitivo: non rimandarlo uguale |
+| `agg` e `?dopo=` | contatore del server: cresce sempre, mai due uguali. Vale almeno l'ora in ms, quindi `?dopo=<ora in ms>` resta buono (24 ore = `Date.now()-86400000`). Tenere `ultimo` e ripartire da lì |
+| Risposta del GET | `{ponte: "jona", quanti, m, ultimo, ancora}`; pagina di 200; `ancora: true` → subito un altro GET con `dopo=<ultimo>` |
+| Il proprio `oggi` nel GET | torna solo come stato (`dati: {}`): i nomi non viaggiano una seconda volta |
+| Elenco ospiti `oggi` | id `oggi_<AAAA-MM-GG>` (o con un prefisso, il giorno si legge dall'id). Oltre 10 giorni: il POST lo scarta, il GET non lo dà, la notte si cancella |
+| Annullato | finale. Rimandare lo stesso id risponde 200 con `stato: "annullato"`; per rimandare la cosa serve un id nuovo (Jona usa `ev_<id>_<n>`) |
+| Errori | 401 = chiave o gettone mancante o non valido · 403 = stato non permesso (es. «visto» sul proprio messaggio) · 404 = messaggio che non c'è · 400 = richiesta non valida · 503 = server senza database |
+| Cambio della chiave | nel segreto GitHub `PONTE_KEY` la chiave nuova e la vecchia separate da uno spazio: valgono tutte e due; passata RVC alla nuova, nel segreto resta solo la nuova |
 
 ### Prossimi passi lato Jona
 1. Conferma dei nomi da RVC (send_message).
