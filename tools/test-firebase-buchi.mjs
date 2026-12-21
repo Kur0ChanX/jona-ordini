@@ -27,12 +27,12 @@ const staff=(id)=>A.evaluate(async id=>(await fbInit().fs.doc('staff/'+id).get({
 const fermo=p=>p.evaluate(()=>svFila(async()=>{}));
 const apre=(u,pw)=>A.evaluate(([u,pw])=>svFila(async()=>{const X=svAux();await X.auth.setPersistence('none');return!!await svIn(X.auth,svMail(u),await svPw(u,pw))}),[u,pw]);
 const cambia=async(id,pw,o={})=>{await A.evaluate(([id,pw,o])=>{S.form=Object.assign(clone(D().staff[id]),{pw,pw2:pw},o);return saveProfile(id)},[id,pw,o])};
-const persona=(id,u)=>A.evaluate(async([id,u])=>{await put('staff',id,{id,nome:'P'+u,cognome:'Prova',username:u,ruolo:'staff',reparto:'cucina',mansione:'',foto:'',stato:'attivo',pass:await sha(id+':prima1234'),creato:Date.now()});for(let i=0;i<40&&!D().staff[id];i++)await new Promise(r=>setTimeout(r,100));if(await svEnsure(id,'prima1234')!=='ok')throw new Error('accesso di '+u+' non creato')},[id,u]);
+const persona=(id,u)=>A.evaluate(async([id,u])=>{await put('staff',id,{id,nome:'P'+u,cognome:'Prova',username:u,ruolo:'staff',reparto:'cucina',mansione:'',foto:'',stato:'attivo',pass:await sha(id+':prima1234'),creato:Date.now()});for(let i=0;i<40&&!D().staff[id];i++)await new Promise(r=>setTimeout(r,100));if(await svEnsure(id,'prima1234')!=='ok')throw new Error('accesso di '+u+' non creato');for(let i=0;i<40&&!(D().staff[id]||{}).svh;i++)await new Promise(r=>setTimeout(r,100))},[id,u]);
 for(const u of ['8080/emulator/v1/projects/demo-jona/databases/(default)/documents','9099/emulator/v1/projects/demo-jona/accounts'])await fetch('http://127.0.0.1:'+u,{method:'DELETE'});
 const A=await mk();await A.goto(U);await wait(A,()=>!!document.querySelector('[data-a="formset"][data-v="dev"]'));await A.click('[data-a="formset"][data-v="dev"]');
 for(const [k,v] of Object.entries({nome:'Capo',cognome:'Prova',username:'capo',pw:'prova1234',pw2:'prova1234'}))await A.fill('input[data-k="'+k+'"]',v);
 await A.click('[data-a="setupGo"]');await A.waitForTimeout(1000);await A.evaluate(()=>{fbActivate()});await A.waitForTimeout(300);await A.click('#ask-ok');
-ok(await wait(A,()=>S.db&&S.db.kind==='firebase'&&S.db.status().ready&&realU(),null,30000),'gestore collegato');await A.waitForTimeout(800);
+ok(await wait(A,()=>typeof S!=='undefined'&&typeof realU==='function'&&S.db&&S.db.kind==='firebase'&&S.db.status().ready&&realU(),null,30000),'gestore collegato');await A.waitForTimeout(800);
 const capo=await A.evaluate(()=>S.me);await A.evaluate(()=>svEnsure(S.me,'prova1234'));
 const KO={status:400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({error:{code:400,message:'TOKEN_EXPIRED',status:'INVALID_ARGUMENT'}})};
 
@@ -68,7 +68,7 @@ if(fai(3)){await persona('b3','piero');await A.ctx.route(/accounts:signInWithPas
   const Z=await mk();const v=await rientra(Z,'piero','prima1234');ok(/password di prima/.test(v),'3: con la password di prima: usa la nuova ('+v+')');
   const n=await rientra(Z,'piero','dopo56789');ok(await dentro(Z,'b3'),'3: e la nuova ora apre, senza aspettare nessuno ('+n+')');await Z.ctx.close();
   await persona('b3b','rita');await A.ctx.route(/accounts:signInWithPassword/,r=>r.abort());await cambia('b3b','dopo56789');await fermo(A);await A.ctx.unroute(/accounts:signInWithPassword/);
-  await A.reload();await dentro(A,capo);ok(await A.evaluate(async()=>{for(let i=0;i<20;i++){svTick.n=0;svTick({subito:1});await new Promise(r=>setTimeout(r,500));if(svOk(D().staff.b3b))return true}return false})&&await apre('rita','dopo56789'),'3: riaperta l\'app del gestore, il lavoro di un altro si finisce da solo')}
+  await A.evaluate(()=>fbInit().fs.doc('staff/b3b').update({'svn.t':Date.now()-12e4}));await A.reload();await dentro(A,capo);ok(await A.evaluate(async()=>{for(let i=0;i<20;i++){svTick.n=0;svTick();await new Promise(r=>setTimeout(r,500));if(svOk(D().staff.b3b))return true}return false})&&await apre('rita','dopo56789'),'3: riaperta l\'app del gestore, il lavoro di un altro si finisce da solo')}
 
 if(fai(4)){await persona('b4','sara');await A.ctx.route(/accounts:update/,r=>r.abort());await cambia('b4','dopo56789');await fermo(A);
   ok(await A.evaluate(()=>!svOk(D().staff.b4)&&!!svAtt(D().staff.b4)),'4: password vera non cambiata: resta «da finire», mai «pronto»');await A.ctx.unroute(/accounts:update/);
@@ -82,8 +82,9 @@ if(fai(5)){await persona('b5','ugo');await A.evaluate(()=>svFila(async()=>{const
 if(fai(6)){await persona('b6','nino');const L=await mk();await rientra(L,'nino','prima1234');await dentro(L,'b6');await L.waitForTimeout(1500);let accesso=0;
   const f=r=>accesso?r.continue():r.fulfill(KO);await L.ctx.route(/securetoken\.googleapis\.com/,f);await L.ctx.route(/accounts:lookup/,f);
   await L.evaluate(()=>fbInit().fs.disableNetwork());await cambia('b6','dopo56789');await fermo(A);
-  await L.evaluate(()=>{const u=fbInit().auth.currentUser;(u._delegate||u).stsTokenManager.expirationTime=Date.now()-1000;return fbInit().fs.enableNetwork()});
-  await L.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'))});
+  // il server vero rifiuta la chiave scaduta e Firestore ne chiede una nuova (l'emulatore no: la chiede la prova, a rete ancora chiusa)
+  await L.evaluate(async()=>{const u=fbInit().auth.currentUser;(u._delegate||u).stsTokenManager.expirationTime=Date.now()-1000;await u.getIdToken().catch(()=>{});
+    await fbInit().fs.enableNetwork();document.dispatchEvent(new Event('visibilitychange'))});
   ok(await wait(L,()=>/La tua password è cambiata/.test(document.querySelector('#app').innerText),null,12000),'6: telefono fermo da più di un\'ora: lo dice subito ('+(await txt(L)).slice(0,50)+')');
   accesso=1;if(await L.$('.sv-in')){await rientra(L,'nino','dopo56789');ok(await dentro(L,'b6'),'6: con la password nuova è di nuovo dentro')}else ok(false,'6: niente schermata per rientrare');await L.ctx.close()}
 
