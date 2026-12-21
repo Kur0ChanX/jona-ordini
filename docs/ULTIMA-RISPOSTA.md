@@ -1,15 +1,9 @@
-# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:32 ora italiana)
 
-Ho unito alla skill le esperienze di RVC:
-- la password legata al telefono, che va bene quando ognuno ha il suo;
-- PIN e impronta;
-- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
-- la password dimenticata che si cambia senza bisogno di Claude;
-- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
+I 6 commit restano ancora solo qui: alle 22:32 il giro della versione 125 era in corso e un push lo annullerebbe. Li mando appena finisce. Le 3 schede della pagina «Da fare» non posso farle, perché in questa chat manca lo strumento: le domande restano scritte nella lista del progetto.
 
-La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
+📌 **Di cosa parliamo:** la schermata «La tua password è cambiata», a destra nella foto. La vede chi è rientrato con nome utente e password, se la password cambia mentre l'app è chiusa.
 
-Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
+1 · Va bene così (consigliato) · 2 · Cambia qualcosa (dimmi cosa)
 
-⚠️ Aspettano te: 2
-- Prova …
+La schermata nuova va bene così, e la metto nella versione …
