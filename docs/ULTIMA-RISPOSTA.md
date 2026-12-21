@@ -1,10 +1,9 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:45 ora italiana)
 
-Riga corretta del passo 1:
+I 2 salvataggi li carico su GitHub quando le prove della v124 sono finite: farlo adesso le annullerebbe. Anche qui manca lo strumento per la scheda nella pagina «Da fare».
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+Ti ripeto la domanda. 📌 Di cosa parliamo: gli altri 4 buchi del ponte fra l'app dell'hotel e Jona, perché quello dei nomi degli ospiti l'hai già approvato.
+1 · Sì, sistemali dopo la v124
+2 · Più tardi
 
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+Consiglio: **1**.
