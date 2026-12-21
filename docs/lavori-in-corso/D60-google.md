@@ -26,5 +26,6 @@
 
 ## Diario
 - 21/12 20:20 · Mario manda 2 foto («Accedi» senza Google; dentro l app come Admin Chef) e scrive «si publica» = v124 sì. Aggiunto Google anche in screenLogin (stesso pulsante), prova E in test-firebase-google.
+- 21/12 20:36 · Mario 21/12: «sì, rispondi alla chat di RVC» → aiutante in sola lettura prepara le 14 risposte sul ponte (D17), poi send_message a RVC. Push fermi finché gira il giro della PR #132.
 
 PUNTO ESATTO (21/12 20:20): v124 + Google in «Accedi»: prove in locale, poi PR #132 pronta, giro, squash, sito APP_VER=124.

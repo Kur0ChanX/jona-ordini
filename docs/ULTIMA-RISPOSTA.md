@@ -1,10 +1,7 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:36 ora italiana)
 
-Riga corretta del passo 1:
+✅ Ricevuto il tuo sì. Un aiutante sta leggendo il codice del collegamento con l'hotel, senza cambiare niente, e prepara le 14 risposte per la chat di RVC. Quando ha finito gliele mando e ti dico cosa manca.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+Intanto girano le prove della v124 su GitHub, partite 7 minuti fa. Finché non finiscono non salvo niente su GitHub, così non le interrompo di nuovo.
 
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+⚠️ Impegno su Extra: nel selettore dell'app scegli **Medio**.

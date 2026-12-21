@@ -9,7 +9,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 21/12 · 🟡 Principale r1 · rispondere alla chat di RVC sul ponte (📌 Di cosa parliamo: RVC, l'app dell'hotel, vuole mandare a Jona tavoli per gli ospiti, guasti ed eventi; per finire il collegamento le servono 14 risposte su come Jona riceve i messaggi; io leggo solo il nostro codice, niente modifiche; chat RVC `session_01WTjqUugijeHTF361XcZ6rG`, 21/12 20:04, D17; 1 · Sì, rispondi · 2 · Più tardi; consiglio 1; non è nella pagina «Da fare»: qui lo strumento manca)
 
 ## Riassunto: cosa manca, in ordine
 
