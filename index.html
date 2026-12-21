@@ -1981,15 +1981,18 @@ async function svEnsure1(id,p,o,g=0){
     const pw=p?await svPw(x.username,p):svVol(x)||svMio(x);if(!pw)return'';
     // certa = so che è la password di adesso (scritta ora, o `svn` di adesso): solo allora la segno in `svn`
     const certa=!!sd.pass&&(!!p||svMia(x)),segna=f=>({u:x.username,p:pw,s:certa?sd.pass:'',f,t:now()}),era=x.svn&&x.svn.x?1:0;
+    // un altro telefono ha cambiato la password in questo istante: il suo `svn` non si copre, si rifà da capo con la sua
+    const scrivi=async n=>{let si=1;await svScrivi(id,d=>(si=d.pass===sd.pass)?{...n}:{});return si},rifai=()=>g<3?svEnsure1(id,'',null,g+1):'';
     A=svAux();await A.auth.setPersistence('none');
     c=await svIn(A.auth,em,pw);
     // al massimo 3 password di prima a giro (Firebase conta i tentativi); se era «sconosciuta» il giro dopo prova le altre
     if(!c){const alt=[...new Set([x.svu===x.username?x.svh:'',x.svo,...(x.svs||[]),x.svn&&x.svn.p])].filter(v=>v&&v!==pw);
       for(const v of era?alt.slice(3,7):alt.slice(0,3)){c=await svIn(A.auth,em,v);if(!c)continue;
-        await svScrivi(id,()=>({svh:pw,svu:x.username,svo:v,...(certa?{svn:segna(0)}:{})}));await fbTmo(c.user.updatePassword(pw));break}}
-    if(!c){if(certa?!(svMia(x)&&x.svn.p===pw):x.svh!==pw&&!(x.svn&&x.svn.p===pw))await svScrivi(id,()=>({svn:segna(0)}));
+        if(!await scrivi({svh:pw,svu:x.username,svo:v,...(certa?{svn:segna(0)}:{})}))return await rifai();
+        await fbTmo(c.user.updatePassword(pw));break}}
+    if(!c){if((certa?!(svMia(x)&&x.svn.p===pw):x.svh!==pw&&!(x.svn&&x.svn.p===pw))&&!await scrivi({svn:segna(0)}))return await rifai();
       try{c=await fbTmo(A.auth.createUserWithEmailAndPassword(em,pw))}catch(e){if(!/email-already-in-use|EMAIL_EXISTS/.test(svCode(e)))throw e;c=await svIn(A.auth,em,pw)}}
-    if(!c){await svScrivi(id,d=>d.pass===sd.pass?{svn:{...segna(0),x:1}}:{});
+    if(!c){if(!await scrivi({svn:{...segna(0),x:1}}))return await rifai();
       if(!era)errLog('Salvagente: l\'accesso di riserva di @'+x.username+' ha una password sconosciuta. Va cancellato dalla console di Firebase (Authentication → Users), poi si rifà da solo.');return'vecchia'}
     const uid=c.user.uid,m=await fbTmo(A.fs.doc('membri/'+uid).get(),12000),d=m.exists?m.data():null;
     if(!d)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:id,sv:true,creato:now(),ua:'salvagente'}),12000);
@@ -1997,8 +2000,8 @@ async function svEnsure1(id,p,o,g=0){
     let dopo=0;const fatto=x.svh===pw&&x.svu===x.username&&(certa?svMia(x)&&x.svn.p===pw&&x.svn.f===1&&!x.svn.x:!x.svn);
     if(!fatto)await svScrivi(id,d=>{const n={svh:pw,svu:x.username};
       if(d.pass===sd.pass)n.svn=certa?segna(1):null;else dopo=1;return n}); // password cambiata intanto: si rifà con quella
-    if(dopo&&g<3)return svEnsure1(id,'',null,g+1);
-    ls('jona_sv_on',{t:Date.now(),on:true});return dopo?'':'ok'}
+    if(dopo)return await rifai();
+    ls('jona_sv_on',{t:Date.now(),on:true});return'ok'}
   catch(e){if(/operation-not-allowed|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(svCode(e)))ls('jona_sv_on',{t:Date.now(),on:false});console.warn('salvagente',e);return''}
   finally{if(c&&A)A.auth.signOut().catch(()=>{})}
 }
