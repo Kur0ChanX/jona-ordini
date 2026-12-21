@@ -26,5 +26,11 @@
 
 ## Diario
 - 21/12 20:20 · Mario manda 2 foto («Accedi» senza Google; dentro l app come Admin Chef) e scrive «si publica» = v124 sì. Aggiunto Google anche in screenLogin (stesso pulsante), prova E in test-firebase-google.
+- 21/12 20:36 · Mario 21/12: «sì, rispondi alla chat di RVC» → aiutante in sola lettura prepara le 14 risposte sul ponte (D17), poi send_message a RVC. Push fermi finché gira il giro della PR #132.
+- 21/12 20:38 · Risposte sul ponte mandate a RVC (aiutante in sola lettura, controllate 2 righe a mano). Mancano lato Jona (proposte, non fatte, da chiedere a Mario): oltre 20 messaggi persi in silenzio (index.js:695), dopo = ora non contatore, nomi ospiti 30 giorni e rimandati a RVC, annullato che torna vivo, chiave di riserva, 401/413, ponte:jona e quanti nel GET.
+- 21/12 20:53 · Da RVC (20:5x, parole di Mario lì): sui nomi degli ospiti ora preferisce ~10 giorni («cosa cambia per noi?»), non deciso. Idea di RVC: staff vede solo oggi e domani, i giorni vecchi solo chi gestisce. Da chiedere a Mario qui (2 · 10 · 14 giorni; staff separato dai gestori) dopo la risposta sui 4 buchi.
+- 21/12 20:54 · Mario 21/12: «sì, sistema i buchi del ponte dopo la v124» → D63. Chiesto: giorni dei nomi degli ospiti (1 · 2 · 2 · 10 · 3 · staff oggi e domani, gestori 10).
+- 21/12 20:57 · v124 ONLINE (squash 182af5b, sito APP_VER=124 e cache v129 verificati). Lezione E64 (push durante il giro lo annulla).
+- 21/12 20:57 · Mario 21/12 ~21:00: «2» = nomi degli ospiti tenuti 10 giorni per tutti (non 30, non 2; staff e gestori uguali). Va nella D63.
 
-PUNTO ESATTO (21/12 20:20): v124 + Google in «Accedi»: prove in locale, poi PR #132 pronta, giro, squash, sito APP_VER=124.
+PUNTO ESATTO (21/12 20:57): v124 online. Prossimo: D63 buchi del ponte (sì di Mario): oltre 20 → errore/scartati, contatore per dopo, elenco ospiti tolto dopo 10 giorni dal giorno g e non rimandato a RVC, annullato non torna vivo, PONTE_KEY_VECCHIA, 401/413, ponte:jona e quanti nel GET; prove test-ponte-server. Aspetta Mario: prova «Esci» → «Entra con Google» (D62).

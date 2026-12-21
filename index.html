@@ -1237,8 +1237,11 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=124;
+const APP_VER=125;
 const NEWS=[
+  {v:125,data:'2026-12-21',titolo:'Messaggi con l\'hotel più sicuri',
+    chef:['I nomi degli ospiti dell\'hotel restano nell\'app solo 10 giorni, poi si cancellano da soli.','«Fatto» su un messaggio dell\'hotel non si perde più se in quel momento il collegamento non va: riparte da solo.','Un evento annullato e poi ripreso nell\'agenda arriva di nuovo all\'hotel.'],
+    dev:['D63 ponte: più di 20 messaggi → 413, `agg` contatore, 401 distinto da 403, annullato finale, due chiavi in `PONTE_KEY`, elenchi `oggi` 10 giorni, GET con `ponte` e `quanti`, tetto di righe solo di notte. App: `htOggiG`, `htEv`, stato con 401 in coda.']},
   {v:124,data:'2026-12-02',titolo:'«Entra con Google» anche mentre aspetti l\'approvazione e in «Accedi»',
     tutti:['Hai riscansionato il QR dopo aver cambiato telefono? Sotto «Benvenuto» c\'è «Avevi già l\'app?»: tocca «Entra con Google» (o nome utente e password) e sei subito nel tuo profilo, senza aspettare.','Anche nella schermata «Accedi» (per esempio dopo «Esci») c\'è «Entra con Google» in cima.'],
     chef:['Chi rientra così non lascia una richiesta in attesa da approvare.'],
@@ -1300,10 +1303,7 @@ const NEWS=[
     dev:['`vnRiH`/`vnRiAuto`/`vnRiTick`/`vnRiProva` in `moduli/cantina.js`: `f.ko` dopo una lettura non riuscita, `f.au` {n,next} per i tentativi (`VN_RI_MS` 2 min, `VN_RI_MAX` 5), `vnIaGo(files,au)` restituisce vero/falso. Prova in `test-cantina`.']},
   {v:106,data:'2026-10-13',titolo:'Vini: si vede quanto ci mette l\'IA',
     chef:['Quando l\'IA legge le foto di un vino ora vedi i secondi che passano, una barra che avanza e quanto ci mette di solito. Così sai che non è bloccata. Se Google risponde «sovraccarico», il server riprova da solo una volta dopo 2 secondi prima di passare al lettore dopo.'],
-    dev:['`vnBusyH`/`vnTick` in `moduli/cantina.js` (contasecondi, barra sul tempo solito delle ultime 5 letture riuscite per lettore in `jona_ia_t`, secondi dei tentativi falliti). Worker: con `lettore` un 503 di Google si riprova una volta dopo 2,5 s (`GEM_503_MS`). Prove in `test-cantina` e `test-gemini-server`.']},
-  {v:105,data:'2026-10-13',titolo:'Proponi la settimana (se la vuoi)',
-    chef:['Nuova funzione, spenta di partenza: in Impostazioni → Funzioni accendi «Proponi la settimana». Negli Orari compare il pulsante: copia i turni della settimana prima, lascia vuoti ferie, malattia e permessi vecchi e tiene quelli già segnati. I riposi restano i tuoi. Poi correggi e pubblichi. Spenta, i turni si fanno solo a mano come oggi.'],
-    dev:['D33: `orProp` (accanto a `orCopy`), funzione `proponi` in `FUNZ` spenta di partenza; pulsante `orProp` solo con `funzOn(\'proponi\')`. F/M/P della settimana prima → vuoti (contati nell\'avviso), F/M/P già in questa settimana restano. Prova `tools/test-orari-proponi.mjs`.']}
+    dev:['`vnBusyH`/`vnTick` in `moduli/cantina.js` (contasecondi, barra sul tempo solito delle ultime 5 letture riuscite per lettore in `jona_ia_t`, secondi dei tentativi falliti). Worker: con `lettore` un 503 di Google si riprova una volta dopo 2,5 s (`GEM_503_MS`). Prove in `test-cantina` e `test-gemini-server`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
@@ -5748,7 +5748,10 @@ const HT={m:{},q:[],ultimo:0,at:0,busy:0,k:''};
 function htSim(){return DEMO||!S.db||S.db.kind!=='firebase'||(ls('jona_ponte_finto')===1&&isDev(realU()))}
 function htLoad(){const k=htSim()?'jona_ponte_finto_m':'jona_ponte';if(HT.k===k)return;HT.k=k;const d=ls(k)||{};HT.m=d.m||{};HT.ultimo=d.ultimo||0;HT.q=ls(k+'_q')||[];
   if(k==='jona_ponte_finto_m'&&!Object.keys(HT.m).length)htSimSeed()}
-function htSave(){const lim=now()-30*DAY,l=Object.values(HT.m).filter(m=>m.loc||Date.parse(m.quando)>lim||(m.agg||0)>lim).sort((a,b)=>(b.agg||0)-(a.agg||0)).slice(0,300);
+/* giorno dell'elenco ospiti «oggi» (come ponteOggiG del Worker): i nomi restano 10 giorni dal loro giorno (D63, scelta di Mario 21/12) */
+function htOggiG(m){const x=String(m.id||'').match(/\d{4}-\d{2}-\d{2}/);if(x)return x[0];
+  const l=(m.dati&&Array.isArray(m.dati.giorni)?m.dati.giorni:[]).map(y=>y&&String(y.g||'')).filter(y=>/^\d{4}-\d{2}-\d{2}$/.test(y)).sort();return l[0]||String(m.quando||'').slice(0,10)}
+function htSave(){const lim=now()-30*DAY,gl=HT.k==='jona_ponte'?agAdd(today(),-10):'',l=Object.values(HT.m).filter(m=>!(gl&&m.tipo==='oggi'&&htOggiG(m)<gl)&&(m.loc||Date.parse(m.quando)>lim||(m.agg||0)>lim)).sort((a,b)=>(b.agg||0)-(a.agg||0)).slice(0,300);
   HT.m=Object.fromEntries(l.map(m=>[m.id,m]));ls(HT.k,{m:HT.m,ultimo:HT.ultimo});ls(HT.k+'_q',HT.q)}
 const htMe=()=>{const u=realU();return u?{chi:u.id,nome:u.nome||fullName(u)}:{chi:'',nome:''}};
 const htWhen=(g,h)=>(g===today()?'oggi':g===agAdd(today(),1)?'domani':agLbl(g))+(h?' alle '+h:'');
@@ -5769,7 +5772,7 @@ async function htFlush(){if(HT.busy||!HT.q.length||htSim())return false;HT.busy=
         for(const f of b.scartati||[]){via.add(f.id);const x=HT.m[f.id];if(x){x.loc=0;x.err=1}}
         HT.q=HT.q.filter(x=>!(x.k==='m'&&via.has(x.m.id)));if(HT.q.some(x=>x.k==='m'))tutto=false}else tutto=false}
     for(const x of HT.q.filter(x=>x.k==='s')){const r=await fetch(PUSH_URL+'/ponte/messaggi/'+encodeURIComponent(x.id)+'/stato',{method:'POST',headers:H,body:JSON.stringify(Object.assign({stato:x.stato},htMe()))});
-      if(r.ok||(r.status>=400&&r.status<500)){const b=await r.json().catch(()=>({}));const m=HT.m[x.id];if(m){delete m.stLoc;if(b.stato)m.stato=b.stato;if(b.agg)m.agg=b.agg}HT.q=HT.q.filter(y=>y!==x)}else tutto=false}
+      if(r.ok||(r.status>=400&&r.status<500&&r.status!==401)){const b=await r.json().catch(()=>({}));const m=HT.m[x.id];if(m){delete m.stLoc;if(b.stato)m.stato=b.stato;if(b.agg)m.agg=b.agg}HT.q=HT.q.filter(y=>y!==x)}else tutto=false}
   }catch(e){tutto=false}finally{HT.busy=0;htSave();schedule()}
   return tutto}
 async function htPoll(){if(!funzOn('hotel')||!realU()||HT.busy||htSim())return;htLoad();HT.at=now();await htFlush();
@@ -5840,11 +5843,14 @@ async function htfGo(){const f=S.htf;if(!f)return;const t=s=>String(s==null?'':s
   closeSheet();htToast(await htSend(m))}
 const htToast=ok=>toast(htSim()?'Mandato all\'hotel finto (prova)':ok?'Mandato all\'hotel':'Senza rete: parte appena torna la rete',ok||htSim()?'':'warn');
 /* agenda: un evento nuovo si manda all'hotel solo dopo «Sì» (Mario #67); se era già stato mandato si aggiorna da solo */
-async function htAgenda(id,ev){if(!funzOn('hotel')||!ev||ev.k!=='ev'||ev.vis==='io')return;htLoad();const hid='ev_'+id,old=HT.m[hid];
+/* evento dell'agenda nel ponte: id ev_<id agenda>; se è annullato e l'evento torna (due telefoni insieme) parte con ev_<id>_<n>,
+   perché il server non fa tornare vivo un annullato (D63). Prima il non annullato, poi il più nuovo. */
+const htEv=id=>{const p='ev_'+id;return Object.values(HT.m).filter(m=>m.id===p||String(m.id).startsWith(p+'_')).sort((a,b)=>(a.stato==='annullato')-(b.stato==='annullato')||(b.agg||0)-(a.agg||0))[0]||null};
+async function htAgenda(id,ev){if(!funzOn('hotel')||!ev||ev.k!=='ev'||ev.vis==='io')return;htLoad();const old=htEv(id),hid=!old?'ev_'+id:old.stato!=='annullato'?old.id:'ev_'+id+'_'+uid();
   const m=()=>htNew('evento',{titolo:ev.t,giorno:ev.g,ora:ev.h||'',persone:ev.cop||0,dove:'',nota:ev.note||''},ev.t+' · '+htWhen(ev.g,ev.h)+(ev.cop?' · '+ev.cop+' persone':''),{id:hid});
   if(old&&old.stato!=='annullato'){await htSend(m());return toast('Evento aggiornato anche all\'hotel')}
   if(await ask('Mando l\'evento all\'hotel?','«'+ev.t+'» '+htWhen(ev.g,ev.h)+'. Porter e Housekeeping lo vedono nell\'app dell\'hotel.','Sì, manda'))htToast(await htSend(m()))}
-function htAgDel(id){htLoad();const x=HT.m['ev_'+id];if(!funzOn('hotel')||!x||x.stato==='annullato')return;htStato(x.id,'annullato');toast('Evento annullato anche per l\'hotel')}
+function htAgDel(id){htLoad();const x=htEv(id);if(!funzOn('hotel')||!x||x.stato==='annullato')return;htStato(x.id,'annullato');toast('Evento annullato anche per l\'hotel')}
 /* ordine suggerito: ospiti di domani dall'hotel e consiglio sulla gente prevista */
 function htSugH(){if(!funzOn('hotel'))return'';const o=htGiorno(today()),d=htGiorno(agAdd(today(),1));if(!d)return'';
   const r=o&&o.ospiti?d.ospiti/o.ospiti:0,c=r?SUG_GENTE.reduce((a,x)=>Math.abs(x[0]-r)<Math.abs(a[0]-r)?x:a):null;
