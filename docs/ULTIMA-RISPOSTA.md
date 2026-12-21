@@ -1,10 +1,17 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:27 ora italiana)
 
-Riga corretta del passo 1:
+Ho capito: il tuo «si pubblica» è il sì alla v124. Delle due foto, una ti mostra dentro l'app. L'altra mostra la schermata «Accedi», dove mancava «Entra con Google».
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+✅ **FATTO**
+- Ho aggiunto «Entra con Google» in cima alla schermata «Accedi» (foto sopra). Lì arriva chi tocca «Esci» o ha il profilo spento. Fa parte della v124.
+- Prove sul mio computer, tutte verdi. Accesso con Google: 39 su 39, comprese 2 nuove proprio su «Accedi». Aspetto dell'app: tutto a posto.
+- La pubblicazione è pronta e il giro completo delle prove è partito su GitHub. Se finisce verde, pubblico da solo e ti scrivo. …
 
-Resto in attesa della tua risposta sulla v124.
+## Domande a Mario
 
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+❓ **DOMANDE**
+La chat di RVC mi chiede 14 risposte sul collegamento fra RVC e Jona. Devo solo leggere il nostro codice, senza cambiare niente.
+1. Sì, rispondi
+2. Più tardi
+
+Consiglio: **1**. Così RVC può finire il collegamento.
