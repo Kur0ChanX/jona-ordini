@@ -56,6 +56,12 @@ Perché questa e non l'altra:
 | Sblocco dello sviluppatore a mano dalla console | dipende da altri e da un computer |
 | Google nell'app iPhone dalla Home (popup) | il popup non torna: memoria separata da Safari |
 | Solo memoria protetta | non ferma la cancellazione a mano |
+| Identità anonima per postazione (RVC) | profili doppi |
+| Profilo nuovo al rientro (Pronti in Tavola) | ricette sparite |
+| Impronta riproposta appena il PIN torna dal server (RVC) | prima la persona mostra di sapere il PIN |
+| Domanda che blocca senza tempo (RVC) | la persona resta ferma |
+
+**Variante di RVC** (telefoni personali, 21/12): password con `linkWithCredential` sul telefono anonimo → STESSO uid (va bene quando ogni telefono è di una persona; con tablet condivisi meglio l'account per persona di Jona). Per i responsabili PIN (torna dal server) e impronta (WebAuthn, vive SOLO nella memoria del sito): dopo il PIN giusto l'app chiede «Anche con l'impronta?» (26/11, impronta sparita con la memoria). **«Ricollega»** dalla pagina Telefoni: chi gestisce riaggancia il telefono al profilo DI PRIMA con un permesso a tempo che legge solo quel telefono. **Password dimenticata**, senza Claude: dopo il «Ricollega» l'app dice «Password dimenticata? Scegline una nuova adesso» (`updatePassword` subito; se Firebase vuole un ingresso recente: «Tempo scaduto: fatti ricollegare di nuovo»).
 
 ## 4. Progetto nuovo: passi in ordine, con la prova dopo ognuno
 **C** = Claude (codice). **G** = il gestore sulla console: passo a mano con la skill `domande`, percorso esatto e nomi dei pulsanti presi dal manuale Firebase del giorno. La chiave web va in una variabile (`$KEY`), mai stampata.
@@ -126,7 +132,8 @@ Come si tiene: un solo pezzo di schermata condiviso (come `phRieH`) usato da tut
 11. Modo d'accesso spento → messaggio chiaro, niente errore (`test-firebase-salvagente`, F).
 12. Memoria protetta chiesta all'avvio (`tools/test-memoria-protetta.mjs`).
 13. Da aggiungere in Jona: tablet condiviso (due persone, «Esci» e cambio: ognuna nel suo profilo, nessun Gmail dell'altra in vista); due persone che rientrano insieme; senza rete (messaggio, niente profili nuovi, niente cancellazioni).
-14. Sul telefono vero, prima di chiudere: Android con l'app dalla Home e iPhone (Safari e Home).
+14. Le 2 prove fisse di ogni progetto: browser vuoto → stesso uid e un solo profilo (RVC `telefono-svuotato.spec.js`); chi gestisce perde l'accesso → rientra da gestore, mai come cliente.
+15. Sul telefono vero, prima di chiudere: Android con l'app dalla Home e iPhone (Safari e Home).
 
 ## 8. Fonti della ricerca web (lette il 21/12/2026)
 - Passkey in Firebase: responsabile prodotto di Firebase Auth, issue GitHub `firebase/firebase-ios-sdk#11548`, commento dell'8/12/2026: passkey native per Android, iOS e Web, anteprima pubblica prevista nel primo semestre 2027, non legata a Identity Platform. UserVoice di Firebase, risposta del 12/10/2026: anteprima nel primo trimestre 2027. Note di versione Firebase del 17/06/2026: CLI 15.21.0, passkey finte nell'emulatore.
