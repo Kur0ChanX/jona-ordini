@@ -69,3 +69,15 @@ Installa il kit Inouï.
 
 ## 2026-12-21 20:02 · 01WTjqUu6yDp
 Tutto il kit però, eh. Non tralasciare nulla.
+
+## 2026-12-21 20:19 · 01WTjqUu6yDp
+si publica
+
+## 2026-12-21 20:35 · 01WTjqUu6yDp
+sì, rispondi alla chat di RVC
+
+## 2026-12-21 20:54 · 01WTjqUu6yDp
+sì, sistema i buchi del ponte dopo la v124
+
+## 2026-12-21 20:57 · 01WTjqUu6yDp
+2

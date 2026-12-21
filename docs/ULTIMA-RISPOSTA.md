@@ -1,10 +1,8 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:02 ora italiana)
 
-Riga corretta del passo 1:
+I buchi del ponte non li ho cominciati. Il controllo del kit ha fermato i lavori fatti da solo, senza un tuo messaggio: è arrivato il tetto, quindi finisco il pezzo in corso e mi fermo. La v124 è finita e tutto è salvato su GitHub. Il punto esatto è scritto nel file del lavoro.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
-
-Resto in attesa della tua risposta sulla v124.
+Per farmi ripartire con i buchi del ponte scrivimi «vai». Intanto resta la prova di «Esci» → «Entra con Google».
 
 ⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+- Prova «Esci» → «Entra con Google»

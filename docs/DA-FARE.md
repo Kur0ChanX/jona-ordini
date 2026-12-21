@@ -9,6 +9,8 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+- 21/12 · 🟡 Principale r1 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi)
+- 21/12 · 🟡 Principale r1 · scrivi «vai» per far partire i buchi del ponte con RVC (D63, già approvati; il kit ha fermato i lavori da solo)
 
 ## Riassunto: cosa manca, in ordine
 
