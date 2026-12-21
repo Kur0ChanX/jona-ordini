@@ -86,5 +86,27 @@ ok(/Ricollega un telefono/.test(await txt(B,'.sheet')),'E: Luca (staff con inter
 await A.evaluate(async()=>{await upd('staff','test_u1',{sblocca:false})});await A.waitForTimeout(500);
 await A.evaluate(()=>{closeSheet();S.tab='staff';render()});await A.waitForTimeout(300);
 if(await nUl()<2)ok(/ricollegare i telefoni di chi resta fuori/.test(await txt(A)),'E: meno di 2 → avviso nella scheda Staff');
+// F (D65): «almeno 2» conta chi può farlo davvero: un telefono aperto negli ultimi 60 giorni, oppure il rientro da solo (password o Google).
+// Sara (test_u2) ha il telefono C, collegato nella parte D: qui cambia solo la data dell'ultima apertura
+await A.evaluate(async()=>{for(const u of unlockers())if(u.id!==S.me)await upd('staff',u.id,{ruolo:'staff',reparto:'cucina',sblocca:false,svh:null,svu:null,gg:null});
+  await upd('staff','test_u2',{stato:'attivo',sblocca:true,svh:null,svu:null,gg:null})});
+await wait(A,()=>unlockers().length===2);
+const aperto=gg=>A.evaluate(async gg=>{const q=await fbInit().fs.collection('membri').where('sid','==','test_u2').get({source:'server'});for(const d of q.docs)await d.ref.update({visto:Date.now()-gg*864e5});return q.size},gg);
+const rifai=()=>A.evaluate(()=>{if(typeof UL!=='undefined'){UL.t=0;UL.l=null}closeSheet();S.tab='staff';render()});
+const letto=()=>wait(A,()=>typeof UL!=='undefined'&&!!UL.l,null,8000);
+const avvisi=()=>A.evaluate(()=>[...document.querySelectorAll('#app .ph-warn')].map(e=>e.innerText).join(' | '));
+const conAvviso=()=>wait(A,()=>[...document.querySelectorAll('#app .ph-warn')].some(e=>/solo .+ ha l'app pronta/.test(e.innerText)),null,8000);
+const senzaAvviso=async()=>{const l=await letto();await A.waitForTimeout(400);return l&&!/app pronta/.test(await avvisi())};
+ok(await aperto(61)===1,'F: Sara ha un telefono solo (partenza della prova)');await rifai();
+ok(await conAvviso(),'F: 2 profili, ma il telefono di Sara è fermo da 61 giorni → avviso: '+await avvisi());
+ok((await avvisi()).includes(await A.evaluate(()=>D().staff.test_u2.nome)),'F: l\'avviso dice chi deve aprire l\'app');
+await aperto(10);await rifai();
+ok(await senzaAvviso(),'F: telefono aperto 10 giorni fa → niente avviso');
+await aperto(61);await A.evaluate(async()=>{const u=D().staff.test_u2;await upd('staff','test_u2',{svh:u.pass,svu:u.username})});await rifai();
+ok(await senzaAvviso(),'F: telefono fermo ma rientra da sola con la password → niente avviso');
+await A.evaluate(()=>upd('staff','test_u2',{svh:null,svu:null,gg:'sara@example.com'}));await rifai();
+ok(await senzaAvviso(),'F: telefono fermo ma rientra da sola con Google → niente avviso');
+await A.evaluate(()=>upd('staff','test_u2',{gg:null}));await rifai();
+ok(await conAvviso(),'F: tolto il rientro da sola → l\'avviso torna');
 for(const [n,p] of [['A',A],['B',B],['C',C]])ok(p.errs.length===0,n+': nessun errore '+p.errs.join(' | '));
 await b.close();

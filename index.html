@@ -1868,6 +1868,17 @@ async function phReject(id){
    dicendo di chi è: membri/<uid>.sid → il telefono entra da solo in quel profilo, senza password e senza profili doppi */
 const canUnlock=u=>!!u&&(isMgr(u)||u.reparto==='fb'||!!u.sblocca);
 const unlockers=st=>Object.values(st||D().staff).filter(u=>u.stato==='attivo'&&canUnlock(u));
+/* D65: chi può sbloccare DAVVERO: ha un telefono suo aperto negli ultimi UL_GG giorni, oppure rientra da solo (password o Google).
+   Così un profilo mai collegato non conta come «seconda persona». Telefoni letti dal server al massimo una volta all'ora, solo dai
+   gestori nella scheda Staff; null = non si sa ancora (nessun avviso a caso). */
+const UL={t:0,l:null},UL_GG=60;
+function ulPronti(){const U=unlockers();if(!S.db||S.db.kind!=='firebase'||!isMgr(meU())||!U.length)return null;
+  if(now()-UL.t>36e5){UL.t=now();fbInit().fs.collection('membri').where('sid','in',U.slice(0,30).map(u=>u.id)).get({source:'server'}).then(q=>{
+    UL.l=new Set(q.docs.map(d=>d.data()).filter(x=>x.ok!==false&&!x.sv&&!x.gg&&(x.visto||0)>now()-UL_GG*864e5).map(x=>x.sid));schedule()},()=>{UL.t=now()-36e5+6e4})}
+  return UL.l?U.filter(u=>u.id===S.me||svOk(u)||u.gg||UL.l.has(u.id)):null}
+function ulWarn(){const U=unlockers();if(U.length<2)return`<p class="ph-warn">${U.length?'Solo una persona può':'Nessuno può'} ricollegare i telefoni di chi resta fuori. Scegline un'altra: apri il suo profilo → «Può ricollegare i telefoni».</p>`;
+  const P=ulPronti();if(!P||P.length>1)return'';const no=U.filter(u=>!P.includes(u)).slice(0,3).map(u=>esc(u.nome||fullName(u)));
+  return`<p class="ph-warn">Tra chi può ricollegare i telefoni, ${P.length?'solo <b>'+esc(P[0].nome||fullName(P[0]))+'</b> ha l\'app pronta':'nessuno ha l\'app pronta'}. Chiedi a <b>${no.join('</b> o <b>')}</b> di aprire Jona sul suo telefono: così, se uno resta fuori, l'altro lo fa rientrare.</p>`}
 /* «sempre almeno 2»: rifiuta un cambio che porta sotto 2 le persone che possono ricollegare i telefoni (patch null = tolto) */
 function ulKeep(ch){const st=Object.assign({},D().staff);for(const[id,p]of Object.entries(ch)){if(p===null)delete st[id];else st[id]=Object.assign({},st[id],p)}
   const a=unlockers().length,b=unlockers(st).length;if(b<2&&b<a){toast('Resterebbe '+(b?'una sola persona':'nessuno')+' che può ricollegare i telefoni: prima scegline un\'altra (profilo → «Può ricollegare i telefoni»).','warn');return false}return true}
@@ -3797,7 +3808,7 @@ function vStaff(me){
   const pst=u=>pv&&u.stato==='attivo'?(hasP(u.id)?' · <span class="pst on">🟢 avvisi attivi</span>':' · <span class="pst off">🔴 niente avvisi</span>'):'';
   const row=u=>`<button type="button" class="row link ${u.stato==='disattivato'?'dim':''}" data-a="sedit" data-u="${u.id}">${avatar(u,44)}<div class="row-i"><div class="row-t">${esc(fullName(u))}${isMgr(u)?` <span class="tag gm">${RUOLI[u.ruolo].toLowerCase()}</span>`:''}</div><div class="row-m">@${esc(u.username||'')}${!isMgr(u)&&u.mansione?', '+esc(u.mansione):''}${u.stato==='disattivato'?', disattivato':''}${u.stato==='invitato'?', invito non ancora usato':''}${pst(u)}</div></div>${ic('chev')}</button>`;
   return`<div class="vhead"><div><h1 class="vt">Staff</h1><p class="vsub">${act.filter(u=>u.stato==='attivo').length} profili attivi${noP?` · <span class="pst off">🔴 ${noP} senza avvisi</span>`:''}</p></div><button type="button" class="btn primary" data-a="addProfile">${ic('plus')} Aggiungi</button></div>${sw}
-  ${unlockers().length<2?`<p class="ph-warn">${unlockers().length?'Solo una persona può':'Nessuno può'} ricollegare i telefoni di chi resta fuori. Scegline un'altra: apri il suo profilo → «Può ricollegare i telefoni».</p>`:''}
+  ${ulWarn()}
   ${phPend().length?`<h2 class="sec">Telefoni da approvare<span>${phPend().length}</span></h2><div class="panel">${phPend().map(x=>`<div class="row">${avatar(x.req,48)}<div class="row-i"><div class="row-t">${esc(fullName(x.req))}</div><div class="row-m">${x.req.nuovo?esc(['nuovo profilo',x.req.mansione,REPARTI[x.req.reparto]].filter(Boolean).join(', ')):'ha già un profilo'} · ${phDev(x.ua)}</div></div><button type="button" class="icon-btn danger" data-a="phNo" data-v="${x.id}" aria-label="Rifiuta">${ic('x')}</button><button type="button" class="btn primary sm" data-a="phOk" data-v="${x.id}">Approva</button></div>`).join('')}</div>`:''}
   ${pend.length?`<h2 class="sec">Da approvare<span>${pend.length}</span></h2><div class="panel">${pend.map(u=>`<div class="row">${avatar(u,48)}<div class="row-i"><div class="row-t">${esc(fullName(u))}</div><div class="row-m">${esc([u.mansione,REPARTI[u.reparto]].filter(Boolean).join(', '))}</div></div><button type="button" class="icon-btn danger" data-a="sno" data-u="${u.id}" aria-label="Rifiuta">${ic('x')}</button><button type="button" class="btn primary sm" data-a="sok" data-u="${u.id}">Approva</button></div>`).join('')}</div>`:''}
   ${mg.length?`<h2 class="sec">Gestione<span>${mg.length}</span></h2><div class="panel">${mg.map(row).join('')}</div>`:''}
