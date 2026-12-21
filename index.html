@@ -1949,6 +1949,9 @@ async function svIn(auth,em,pw){try{return await fbTmo(auth.signInWithEmailAndPa
 // D65: `svn` {u,p} = password voluta, scritta PRIMA di creare l'accesso e insieme a `pass` nel cambio password; diventa `svh` quando l'accesso
 // l'ha presa davvero. Così un'app chiusa o senza rete a metà non lascia un accesso con una password che nessuno conosce: svTick finisce il lavoro.
 const svAtt=u=>u&&u.svn&&u.svn.u===u.username?u.svn.p:'';
+// due telefoni insieme: si scrive in una transazione, e `svs` tiene le ultime password provate, così l'accesso si riapre sempre
+const svScrivi=(id,f)=>{const F=fbInit(),r=F.fs.doc('staff/'+id);return fbTmo(F.fs.runTransaction(async t=>{const d=(await t.get(r)).data()||{},n=f(d);
+  n.svs=[...new Set([n.svh,n.svn&&n.svn.p,d.svh,d.svn&&d.svn.p,d.svo,...(d.svs||[])].filter(Boolean))].slice(0,8);t.update(r,n)}),12000)};
 function svEnsure(id,p,o){return svFila(()=>svEnsure1(id,p,o)).catch(()=>'')}
 async function svEnsure1(id,p,o){
   const x=Object.assign({},D().staff[id],o||{}),k=ls('jona_key');
@@ -1956,19 +1959,20 @@ async function svEnsure1(id,p,o){
   const em=svMail(x.username);let A=null,c=null;
   try{
     // dal server: la copia del telefono può essere indietro (password cambiata un attimo fa, qui o altrove)
-    const s=await fbTmo(fbInit().fs.doc('staff/'+id).get({source:'server'}),12000);if(s.exists)for(const n of ['svh','svu','svo','svn'])x[n]=s.data()[n];
+    const s=await fbTmo(fbInit().fs.doc('staff/'+id).get({source:'server'}),12000);const sd=s.exists?s.data():{};if(s.exists)for(const n of ['svh','svu','svo','svn','svs'])x[n]=sd[n];
+    if(p&&sd.pass&&await sha(id+':'+p)!==sd.pass)p=''; // intanto un altro telefono ha messo una password diversa: vale quella del profilo
     const mio=x.svu===x.username?x.svh:'',att=svAtt(x),pw=p?await svPw(x.username,p):att||mio;if(!pw)return'';
     A=svAux();await A.auth.setPersistence('none');
     c=await svIn(A.auth,em,pw);
-    if(!c)for(const v of new Set([mio,x.svo,att]))if(v&&v!==pw&&!c){c=await svIn(A.auth,em,v);
-      if(c){await upd('staff',id,{svh:pw,svu:x.username,svo:v});await fbTmo(c.user.updatePassword(pw))}}
-    if(!c){if(att!==pw){await upd('staff',id,{svn:{u:x.username,p:pw}});x.svn=1}
+    if(!c)for(const v of new Set([mio,x.svo,att,...(x.svs||[])]))if(v&&v!==pw&&!c){c=await svIn(A.auth,em,v);
+      if(c){await svScrivi(id,()=>({svh:pw,svu:x.username,svo:v}));await fbTmo(c.user.updatePassword(pw))}}
+    if(!c){if(att!==pw){await svScrivi(id,()=>({svn:{u:x.username,p:pw}}));x.svn=1}
       try{c=await fbTmo(A.auth.createUserWithEmailAndPassword(em,pw))}catch(e){if(!/email-already-in-use|EMAIL_EXISTS/.test(svCode(e)))throw e;c=await svIn(A.auth,em,pw)}}
-    if(!c){await upd('staff',id,{svn:null});errLog('Salvagente: l\'accesso di riserva di @'+x.username+' ha una password sconosciuta. Va cancellato dalla console di Firebase (Authentication → Users), poi si rifà da solo.');return'vecchia'}
+    if(!c){await svScrivi(id,()=>({svn:null}));errLog('Salvagente: l\'accesso di riserva di @'+x.username+' ha una password sconosciuta. Va cancellato dalla console di Firebase (Authentication → Users), poi si rifà da solo.');return'vecchia'}
     const uid=c.user.uid,m=await fbTmo(A.fs.doc('membri/'+uid).get(),12000),d=m.exists?m.data():null;
     if(!d)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:id,sv:true,creato:now(),ua:'salvagente'}),12000);
     if(!d||d.ok===false||d.sid!==id||!d.sv)await fbTmo(fbInit().fs.doc('membri/'+uid).update({ok:true,sid:id,sv:true,approvato:now(),da:realU()?realU().id:''}),12000);
-    if(x.svh!==pw||x.svu!==x.username||x.svn)await upd('staff',id,{svh:pw,svu:x.username,svn:null});
+    if(x.svh!==pw||x.svu!==x.username||x.svn)await svScrivi(id,d=>Object.assign({svh:pw,svu:x.username},d.svn&&d.svn.p!==pw?{}:{svn:null}));
     ls('jona_sv_on',{t:Date.now(),on:true});return'ok'}
   catch(e){if(/operation-not-allowed|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(svCode(e)))ls('jona_sv_on',{t:Date.now(),on:false});console.warn('salvagente',e);return''}
   finally{if(c&&A)A.auth.signOut().catch(()=>{})}
@@ -2039,9 +2043,9 @@ const ggIosApp=()=>iosDev()&&!iosWeb();
 /* D65: iPhone con l'app sulla Home: lì Google non funziona, in Safari sì (memoria separata). Chi ha dimenticato la password entra con Google da
    Safari, ne mette una nuova e torna nell'app. «x-safari-» apre Safari dall'app sulla Home da iOS 17 (non è nella guida di Apple): prima, solo l'indirizzo. */
 function iosV(){const u=navigator.userAgent,m=/OS (\d+)[_ ]/.exec(u)||(/Macintosh/.test(u)?/Version\/(\d+)/.exec(u):null);return m?+m[1]:0}
-function iosApri(){return`<div class="btns col">${iosV()>=17?`<a class="btn primary block" href="x-safari-${esc(location.origin)}/">Apri in Safari</a>`:''}<button type="button" class="btn ghost block" data-a="iosCopia">${ic('copy')} Copia l'indirizzo</button></div>`}
+function iosApri(){return`<div class="btns col" style="margin-top:16px">${iosV()>=17?`<a class="btn primary block" href="x-safari-${esc(location.origin)}/">Apri in Safari</a>`:''}<button type="button" class="btn ghost block" data-a="iosCopia">${ic('copy')} Copia l'indirizzo</button></div>`}
 function iosSos(){const pw=!!(S.db&&S.db.status&&S.db.status().err==='sv_pw');
-  openSheet({cls:'tall',render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Non ricordi la password?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Non ricordi la password?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   <p>Nell'app aperta dalla schermata Home non si può entrare con Google. <b>In Safari sì</b>: da lì metti una password nuova.</p>
   <ol class="ph-ol"><li>Apri Jona in <b>Safari</b> con il pulsante qui sotto. Oppure copia l'indirizzo e incollalo in Safari.</li><li>Tocca <b>Entra con Google</b> e scegli il tuo Gmail.</li><li>Tocca <b>la tua foto</b> in alto → <b>Modifica profilo</b>. Scrivi due volte la password nuova e tocca <b>Salva</b>.</li><li>Torna qui ed entra con il nome utente e la password nuova.</li></ol>
   ${iosApri()}
