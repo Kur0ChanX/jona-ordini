@@ -28,16 +28,16 @@ Nati dalla skill `accesso` (21/12/2026). Via di Mario: «continua» (21/12, da s
 
 ## Revisione v126 (22/12, aiutante analista): 8 buchi, tutti riprodotti sull'emulatore. Sonde in `archivio/D65/lavoro/revisione/`
 Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di `index.html` a 52c3d36.
-- [ ] 1 🔴 GRAVE, GIÀ ONLINE (v125): «Entra con Google» apre il profilo di un altro, anche dello sviluppatore. `mpSave` (1917) scrive `sid` = chi lavora ora in `membri/<uid Google>`, `ggEnter` (2126) si fida. → `ggEnter` cerca prima `staff.ggu===uid`; `mpSave` non scrive `sid` sugli accessi gg/sv. Sonde s4, s4b.
-- [ ] 2 🔴 NUOVO: un telefono con la v125 cambia la password, la v126 rimette quella vecchia. `svVol`/`svAtt` 1953, 1967. → `svn` porta l'impronta di `pass`, vale solo se uguale a `staff.pass`. Sonda s1.
-- [ ] 3 🔴 il capo cambia la password di un altro e si interrompe: nessuno finisce il lavoro (`svTick` 1999 ripara solo sé). → i gestori finiscono gli `svAtt` degli altri; `svOk` falso con `svAtt`; messaggio vero (3871). Sonda s2.
-- [ ] 4 🟡 `svh` scritto prima di `updatePassword` (1971): a metà nessuno lo vede. → `svn` «in corso» finché l'accesso non è cambiato. Sonda s2.
-- [ ] 5 🟡 NUOVO: accesso `x:1` cancellato dalla console rinasce con la password vecchia (1974). → con `x:1` usare `svn.p`. Sonda s5.
-- [ ] 6 🟡 telefono in sottofondo da più di un'ora durante il cambio: niente dati nuovi e nessun avviso. → al ritorno `getIdToken()`, con `user-token-expired` la schermata «password cambiata». Sonda s5b.
-- [ ] 7 🟡 cambiato solo il nome utente: il rientro resta sul vecchio (2035). → chiedere la password o avvisare. Sonda s2.
-- [ ] 8 ⚪ tablet condiviso: «La tua password è cambiata» col nome utente di un altro (2137). → nome vuoto e testo neutro. Sonda s5.
-- [ ] Ipotesi: `svEnsure1` prova fino a ~10 password (`svs`, 1970) → al massimo 3; `svRientra` (1428) scambia «troppi tentativi» per password cambiata.
-- [ ] 9 IPOTESI da provare: tablet già collegato, «Entra con Google» con un Gmail non collegato (o password di prima in `svEnter`): `out()` fa `signOut` dell'accesso principale e il tablet perde il suo accesso anonimo. → in `out`: `auth.updateCurrentUser(utenteDiPrima)`, `signOut` solo se non c'era.
+- [x] 1 🔴 GRAVE, GIÀ ONLINE (v125): «Entra con Google» apre il profilo di un altro, anche dello sviluppatore. `mpSave` (1917) scrive `sid` = chi lavora ora in `membri/<uid Google>`, `ggEnter` (2126) si fida. → `ggEnter` cerca prima `staff.ggu===uid`; `mpSave` non scrive `sid` sugli accessi gg/sv. Sonde s4, s4b.
+- [x] 2 🔴 NUOVO: un telefono con la v125 cambia la password, la v126 rimette quella vecchia. `svVol`/`svAtt` 1953, 1967. → `svn` porta l'impronta di `pass`, vale solo se uguale a `staff.pass`. Sonda s1.
+- [x] 3 🔴 il capo cambia la password di un altro e si interrompe: nessuno finisce il lavoro (`svTick` 1999 ripara solo sé). → i gestori finiscono gli `svAtt` degli altri; `svOk` falso con `svAtt`; messaggio vero (3871). Sonda s2.
+- [x] 4 🟡 `svh` scritto prima di `updatePassword` (1971): a metà nessuno lo vede. → `svn` «in corso» finché l'accesso non è cambiato. Sonda s2.
+- [x] 5 🟡 NUOVO: accesso `x:1` cancellato dalla console rinasce con la password vecchia (1974). → con `x:1` usare `svn.p`. Sonda s5.
+- [x] 6 🟡 telefono in sottofondo da più di un'ora durante il cambio: niente dati nuovi e nessun avviso. → al ritorno `getIdToken()`, con `user-token-expired` la schermata «password cambiata». Sonda s5b.
+- [x] 7 🟡 cambiato solo il nome utente: il rientro resta sul vecchio (2035). → chiedere la password o avvisare. Sonda s2.
+- [x] 8 ⚪ tablet condiviso: «La tua password è cambiata» col nome utente di un altro (2137). → nome vuoto e testo neutro. Sonda s5.
+- [x] Ipotesi (messo il tetto, non provata col server vero): `svEnsure1` prova fino a ~10 password (`svs`, 1970) → al massimo 3; `svRientra` (1428) scambia «troppi tentativi» per password cambiata.
+- [x] 9 (era ipotesi, PROVATA rossa): tablet già collegato, «Entra con Google» con un Gmail non collegato (o password di prima in `svEnter`): `out()` fa `signOut` dell'accesso principale e il tablet perde il suo accesso anonimo. → in `out`: `auth.updateCurrentUser(utenteDiPrima)`, `signOut` solo se non c'era.
 
 ### Disegno delle correzioni (22/12 00:35, deciso, non ancora scritto)
 - `svn` = {u,p,s,f,x,t}: `s` = `staff.pass` a cui si riferisce, `f`=1 solo DOPO `updatePassword` riuscito, `t` = ora. L'ordine resta: prima `svh`, poi la password vera (serve a `svResta`).
@@ -51,4 +51,10 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - Ritorno in primo piano: `getIdToken()`; con user-token-expired e `jona_sv_c` → `svRientra`, sennò `sv_pw` senza ricaricare.
 - Vincolo: prima le prove rosse (nuovo `tools/test-firebase-buchi.mjs` dalle sonde), poi il codice; emulatore con una prova alla volta (8080/9099, forse da riaccendere).
 
-PUNTO ESATTO (22/12 00:30): corregger gli 8 buchi della revisione, il n. 1 per primo (è già online).
+### Fatto il 22/12 ~01:00: 9 buchi chiusi in `index.html` (v126, non pubblicata)
+- Prove `tools/test-firebase-buchi.mjs [numeri]`: rosse sul codice di prima (n. 6 provato di nuovo dopo averla resa fedele), verdi ora.
+- Cambiato rispetto al disegno: 9 e 1 controllano tutto sull'app secondaria «ge» e passano l'accesso con `updateCurrentUser` solo alla fine. 6: la libreria 10.14.1 non fa uscire da sola con la chiave scaduta (nel file minificato manca l'attesa), quindi lo guarda l'app (`vivo`).
+- Limiti noti, non corretti: un nome utente lasciato da una persona e preso da un'altra trova l'accesso di riserva occupato (`x:1`, avviso allo sviluppatore); l'accesso col nome di prima resta aperto in Firebase con la password di allora, ma l'app lo ferma.
+- Il server locale delle prove ora vive solo per la corsa (`con-server.mjs` nello scratchpad); emulatore 8080/9099 da riaccendere se cade.
+
+PUNTO ESATTO (22/12 01:00): in corso tutte le prove firebase del rientro; poi Novità v126 con «Google apre sempre il tuo profilo», giro (`scegli-giro.py`), PR #134 pronta, unione col verde (ok di Mario del 22/12), controllo del sito.

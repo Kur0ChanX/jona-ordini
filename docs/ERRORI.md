@@ -84,4 +84,5 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 
 ## App e codice
 - **E59** Identità solo nella memoria del browser = persone fuori quando il telefono la svuota (anche «Cancella dati di navigazione» fatto a mano, che la memoria protetta non ferma). Ogni app: accesso sul server recuperabile con password salvata dal telefono o passkey, sblocco tramite almeno 2 persone, prova «telefono svuotato → stesso profilo» (`docs/RIENTRO.md`, D58-D59). Vale per TUTTI i progetti.
-- **E68** Cosa creata su un servizio e scritta nel profilo solo DOPO = interrotta a metà resta orfana (accesso di riserva con password sconosciuta, v122-v125). Prima si scrive cosa si vuole, poi si crea, poi si conferma; un lavoro alla volta; in due insieme vale il profilo. Prova: `tools/test-firebase-orfano.mjs`.
+- **E68** Cosa creata su un servizio e scritta nel profilo solo DOPO = orfana se si interrompe (accesso di riserva, v122-v125). Prima scrivo cosa voglio, poi creo, poi confermo; un lavoro alla volta. Prova: `test-firebase-orfano`.
+- **E69** Un campo con due significati (`membri.sid`: di chi è l'accesso, chi usa ora il tablet) = «Entra con Google» nel profilo di un altro (v123-v125). Un campo, un significato; ogni accesso si prova sul tablet condiviso in due. Prova: `test-firebase-buchi` 1.
