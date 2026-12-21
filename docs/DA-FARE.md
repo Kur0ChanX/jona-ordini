@@ -15,7 +15,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 ## 0. Aspetta Mario
 - 21/12 · 🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
 - 21/12 · 🟡 Principale r2 · Kit 93 · 📌 Di cosa parliamo: il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude; il kit nuovo ci aggiunge 2 comandi contro i messaggi doppi, permessi e divieti uguali. Unisco la modifica? 1 · sì, ora (consigliato) · 2 · dopo (nella pagina «Da fare» no: qui lo strumento manca)
-- 21/12 · 🟡 Principale r2 · schermata «La tua password è cambiata» (D65, foto `archivio/D65/password-cambiata-confronto.jpg`) · 📌 Di cosa parliamo: la vede chi è rientrato con nome utente e password, se la password cambia mentre l'app è chiusa · 1 · va bene così (consigliato) · 2 · cambia qualcosa (nella pagina «Da fare» no: qui lo strumento manca)
+- 21/12 · 🟡 Principale r3 · schermate della v126 (D65; foto `archivio/D65/password-cambiata-confronto.jpg` già mandata, `archivio/D65/avviso-due-persone-confronto.jpg` e quelle dell'iPhone da mandare insieme) · 📌 Di cosa parliamo: le schermate nuove del rientro (password cambiata, avviso nella scheda Staff, guida per iPhone) · 1 · vanno bene così (consigliato) · 2 · cambia qualcosa (nella pagina «Da fare» no: qui lo strumento manca)
 
 ## Riassunto: cosa manca, in ordine
 
