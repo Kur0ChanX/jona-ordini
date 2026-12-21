@@ -1,10 +1,3 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:45 ora italiana)
 
-Riga corretta del passo 1:
-
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
-
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+Dalla chat di RVC: alla domanda sui nomi degli ospiti tenuti 2 giorni hai già detto sì lì. Il 2 giorni vale per ogni elenco del giorno, non per l'ospite: chi resta un mese e mezzo compare in ogni elenco nuovo. Gli altri 4 buchi aspettano la tua risposta qui.
