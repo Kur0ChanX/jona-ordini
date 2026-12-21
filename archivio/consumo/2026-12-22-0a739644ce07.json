@@ -1,0 +1,61 @@
+{
+"account": "108763",
+"sessione": "0a739644ce07",
+"giorno": "2026-12-22",
+"turni": 2,
+"peso": 1228358,
+"uscita": 45072,
+"contesto_max": 284018,
+"anomalie": [
+"4 uscite di strumento enormi (115 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"avvio pesante: 179k token dopo le letture d'avvio (tetto 130k)",
+"28k token scritti in un turno",
+"2 uscite di strumento enormi (77 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+],
+"remota": "01WTjqUvSCPv",
+"aiutanti": 0,
+"strumenti": 62,
+"motori": {
+"opus": 1228358
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+66,
+6571179,
+276651,
+0,
+45072
+]
+},
+"costo": 4.4292,
+"avvio": {
+"peso": 707114,
+"costo": 2.870293,
+"chiamate": 21,
+"contesto": 179622,
+"grezzi": [
+40,
+2993325,
+213501,
+0,
+28173
+]
+},
+"blocchi": {
+"Stop 10 · 📮 2 righe di oggi": 1,
+"Stop 16 · There are untracked files in": 1,
+"Stop 10 · 📮 1 righe di oggi": 1
+},
+"esempi_blocchi": {
+"Stop 10 · 📮 2 righe di oggi": [
+"00:26 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 16 · There are untracked files in": [
+"00:26 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 10 · 📮 1 righe di oggi": [
+"00:36 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+]
+}
+}
