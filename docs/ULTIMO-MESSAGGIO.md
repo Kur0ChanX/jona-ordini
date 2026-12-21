@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 19:59 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:02 ora italiana)
 
-A che punto siamo rimasti? Cosa ci manca da fare?
+Tutto il kit però, eh. Non tralasciare nulla.

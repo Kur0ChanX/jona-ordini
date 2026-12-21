@@ -1,0 +1,10 @@
+ca4f4b3f019bfa61  -  .claude/conta-minuti.py
+1d65e97319e5d1b3  955d7fcbac04531b  .claude/hooks/guardia.py
+e3b0c44298fc1c14  -  .claude/hooks/handoff-check.py
+4ce9bae028e38427  -  .claude/settings.json
+e3b0c44298fc1c14  -  .claude/skills/consegne/SKILL.md
+b55d245fde118e91  -  .github/workflows/pulisci-scorte.yml
+673625781e5b3d49  -  CLAUDE.md
+e3b0c44298fc1c14  -  docs/PASSAGGIO-CONSEGNE.md
+5ebc5faea5325115  -  tools/scegli-giro.py
+e2d63a3b73f7dafa  -  tools/test-guardia.py

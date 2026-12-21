@@ -1,0 +1,11 @@
+# Kit 89 · impronta 237b343a
+.claude/conta-minuti.py
+.claude/hooks/guardia.py · sì di Mario
+.claude/hooks/handoff-check.py
+.claude/settings.json
+.claude/skills/consegne/SKILL.md
+.github/workflows/pulisci-scorte.yml
+CLAUDE.md
+docs/PASSAGGIO-CONSEGNE.md
+tools/scegli-giro.py
+tools/test-guardia.py
