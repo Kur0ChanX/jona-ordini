@@ -1,15 +1,20 @@
-# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:20 ora italiana)
 
-Ho unito alla skill le esperienze di RVC:
-- la password legata al telefono, che va bene quando ognuno ha il suo;
-- PIN e impronta;
-- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
-- la password dimenticata che si cambia senza bisogno di Claude;
-- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
+✅ **FATTO**
+- **Versione 125:** il giro delle prove è ancora in corso (controllo delle 22:20). Finché non finisce non mando altro su GitHub, perché lo annullerei.
+- **Rientro nell'app:** ho trovato un buco vero, non ancora corretto. Riguarda chi è rientrato con **nome utente e password**.
+  - Se poi quella password cambia, alla riapertura dell'app la persona si ritrova fuori, su «Benvenuto! Dicci chi sei». Succede anche se l'ha cambiata lei.
+  - Chi è entrato col QR o con Google non è toccato.
+  - Per ora si rimedia da «Avevi già l'app?», con la password nuova.
 
-La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
+Il comportamento dell'app …
 
-Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
+## Domande a Mario
 
-⚠️ Aspettano te: 2
-- Prova …
+❓ **DOMANDE**
+È uscito il **Kit 93**, le regole con cui lavoro. Si installa da solo, tranne una modifica al file delle impostazioni, che contiene anche i divieti e quindi aspetta il tuo sì. Aggiunge due comandi automatici che servono a non mandarti due volte lo stesso messaggio. Permessi e divieti restano uguali.
+
+1. Sì, uniscila ora (consigliato)
+2. Dopo
+
+Unisco la modifica del Kit 93 al file delle impostazioni `.claude/settings.json` di Jona?
