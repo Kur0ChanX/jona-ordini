@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:02 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 21:04 ora italiana)
 
-Tutto il kit però, eh. Non tralasciare nulla.
+Ecco, crea una skill per account che per ogni progetto facciamo l'ingresso per utente con Google. Insomma, tutte le procedure che adesso non so quali, però quelle devi vedere tu per non perdere praticamente se uno magari resetta la memoria del browser che non riesce più a rientrare, tutte queste problematiche qui. Con la skill, con tutte le esperienze che abbiamo avuto, creiamo una skill già bella che è pronta per magari un eventuale nuovo progetto che ha l'accesso garantito, che non perde l'accesso con l'impronta, con il codice, con l'ingresso con Google. Insomma, poi il resto lo devi vedere tu. Comunque vorrei creare una skill, almeno è già bella che è pronta, con tutte le esperienze che abbiamo avuto, che è già successo anche in passato, che ci ha sbattuto fuori anche a noi come programmatori, e non siamo più riusciti a entrare, oppure ha sbattuto fuori gli utenti. Insomma, dopo tutta l'esperienza che abbiamo avuto, creiamo una skill già bella che è pronta, rodata e ottimizzata.
