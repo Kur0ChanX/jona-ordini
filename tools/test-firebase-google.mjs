@@ -117,5 +117,25 @@ await I.ctx.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get
 await I.goto('http://localhost:8765/index.html');await wait(I,()=>!!document.querySelector('.sv-in'),null,15000);
 ok(!(await I.$('[data-a="ggEnter"]'))&&!!(await I.$('[data-a="svEnter"]')),'I: iPhone con l\'app sulla Home: niente «Entra con Google», resta «Rientra»');
 
-for(const [n,p] of [['A',A],['W',W],['W2',W2],['W3',W3],['W4',W4],['I',I]])ok(p.errs.length===0,n+': nessun errore '+p.errs.join(' | '));
+// I2 (D65): iPhone con l'app sulla Home e password dimenticata: da Safari con Google si mette la password nuova, poi si rientra nell'app sulla Home
+const sos=await I.$('.sv-in [data-a="iosSos"]');ok(!!sos,'I2: «Non ricordo la password» sotto «Rientra»');
+if(sos){await sos.click();await I.waitForTimeout(400)}
+t=sos?await txt(I,'.sheet'):'';
+ok(/In Safari sì/.test(t)&&/Entra con Google/.test(t)&&/Modifica profilo/.test(t)&&/chef/.test(t),'I2: i passi da Safari, e cosa fare senza Gmail collegato');
+ok(await I.evaluate(()=>{const a=document.querySelector('.sheet a[href^="x-safari-"]');return!!a&&a.getAttribute('href')==='x-safari-'+location.origin+'/'}),'I2: pulsante «Apri in Safari» con l\'indirizzo giusto');
+if(sos)await I.evaluate(()=>closeSheet());
+const SF=await mk(CFG,{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'});
+SF.note=[];SF.on('console',m=>{if(/salvagente|google|sv_|membri/i.test(m.text()))SF.note.push(m.text().slice(0,220))});await SF.goto('http://localhost:8765/index.html');await wait(SF,()=>!!document.querySelector('.sv-in [data-a="ggEnter"]'),null,15000);
+ok(!(await SF.$('[data-a="iosSos"]')),'I2: in Safari c\'è Google, niente guida');
+await finto(SF,'g-luca2','luca.nuovo@gmail.com');await SF.click('[data-a="ggEnter"]');ok(await dentro(SF,'test_u1'),'I2: in Safari «Entra con Google» → Luca');
+await SF.evaluate(()=>{while(sheets.length)closeSheet(true)});await SF.click('[data-a="meMenu"]');await SF.click('.sheet [data-a="myProfile"]');await SF.waitForTimeout(400);
+await SF.fill('.sheet input[data-k="pw"]','nuova5678');await SF.fill('.sheet input[data-k="pw2"]','nuova5678');await SF.click('.sheet [data-a="psaveProfile"]');
+ok(await wait(SF,()=>svOk(D().staff.test_u1)&&!sheets.length,null,20000),'I2: password nuova salvata da Safari '+SF.note.join(' ¦ ')+await SF.evaluate(()=>JSON.stringify({sv:svOk(D().staff.test_u1),svu:D().staff.test_u1.svu||'',u:D().staff.test_u1.username,fogli:sheets.length,on:ls('jona_sv_on'),avvisi:[...document.querySelectorAll('#toasts .toast')].map(x=>x.innerText)})));
+await SF.waitForTimeout(2500);const lu=await SF.evaluate(()=>D().staff.test_u1.username);
+await I.fill('#sv-u',lu);await I.fill('#sv-p','nuova5678');await I.click('[data-a="svEnter"]');
+ok(await dentro(I,'test_u1'),'I2: nell\'app sulla Home entra con la password nuova → Luca di prima');
+await I.evaluate(()=>{while(sheets.length)closeSheet(true)});await I.evaluate(()=>profileSheet('test_u1'));await I.waitForTimeout(400);t=await txt(I,'.sheet');
+ok(/Rientro con Google/.test(t)&&/luca\.nuovo@gmail\.com/.test(t)&&!(await I.$('.sheet [data-a="ggLink"]')),'I2: nel profilo vede il Gmail collegato, senza il pulsante che lì non funziona');
+await I.evaluate(()=>{closeSheet();logout()});ok(await wait(I,()=>!!document.querySelector('.login [data-a="iosSos"]'),null,8000),'I2: la guida c\'è anche in «Accedi»');
+for(const [n,p] of [['A',A],['W',W],['W2',W2],['W3',W3],['W4',W4],['I',I],['SF',SF]])ok(p.errs.length===0,n+': nessun errore '+p.errs.join(' | '));
 await b.close();

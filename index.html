@@ -2026,6 +2026,16 @@ async function svEnter(){const u=normUser(S.sv.u),p=S.sv.p;if(!u||!p)return toas
    chiave/ristorante entra anche senza collegamento (regole: devMail) e finisce nel profilo con ruolo dev. iPhone con l'app sulla Home:
    Google non torna nell'app (limite di Apple, popup senza memoria comune) → lì niente pulsante, resta nome utente e password (v122). */
 const ggIosApp=()=>iosDev()&&!iosWeb();
+/* D65: iPhone con l'app sulla Home: lì Google non funziona, in Safari sì (memoria separata). Chi ha dimenticato la password entra con Google da
+   Safari, ne mette una nuova e torna nell'app. «x-safari-» apre Safari dall'app sulla Home da iOS 17 (non è nella guida di Apple): prima, solo l'indirizzo. */
+function iosV(){const u=navigator.userAgent,m=/OS (\d+)[_ ]/.exec(u)||(/Macintosh/.test(u)?/Version\/(\d+)/.exec(u):null);return m?+m[1]:0}
+function iosApri(){return`<div class="btns col">${iosV()>=17?`<a class="btn primary block" href="x-safari-${esc(location.origin)}/">Apri in Safari</a>`:''}<button type="button" class="btn ghost block" data-a="iosCopia">${ic('copy')} Copia l'indirizzo</button></div>`}
+function iosSos(){const pw=!!(S.db&&S.db.status&&S.db.status().err==='sv_pw');
+  openSheet({cls:'tall',render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Non ricordi la password?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  <p>Nell'app aperta dalla schermata Home non si può entrare con Google. <b>In Safari sì</b>: da lì metti una password nuova.</p>
+  <ol class="ph-ol"><li>Apri Jona in <b>Safari</b> con il pulsante qui sotto. Oppure copia l'indirizzo e incollalo in Safari.</li><li>Tocca <b>Entra con Google</b> e scegli il tuo Gmail.</li><li>Tocca <b>la tua foto</b> in alto → <b>Modifica profilo</b>. Scrivi due volte la password nuova e tocca <b>Salva</b>.</li><li>Torna qui ed entra con il nome utente e la password nuova.</li></ol>
+  ${iosApri()}
+  <p class="muted small" style="margin-top:16px">Il tuo Gmail non è collegato? Chiedi allo chef: dalla scheda <b>Staff</b> apre il tuo profilo e ti mette una password nuova.</p>${pw?'<button type="button" class="btn ghost block" data-a="svDim">Chiedi di essere ricollegato</button>':''}`})}
 const ggMail=u=>String(u&&u.email||'').trim().toLowerCase();
 const GG_G='<svg class="gg-g" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // finestra di Google (nelle prove con l'emulatore: credenziale finta in window.ggFinto, la finestra non si può toccare)
@@ -2051,7 +2061,8 @@ function ggNeed(){const me=realU();if(DEMO||S.wallMode||!me||me.stato!=='attivo'
 function ggAsk(){if(!ggNeed())return'';
   return`<div class="obx gg-ask" role="status">${GG_G}<div class="obx-i"><b>Collega il tuo Gmail</b><span>Se cambi telefono o l'app si svuota, rientri nel tuo profilo con un tocco.</span></div><div class="obx-b"><button type="button" class="btn ghost sm" data-a="ggDopo">Più tardi</button><button type="button" class="btn primary sm" data-a="ggLink">Collega</button></div></div>`}
 // nel proprio profilo: collegato o no, e il pulsante (anche per cambiare Gmail)
-function ggRow(){const me=realU();if(!me||DEMO||ggIosApp()||!S.db||S.db.kind!=='firebase')return'';
+function ggRow(){const me=realU();if(!me||DEMO||!S.db||S.db.kind!=='firebase')return'';
+  if(ggIosApp())return`<div class="panel gg-row" style="margin-top:14px;padding:12px 16px"><b>Rientro con Google</b><p class="muted small" style="margin:4px 0 ${me.gg?0:10}px">${me.gg?`Collegato: <b>${esc(me.gg)}</b>. Su iPhone funziona da Safari, non dall'app sulla schermata Home.`:'Ti serve se dimentichi la password. Su iPhone si collega da Safari: apri Jona lì, entra con nome utente e password, poi tocca «Collega il tuo Gmail».'}</p>${me.gg?'':iosApri()}</div>`;
   return`<div class="panel gg-row" style="margin-top:14px;padding:12px 16px"><b>Rientro con Google</b><p class="muted small" style="margin:4px 0 10px">${me.gg?`Collegato: <b>${esc(me.gg)}</b>. Da un telefono nuovo tocca «Entra con Google».`:'Collega il tuo Gmail: se cambi telefono o l\'app si svuota, rientri nel tuo profilo con un tocco.'}</p><button type="button" class="btn gg-btn sm" data-a="ggLink">${GG_G} ${me.gg?'Cambia Gmail':'Collega il tuo Gmail'}</button></div>`}
 // da dentro: collega il Gmail di chi è entrato (app secondaria «sv», così il telefono resta com'è)
 async function ggLink(){const me=realU();if(!me||DEMO||S.ggBusy)return;
@@ -2110,7 +2121,7 @@ function screenJoin(){const V=S.sv,pw=!!(S.db&&S.db.status&&S.db.status().err===
   ${ggIosApp()?pw?'<p class="muted" style="margin-top:0">Scrivi la password nuova: ritrovi il tuo profilo com\'era.</p>':'<p class="muted" style="margin-top:0">Rientra nel tuo profilo con nome utente e password.</p>':`<p class="muted" style="margin-top:0">${pw?'Scrivi la password nuova, oppure entra con Google: ritrovi il tuo profilo com\'era.':'Rientra nel tuo profilo con un tocco.'}</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`}
   <label class="lbl" for="sv-u">Nome utente</label><input class="inp" id="sv-u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(V.u)}" data-in="sv" data-k="u">
   <label class="lbl" for="sv-p">Password</label><input class="inp" id="sv-p" type="password" autocomplete="current-password" value="${esc(V.p)}" data-in="sv" data-k="p" enterkeyhint="go">
-  <div style="margin-top:18px"><button type="submit" class="btn primary block big" data-a="svEnter">Rientra</button></div>${S.joinForce?'<button type="button" class="btn ghost block" data-a="phBack" style="margin-top:10px">Indietro</button>':''}${pw?'<button type="button" class="btn ghost block" data-a="svDim" style="margin-top:10px">Non ricordo la password</button>':''}</form>
+  <div style="margin-top:18px"><button type="submit" class="btn primary block big" data-a="svEnter">Rientra</button></div>${S.joinForce?'<button type="button" class="btn ghost block" data-a="phBack" style="margin-top:10px">Indietro</button>':''}${ggIosApp()||pw?`<button type="button" class="btn ghost block" data-a="${ggIosApp()?'iosSos':'svDim'}" style="margin-top:10px">Non ricordo la password</button>`:''}</form>
   ${pw?'</div>':`<div class="wall-card"><h1>È la prima volta?</h1>
   <p class="muted" style="margin-top:0">Chiedi allo chef di mostrarti il <b>QR code</b> dell'app e inquadralo con la <b>fotocamera</b> del telefono. Oppure apri il link che ti hanno mandato su WhatsApp.</p>
   <p class="muted small">Non ricordi la password? Fai lo stesso e scegli <b>Ho già un profilo</b>: chi approva ti rimette nel tuo profilo.</p>
@@ -2203,7 +2214,7 @@ function screenLogin(){
   ${S.db&&S.db.kind==='firebase'&&!ggIosApp()?`<p class="muted" style="margin-top:0">Rientra nel tuo profilo con un tocco.</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`:''}
   <label class="lbl" for="li-u">Nome utente</label><input class="inp" id="li-u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(L.u)}" data-in="login" data-k="u">
   <label class="lbl" for="li-p">Password</label><input class="inp" id="li-p" type="password" autocomplete="current-password" value="${esc(L.p)}" data-in="login" data-k="p" enterkeyhint="go">
-  <div style="margin-top:20px"><button type="submit" class="btn primary block big" data-a="doLogin">Entra</button></div>
+  <div style="margin-top:20px"><button type="submit" class="btn primary block big" data-a="doLogin">Entra</button></div>${S.db&&S.db.kind==='firebase'&&ggIosApp()?'<button type="button" class="btn ghost block" data-a="iosSos" style="margin-top:10px">Non ricordo la password</button>':''}
   <div style="margin-top:14px;text-align:center"><button type="button" class="btn ghost block" data-a="register">${ic('plus')} Crea il tuo profilo</button></div></form>${localNote()}${BY}</div>`;
 }
 function profileForm(p,o={}){
@@ -6020,7 +6031,7 @@ syncRetry:()=>{if(!S.db||!S.db.netRetry)return;S.db.netRetry().catch(()=>{});if(
   addGo:()=>createProfile('admin'),
   doLogin:()=>doLogin(),
   logout:()=>logout(),
-  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),svDim:()=>{ls('jona_sv_c',null);location.reload()},ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
+  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),svDim:()=>{ls('jona_sv_c',null);location.reload()},iosSos:()=>iosSos(),iosCopia:()=>copyText(location.origin+'/'),ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
   photoCam:()=>{regKeep();pickFile({accept:'image/*',capture:'user'},setPhoto)},
   photoLib:()=>{regKeep();pickFile({accept:'image/*'},setPhoto)},
   tab:d=>{if(d.v==='carrello')animPrefetch();if(S.tab&&S.tab!==d.v){NAV.tabs=NAV.tabs.filter(t=>t!==S.tab).slice(-9);NAV.tabs.push(S.tab)}S.tab=d.v;while(sheets.length)closeSheet(true);window.scrollTo(0,0);render()},
