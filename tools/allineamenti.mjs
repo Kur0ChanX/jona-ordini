@@ -163,22 +163,41 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
     if (!rr.length) { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }
     return { l: Math.min(...rr.map((x) => x.left)), r: Math.max(...rr.map((x) => x.right)), t: Math.min(...rr.map((x) => x.top)), b: Math.max(...rr.map((x) => x.bottom)) };
   };
+  // Pezzo tutto nella parte che si vede (nessun contenitore che scorre lo taglia). Un pezzo a metà sotto il bordo di un
+  // foglio che scorre non si giudica «dentro» (cifra tagliata a metà nella foto) né «in riga»: la scritta conta solo la parte che si vede, il tasto tondo il riquadro
+  // intero, e i centri sembravano lontani 12 px (C550, K7 e K10: riga «Persone − 2 +» sul fondo del foglio a 1366).
+  const intero = (f) => {
+    const b = f.getBoundingClientRect();
+    const v = ritaglia(b, f.parentElement);
+    return !!v && v.top <= b.top + 0.5 && v.bottom >= b.bottom - 0.5 && v.left <= b.left + 0.5 && v.right >= b.right - 0.5;
+  };
   const haLettere = (el) => /\p{L}{2,}/u.test(testoDi(el));
   const soloSegno = (el) => !haLettere(el) && (testoDi(el).length > 0 || !!el.querySelector('svg, img') || bollino(el));
   const segno = (el) => !haLettere(el) || bollino(el);
   const cy = (x) => (x.t + x.b) / 2;
   const cx = (x) => (x.l + x.r) / 2;
 
+  // Anche dentro le radici in ombra aperte (pezzi da incollare in altri siti, C550 U10): sennò lo strumento non le vede
+  // e direbbe «a posto» senza aver misurato niente.
+  const dentro = (r) => {
+    const out = [];
+    const giro = (n) => {
+      if (n.shadowRoot) giro(n.shadowRoot);
+      for (const x of n.children) { out.push(x); giro(x); }
+    };
+    giro(r);
+    return out;
+  };
   const visti = new Set();
   for (const radice of radici) {
-    for (const el of [radice, ...radice.querySelectorAll('*')]) {
+    for (const el of [radice, ...dentro(radice)]) {
       if (visti.has(el) || !vede(el) || libero(el) || el.closest('svg')) continue;
       visti.add(el);
       const c = stile(el);
       const b = el.getBoundingClientRect();
 
       // 1 · dentro: un solo segno (icona, oppure 1–4 caratteri senza lettere vere) al centro del suo bollino.
-      if (b.width <= 64 && b.height <= 64 && b.width >= 8 && bollino(el) && !sopra(el)) {
+      if (b.width <= 64 && b.height <= 64 && b.width >= 8 && bollino(el) && !sopra(el) && intero(el)) {
         const svg = [...el.querySelectorAll('svg')].filter(vede);
         const testi = [];
         const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -259,7 +278,7 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
         for (let i = 0; i + 1 < fila.length; i++) {
           const [a, z] = [fila[i], fila[i + 1]];
           const piccoli = a.box.height <= 64 && z.box.height <= 64;
-          if (alCentro && piccoli && (segno(a.f) || segno(z.f))) {
+          if (alCentro && piccoli && (segno(a.f) || segno(z.f)) && intero(a.f) && intero(z.f)) {
             const d = cy(a.ink) - cy(z.ink);
             if (Math.abs(d) > T.riga) problemi.push({ tipo: 'in riga', dove: `${nome(a.f)} | ${nome(z.f)}`, cosa: `centri a ${tondo(Math.abs(d))} px (${d < 0 ? 'il primo' : 'il secondo'} più su)`, y: tondo(d) });
           }
@@ -294,6 +313,39 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
               : `«${testoDi(a.f) || 'segno'}» a fine riga, «${testoDi(z.f).slice(0, 30)}» a capo: metterli in un contenitore unico` });
           }
         }
+      }
+    }
+    // 5 · insieme dentro il testo (C571, guida a 300 px): un'emoji che introduce la parola dopo («🧺 Biancheria», «→ 🧳 Porter»)
+    // rimasta IN FONDO a una riga, con la sua parola a capo. Il controllo 4 vede solo i pezzi in fila, non le lettere di
+    // una frase. Solo le emoji «davanti» (prima c'è inizio, spazio dopo un segno, «(», «→»…): dopo una lettera l'emoji
+    // può chiudere la parola di prima («chiama 🛎»), e lì andare a capo è giusto.
+    const EMO = /\p{Extended_Pictographic}️?/gu;
+    const blocco = (n) => { let e = n.parentElement; while (e && e !== radice && /^inline/.test(stile(e).display)) e = e.parentElement; return e; };
+    const testi = [];
+    const giro = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
+    for (let n = giro.nextNode(); n; n = giro.nextNode()) if (n.textContent.trim() && vede(n.parentElement) && !libero(n.parentElement)) testi.push(n);
+    const riquadro = (n, da, a) => { const r = document.createRange(); r.setStart(n, da); r.setEnd(n, a); const q = [...r.getClientRects()].filter((x) => x.width > 0); return q[q.length - 1] || null; };
+    for (let k = 0; k < testi.length; k++) {
+      const n = testi[k], s = n.textContent;
+      for (const m of s.matchAll(EMO)) {
+        const prima = s.slice(0, m.index).replace(/[\s ]+$/u, '').slice(-2);
+        if (/[\p{L}\p{N}]$/u.test(prima)) continue; // emoji dopo una parola: la chiude, non la introduce
+        // Il primo segno dopo l'emoji: nello stesso testo o nel testo dopo, se è nello stesso blocco (stessa frase).
+        let dopoN = n, j = m.index + m[0].length;
+        while (j < dopoN.textContent.length && /[\s ]/u.test(dopoN.textContent[j])) j++;
+        if (j >= dopoN.textContent.length) {
+          const succ = testi[k + 1];
+          if (!succ || blocco(succ) !== blocco(n)) continue;
+          dopoN = succ; j = 0;
+          while (j < dopoN.textContent.length && /[\s ]/u.test(dopoN.textContent[j])) j++;
+          if (j >= dopoN.textContent.length) continue;
+        }
+        const cp = dopoN.textContent.codePointAt(j), lungo = cp > 0xffff ? 2 : 1;
+        if (!/[\p{L}\p{N}(«"\p{Extended_Pictographic}]/u.test(String.fromCodePoint(cp))) continue;
+        const re = riquadro(n, m.index, m.index + m[0].length), rd = riquadro(dopoN, j, j + lungo);
+        if (!re || !rd || rd.top < re.bottom - 2) continue; // stessa riga
+        const parola = dopoN.textContent.slice(j).match(/^\S+/u)?.[0] || '';
+        problemi.push({ tipo: 'insieme', dove: nome(n.parentElement), cosa: `«${m[0]}» a fine riga, «${parola.slice(0, 20)}» a capo: tenerli insieme (es. \`white-space: nowrap\` sul gruppo)` });
       }
     }
   }

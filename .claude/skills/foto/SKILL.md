@@ -1,17 +1,18 @@
 ---
 name: foto
-description: Regole per fare e mandare a Mario le foto e i video dell'app (telefono o PC), per approvazioni, confronti prima/dopo e domande sull'aspetto; una cosa che si muove (animazione, transizione, sblocco, scorrimento) si mostra col video. Usala prima di ogni foto o video da mostrare.
+description: "Usala prima di ogni foto o video da mostrare a Mario (approvazioni, prima e dopo, domande sull'aspetto): come farli e mandarli; ciò che si muove si mostra col video."
 ---
 
 # Foto e video per Mario
 
-- Le fa l'agente `fotografo` (`.claude/agents/`) quando fa guadagnare tempo (`REGOLE.md` «Aiutanti»); altrimenti le faccio io con Playwright (`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`, mai «playwright install»).
+- Le fa l'agente `fotografo` (`.claude/agents/`) quando conviene (`REGOLE.md` «Aiutanti»); altrimenti le faccio io con Playwright (`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`, mai «playwright install»).
 - Alta risoluzione: `deviceScaleFactor: 2`. Si mandano con lo strumento dei file (zero token).
 - Un telefono per foto (al massimo due affiancati), una schermata per foto (390×844 → 780×1688), numerate «1 di 4».
 - Pagine da PC in fasce orizzontali (altezza ≤ ~1100 px); confronti larghi fino a 2400 px.
+- Foto da PC con `FOTO` acceso (`--force-device-scale-factor=2`): il browser di prova specchia lo sfondo dietro un velo con `backdrop-filter` (a destra e in basso, anche su una pagina vuota; provato 04/12, Concierge 80). Non è l'app: nella foto `backdrop-filter: none` sul velo (es. «lotto C · foto» in `concierge-vetrina.spec.js`).
 - Mai una foto alta per intero (Mario #116: il visualizzatore la riduce e il testo non si legge). Foto lunghe o da scroll: `python3 -I tools/taglia-foto.py <foto.png> <cartella>` la taglia in pezzi alti al massimo ~1100 px a larghezza piena, negli spazi vuoti. Meglio ancora: una foto per schermata (viewport 390×844, scorri e scatta con `fullPage: false`).
 - Al massimo 4 pezzi per messaggio, numerati «1 di 4», tutti nella stessa chiamata dello strumento dei file. Poi chiedo a Mario se si leggono bene.
-- Io guardo solo una copia piccola: contano i PIXEL, non i KB (⌈l/28⌉×⌈a/28⌉ token; ≤1600 token, es. `convert -resize 1000x1000`; l'hook `foto-check.py` blocca le più grandi, E433 ed E454), una volta. A Mario invece le foto in buona risoluzione (Mario 13/11 «quando me le devi inviare me le mandi con una risoluzione decente»).
+- Io guardo solo una copia piccola: contano i PIXEL, non i KB (⌈l/28⌉×⌈a/28⌉ token; ≤1600 token, es. `convert -resize 1000x1000`; l'hook `foto-check.py` blocca le più grandi, E433 ed E454), una volta. A Mario invece le foto in buona risoluzione (Mario 13/11 «quando me le devi inviare me le mandi con una risoluzione decente»). Nelle pagine (Artifact) per Mario: gli ORIGINALI, mai ridotti, larghi quanto la colonna e con lo zoom a tutto schermo (E639).
 - Foto e domanda nello stesso messaggio, mai la foto da sola in un turno.
 - Le foto da tenere vanno in `archivio/` con commit. Lì ogni foto o video è «per Mario» (mandato nel turno o con la riga in «## 0. Aspetta Mario»: skill `domande`, hook `foto-chieste.py`), salvo: ricevuti da Mario → nome o cartella con «mario» (`foto-mario/`, `mario-….jpg`); di lavoro da tenere (figure di un rapporto, foto di una guida, difetto riprodotto) → sottocartella `lavoro/`. Quelle solo mie, da non tenere: nella scratchpad.
 
@@ -22,6 +23,7 @@ description: Regole per fare e mandare a Mario le foto e i video dell'app (telef
   - **DI LAVORO · non è da guardare** (giallo): misure, numeri, tratti colorati che servono solo a me.
 - Numeri e scritte dentro l'immagine non si toccano né si sovrappongono (due numeri vicini si leggono come uno: «1» e «3» → «13»).
 - Si fa nello stesso script che crea l'immagine, prima di aprirla; `confronta-foto.py` lo fa già per i confronti.
+- **Foto da mostrare ad altri** (vetrina, presentazioni, «mandami i file»): SENZA striscia, pulite (E664, Mario 08/12 «Togli quei banner … mandami i file fatti bene»). Per guardarle io: una COPIA piccola con la striscia gialla, mai l'originale.
 
 ## Prima e dopo (E313, Mario 09/11 «le foto mi sembrano uguali … fai in modo che vedi il cambiamento più chiaro»)
 - Mai due foto intere separate: sul telefono sembrano uguali se cambia un pezzetto. Si manda UN confronto: `python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"` (l'hook `foto-check.py` ferma le coppie «prima»/«dopo» sciolte).

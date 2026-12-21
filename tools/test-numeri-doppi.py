@@ -33,7 +33,7 @@ def esito(d, cmd='git push -u origin x'):
 FARE_OK, FARE_DOPPIO = '| C1 | a |\n| C2 | b |\n| ⏭️ C1 | non conta |\n', '| C1 | a |\n| C1 | b |\n'
 VERS = "export const VERSIONI = [\n  {\n    v: 3, data: 'x',\n  },\n  {\n    v: %s, data: 'x',\n  },\n];\n"
 CONF = [{"file": "docs/DA-FARE.md", "modello": r"^\| (C\d+) \|", "cosa": "voci"},
-        {"file": "app/versioni.js", "modello": r"^\s*v: (\d+), data:", "cosa": "versioni"},
+        {"file": "app/versioni.js", "modello": r"^\s*v: (\d+),", "cosa": "versioni"},
         {"file": "data.js", "modello": r"\{ v: '([\d.]+)'", "presente": r"const VERSIONE_APP = '([\d.]+)'", "cosa": "novità"}]
 NOV = "const VERSIONE_APP = '%s';\nconst NOVITA = [\n  { v: '0.2' },\n  { v: '0.1' }\n];\n"
 

@@ -286,6 +286,10 @@ def prova():
         out = hook(p, 'prima', push(opus))
         controlla(json.loads(out)['hookSpecificOutput']['permissionDecision'] == 'deny' and 'C9.md' in out,
                   f'11. piano rotto fra i miei file + Opus: nega ({out[:120]})')
+        # C19 T1bis P10 (F2): il diniego del push dice cosa fare col controllo di fine turno della piattaforma, che il
+        # push lo chiede: commit sì, push no, e a fine turno «NON è su GitHub perché …». Nega le stesse cose di prima.
+        p10 = lambda o: 'commit sì' in o and 'NON è su GitHub perché' in o and 'non riprovare il push' in o
+        controlla(p10(out), f'11. P10: il diniego dice «commit sì» e la riga «NON è su GitHub perché …» ({out[-200:]})')
         controlla(hook(p, 'prima', push(fable)) == '', '11. + Fable: lascia')
         controlla(hook(p, 'prima', push(opus, 'echo "git push"')) == '', '11. «git push» dentro un testo: lascia')
         git(p, 'checkout', '--', rel)
@@ -301,11 +305,13 @@ def prova():
         out = hook(p, 'prima', push(opus))
         controlla('deny' in out and 'riga del sigillo' in out, f'11. riga del sigillo diversa da origin + Opus: nega ({out[:120]})')
         controlla('rimetti Fable' in out, '11. sigillo messo da Fable e non su GitHub: la frase per Mario (idea del collaudo C487)')
+        controlla(p10(out), '11. P10: riga del sigillo diversa → anche qui «commit sì» e «NON è su GitHub perché …»')
         git(p, 'checkout', '--', rel)
 
         # 15. prima, comando «piano.py pronto».
         cmd = f'python3 -I .claude/hooks/piano.py pronto {rel}'
         controlla('Il sigillo lo mette solo Fable' in hook(p, 'prima', push(opus, cmd)), '15. pronto + Opus: nega')
+        controlla('NON è su GitHub' not in hook(p, 'prima', push(opus, cmd)), '15. P10: il sigillo non è un push: niente riga del push')
         controlla(hook(p, 'prima', push(fable, cmd)) == '', '15. pronto + Fable: lascia')
         controlla('solo Fable' in hook(p, 'prima', push(opus, f'cd x && python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py" pronto {rel}')),
                   '15. pronto col percorso tra virgolette + Opus: nega')
@@ -342,6 +348,7 @@ def prova():
         controlla(hook(p, 'scritto', ed(fable)) == '', '18. + Fable: muto')
         out = hook(p, 'prima', push(opus))
         controlla('deny' in out and '💎 A5' in out, f'19. push con 💎 spuntato + Opus: nega ({out[:120]})')
+        controlla(p10(out), '19. P10: push col 💎 negato → «commit sì» e «NON è su GitHub perché …»')
         controlla(hook(p, 'prima', push(fable)) == '', '19. + Fable: lascia')
         scrivi(diamanti, '{"quando": 1}')
         controlla(hook(p, 'scritto', ed(opus)) == '', '18. + sblocco dei 💎: muto')
@@ -383,6 +390,13 @@ def prova():
         pronto_di_nuovo()
         controlla(hook(p, 'inizio', dice(fable, 'se vai con Fable quanto costa di più?')).startswith('⏸ PIANO PRONTO'),
                   '12. «se vai con Fable quanto costa?»: resta PIANO PRONTO (B2)')
+        # 15/12 (C10): l'ordine in testa, poi una domanda su altro, è una scelta; la scelta dentro la domanda no.
+        for frase in ('Fable vai e quanto manca al completamento di tutto?', 'vai con Fable, quanto manca?', 'Fable vai'):
+            pronto_di_nuovo()
+            controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, frase)), f'12. «{frase}»: ha scelto Fable')
+        for frase in ('vai con Fable?', 'vai con Fable quanto costa?', 'quanto manca? poi vai con Fable'):
+            pronto_di_nuovo()
+            controlla(hook(p, 'inizio', dice(fable, frase)).startswith('⏸ PIANO PRONTO'), f'12. «{frase}»: resta PIANO PRONTO')
         os.remove(stato_pronto)
         controlla(hook(p, 'inizio', dice(fable, 'via')) == '', '12. senza stato: muto')
         # 13. Mario ha appena cambiato il motore dal menu (stato di fermo-fable.py): muto e stato cancellato.
@@ -392,7 +406,7 @@ def prova():
         os.remove(os.path.join(p, '.git', f'fermo-fable-{ID}.json'))
         # 14. Silenzio di Mario oltre MINUTI: secondo SILENZIO.
         os.environ['CLAUDE_PROJECT_DIR'] = p
-        for valore, atteso, una_volta in (('opus', 'consegne', True), ('fable', 'esegui tu con Fable', True),
+        for valore, atteso, una_volta in (('opus', 'passa a Opus', True), ('fable', 'esegui tu con Fable', True),
                                           ('aspetta', '⏸ PIANO PRONTO', False)):
             mm = modulo()
             mm.SILENZIO = valore
