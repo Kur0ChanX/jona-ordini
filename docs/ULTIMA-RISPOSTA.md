@@ -1,9 +1,19 @@
-# Ultima risposta di Claude (21/12/2026 22:32 ora italiana)
+# Ultima risposta di Claude (21/12/2026 23:01 ora italiana)
 
-I 6 commit restano ancora solo qui: alle 22:32 il giro della versione 125 era in corso e un push lo annullerebbe. Li mando appena finisce. Le 3 schede della pagina «Da fare» non posso farle, perché in questa chat manca lo strumento: le domande restano scritte nella lista del progetto.
+✅ **FATTO**
+- **La versione 125 è online** dalle 22:41. Il ponte con l'hotel è sistemato: ho visto la versione 125 sul sito, e il server vero rifiuta chi non ha la chiave. RVC è avvisata. Per usarlo manca ancora la chiave: te la chiederò quando RVC è pronta.
+- **Rientro più sicuro**: tre correzioni pronte per la versione 126, provate solo in prova e non ancora online.
 
-📌 **Di cosa parliamo:** la schermata «La tua password è cambiata», a destra nella foto. La vede chi è rientrato con nome utente e password, se la password cambia mentre l'app è chiusa.
+| Caso | Cosa cambia |
+|---|---|
+| iPhone con l'app sulla Home, password dimenticata | Una guida porta in Safari: entri con Google e metti una password nuova |
+| Una sola persona può davvero ricollegare i telefoni | La scheda …
 
-1 · Va bene così (consigliato) · 2 · Cambia qualcosa (dimmi cosa)
+## Domande a Mario
 
-La schermata nuova va bene così, e la metto nella versione …
+❓ **DOMANDE**
+📌 **Di cosa parliamo:** il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude. Il Kit 93 ci aggiunge 2 comandi contro i messaggi doppi. Permessi e divieti restano uguali.
+
+1 · Sì, ora (consigliato) · 2 · Dopo
+
+Aggiungo i 2 comandi del Kit 93 al file `.claude/settings.json` di Jona?
