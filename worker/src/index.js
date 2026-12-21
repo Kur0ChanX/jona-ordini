@@ -645,7 +645,24 @@ async function errLeggi(env) {
 // Jona entra con il gettone Firebase dei telefoni (membro), l'hotel con la chiave segreta PONTE_KEY (solo il server di RVC).
 const PONTE_TIPI = { jona: ["guasto", "evento", "richiesta-ospite", "serve-a-noi", "testo"], rvc: ["oggi", "richiesta", "vassoio", "testo"] };
 const PONTE_RANGO = { inviato: 0, arrivato: 1, visto: 2, fatto: 3 };
-const PONTE_GIORNI = 30, PONTE_TETTO = 5000, PONTE_DIM = 8000, PONTE_PAGINA = 200;
+const PONTE_GIORNI = 30, PONTE_TETTO = 5000, PONTE_DIM = 8000, PONTE_PAGINA = 200, PONTE_MAX = 20, PONTE_NOMI_GG = 10;
+// «agg» (D63): contatore del server che cresce sempre e non si ripete mai, così chi legge con ?dopo= non perde niente
+// (con l'ora in ms due scritture nello stesso millesimo avevano lo stesso numero). Vale almeno l'ora in ms: ?dopo=<ora> resta buono.
+const PONTE_AGG = "(SELECT MAX(?, COALESCE(MAX(agg), 0) + 1) FROM ponte)";
+async function ponteAgg(db, id) {
+  const r = await db.prepare("SELECT agg FROM ponte WHERE id = ?").bind(id).first();
+  return r ? r.agg : 0;
+}
+// nomi degli ospiti (D63, scelta di Mario 21/12): l'elenco «oggi» vive 10 giorni dal suo giorno (quello nell'id oggi_<g>,
+// se no il primo dei giorni, se no il giorno di «quando»), poi sparisce dal server; i telefoni fanno lo stesso
+function ponteOggiG(m) {
+  const x = String(m.id || "").match(/\d{4}-\d{2}-\d{2}/);
+  if (x) return x[0];
+  const l = m.dati && Array.isArray(m.dati.giorni) ? m.dati.giorni.map(y => y && String(y.g || "")).filter(y => /^\d{4}-\d{2}-\d{2}$/.test(y)).sort() : [];
+  return l[0] || String(m.quando || "").slice(0, 10);
+}
+const ponteNomiLim = () => new Date(Date.now() - PONTE_NOMI_GG * 864e5).toISOString().slice(0, 10);
+const ponteScaduto = (m, lim) => m.tipo === "oggi" && ponteOggiG(m) < lim;
 let pontePronto = false;
 async function ponteDb(env) {
   const d = algDbs(env)[0];
@@ -667,7 +684,11 @@ function ponteUguali(a, b) {
 }
 async function ponteChi(request, env) {
   const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (env.PONTE_KEY && ponteUguali(tok, env.PONTE_KEY)) return "rvc";
+  // al cambio della chiave (D63) nel segreto PONTE_KEY vanno la nuova e la vecchia separate da uno spazio: valgono tutte e due
+  // finché l'hotel non è passato alla nuova; poi nel segreto resta solo la nuova
+  let si = false;
+  for (const k of String(env.PONTE_KEY || "").split(/[\s,]+/).filter(Boolean)) si = ponteUguali(tok, k) || si;
+  if (si) return "rvc";
   return (await membro(request, env)) ? "jona" : "";
 }
 const ponteTxt = (x, n) => String(x == null ? "" : x).slice(0, n);
@@ -692,25 +713,29 @@ async function ponteManda(request, env, chi) {
   const db = await ponteDb(env);
   if (!db) return json({ errore: "server senza database" }, 503);
   const body = await request.json().catch(() => null);
-  const l = body && Array.isArray(body.m) ? body.m.slice(0, 20) : body && body.id ? [body] : null;
+  const l = body && Array.isArray(body.m) ? body.m : body && body.id ? [body] : null;
   if (!l || !l.length) return json({ errore: "richiesta non valida" }, 400);
-  const fatti = [], scartati = [];
+  // prima dal 21° in poi sparivano senza esito: ora tutta la chiamata è rifiutata e non si salva niente a metà
+  if (l.length > PONTE_MAX) return json({ errore: "troppi messaggi: al massimo " + PONTE_MAX + " per chiamata", max: PONTE_MAX }, 413);
+  const fatti = [], scartati = [], lim = ponteNomiLim();
   for (const x of l) {
     const m = ponteMsg(x, chi);
     if (!m) { scartati.push({ id: ponteTxt(x && x.id, 100), motivo: "messaggio non valido" }); continue; }
-    const old = await db.prepare("SELECT da, m FROM ponte WHERE id = ?").bind(m.id).first();
+    if (ponteScaduto(m, lim)) { scartati.push({ id: m.id, motivo: "elenco ospiti più vecchio di " + PONTE_NOMI_GG + " giorni" }); continue; }
+    const old = await db.prepare("SELECT da, agg, m FROM ponte WHERE id = ?").bind(m.id).first();
     if (old && old.da !== chi) { scartati.push({ id: m.id, motivo: "id dell'altra app" }); continue; }
     if (old) {
-      // rimandato (coda del telefono o evento cambiato): lo stato raggiunto non torna indietro
       const o = JSON.parse(old.m);
-      if (m.stato !== "annullato" && o.stato !== "annullato") { m.stato = o.stato; if (o.statoDa) m.statoDa = o.statoDa; }
+      // annullato è finale (D63): un rinvio (coda vecchia di un telefono, ritentativo) non lo fa tornare vivo; per rimandarlo serve un id nuovo
+      if (o.stato === "annullato") { fatti.push({ id: m.id, stato: "annullato", agg: old.agg }); continue; }
+      // rimandato (coda del telefono o evento cambiato): lo stato raggiunto non torna indietro
+      if (m.stato !== "annullato") { m.stato = o.stato; if (o.statoDa) m.statoDa = o.statoDa; }
     }
-    const agg = Date.now();
-    await db.prepare("INSERT INTO ponte (id, da, agg, m) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET agg = excluded.agg, m = excluded.m")
-      .bind(m.id, chi, agg, JSON.stringify(m)).run();
-    fatti.push({ id: m.id, stato: m.stato, agg });
+    await db.prepare("INSERT INTO ponte (id, da, agg, m) VALUES (?, ?, " + PONTE_AGG + ", ?) ON CONFLICT(id) DO UPDATE SET agg = excluded.agg, m = excluded.m")
+      .bind(m.id, chi, Date.now(), JSON.stringify(m)).run();
+    fatti.push({ id: m.id, stato: m.stato, agg: await ponteAgg(db, m.id) });
   }
-  await db.prepare("DELETE FROM ponte WHERE id NOT IN (SELECT id FROM ponte ORDER BY agg DESC LIMIT ?)").bind(PONTE_TETTO).run();
+  // il tetto di righe si controlla di notte (ponteNotte): qui ripassava tutta la tabella a ogni invio (letture di D1)
   return json({ ok: fatti.length > 0, m: fatti, scartati }, fatti.length ? 200 : 400);
 }
 async function ponteLeggi(url, env, chi) {
@@ -718,22 +743,25 @@ async function ponteLeggi(url, env, chi) {
   if (!db) return json({ m: [], ultimo: 0 });
   const dopo = Math.max(0, Number(url.searchParams.get("dopo")) || 0);
   const r = await db.prepare("SELECT id, da, agg, m FROM ponte WHERE agg > ? ORDER BY agg LIMIT ?").bind(dopo, PONTE_PAGINA).all();
-  const out = [];
+  const righe = r.results || [], out = [], lim = ponteNomiLim();
   let ultimo = dopo;
-  for (const row of r.results || []) {
+  for (const row of righe) {
+    ultimo = Math.max(ultimo, row.agg);
     const m = JSON.parse(row.m);
+    if (ponteScaduto(m, lim)) continue; // elenco ospiti oltre 10 giorni: la pulizia notturna lo cancella
     let agg = row.agg;
     // l'altra app lo sta leggendo adesso: per chi l'ha mandato diventa «arrivato» (conferma vera, non del telefono)
     if (row.da !== chi && m.stato === "inviato") {
       m.stato = "arrivato";
       m.arrivato = new Date().toISOString();
-      agg = Date.now();
-      await db.prepare("UPDATE ponte SET agg = ?, m = ? WHERE id = ?").bind(agg, JSON.stringify(m), row.id).run();
+      await db.prepare("UPDATE ponte SET agg = " + PONTE_AGG + ", m = ? WHERE id = ?").bind(Date.now(), JSON.stringify(m), row.id).run();
+      agg = await ponteAgg(db, row.id);
     }
-    ultimo = Math.max(ultimo, row.agg);
+    // i nomi degli ospiti non tornano a chi li ha mandati (D63): del suo «oggi» l'hotel rivede solo lo stato
+    if (row.da === chi && m.tipo === "oggi") m.dati = {};
     out.push(Object.assign(m, { agg }));
   }
-  return json({ m: out, ultimo, ancora: out.length === PONTE_PAGINA });
+  return json({ ponte: "jona", m: out, quanti: out.length, ultimo, ancora: righe.length === PONTE_PAGINA });
 }
 async function ponteStato(request, env, chi, id) {
   const db = await ponteDb(env);
@@ -749,13 +777,22 @@ async function ponteStato(request, env, chi, id) {
   if (m.stato === "annullato" || (stato !== "annullato" && PONTE_RANGO[stato] <= (PONTE_RANGO[m.stato] || 0))) return json({ ok: true, stato: m.stato });
   m.stato = stato;
   m.statoDa = { chi: ponteTxt(body.chi, 64), nome: ponteTxt(body.nome, 40), quando: new Date().toISOString() };
-  const agg = Date.now();
-  await db.prepare("UPDATE ponte SET agg = ?, m = ? WHERE id = ?").bind(agg, JSON.stringify(m), id).run();
-  return json({ ok: true, stato, agg });
+  await db.prepare("UPDATE ponte SET agg = " + PONTE_AGG + ", m = ? WHERE id = ?").bind(Date.now(), JSON.stringify(m), id).run();
+  return json({ ok: true, stato, agg: await ponteAgg(db, id) });
+}
+// pulizia notturna: oltre 30 giorni dall'ultimo cambio, elenchi ospiti oltre 10 giorni dal loro giorno, tetto di righe
+async function ponteNotte(env) {
+  const db = await ponteDb(env);
+  if (!db) return;
+  await db.prepare("DELETE FROM ponte WHERE agg < ?").bind(Date.now() - PONTE_GIORNI * 864e5).run();
+  const lim = ponteNomiLim(), r = await db.prepare("SELECT id, m FROM ponte WHERE json_extract(m, '$.tipo') = 'oggi'").all();
+  for (const row of r.results || []) if (ponteScaduto(JSON.parse(row.m), lim)) await db.prepare("DELETE FROM ponte WHERE id = ?").bind(row.id).run();
+  await db.prepare("DELETE FROM ponte WHERE id NOT IN (SELECT id FROM ponte ORDER BY agg DESC LIMIT ?)").bind(PONTE_TETTO).run();
 }
 async function ponte(request, env, url) {
   const chi = await ponteChi(request, env);
-  if (!chi) return json({ errore: "Non autorizzato" }, 403);
+  // 401 = chiave o gettone mancante o non valido (si riprova dopo); 403 resta per «stato non permesso» (D63)
+  if (!chi) return json({ errore: "Non autorizzato: chiave o gettone mancante o non valido" }, 401);
   if (url.pathname === "/ponte/messaggi" && request.method === "POST") return await ponteManda(request, env, chi);
   if (url.pathname === "/ponte/messaggi" && request.method === "GET") return await ponteLeggi(url, env, chi);
   const s = url.pathname.match(/^\/ponte\/messaggi\/([A-Za-z0-9_-]{6,80})\/stato$/);
@@ -769,7 +806,7 @@ export default {
     ctx.waitUntil(algPulizia(env));
     ctx.waitUntil(invDb(env).then(db => db && db.prepare("DELETE FROM inviti WHERE scade < ?").bind(Date.now()).run()));
     ctx.waitUntil(errDb(env).then(db => db && db.prepare("DELETE FROM err WHERE t < ?").bind(Date.now() - ERR_GIORNI * 864e5).run()));
-    ctx.waitUntil(ponteDb(env).then(db => db && db.prepare("DELETE FROM ponte WHERE agg < ?").bind(Date.now() - PONTE_GIORNI * 864e5).run()));
+    ctx.waitUntil(ponteNotte(env));
   },
   async fetch(request, env) {
     const url = new URL(request.url);

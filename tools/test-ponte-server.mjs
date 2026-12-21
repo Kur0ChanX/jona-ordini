@@ -1,5 +1,7 @@
 // v73: /ponte del Worker (ponte con l'app dell'hotel RVC) con D1 finto: chi entra, tipi per verso, «arrivato» solo quando
 // l'altra app legge, stati che non tornano indietro, chi può dire visto/fatto/annullato, rinvii, tetto e pulizia notturna.
+// v125 (D63, buchi trovati con RVC il 21/12/2026): oltre 20 → 413, «agg» contatore, 401 ≠ 403, annullato finale,
+// due chiavi al cambio, nomi degli ospiti 10 giorni (scelta di Mario «2»), «oggi» non rimandato all'hotel, ponte e quanti nel GET.
 import worker from '../worker/src/index.js';
 import { DatabaseSync } from 'node:sqlite';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
@@ -16,16 +18,20 @@ const A0=d1();const env={ALLEGATI0:A0,FB_PROJECT:'jona-ordini',PONTE_KEY:KEY};
 const req=(path,tok,body,e=env)=>worker.fetch(new Request('https://x'+path,body===undefined?{headers:tok?{authorization:'Bearer '+tok}:{}}:{method:'POST',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)}),e);
 const js=async r=>({s:r.status,b:await r.json().catch(()=>null)});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const giorno=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+const conta=()=>A0.raw.prepare('SELECT COUNT(*) AS n FROM ponte').get().n;
 const guasto={id:'jona_guasto_001',tipo:'guasto',quando:new Date().toISOString(),chi:'mario',nome:'Mario',testo:'Frigo carni non raffredda',dati:{dove:'cucina',cosa:'Frigo carni non raffredda',urgente:true},urgente:true};
-ok((await req('/ponte/messaggi','',{m:[guasto]})).status===403,'senza chiave né gettone: 403');
-ok((await req('/ponte/messaggi',OUT,{m:[guasto]})).status===403,'telefono non del ristorante: 403');
-ok((await req('/ponte/messaggi','chiave-sbagliata',{m:[guasto]})).status===403,'chiave dell\'hotel sbagliata: 403');
+ok((await req('/ponte/messaggi','',{m:[guasto]})).status===401,'senza chiave né gettone: 401');
+ok((await req('/ponte/messaggi',OUT,{m:[guasto]})).status===401,'telefono non del ristorante: 401');
+ok((await req('/ponte/messaggi','chiave-sbagliata',{m:[guasto]})).status===401,'chiave dell\'hotel sbagliata: 401');
 ok((await req('/ponte/messaggi',GOOD,{m:[guasto]},{FB_PROJECT:'jona-ordini'})).status===503,'senza D1: 503');
 let r=await js(await req('/ponte/messaggi',GOOD,{m:[guasto]}));
 ok(r.s===200&&r.b.m[0].stato==='inviato','Jona manda un guasto: inviato');
 r=await js(await req('/ponte/messaggi',GOOD,{m:[{id:'jona_finto_oggi',tipo:'oggi',dati:{}}]}));
 ok(r.s===400&&r.b.scartati.length===1,'Jona non può mandare «oggi» (è dell\'hotel)');
-r=await js(await req('/ponte/messaggi',KEY,{m:[{id:'rvc_oggi_2026-10-10',tipo:'oggi',dati:{giorni:[{g:'2026-10-10',camere:18,ospiti:34}]}},{id:'rvc_vassoio_104',tipo:'vassoio',camera:'104',testo:'Vassoio da ritirare'}]}));
+const OGGI='rvc_oggi_'+giorno(0);
+const ELENCO=[{camera:'104',nome:'Anna',cognome:'Bianchi',persone:2}];
+r=await js(await req('/ponte/messaggi',KEY,{m:[{id:OGGI,tipo:'oggi',dati:{giorni:[{g:giorno(0),camere:18,ospiti:34,elenco:ELENCO}]}},{id:'rvc_vassoio_104',tipo:'vassoio',camera:'104',testo:'Vassoio da ritirare'}]}));
 ok(r.s===200&&r.b.m.length===2,'l\'hotel manda «oggi» e un vassoio con la sua chiave');
 r=await js(await req('/ponte/messaggi',KEY,{m:[{id:'jona_guasto_001',tipo:'testo',testo:'x'}]}));
 ok(r.s===400&&/altra app/.test(r.b.scartati[0].motivo),'l\'hotel non può riscrivere un messaggio di Jona');
@@ -37,15 +43,17 @@ const byId=l=>Object.fromEntries(l.map(m=>[m.id,m]));
 let M=byId(r.b.m);
 ok(r.s===200&&M.rvc_vassoio_104&&M.rvc_vassoio_104.stato==='arrivato','Jona legge: il vassoio dell\'hotel diventa «arrivato»');
 ok(M.jona_guasto_001&&M.jona_guasto_001.stato==='inviato','il guasto resta «inviato» finché l\'hotel non lo legge');
-ok(M['rvc_oggi_2026-10-10']&&M['rvc_oggi_2026-10-10'].dati.giorni[0].ospiti===34,'Jona riceve camere e ospiti di oggi');
+ok(M[OGGI]&&M[OGGI].dati.giorni[0].ospiti===34&&M[OGGI].dati.giorni[0].elenco[0].cognome==='Bianchi','Jona riceve camere, ospiti ed elenco di oggi');
+ok(r.b.ponte==='jona'&&r.b.quanti===r.b.m.length,'il GET dice ponte:"jona" e quanti messaggi ci sono');
 const ult=r.b.ultimo;
 await sleep(5);
 r=await js(await req('/ponte/messaggi?dopo=0',KEY));M=byId(r.b.m);
 ok(M.jona_guasto_001.stato==='arrivato','l\'hotel legge: il guasto diventa «arrivato»');
+ok(M[OGGI]&&M[OGGI].stato==='arrivato'&&JSON.stringify(M[OGGI].dati)==='{}','l\'hotel rivede il suo «oggi» solo come stato: i nomi degli ospiti non tornano indietro');
 await sleep(5);
 r=await js(await req('/ponte/messaggi?dopo='+ult,GOOD));M=byId(r.b.m);
 ok(M.jona_guasto_001&&M.jona_guasto_001.stato==='arrivato'&&M.jona_guasto_001.arrivato,'Jona vede «arrivato» sul suo guasto al giro dopo');
-ok((await req('/ponte/messaggi/jona_guasto_001/stato',GOOD,{stato:'visto'})).status===403,'Jona non può dire «visto» sul suo stesso guasto');
+ok((await req('/ponte/messaggi/jona_guasto_001/stato',GOOD,{stato:'visto'})).status===403,'Jona non può dire «visto» sul suo stesso guasto: 403');
 r=await js(await req('/ponte/messaggi/jona_guasto_001/stato',KEY,{stato:'visto',chi:'man1',nome:'Manutenzione'}));
 ok(r.s===200&&r.b.stato==='visto','l\'hotel segna il guasto «visto»');
 r=await js(await req('/ponte/messaggi/jona_guasto_001/stato',KEY,{stato:'arrivato'}));
@@ -59,12 +67,50 @@ r=await js(await req('/ponte/messaggi/jona_guasto_001/stato',GOOD,{stato:'annull
 ok(r.s===200&&r.b.stato==='annullato','Jona annulla il suo guasto');
 r=await js(await req('/ponte/messaggi/jona_guasto_001/stato',KEY,{stato:'fatto'}));
 ok(r.b.stato==='annullato','annullato resta annullato');
+r=await js(await req('/ponte/messaggi',GOOD,{m:[guasto]}));
+ok(r.s===200&&r.b.m[0].stato==='annullato','rimandato dopo l\'annullo (coda vecchia di un telefono): resta «annullato», non torna vivo');
 ok((await req('/ponte/messaggi/nonesiste1/stato',GOOD,{stato:'visto'})).status===404,'messaggio che non c\'è: 404');
 ok((await req('/ponte/messaggi/rvc_vassoio_104/stato',GOOD,{stato:'boh'})).status===400,'stato sconosciuto: 400');
-ok((await req('/ponte/messaggi',KEY,{m:[guasto]},{ALLEGATI0:A0,FB_PROJECT:'jona-ordini'})).status===403,'senza PONTE_KEY nel server l\'hotel non entra');
+ok((await req('/ponte/messaggi',KEY,{m:[guasto]},{ALLEGATI0:A0,FB_PROJECT:'jona-ordini'})).status===401,'senza PONTE_KEY nel server l\'hotel non entra: 401');
 const s=await js(await req('/salute'));ok(s.b.ponte===true,'/salute dice che il ponte ha la chiave');
-// pulizia notturna: oltre 30 giorni via
+// oltre 20 messaggi in una chiamata: prima il 21° spariva senza esito
+const tanti=Array.from({length:21},(_,i)=>({id:'jona_tanti_'+String(i).padStart(2,'0'),tipo:'testo',testo:'t'+i}));
+r=await js(await req('/ponte/messaggi',GOOD,{m:tanti}));
+ok(r.s===413&&r.b.max===20&&!A0.raw.prepare("SELECT id FROM ponte WHERE id LIKE 'jona_tanti_%'").get(),'21 messaggi: 413 con «max: 20» e nessuno salvato a metà');
+r=await js(await req('/ponte/messaggi',GOOD,{m:tanti.slice(0,20)}));
+ok(r.s===200&&r.b.m.length===20,'20 messaggi passano tutti');
+// «agg» contatore: due scritture nello stesso millesimo non hanno lo stesso numero (con ?dopo= il secondo si perdeva)
+const vero=Date.now,T=vero();Date.now=()=>T;
+const a1=await js(await req('/ponte/messaggi',GOOD,{m:[{id:'jona_cont_01',tipo:'testo',testo:'a'},{id:'jona_cont_02',tipo:'testo',testo:'b'}]}));
+const a2=await js(await req('/ponte/messaggi',KEY,{m:[{id:'rvc_cont_03',tipo:'testo',testo:'c'}]}));
+Date.now=vero;
+const ag=[...(a1.b.m||[]),...(a2.b.m||[])].map(x=>x.agg);
+ok(ag.length===3&&ag[0]<ag[1]&&ag[1]<ag[2]&&ag[0]>=T,'stesso millesimo: «agg» sempre diverso e crescente, mai sotto l\'ora');
+r=await js(await req('/ponte/messaggi?dopo='+ag[0],GOOD));M=byId(r.b.m);
+ok(M.jona_cont_02&&M.rvc_cont_03&&!M.jona_cont_01,'?dopo= col numero del primo dà i due dopo, nessuno perso');
+// cambio di chiave: nel segreto PONTE_KEY la nuova e la vecchia separate da uno spazio, valgono tutte e due
+const NUOVA='chiave-nuova-del-ponte-0987654321',env2={...env,PONTE_KEY:NUOVA+' '+KEY};
+ok((await req('/ponte/messaggi?dopo=0',KEY,undefined,env2)).status===200&&(await req('/ponte/messaggi?dopo=0',NUOVA,undefined,env2)).status===200,'cambio di chiave: entrano la nuova e la vecchia');
+ok((await req('/ponte/messaggi?dopo=0',NUOVA+' '+KEY,undefined,env2)).status===401&&(await req('/ponte/messaggi?dopo=0','chiave-nuova',undefined,env2)).status===401,'le due chiavi insieme o un pezzo di chiave: 401');
+// nomi degli ospiti tenuti 10 giorni dal giorno dell'elenco (scelta di Mario 21/12, «2»)
+r=await js(await req('/ponte/messaggi',KEY,{m:[{id:'rvc_oggi_'+giorno(11),tipo:'oggi',dati:{giorni:[{g:giorno(11),ospiti:3,elenco:ELENCO}]}}]}));
+ok(r.s===400&&/10 giorni/.test((r.b.scartati[0]||{}).motivo),'elenco ospiti di 11 giorni fa: scartato col perché');
+const D10='rvc_oggi_'+giorno(10);
+r=await js(await req('/ponte/messaggi',KEY,{m:[{id:D10,tipo:'oggi',dati:{giorni:[{g:giorno(10),ospiti:3,elenco:ELENCO}]}}]}));
+ok(r.s===200,'elenco ospiti di 10 giorni fa: tenuto');
+const D12='rvc_oggi_'+giorno(12);
+A0.raw.prepare("INSERT INTO ponte (id, da, agg, m) VALUES (?, 'rvc', ?, ?)").run(D12,Date.now(),JSON.stringify({id:D12,tipo:'oggi',da:'rvc',stato:'inviato',quando:new Date().toISOString(),dati:{giorni:[{g:giorno(12),elenco:ELENCO}]}}));
+r=await js(await req('/ponte/messaggi?dopo=0',GOOD));M=byId(r.b.m);
+ok(!M[D12]&&M[D10]&&!r.b.ancora,'elenco di 12 giorni fa già nel server: non esce più col GET');
+// pulizia notturna: oltre 30 giorni via, elenchi oltre 10 giorni via, tetto di 5000 righe (non più a ogni POST: troppe letture di D1)
 A0.raw.prepare("UPDATE ponte SET agg = ? WHERE id = 'rvc_vassoio_104'").run(Date.now()-31*864e5);
+const ins=A0.raw.prepare("INSERT INTO ponte (id, da, agg, m) VALUES (?, 'rvc', ?, ?)");
+for(let i=conta();i<5003;i++)ins.run('rvc_riemp_'+i,Date.now()-864e5-i,'{"tipo":"testo"}');
+await req('/ponte/messaggi',GOOD,{m:[{id:'jona_dopo_tetto',tipo:'testo',testo:'x'}]});
+ok(conta()===5004,'un POST non ripassa più tutta la tabella per il tetto');
 const w=[];await worker.scheduled({cron:'17 3 * * *'},env,{waitUntil:p=>w.push(p)});await Promise.all(w);
-ok(!A0.raw.prepare("SELECT id FROM ponte WHERE id = 'rvc_vassoio_104'").get()&&A0.raw.prepare("SELECT id FROM ponte WHERE id = 'jona_guasto_001'").get(),'pulizia notturna: via solo i messaggi oltre 30 giorni');
+const c=id=>!!A0.raw.prepare('SELECT id FROM ponte WHERE id = ?').get(id);
+ok(!c('rvc_vassoio_104')&&c('jona_guasto_001'),'pulizia notturna: via solo i messaggi oltre 30 giorni');
+ok(!c(D12)&&c(D10)&&c(OGGI),'pulizia notturna: via gli elenchi ospiti oltre 10 giorni, restano quelli più nuovi');
+ok(conta()===5000&&c('jona_dopo_tetto'),'pulizia notturna: tetto di 5000 righe, restano le più nuove');
 console.log(process.exitCode?'FAIL qualcosa non va':'PASS ponte del server');
