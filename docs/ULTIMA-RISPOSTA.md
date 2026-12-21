@@ -1,10 +1,5 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:55 ora italiana)
 
-Riga corretta del passo 1:
+Scelte per i nomi degli ospiti: 1 · 2 giorni per tutti · 2 · 10 giorni per tutti · 3 · lo staff vede solo oggi e domani, chi gestisce fino a 10 giorni (consiglio **3**).
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
-
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+Carico i salvataggi su GitHub quando finiscono le prove della v124.
