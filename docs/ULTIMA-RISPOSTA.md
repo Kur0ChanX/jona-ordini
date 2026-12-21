@@ -1,10 +1,9 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:53 ora italiana)
 
-Riga corretta del passo 1:
+Ho visto quello che hai scritto a RVC: per i nomi degli ospiti preferisci circa 10 giorni invece di 2. L'ho segnato.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+Cosa cambia scegliendo 10 giorni:
+- **Privacy**: i nomi degli ospiti restano visibili più a lungo, anche sui telefoni dello staff.
+- **Utilità**: puoi ritrovare chi era in una camera una certa sera.
 
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+RVC propone una via di mezzo, che mi piace: lo staff vede solo oggi e domani, i giorni vecchi li vede solo chi gestisce. Te lo chiedo bene dopo la risposta sugli altri 4 buchi, una domanda alla volta.
