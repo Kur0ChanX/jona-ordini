@@ -1,15 +1,20 @@
-# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:32 ora italiana)
 
-Ho unito alla skill le esperienze di RVC:
-- la password legata al telefono, che va bene quando ognuno ha il suo;
-- PIN e impronta;
-- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
-- la password dimenticata che si cambia senza bisogno di Claude;
-- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
+✅ **FATTO**
+Il buco del rientro è corretto, per ora solo in locale. Uscirà con la versione 126, dopo la 125.
 
-La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
+Se cambia la password di chi è rientrato con nome utente e password:
+- **App aperta:** il telefono prende da solo la password nuova e la persona resta dentro.
+- **App chiusa:** alla riapertura vede la schermata nuova della foto. Scrive la password nuova e ritrova il suo profilo.
+- **Password dimenticata:** tocca «Non ricordo la password» e passa dall'approvazione, come un telefono nuovo.
 
-Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
+Le prove del rientro sono verdi: 6 controlli erano rossi con l'app di prima. Anche Google e il …
 
-⚠️ Aspettano te: 2
-- Prova …
+## Domande a Mario
+
+❓ **DOMANDE**
+📌 **Di cosa parliamo:** la schermata «La tua password è cambiata», a destra nella foto. Oggi al suo posto compare «Benvenuto! Dicci chi sei», come se il telefono fosse nuovo.
+
+1 · Va bene così (consigliato) · 2 · Cambia qualcosa (dimmi cosa)
+
+La schermata nuova va bene così, e la metto nella versione 126?
