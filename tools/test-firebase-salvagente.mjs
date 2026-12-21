@@ -102,13 +102,11 @@ ok(rG==='ok','G1: i gettoni di prima non valgono più, il telefono ne ha già di
 await W.reload();ok(await wait(W,u=>S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me==='test_u1'&&fbInit().auth.currentUser.uid===u,uidW,15000),'G1: riaperto, ancora dentro come Luca con lo stesso accesso '+(await txt(W)).slice(0,60));
 // G2: chiuso durante il cambio → chiede la password nuova, senza telefoni nuovi in attesa
 const a0=await inAttesa();await W.close();await A.waitForTimeout(50);gW.cambio=Date.now();
-ok(await A.evaluate(()=>svEnsure('test_u1','terza9999'))==='ok','G2: password cambiata col telefono di Luca chiuso');
+ok(await A.evaluate(async()=>{S.form=Object.assign(clone(D().staff.test_u1),{pw:'terza9999',pw2:'terza9999'});await saveProfile('test_u1');await svFila(async()=>{});const s=(await fbInit().fs.doc('staff/test_u1').get({source:'server'})).data();return s.svh===await svPw('test1','terza9999')&&s.pass===await sha('test_u1:terza9999')}),'G2: password cambiata col telefono di Luca chiuso');
 const V=await W.ctx.newPage();V.errs=[];V.on('pageerror',e=>V.errs.push(e.message));V.ctx=W.ctx;
 await V.goto('http://localhost:8765/index.html');
 ok(await wait(V,()=>typeof $!=='undefined'&&/password è cambiata/i.test($('#app').innerText)&&!!document.querySelector('.sv-in [data-a="svEnter"]')&&$('#sv-u').value==='test1',null,15000),'G2: «La tua password è cambiata» con il nome utente già scritto · '+(await txt(V)).slice(0,90));
 ok(await inAttesa()===a0,'G2: nessun telefono nuovo in attesa di approvazione');
-// il profilo ha anche la password nuova (qui cambiata solo nell'accesso: si allinea come fa la scheda del profilo)
-await A.evaluate(async()=>{await upd('staff','test_u1',{pass:await sha('test_u1:terza9999')})});await A.waitForTimeout(400);
 if(await V.$('#sv-p')){await V.fill('#sv-p','terza9999');await V.click('[data-a="svEnter"]')}
 ok(await wait(V,()=>typeof S!=='undefined'&&S.db&&S.db.status&&S.db.status().ready&&S.me==='test_u1',null,25000),'G2: scritta la password nuova: di nuovo dentro come Luca');
 // G3: password dimenticata → via d'uscita: «Ho già un profilo» con approvazione, mai bloccato

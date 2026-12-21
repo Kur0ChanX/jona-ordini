@@ -1237,8 +1237,12 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=125;
+const APP_VER=126;
 const NEWS=[
+  {v:126,data:'2026-12-22',titolo:'Rientrare è più sicuro',
+    tutti:['Se la tua password cambia, il telefono già aperto resta dentro da solo. Se l\'app era chiusa, ti chiede la password nuova e ritrovi il tuo profilo.','iPhone con l\'app sulla schermata Home: «Non ricordo la password» ti spiega come metterne una nuova da Safari con Google.','L\'accesso con nome utente e password funziona anche se l\'app si chiude o la rete cade mentre cambi la password.'],
+    chef:['La scheda Staff avvisa quando una sola persona può davvero ricollegare i telefoni degli altri, e dice a chi chiedere di aprire l\'app.'],
+    dev:['D65: `staff.svn` (password voluta, scritta con `pass` e prima di creare l\'accesso) e `svs` (ultime provate), `svScrivi` in transazione, `svFila` (un lavoro alla volta sull\'app «sv»), Google con l\'app «gg» a parte; `svRientra`/`svResta` con `jona_sv_c`; `ulPronti`/`ulWarn` (telefono aperto negli ultimi 60 giorni, password o Google); `iosSos`. Corretto: accesso di riserva creato ma non scritto nel profilo (v122-v125). Prova `tools/test-firebase-orfano.mjs`.']},
   {v:125,data:'2026-12-21',titolo:'Messaggi con l\'hotel più sicuri',
     chef:['I nomi degli ospiti dell\'hotel restano nell\'app solo 10 giorni, poi si cancellano da soli.','«Fatto» su un messaggio dell\'hotel non si perde più se in quel momento il collegamento non va: riparte da solo.','Un evento annullato e poi ripreso nell\'agenda arriva di nuovo all\'hotel.'],
     dev:['D63 ponte: più di 20 messaggi → 413, `agg` contatore, 401 distinto da 403, annullato finale, due chiavi in `PONTE_KEY`, elenchi `oggi` 10 giorni, GET con `ponte` e `quanti`, tetto di righe solo di notte. App: `htOggiG`, `htEv`, stato con 401 in coda.']},
@@ -1300,10 +1304,7 @@ const NEWS=[
     dev:['`vnMondo`/`vnMondoH`/`vnMondoSel`/`vnMondoLeggi` in `moduli/cantina.js` (lettori flash → lite con `tools:[{google_search:{}}]`, `S.vnM`). Worker `/gemini`: passa `tools` solo se è esattamente la ricerca Google. Prove in `test-cantina` e `test-gemini-server`.']},
   {v:107,data:'2026-10-13',titolo:'Vini: l\'IA riprova da sola',
     chef:['Se l\'IA non riesce a leggere la foto di un vino (Google ha troppo lavoro), tocca «Rileggila tu più tardi»: la foto resta lì e l\'app riprova da sola ogni 2 minuti, fino a 5 volte. Tieni aperta la scheda: quando ha letto, il telefono vibra.'],
-    dev:['`vnRiH`/`vnRiAuto`/`vnRiTick`/`vnRiProva` in `moduli/cantina.js`: `f.ko` dopo una lettura non riuscita, `f.au` {n,next} per i tentativi (`VN_RI_MS` 2 min, `VN_RI_MAX` 5), `vnIaGo(files,au)` restituisce vero/falso. Prova in `test-cantina`.']},
-  {v:106,data:'2026-10-13',titolo:'Vini: si vede quanto ci mette l\'IA',
-    chef:['Quando l\'IA legge le foto di un vino ora vedi i secondi che passano, una barra che avanza e quanto ci mette di solito. Così sai che non è bloccata. Se Google risponde «sovraccarico», il server riprova da solo una volta dopo 2 secondi prima di passare al lettore dopo.'],
-    dev:['`vnBusyH`/`vnTick` in `moduli/cantina.js` (contasecondi, barra sul tempo solito delle ultime 5 letture riuscite per lettore in `jona_ia_t`, secondi dei tentativi falliti). Worker: con `lettore` un 503 di Google si riprova una volta dopo 2,5 s (`GEM_503_MS`). Prove in `test-cantina` e `test-gemini-server`.']}
+    dev:['`vnRiH`/`vnRiAuto`/`vnRiTick`/`vnRiProva` in `moduli/cantina.js`: `f.ko` dopo una lettura non riuscita, `f.au` {n,next} per i tentativi (`VN_RI_MS` 2 min, `VN_RI_MAX` 5), `vnIaGo(files,au)` restituisce vero/falso. Prova in `test-cantina`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
