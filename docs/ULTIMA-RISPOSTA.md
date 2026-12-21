@@ -1,15 +1,13 @@
-# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:16 ora italiana)
 
-Ho unito alla skill le esperienze di RVC:
-- la password legata al telefono, che va bene quando ognuno ha il suo;
-- PIN e impronta;
-- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
-- la password dimenticata che si cambia senza bisogno di Claude;
-- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
+Ho capito: continuo da solo, partendo dai buchi del ponte.
 
-La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
+✅ **FATTO**
+I buchi del ponte sono corretti nella versione 125. **Non è ancora online**: sta facendo il giro completo delle prove su GitHub ([PR #133](https://github.com/Kur0ChanX/jona-ordini/pull/133)).
 
-Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
-
-⚠️ Aspettano te: 2
-- Prova …
+| Prima | Adesso |
+|---|---|
+| Oltre 20 messaggi insieme, gli altri sparivano | L'hotel riceve un errore chiaro e li rimanda |
+| Due messaggi nello stesso istante: uno si poteva perdere | Arrivano tutti e due |
+| Un messaggio annullato poteva tornare | Resta annullato |
+| Nomi degli ospiti per 30 giorni | 10 giorni, sul server e …

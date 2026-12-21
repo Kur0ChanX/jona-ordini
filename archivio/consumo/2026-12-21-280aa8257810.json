@@ -2,7 +2,7 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-21",
-"turni": 12,
+"turni": 13,
 "peso": 3346492,
 "uscita": 85686,
 "contesto_max": 342057,
@@ -42,7 +42,7 @@
 },
 "blocchi": {
 "Stop 16 · There are untracked files in": 1,
-"Stop 4 · Notifica non letta (in coda": 5,
+"Stop 4 · Notifica non letta (in coda": 6,
 "Stop 7 · Il turno finisce con una": 3,
 "Stop 10 · 📮 1 righe di oggi": 8,
 "Stop 9 · Promessa a Mario senza voce": 1,
@@ -60,9 +60,9 @@
 "20:15 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"20:36 · Notifica non letta (in coda dalle 20:36: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "20:59 · Notifica non letta (in coda dalle 20:56: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"21:14 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"21:14 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"22:16 · Notifica non letta (in coda dalle 22:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 7 · Il turno finisce con una": [
 "20:15 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Principale r1 ❓1 · ok foto v124»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «##",
