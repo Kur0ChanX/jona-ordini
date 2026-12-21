@@ -1,10 +1,14 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:07 ora italiana)
 
-Riga corretta del passo 1:
+Ho avviato la skill «accesso garantito». Sono al lavoro in due:
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+| Chi | Cosa fa |
+|---|---|
+| Aiutante (Opus) | raccoglie le esperienze di Jona e cerca sul web impronta, Google sull'iPhone, memoria svuotata |
+| Chat di RVC | le ho chiesto le sue esperienze e a chi mandare la skill per il kit |
 
-Resto in attesa della tua risposta sulla v124.
+Quando arrivano le risposte rileggo tutto e scrivo la skill. Poi la provo e la mando al kit, così arriva in tutti i progetti. Lavoro e punto esatto sono già salvati su GitHub.
 
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+⚠️ Aspettano te: 2
+- Prova «Esci» → «Entra con Google»
+- Scrivi «vai» per i buchi del ponte
