@@ -37,5 +37,18 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - [ ] 7 🟡 cambiato solo il nome utente: il rientro resta sul vecchio (2035). → chiedere la password o avvisare. Sonda s2.
 - [ ] 8 ⚪ tablet condiviso: «La tua password è cambiata» col nome utente di un altro (2137). → nome vuoto e testo neutro. Sonda s5.
 - [ ] Ipotesi: `svEnsure1` prova fino a ~10 password (`svs`, 1970) → al massimo 3; `svRientra` (1428) scambia «troppi tentativi» per password cambiata.
+- [ ] 9 IPOTESI da provare: tablet già collegato, «Entra con Google» con un Gmail non collegato (o password di prima in `svEnter`): `out()` fa `signOut` dell'accesso principale e il tablet perde il suo accesso anonimo. → in `out`: `auth.updateCurrentUser(utenteDiPrima)`, `signOut` solo se non c'era.
+
+### Disegno delle correzioni (22/12 00:35, deciso, non ancora scritto)
+- `svn` = {u,p,s,f,x,t}: `s` = `staff.pass` a cui si riferisce, `f`=1 solo DOPO `updatePassword` riuscito, `t` = ora. L'ordine resta: prima `svh`, poi la password vera (serve a `svResta`).
+- `svHa(u)` = c'è svh e svu===username. `svMia(u)` = svn.u===username e svn.s===pass. `svVol` = svn.p se svMia (anche con x). `svMio` = svh se svHa e (niente svn, o svMia, o svh!==svn.p: l'ha cambiato una v125), sennò ''. `svOk` = svHa e (niente svn, o svMia e f e non x). `svAtt` = c'è svn, non x, non svOk, e c'è svVol o svMio.
+- `svResta` usa `svHa` (non `svOk`). `svEnsure1`: pw = p, o svVol, o svMio; al massimo 4 password provate, prima `svs[0]`; se `d.pass` è cambiato intanto non scrive svn, mette pw in `svs` e rifà (g<3); con x prova le altre 4; errLog solo la prima volta.
+- `svTick`: sui telefoni dei gestori finisce anche gli `svAtt` degli altri (al massimo 5, più vecchi di 1 minuto).
+- `saveProfile`: `svn` con s, f:0, t; se `svEnsure` non dice 'ok' avviso vero. Solo nome utente cambiato: avviso; `svEnter` accetta il nome di prima se `membri.sid` porta a un profilo con `svu`===nome scritto e la password torna.
+- `svEnter` con la password di prima e `svAtt(y)`: finisce lui il lavoro (`updatePassword`), poi «usa quella nuova».
+- `ggEnter`: profilo cercato con `staff.ggu===uid`; `membri.sid` vale solo per la porta dello sviluppatore e solo verso un ruolo dev; `ggDopoLogin` solo ruolo dev; `mpSave` scrive `sid` solo con accesso anonimo.
+- `jona_sv_c` porta anche `id`: se `jona_me` è un altro, o troppi tentativi, schermata neutra «Rientra nel tuo profilo» col nome vuoto.
+- Ritorno in primo piano: `getIdToken()`; con user-token-expired e `jona_sv_c` → `svRientra`, sennò `sv_pw` senza ricaricare.
+- Vincolo: prima le prove rosse (nuovo `tools/test-firebase-buchi.mjs` dalle sonde), poi il codice; emulatore con una prova alla volta (8080/9099, forse da riaccendere).
 
 PUNTO ESATTO (22/12 00:30): corregger gli 8 buchi della revisione, il n. 1 per primo (è già online).
