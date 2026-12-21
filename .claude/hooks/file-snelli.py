@@ -8,6 +8,8 @@ PostToolUse su Edit|Write|Bash: guarda i file di lavoro letti spesso (elenco in 
 - un file supera il tetto ED è cresciuto da come l'aveva visto;
 - una voce (riga di tabella «| C123 |» o lezione «- **E12**») supera riga_max caratteri ED è nuova o cresciuta.
 La prima volta che vede un file (contenitore nuovo) non dice niente: prende le misure. Mai blocca (uscita 0).
+C469 B3 (Kit 73): un Edit su un file del kit (i percorsi di docs/kit-progetto/INSTALLATO.txt, che c'è solo nei progetti che
+ricevono il kit) → avviso: le righe solo del progetto lì vanno unite a mano a ogni kit nuovo; le difese vanno in progetto.json.
 Prova: python3 -I tools/test-file-snelli.py
 """
 import hashlib
@@ -20,7 +22,6 @@ import tempfile
 ELENCO = [
     ('docs/DA-FARE.md', 40, 400),  # C469 L10: voci oltre 400 caratteri (prima 600); 320 a fine migrazione
     ('docs/CHI-FA-COSA.md', 8, 400),  # kit 38.21 (Principale 573, 10/11): 9 catene = 7,4 KB di righe di tutte; prima 6
-    ('docs/PASSAGGIO-CONSEGNE.md', 15, 0),
     ('docs/ERRORI.md', 10, 300),  # C352: lezioni in una riga, storia in ERRORI-STORIA.md; C469 A6: due livelli, tetto 10 KB
     ('CLAUDE.md', 30, 0),
 ]
@@ -66,11 +67,41 @@ def file_memoria(progetto):
     return os.path.join(os.environ.get('FILE_SNELLI_TMP') or tempfile.gettempdir(), f'file-snelli-{nome}.json')
 
 
+def file_del_kit(progetto, dati, memoria=None):
+    """C469 B3: Edit di un file elencato in docs/kit-progetto/INSTALLATO.txt → testo dell'avviso, sennò ''."""
+    if not isinstance(dati, dict) or dati.get('tool_name') != 'Edit':
+        return ''
+    percorso = str((dati.get('tool_input') or {}).get('file_path') or '')
+    if not percorso:
+        return ''
+    if os.path.isabs(percorso):
+        percorso = os.path.relpath(os.path.realpath(percorso), os.path.realpath(progetto))
+    rel = percorso.replace(os.sep, '/')
+    try:
+        with open(os.path.join(progetto, 'docs', 'kit-progetto', 'INSTALLATO.txt'), encoding='utf-8') as f:
+            elenco = {r.split('  ', 2)[2] for r in f.read().splitlines() if len(r.split('  ', 2)) == 3}
+    except OSError:
+        return ''
+    if rel not in elenco:
+        return ''
+    if memoria is not None:  # C6 01-6: una volta per file per sessione (misurati 7 avvisi in un turno su 3 file)
+        sid = str(dati.get('session_id') or '')
+        detti = memoria.get('_kit')
+        if not isinstance(detti, dict) or detti.get('sessione') != sid or not isinstance(detti.get('file'), list):
+            detti = memoria['_kit'] = {'sessione': sid, 'file': []}
+        if rel in detti['file']:
+            return ''
+        detti['file'].append(rel)
+    return (f'🧩 File del kit (C469): {rel} è uguale in tutti i progetti. Una riga solo tua qui non si perde più, ma a ogni '
+            'kit nuovo va unita a mano. Comando o indirizzo da bloccare → `.claude/progetto.json` › "difese"; correzione '
+            'utile a tutti → `docs/PER-IL-KIT.md` e un messaggio alla chat Risparmio di RVC.')
+
+
 def main():
     try:
-        json.load(sys.stdin)
+        dati = json.load(sys.stdin)
     except Exception:
-        pass
+        dati = None
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     mem_path = file_memoria(progetto)
     try:
@@ -106,16 +137,19 @@ def main():
             lunghe.sort(key=lambda x: -x[1])
             avvisi.append(f'{rel}: voci oltre {riga_max} caratteri, nuove o cresciute: '
                           + ', '.join(f'{k} ({n})' for k, n in lunghe[:6]) + '.')
+    kit = file_del_kit(progetto, dati, memoria)  # prima di salvare la memoria: ci scrive i file già detti
     try:
         with open(mem_path, 'w', encoding='utf-8') as f:
             json.dump(memoria, f)
     except OSError:
         pass
+    testi = [t for t in (kit,) if t]
     if avvisi:
-        testo = ('📏 File snelli (C220): ' + ' '.join(avvisi)
-                 + ' Togli il finito e la storia (vanno in docs/DA-FARE-FATTE.md o docs/ERRORI-STORIA.md):'
-                 + ' nella voce resta solo cosa manca. Necessario sì, spazzatura no.')
-        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': testo}}))
+        testi.append('📏 File snelli (C220): ' + ' '.join(avvisi)
+                     + ' Togli il finito e la storia (vanno in docs/DA-FARE-FATTE.md o docs/ERRORI-STORIA.md):'
+                     + ' nella voce resta solo cosa manca. Necessario sì, spazzatura no.')
+    if testi:
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': ' '.join(testi)}}))
     return 0
 
 

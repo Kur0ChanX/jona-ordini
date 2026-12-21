@@ -36,11 +36,28 @@ SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili'
 SEGNI = ('🧠', '🔧', '💎')
 SPUNTA = re.compile(r'^- \[([ xX])\] ')
 PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando vero, non la parola in un testo
+
+def e_push(cmd):
+    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
+    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
+    try:
+        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                           'guardia.py'))
+        g = importlib.util.module_from_spec(s)
+        s.loader.exec_module(g)
+        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+    except Exception:  # noqa: BLE001
+        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+
 # Solo il comando vero (python … piano.py pronto): «piano.py: pronto» in un messaggio di commit fermava il commit (Giri 57).
 PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
 CARTELLA = 'docs/lavori-in-corso/'
 SBLOCCO_DIARIO = 'Passi 💎 a Opus, scelto da Mario'
-SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu')
+SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu', 'fable vai')
+# 15/12 (C10): «Fable vai e quanto manca al completamento di tutto?» è un ordine e poi una domanda su altro. La scelta
+# vale anche con un «?» se sta in testa ed è chiusa da un segno o da «e», «poi», «ma»; «vai con Fable?» e
+# «vai con Fable quanto costa?» restano domande.
+ORDINE_POI_DOMANDA = re.compile(r'\s*(?:' + '|'.join(map(re.escape, SCELTA_FABLE)) + r')\s*(?:[,.;:!]|(?:e|poi|ma)\b)')
 BASE = re.compile(r' · base ([0-9a-f]{7,40}) · ')
 PERCORSI = re.compile(r'[\w.-]+(?:/[\w.-]+)+\.\w{1,5}')  # un percorso scritto nel piano: almeno una «/» e l'estensione
 FUORI_PIANO = ('docs/', 'archivio/')  # carte e foto cambiano sempre: non sono «file del piano»
@@ -219,7 +236,7 @@ def ora_italiana():
 
 def git(*a):
     try:
-        r = subprocess.run(['git', *a], cwd=progetto(), capture_output=True, text=True, timeout=5)
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=progetto(), capture_output=True, text=True, errors='replace', timeout=5)
         return r.stdout if r.returncode == 0 else None
     except Exception:
         return None
@@ -435,6 +452,13 @@ def scritto(dati):
                       ensure_ascii=False)
 
 
+# C19 T1bis P10 (F2): il controllo di fine turno della piattaforma chiede «commit and push»; questo diniego vieta il push.
+# Il testo dice come stanno insieme: commit sì, push no, e a fine turno una riga col perché (nega le stesse cose di prima).
+DOPO_PUSH = (' Intanto commit sì (il lavoro resta nel ramo e nella scorta), push no: non riprovare il push. A fine turno '
+             'il controllo della piattaforma chiederà «commit and push»: rispondi con una riga, «NON è su GitHub perché '
+             '<motivo di questo diniego>», e chiudi il turno.')
+
+
 def nega(motivo):
     return json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                               'permissionDecisionReason': motivo}}, ensure_ascii=False)
@@ -442,7 +466,7 @@ def nega(motivo):
 
 def prima(dati):
     cmd = (dati.get('tool_input') or {}).get('command') or ''
-    push, sigilla = bool(PUSH.search(cmd)), bool(PRONTO_CMD.search(cmd))
+    push, sigilla = e_push(cmd), bool(PRONTO_CMD.search(cmd))
     if not push and not sigilla:
         return ''
     ff = fermo_fable()
@@ -462,14 +486,14 @@ def prima(dati):
         if scritto_ and impronta(righe) != scritto_:
             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} è cambiata una parte pensata da Fable dopo il sigillo '
                         f'(python3 -I .claude/hooks/piano.py controlla {rel}). Rimetti il testo com\'era e scrivi il '
-                        'dubbio in «❓ Per Fable».')
+                        'dubbio in «❓ Per Fable».' + DOPO_PUSH)
         vecchio = su_origin(origin, rel)
         if vecchio is not None and riga_sigillo(blocco(vecchio)) != riga_sigillo(righe):
             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} la riga del sigillo è diversa da quella su GitHub: il '
                         'sigillo lo cambia solo Fable. Rimettila com\'era e scrivi il dubbio in «❓ Per Fable». Se l\'ha '
                         'messa Fable prima del cambio di motore (il commit non è ancora su GitHub): non toglierla, e '
                         'scrivi a Mario «push fermo per il sigillo messo da Fable e non ancora su GitHub: rimetti Fable '
-                        'un momento e scrivimi «via» per il push».')
+                        'un momento e scrivimi «via» per il push».' + DOPO_PUSH)
         troppi = diamanti_di_troppo(rel, testo, origin)
         if troppi and not sbloccati(dati, righe):
             nomi = ', '.join(troppi)
@@ -477,7 +501,7 @@ def prima(dati):
                         'Mario scrive in questa chat «tutto con Opus». Se lo ha spuntato Fable prima del cambio di motore '
                         '(la sua riga è nel Diario, il commit non è ancora su GitHub): non toglierla, e scrivi a Mario '
                         f'«push fermo per il passo 💎 {nomi}, fatto da Fable e non ancora su GitHub: rimetti Fable un '
-                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».')
+                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».' + DOPO_PUSH)
     return ''
 
 
@@ -510,7 +534,8 @@ def inizio(dati):
     file = st.get('file') or 'del lavoro'
     # Collaudo C487 (B2): le stesse guardie di «tutto con opus» (testo corto, niente domanda), sennò
     # «se vai con Fable quanto costa?» spegneva il fermo contro la risposta 2 («aspetta me sempre»).
-    if (len(t) <= 120 and '?' not in t and any(k in t for k in SCELTA_FABLE)) or re.fullmatch(r'(?:la )?2\.?', t.strip()):
+    if (len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t))) \
+            or re.fullmatch(r'(?:la )?2\.?', t.strip()):
         st['scelta'] = 'fable'
         scrivi_json(percorso, st)
         testi.append('▶️ PIANO (C487): Mario ha scelto Fable per eseguire. Scrivi nel Diario «Motore dell\'esecuzione: '
@@ -520,7 +545,7 @@ def inizio(dati):
         scrivi_json(percorso, st)
         if SILENZIO == 'opus':
             testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario. Se sei ancora Fable e non ha '
-                         'scelto: passaggio di consegne col segno ▶️ PIANO PRONTO (skill consegne, `tools/consegne_piano.py`).')
+                         'scelto: passa a Opus col cambio di motore (skill fable-opus) e riparti dal primo passo aperto.')
         else:
             testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario: esegui tu con Fable dal primo '
                          'passo aperto e dillo a Mario.')

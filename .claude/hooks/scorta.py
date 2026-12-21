@@ -24,7 +24,7 @@
 # una volta unito nel ramo); avvio-check.py segnala i rami a parte aperti degli ultimi 7 giorni.
 # C352 (Mario 30/10 «1 ok»): una scorta per SESSIONE, non per ruolo: scorta-<ruolo>-<AAAAMMGG>-<id corto>/<ramo>
 # (data del primo salvataggio, id = i primi 12 caratteri della sessione (E226: con 8 era uguale per tutte le sessioni del giorno); .git/scorta-sessione tiene «<id> <data>»).
-# Prima la scorta-parallela era UNA per tutte le chat parallele (Atlante, Inventario, Handoff): ogni parallela nuova
+# Prima la scorta-parallela era UNA per tutte le chat parallele (Atlante, Inventario, Lampo): ogni parallela nuova
 # trovava il lavoro dell'altra, si fermava e lavorava «a parte» (un ramo -ferma- in più al giorno, 112 conflitti di
 # codice vecchio il 29/10). Ora nessuno scrive nella scorta di un altro; all'avvio avvio-check.py elenca TUTTE le scorte
 # vive del ramo (scorte_vive) e dice di chi sono. Senza id della sessione resta il nome vecchio scorta-<ruolo>/<ramo>,
@@ -45,8 +45,11 @@ FILE_RISPOSTA = {"principale": "docs/ULTIMA-RISPOSTA.md", "parallela": "docs/ULT
 RISPOSTA_MAX = 600  # caratteri: basta per capire di cosa parla, non diventa una copia della chat
 CODA_TRASCRIZIONE = 2_000_000  # byte letti dalla fine della trascrizione (le risposte lunghe con strumenti pesano)
 # C469 fase 1: una forma sola delle testate, anche di quelle scritte a mano («~11:0x», «· 01Ab… (girato alla …)»), usata
-# anche da avvio-check.py e tools/consegne.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
+# anche da avvio-check.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
 VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")
+# E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||). C19 T1 D5 (F39): nel testo di Mario
+# si COPRONO con uno spazio davanti (senza_testate), non si tolgono; fuori dalle voci solo quelle di un conflitto vero
+SEGNO_CONFLITTO = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: .*)?$|^={7}$")
 
 
 def ora_voce(quando):
@@ -61,8 +64,9 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
 # C469 fase 1 (Mario 04/11 «ho paura di perdere cose che ho scritto»): archivio di TUTTI i messaggi di Mario, senza tetto,
 # un file al mese per tutte le chat. Lo scrive la scorta (copia locale in .git/scorta-archivio.md), si unisce voce per
 # voce (driver «archivio»: nome nuovo, un contenitore col codice vecchio lascia il conflitto invece di tagliare a 40).
-# Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio e le consegne.
+# Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio.
 ARCHIVIO = "archivio/messaggi-mario"
+CONSUMO = "archivio/consumo/"  # totali dei token (C434): solo dati della scorta, mai lavoro da unire (Mod Claude C6 11-1)
 TESTA_ARCHIVIO = ("# Archivio dei messaggi di Mario · {mese} (tutte le chat, ora italiana)\n\n"
                   "Scritto da `.claude/hooks/scorta.py` (C469), senza tetto: non si legge all'avvio, si cerca con "
                   "`git grep`. Non si modifica a mano.\n")
@@ -84,7 +88,7 @@ def configura_driver():
 
 
 def sessione_corta(sessione):
-    # C352: id della sessione del cloud (session_01… nelle consegne, cse_01… nella variabile): stesso id, prefisso diverso.
+    # C352: id della sessione del cloud (session_01… nei documenti, cse_01… nella variabile): stesso id, prefisso diverso.
     # E226: 12 caratteri (con 8 le sessioni di un giorno erano uguali); in locale l'id è un uuid: resta il primo blocco.
     return (re.match(r"[A-Za-z0-9]*", re.sub(r"^(session|cse)_", "", str(sessione or ""))).group(0))[:12]
 
@@ -130,7 +134,7 @@ def catena_di(base, mia):
 
 def sessione_di(dati):
     """C352 (P48): id corto della sessione. Prima la variabile ufficiale del cloud CLAUDE_CODE_REMOTE_SESSION_ID (è la
-    sessione scritta nelle consegne e in CHI-FA-COSA, stabile anche se il contenitore riparte); sennò il session_id dello
+    sessione scritta nei documenti e in CHI-FA-COSA, stabile anche se il contenitore riparte); sennò il session_id dello
     stdin dell'hook (in cloud è l'id locale del CLI, es. acf049a1-…: non si ritrova in nessun documento; in locale è l'unico)."""
     return sessione_corta(os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID") or (dati or {}).get("session_id"))
 
@@ -245,10 +249,11 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
     # C469 fase 1: conflitti SOLO nei file della scorta o nell'archivio (contenitore senza i driver: due chat che
     # scrivono lo stesso mese) non fanno «vecchia»: decidono i messaggi (sennò un messaggio di Mario resterebbe fuori)
     conflitti = righe[1:righe.index("")] if "" in righe else righe[1:]
-    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") for f in conflitti):
+    # Mod Claude C6 11-1: i totali del consumo (archivio/consumo/, scritti dalla scorta stessa) non sono «lavoro da unire»
+    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO)) for f in conflitti):
         return "vecchia"
     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
-            if f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/")]  # l'archivio lo guarda messaggi_nuovi
+            if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
 # "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
 # "<cross-session-message" = messaggio di un'altra sessione (es. Jona, #62): non è un messaggio di Mario
@@ -261,6 +266,13 @@ GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-sess
                     r'\n?(.*?)(?:</cross-session-message>\s*)?\Z', re.S)
 GIRATO_TESTA = re.compile(r"\A\s*The following was sent by another Claude Code session.*?(?:\n\s*\n|\Z)", re.S)
 GIRATO_MAX = 20_000  # caratteri: un messaggio fra sessioni può arrivare a 64 KiB
+# 🎙️ Chiamata a voce (C16, 21/12): il motore manda le battute della chiamata come blocchi «[Latest talk, …]» (nel
+# registro della chat: type system, subtype voice_call_talk, «NOT USER INPUT»). Non sono messaggi scritti da Mario
+# (dentro ci sono anche le righe dell'assistente a voce): solo nell'archivio con l'etichetta, mai in scorta-msg.md né
+# nel registro, dove prendevano posto fra i 40 e cambiavano il segno «Mario ha scritto».
+VOCE_TESTA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line)")
+VOCE_RIGA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line|\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\])")
+VOCE_ETICHETTA = "🎙️ chiamata a voce (non scritta da Mario: «Voice assistant» = l'assistente a voce, «Speaker» = Mario)"
 # C469 rapporto 12 voce 6: la domanda a cui Mario risponde («1», «vai come consiglio») in coda alla voce dell'archivio
 RISPONDEVA = "> Rispondeva a:"
 DOMANDA_MAX = 2_000
@@ -282,6 +294,16 @@ SEGRETI = [re.compile(p, re.S) for p in (
     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
 )]
+# Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
+# tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
+PERSONALE = "[dato personale tolto dalla scorta]"
+PERSONALI = [re.compile(p) for p in (
+    r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\b",  # email
+    r"(?<![\w+])(?:(?:\+39|0039)[\s.\-]?)?3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{3,4}(?!\w)",  # cellulari italiani
+    r"(?<![\w+])(?:\+39|0039)[\s.\-]?0\d{1,3}[\s.\-]?\d{4,8}(?!\w)",  # fissi col prefisso +39
+    r"\bIT\d{2}(?:\s?[0-9A-Z]{4}){5}\s?[0-9A-Z]{3}\b",  # IBAN italiano, con o senza spazi
+    r"\b[A-Z]{6}\d{2}[A-EHLMPR-T]\d{2}[A-Z]\d{3}[A-Z]\b",  # codice fiscale
+)]
 # sequenze lunghe di lettere e cifre insieme (gettoni sconosciuti); le parole normali non arrivano a 32 caratteri
 GETTONE = re.compile(r"[A-Za-z0-9_\-]{32,}")
 NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
@@ -295,13 +317,15 @@ def togli_segreti(testo):
             testo = testo.replace(valore, TOLTO)
     for p in SEGRETI:
         testo = p.sub(TOLTO, testo)
+    for p in PERSONALI:
+        testo = p.sub(PERSONALE, testo)
     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
                        else m.group(), testo)
 
 
 def run(*args, env=None, inp=None, timeout=30):
     try:
-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD,
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="replace", timeout=timeout, cwd=CWD,
                            env=env, input=inp)
         return r.returncode, r.stdout.strip()
     except Exception:
@@ -319,6 +343,19 @@ def ora_italiana():
         return datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M")
     except Exception:
         return datetime.datetime.utcnow().strftime("%d/%m/%Y %H:%M UTC")
+
+
+def parti_voce(testo):
+    """→ (blocco della chiamata a voce in testa al prompt, resto del prompt): le righe iniziali di forma voce (e le righe
+    vuote fra i blocchi); il resto, se c'è, è un messaggio di Mario."""
+    t = str(testo or "")
+    righe = t.splitlines()
+    if not righe or not VOCE_TESTA.match(righe[0]):
+        return "", t
+    i = 0
+    while i < len(righe) and (VOCE_RIGA.match(righe[i]) or not righe[i].strip()):
+        i += 1
+    return "\n".join(righe[:i]).strip(), "\n".join(righe[i:]).strip()
 
 
 def avvio_o_girato(testo):
@@ -355,9 +392,15 @@ def salva_msg(dati, gitdir, ruolo="principale"):
                                  togli_segreti(speciale[1]))
     except Exception:
         pass  # l'archivio dei messaggi girati non deve mai fermare la scorta
+    voce, testo = parti_voce(testo)
+    if voce:
+        try:
+            scrivi_nell_archivio(gitdir, f"{sessione_di(dati) or '?'} {VOCE_ETICHETTA}", togli_segreti(voce))
+        except Exception:
+            pass  # come per i messaggi girati: l'archivio non ferma mai la scorta
     if not testo or testo.startswith(AVVISI_DI_SISTEMA):
         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
-    testo = togli_segreti(testo)
+    testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge
     with open(os.path.join(gitdir, "scorta-msg.md"), "w", encoding="utf-8") as f:
         f.write(f"# Ultimo messaggio di Mario ({ora_italiana()} ora italiana)\n\n{testo}\n")
     aggiungi_al_registro(gitdir, ruolo, testo, sessione_di(dati), prendi_domanda(gitdir))
@@ -427,23 +470,43 @@ def salva_risposta(dati, gitdir):
             f.write(taglia(blocco, DOMANDA_MAX) + "\n")
     elif os.path.exists(percorso):
         os.remove(percorso)
-    corpo, domande = taglia(corpo, RISPOSTA_MAX), taglia(domande, RISPOSTA_MAX)
+    corpo, domande = senza_testate(taglia(corpo, RISPOSTA_MAX)), senza_testate(taglia(domande, RISPOSTA_MAX))  # C19 T1 D5
     with open(os.path.join(gitdir, "scorta-risposta.md"), "w", encoding="utf-8") as f:
         f.write(f"# Ultima risposta di Claude ({ora_italiana()} ora italiana)\n\n{corpo}\n"
                 + (f"\n## Domande a Mario\n\n{domande}\n" if domande else ""))
 
 
+def segni_veri(righe):
+    """C19 T1 D5 (F39): gli indici delle righe-segno di un conflitto VERO di git, cioè «<<<<<<<», «|||||||» (se c'è),
+    «=======», «>>>>>>>» in quest'ordine. Le altre righe con quella forma sono testo di Mario: restano (coperte)."""
+    veri, aperti = set(), []
+    for i, riga in enumerate(righe):
+        if not SEGNO_CONFLITTO.match(riga):
+            continue
+        prima = righe[aperti[-1]][0] if aperti else ""
+        if riga[0] == "<":
+            aperti = [i]
+        elif (riga[0] == "|" and prima == "<") or (riga[0] == "=" and prima in "<|" and prima):
+            aperti.append(i)
+        elif riga[0] == ">" and prima == "=":
+            veri.update(aperti + [i])
+            aperti = []
+    return veri
+
+
 def leggi_voci(testo):
     # [(quando, sessione, testo)] dal registro; le righe prima della prima voce (la testata) non contano
     voci, voce = [], None
-    for riga in str(testo or "").splitlines():
+    righe = str(testo or "").splitlines()
+    veri = segni_veri(righe)  # C19 T1 D5: via solo i segni di un conflitto vero; gli altri si coprono, mai persi
+    for i, riga in enumerate(righe):
         m = VOCE.match(riga)
         if m:
             voce = [m.group(1), m.group(2), []]
             voci.append(voce)
-        elif voce:
+        elif voce and i not in veri:
             voce[2].append(riga)
-    return [(q, ses, "\n".join(r).strip()) for q, ses, r in voci]
+    return [(q, ses, senza_testate("\n".join(r))) for q, ses, r in voci]
 
 
 def scrivi_voci(voci, tetto=REGISTRO_MAX, testa=None):
@@ -458,9 +521,17 @@ def senza_domanda(testo):
     return CODA_DOMANDA.sub("", str(testo or "")).rstrip()
 
 
+def testo_chiave(testo):
+    """Il testo di una voce per i confronti: filtrato (E710: la versione vecchia in chiaro e quella coperta dal filtro di
+    oggi sono la stessa voce) e senza le righe-segno, in chiaro o coperte (C19 T1 D5: la voce di prima, con quelle righe
+    tolte da E710, e la stessa con le righe coperte sono una voce sola; resta la più lunga, che le ha)."""
+    righe = senza_domanda(testo).splitlines()
+    return togli_segreti("\n".join(r for r in righe if not SEGNO_CONFLITTO.match(r[1:] if r[:1] == " " else r)).strip())
+
+
 def chiave(v):
     # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi
-    return v[0], v[1], senza_domanda(v[2])
+    return v[0], v[1], testo_chiave(v[2])
 
 
 def unisci_voci(*testi):
@@ -475,8 +546,39 @@ def unisci_voci(*testi):
                 voci.append(v)
             elif len(v[2]) > len(voci[indice[k]][2]):
                 voci[indice[k]] = v
+    voci = senza_doppi_ignoti(voci)
     voci.sort(key=lambda v: ora_voce(v[0]))
     return voci
+
+
+def _minuti(quando):
+    try:
+        return datetime.datetime.strptime(ora_voce(quando), "%Y-%m-%d %H:%M").timestamp() / 60
+    except ValueError:
+        return None
+
+
+def senza_doppi_ignoti(voci):
+    """E711: una voce con la sessione «?» (rifatta dall'ultimo messaggio, sessione non nota) che ha lo stesso testo di
+    una voce con la sessione vera, entro 2 minuti (due orologi), è un doppione: resta la voce vera, col testo più lungo.
+    Sennò ogni scorta se la porta dietro dalla scorta di prima, per sempre, anche dopo averla tolta dal ramo."""
+    vere = {}
+    for i, v in enumerate(voci):
+        if v[1] != "?":
+            vere.setdefault(testo_chiave(v[2]), []).append(i)
+    via = set()
+    for i, v in enumerate(voci):
+        if v[1] != "?":
+            continue
+        m = _minuti(v[0])
+        for j in vere.get(testo_chiave(v[2]), []):
+            n = _minuti(voci[j][0])
+            if voci[j][0] == v[0] or (m is not None and n is not None and abs(m - n) <= 2):
+                if len(v[2]) > len(voci[j][2]):
+                    voci[j] = (voci[j][0], voci[j][1], v[2])
+                via.add(i)
+                break
+    return [v for i, v in enumerate(voci) if i not in via]
 
 
 def scrivi_archivio(voci):
@@ -501,11 +603,43 @@ def driver_registro(base, nostro, loro, archivio=False):
                 testi.append(f.read())
         voci = unisci_voci(*testi)
         unito = scrivi_archivio(voci) if archivio else scrivi_voci(voci)
-        attese = max(len(leggi_voci(t)) for t in testi)
+        attese = max(len(unisci_voci(t)) for t in testi)  # E711: contate senza i doppioni «?», come l'unione
         if len(leggi_voci(unito)) < (attese if archivio else min(REGISTRO_MAX, attese)):
             return 1
         with open(nostro, "w", encoding="utf-8") as f:
             f.write(unito)
+        return 0
+    except Exception:
+        return 1
+
+
+DATA_PRIMA_RIGA = re.compile(r"\((\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d) ora italiana\)")
+
+
+def data_prima_riga(testo):
+    """E623: «(04/12/2026 02:14 ora italiana)» nella prima riga → (anno, mese, giorno, ora, minuto); sennò None."""
+    m = DATA_PRIMA_RIGA.search(testo.split("\n", 1)[0])
+    if not m:
+        return None
+    giorno, mese, anno, ora, minuto = (int(x) for x in m.groups())
+    return (anno, mese, giorno, ora, minuto)
+
+
+def driver_scorta_file(base, nostro, loro):
+    """C469 D1 (E623), driver «scorta» (%O %A %B): resta il nostro (%A) solo se la data della sua prima riga è più nuova
+    di quella della scorta (%B); in ogni altro caso (scorta più nuova, date uguali, una data che non si legge) la scorta
+    su %A, come il «cp %B %A» di prima. Uscita 0; 1 solo se la copia non riesce (git lascia il conflitto)."""
+    try:
+        with open(nostro, encoding="utf-8") as f:
+            d_nostro = data_prima_riga(f.read())
+        with open(loro, encoding="utf-8") as f:
+            d_loro = data_prima_riga(f.read())
+        if d_nostro and d_loro and d_nostro > d_loro:
+            return 0
+    except Exception:
+        pass
+    try:
+        shutil.copyfile(loro, nostro)
         return 0
     except Exception:
         return 1
@@ -569,8 +703,11 @@ def adesso():
 
 
 def senza_testate(testo):
-    # una riga del testo uguale a una testata la spezzerebbe: uno spazio davanti
-    return "\n".join(" " + r if VOCE.match(r) else r for r in str(testo or "").splitlines()).strip()
+    # una riga del testo uguale a una testata la spezzerebbe: uno spazio davanti. C19 T1 D5 (F39): lo stesso per le
+    # righe-segno di un conflitto (E708 e git non le vedono più, la parola resta); lo spazio dopo il taglio dei bordi,
+    # sennò la prima riga lo perde. Una riga già coperta non cambia: coprire due volte = una volta
+    return "\n".join(" " + r if VOCE.match(r) or SEGNO_CONFLITTO.match(r) else r
+                     for r in str(testo or "").strip().splitlines())
 
 
 def scrivi_nell_archivio(gitdir, sessione, testo, quando=None):
@@ -954,6 +1091,8 @@ if __name__ == "__main__":  # C352: avvio-check.py importa lavoro_della_scorta, 
         sys.exit(driver_registro(*sys.argv[2:5]))
     if sys.argv[1:2] == ["unisci-archivio"] and len(sys.argv) == 5:  # C469 fase 1: driver «archivio», senza tetto
         sys.exit(driver_registro(*sys.argv[2:5], archivio=True))
+    if sys.argv[1:2] == ["unisci-scorta"] and len(sys.argv) == 5:  # C469 D1 (E623): driver «scorta», vince la data più nuova
+        sys.exit(driver_scorta_file(*sys.argv[2:5]))
     try:
         main()
     except Exception:

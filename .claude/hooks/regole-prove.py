@@ -65,24 +65,38 @@ def tocca_le_prove(dati):
 
 MOTIVO = ('Prima di lanciare le prove leggi `.claude/rules/prove.md` (lezioni per lanciarle e leggerle: flock, CI=true '
           'e guscio E103, uscite in un file, build mai durante un giro…), poi rilancia lo stesso comando. '
-          'Succede una volta sola per sessione.')
+          'Succede una volta per sessione e dopo ogni riassunto.')
+
+
+def confini(percorso):
+    """C575 D4: quanti riassunti ha il registro (conto di testo, senza JSON): il segno vale un tratto."""
+    try:
+        with open(percorso, encoding='utf-8', errors='ignore') as f:
+            return sum(1 for riga in f if '"compactMetadata"' in riga)
+    except OSError:
+        return 0
 
 
 def gia_letta(percorso):
-    """Vero se la conversazione ha già aperto la regola o un file delle prove con Read, Edit o Write."""
+    """Vero se DOPO l'ultimo riassunto la conversazione ha aperto la regola o un file delle prove con Read, Edit o
+    Write (C575 D4: il riassunto toglie le regole di zona dalla memoria)."""
+    letta = False
     try:
         with open(percorso, encoding='utf-8', errors='ignore') as f:
             for riga in f:
+                if '"compactMetadata"' in riga:
+                    letta = False
+                    continue
                 if '"tool_use"' not in riga:
                     continue
                 for blocco in (json.loads(riga).get('message') or {}).get('content') or []:
                     if (isinstance(blocco, dict) and blocco.get('type') == 'tool_use'
                             and blocco.get('name') in ('Read', 'Edit', 'Write')
                             and CARICA.search(str((blocco.get('input') or {}).get('file_path') or ''))):
-                        return True
+                        letta = True
     except Exception:
         return False
-    return False
+    return letta
 
 
 def main():
@@ -106,7 +120,7 @@ def main():
         return 0
     sessione = re.sub(r'[^\w-]', '', str(dati.get('session_id') or 'senza'))[:80]
     cartella = os.environ.get('REGOLE_PROVE_STATO') or tempfile.gettempdir()
-    segno = os.path.join(cartella, f'regole-prove-{sessione}')
+    segno = os.path.join(cartella, f'regole-prove-{sessione}-{confini(dati.get("transcript_path") or "")}')  # C575 D4
     if os.path.exists(segno):
         return 0
     try:

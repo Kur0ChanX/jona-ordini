@@ -10,12 +10,18 @@ E433 (Mario 13/11 «tu guardi le immagini piccole … attenzione ai token»): Pr
 → blocca. E454 (Giri 70, Mario 13/11 20:2x «mettiamo la regola»): il costo di un'immagine sono i PIXEL, non i KB
 (documentazione Claude «Vision», letta 13/11/2026: ⌈larghezza/28⌉ × ⌈altezza/28⌉ token; misurato nel registro della
 sessione: 1092×1092 px da 22 KB = ~1.500 token). Si blocca sopra TETTO_TOKEN; i KB contano solo se i pixel non si leggono.
+B77 (Mario 10/12 «1», C531): una foto NUOVA (non in git o cambiata) fatta DOPO l'ultimo cambio della grafica
+(stile `app/src/**/*.css`, `app/src/ui`, `app/src/ospite`: ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
+di `tools/allineamenti.mjs` (`.git/allineamenti.json` › `ultima`, la scrivono anche le prove `centrature`) è più vecchia
+di quel cambio. Foto che non è dell'app: «nonapp» nel nome del file.
 Zero dipendenze: legge solo l'intestazione del PNG, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
 import json
 import os
 import re
 import struct
+import subprocess
 import sys
+import time
 
 LARGHEZZA_MIN = 700
 RAPPORTO_MAX = 2.2
@@ -71,6 +77,73 @@ def token_immagine(w, h):
     return min(4784, -(-w // 28) * -(-h // 28))
 
 
+GRAFICA = ('app/src/*.css', 'app/src/**/*.css', 'app/src/ui', 'app/src/ospite')
+NON_APP = re.compile(r'non-?app', re.I)
+
+
+def _git(radice, *argomenti):
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', radice, *argomenti], capture_output=True, text=True, errors='replace', timeout=10)
+        return r.stdout if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def ultimo_cambio_grafica(radice):
+    """Secondi: l'ora più recente in cui un file della grafica è cambiato sul disco (lavoro, merge di un'altra chat).
+    Non l'ora del commit: si misura PRIMA del commit, e il commit non cambia il file."""
+    t = 0.0
+    elenco = _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *GRAFICA) or ''
+    for nome in set(elenco.splitlines()):
+        try:
+            t = max(t, os.path.getmtime(os.path.join(radice, nome)))
+        except OSError:
+            pass
+    return t
+
+
+def ultima_misura(radice):
+    try:
+        with open(os.path.join(radice, '.git', 'allineamenti.json'), encoding='utf-8') as f:
+            return float(json.load(f).get('ultima') or 0) / 1000
+    except (OSError, ValueError, AttributeError, TypeError):
+        return 0.0
+
+
+def foto_nuova(radice, percorso):
+    """Vera se la foto non è in git o è cambiata (le foto vecchie dell'archivio passano)."""
+    if not os.path.isabs(percorso):
+        percorso = os.path.join(radice, percorso)
+    rel = os.path.relpath(percorso, radice)
+    if rel.startswith('..'):
+        return True
+    if _git(radice, 'ls-files', '--error-unmatch', '--', rel) is None:
+        return True
+    return bool((_git(radice, 'status', '--porcelain', '--', rel) or '').strip())
+
+
+def foto_non_misurate(file, radice):
+    """B77: nomi delle foto nuove dell'app fatte dopo un cambio della grafica mai misurato."""
+    cambio = None
+    fuori = []
+    for p in file:
+        p = str(p)
+        if not p.lower().endswith(IMMAGINI) or NON_APP.search(os.path.basename(p)):
+            continue
+        pieno = p if os.path.isabs(p) else os.path.join(radice, p)
+        try:
+            quando = os.path.getmtime(pieno)
+        except OSError:
+            continue
+        if cambio is None:
+            cambio = ultimo_cambio_grafica(radice)
+            if not cambio or ultima_misura(radice) >= cambio:
+                return []
+        if quando >= cambio and foto_nuova(radice, pieno):
+            fuori.append(os.path.basename(p))
+    return fuori
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -121,6 +194,15 @@ def main():
     if any(PRIMA.search(n) for n in sciolte) and any(DOPO.search(n) for n in sciolte):
         problemi.append('foto «prima» e «dopo» separate: sul telefono sembrano uguali (E313). Manda UN confronto: '
                         'python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"')
+    radice = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    if os.path.isdir(os.path.join(radice, '.git')):
+        storte = foto_non_misurate(file, radice)
+        if storte:
+            cambio = time.strftime('%d/%m %H:%M', time.localtime(ultimo_cambio_grafica(radice)))
+            problemi.append(f'foto dell\'app non misurate ({", ".join(storte)}): la grafica è cambiata il {cambio}, dopo '
+                            'l\'ultima misura degli allineamenti (B77, C531). Prima: node tools/allineamenti.mjs <pagina> '
+                            '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
+                            '«nonapp» nel nome del file')
     if problemi:
         print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
         return 2

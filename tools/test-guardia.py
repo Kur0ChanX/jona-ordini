@@ -3,14 +3,21 @@
 import json, os, subprocess, sys
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUARDIA = os.path.join(QUI, ".claude", "hooks", "guardia.py")
+# GUARDIA_DEL_KIT=<cartella del plugin «kit»>: gli stessi casi contro la guardia del kit, lanciata dal suo lanciatore come
+# fa la voce di kit/hooks/hooks.json (C10 C3: la seconda guardia risponde come la prima). La usa tools/test-kit-guardia.py.
+KIT = os.environ.get("GUARDIA_DEL_KIT") or ""
+GUARDIA = os.path.join(KIT, "hooks", "guardia.py") if KIT else os.path.join(QUI, ".claude", "hooks", "guardia.py")
+COMANDO = [sys.executable, "-I"] + ([os.path.join(KIT, "hooks", "lancia.py"), "guardia"] if KIT else [GUARDIA])
+if KIT:
+    sys.dont_write_bytecode = True      # più sotto la guardia si importa anche come modulo: niente __pycache__ nel plugin
+    os.environ["CLAUDE_PLUGIN_ROOT"] = KIT
 
 
 def decide(nome, ingresso, corpo="", uso="", **finti):
     # CORPO_PR_PROVA: corpo finto della PR, così le prove dell'unione non chiedono niente a GitHub.
     # uso: tool_use_id della chiamata («toolu_plugin_…» = un mod, C560).
     dati = {"tool_name": nome, "tool_input": ingresso, **({"tool_use_id": uso} if uso else {})}
-    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps(dati),
+    r = subprocess.run(COMANDO, input=json.dumps(dati),
                        capture_output=True, text=True, timeout=10, cwd=QUI,
                        env={**os.environ, "CLAUDE_PROJECT_DIR": QUI, "CORPO_PR_PROVA": corpo, **finti})
     if r.returncode != 0:
@@ -44,8 +51,8 @@ BASH = [
     ("grep -n 'CLAUDE_CODE_EFFORT_LEVEL' CLAUDE.md", "passa"),
     ("cat >> docs/x.md <<'FINE'\n- mai la variabile `CLAUDE_CODE_EFFORT_LEVEL`\nFINE", "passa"),
     # 5stelle Pocket (C97 A): solo dal lettore guardato
-    ("curl -s \"$POCKET_URL\"", "deny"), ("curl https://app.pc211.hotelcinquestelle.cloud/receptionMobile/UIDL/", "deny"),
-    ("wget -q https://app.pc211.hotelcinquestelle.cloud/", "deny"), ("python3 -c \"import os;print(os.environ['POCKET_URL'])\"", "deny"),
+    ("curl -s \"$POCKET_URL\"", "deny"), ("curl https://app.pc000.hotelcinquestelle.cloud/receptionMobile/UIDL/", "deny"),
+    ("wget -q https://app.pc000.hotelcinquestelle.cloud/", "deny"), ("python3 -c \"import os;print(os.environ['POCKET_URL'])\"", "deny"),
     ("node -e \"fetch(process.env.POCKET_URL)\"", "deny"), ("echo $POCKET_PASSWORD", "deny"), ("printenv POCKET_UTENTE", "deny"),
     ("env", "deny"), ("env | grep POCKET", "deny"), ("printenv", "deny"), ("set | grep -i pass", "deny"), ("export -p", "deny"),
     ("node tools/pocket/lettore.mjs osserva --uscita /tmp/x; curl $POCKET_URL", "deny"),
@@ -59,10 +66,25 @@ BASH = [
     ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
     ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
     # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
-    ("git commit -m 'Consegne 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
+    ("git commit -m 'Archivio 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
     ("git commit -m '[CI SKIP] nastro'", "deny"), ("git commit -am 'x' -m 'skip-checks: true'", "deny"),
     ("git commit -m 'Guardia: niente skip ci nei commit'", "passa"), ("grep -n 'skip ci' .claude/hooks/guardia.py", "passa"),
     ("git log -1 --format=%s origin/versione-v142 | grep -c '\\[skip ci\\]'", "passa"),
+    # E627 (B233): file di sistema del contenitore; leggerli e /dev/null restano liberi
+    ("rm -f -- /dev/null", "deny"), ("rm /dev/null", "deny"), ("rm -f \"/dev/null\"", "deny"), ("sudo rm -f /etc/hosts", "deny"),
+    ("ls && rm -f /usr/bin/python3", "deny"), ("mv x /dev/null", "deny"), ("unlink /dev/null", "deny"),
+    ("chmod 000 /dev/null", "deny"), ("echo x > /dev/sda", "deny"), ("echo x>>/etc/profile", "deny"),
+    ("cat f >| /etc/hosts", "deny"), ("echo 3 > /proc/sys/vm/drop_caches", "deny"), ("cp a /dev/sda", "deny"),
+    ("cp -r x /etc/", "deny"), ("dd if=/dev/zero of=/dev/sda bs=1M", "deny"), ("echo x | sudo tee -a /etc/hosts", "deny"),
+    ("install -m 755 x /usr/bin/x", "deny"), ("echo x > /dev/nullx", "deny"),
+    ("ls > /dev/null", "passa"), ("npm ci 2>/dev/null", "passa"), ("git fetch -q > /dev/null 2>&1", "passa"),
+    ("npm ci &> /dev/null", "passa"), ("cp a /dev/null", "passa"), ("rm -f x 2> /dev/null", "passa"),
+    ("rm -f /tmp/x 2>/dev/null || true", "passa"), ("echo x > /dev/stderr", "passa"), ("cat /etc/os-release", "passa"),
+    ("cp /etc/hosts /tmp/h", "passa"), ("ls -l /dev/null /proc/cpuinfo", "passa"), ("chmod +x /usr/local/bin/x", "passa"),
+    ("mv x /usr/local/bin/", "passa"), ("ln -s /usr/bin/python3 py", "passa"), ("echo x | tee /dev/null", "passa"),
+    ("dd if=/dev/zero of=/tmp/x bs=1k count=1", "passa"), ("rm -f build/dev/x", "passa"), ("echo x > /dev/shm/prova", "passa"),
+    ("grep -n 'rm -f /dev/null' docs/ERRORI.md", "passa"), ("git commit -m 'guardia: niente rm su /dev'", "passa"),
+    ("node -e 'x => /etc/y'", "passa"),
 ]
 ALTRI = [
     ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
@@ -77,20 +99,68 @@ ALTRI = [
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "write"}, "deny"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),
     ("Read", {"file_path": "/x"}, "passa"),
-    # E132: lo squash senza messaggio incolla i «[skip ci]» delle consegne e main non pubblica
+    # E132: lo squash senza messaggio incolla i «[skip ci]» dei commit automatici e main non pubblica
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "merge_method": "squash"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)", "commit_message": "  "}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
-                                         "commit_message": "Permessi.\n\nConsegne #247 [skip ci]"}, "deny"),
+                                         "commit_message": "Permessi.\n\nArchivio #247 [skip ci]"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 [CI SKIP]", "commit_message": "x"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
                                          "commit_message": "Permessi per profilo modificabili dall'app."}, "passa"),
-    ("WebFetch", {"url": "https://app.pc211.hotelcinquestelle.cloud/receptionMobile/", "prompt": "x"}, "deny"),
+    ("WebFetch", {"url": "https://app.pc000.hotelcinquestelle.cloud/receptionMobile/", "prompt": "x"}, "deny"),
     ("WebFetch", {"url": "https://firebase.google.com/docs", "prompt": "x"}, "passa"),
-    ("mcp__github__push_files", {"branch": "x", "message": "Consegne [skip ci]", "files": []}, "deny"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Archivio [skip ci]", "files": []}, "deny"),
     ("mcp__github__create_or_update_file", {"path": "a.md", "message": "nota [skip ci]", "content": "x", "branch": "x"}, "deny"),
-    ("mcp__github__push_files", {"branch": "x", "message": "Consegne 512", "files": []}, "passa"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Archivio 512", "files": []}, "passa"),
 ]
+# C6 10-1: forme dei comandi vietati che passavano (la guardia vedeva solo il comando scritto pulito a inizio riga).
+# Solo testo dato alla guardia: qui niente viene eseguito.
+C6_10_1 = [
+    ("echo x | xargs rm -rf", "deny"), ("ls | xargs -I {} rm -rf {}", "deny"), ("find . -name x -exec rm -rf {} +", "deny"),
+    ("bash -c \"rm -rf x\"", "deny"), ("sh -c 'rm -rf x'", "deny"), ("bash -lc 'git reset --hard'", "deny"),
+    ("eval \"rm -rf x\"", "deny"), ("\\rm -rf x", "deny"), ("command rm -rf x", "deny"), ("/bin/rm -rf x", "deny"),
+    ("\"rm\" -rf x", "deny"), ("r''m -rf x", "deny"), ("nice rm -rf x", "deny"), ("nohup rm -rf x", "deny"),
+    ("exec rm -rf x", "deny"), ("time rm -rf x", "deny"), ("sudo -u root rm -rf x", "deny"),
+    ("if true; then rm -rf x; fi", "deny"), ("{ rm -rf x; }", "deny"), ("for f in a; do rm -rf $f; done", "deny"),
+    ("! rm -rf x", "deny"), ("rm \\\n -rf x", "deny"), ("python3 -c \"import os; os.system('rm -rf x')\"", "deny"),
+    ("perl -e 'system(\"rm -rf x\")'", "deny"), ("python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"),
+    ("node -e \"require('fs').rmSync('x',{recursive:true,force:true})\"", "deny"),
+    ("git -C . push -f", "deny"), ("git -c core.x=y push --force", "deny"), ("git --no-pager reset --hard", "deny"),
+    ("git -c alias.x='reset --hard' x", "deny"), ("git config alias.p 'push -f' && git p", "deny"),
+    ("git clean --force", "deny"), ("git push --mirror", "deny"), ("git push origin HEAD:+main", "deny"),
+    ("git push origin '+ramo'", "deny"), ("pgrep node | xargs kill", "deny"), ("/bin/kill 1", "deny"),
+    ("command kill 1", "deny"), ("builtin kill 1", "deny"), ("nohup pkill node", "deny"), ("env -i killall node", "deny"),
+    ("fuser -k 8080/tcp", "deny"), ("A=b rm -rf x", "deny"),
+    ("PYTHONPATH=. python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"),
+    # devono passare ancora
+    ("NODE_ENV=production npm run build", "passa"), ("N=docs/x.md && wc -l $N", "passa"),
+    ("git push origin x --no-verify", "passa"), ("git -C app push -u origin x", "passa"),
+    ("git config --global alias.co checkout", "passa"), ("command -v node", "passa"), ("time npm run build", "passa"),
+    ("find . -name '*.md' -exec grep -l prova {} +", "passa"), ("for f in a b; do echo $f; done", "passa"),
+    ("if git diff --quiet; then echo pulito; fi", "passa"), ("bash -c 'echo ciao'", "passa"), ("git clean -n", "passa"),
+    ("python3 x.py | grep -c 'kill'", "passa"), ("nohup npm run dev > /tmp/dev.log 2>&1 &", "passa"),
+    ("env CI=1 npm run build", "passa"), ("exec > /tmp/x.log 2>&1", "passa"), ("awk '{ print $1 }' f.txt", "passa"),
+]
+# C6 10-2: REGOLE 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano.
+C6_10_2 = [
+    ("git push origin --delete ramo", "deny"), ("git push origin :ramo", "deny"), ("git branch -D ramo", "deny"),
+    ("git branch -m vecchio nuovo", "deny"), ("git update-ref -d refs/heads/x", "deny"),
+    ("git -C . branch --delete ramo", "deny"), ("git push -d origin ramo", "deny"),
+    # devono passare: guardare i rami, spingere, e la pulizia delle scorte (cancella da dentro Python)
+    ("git branch -a", "passa"), ("git branch --show-current", "passa"), ("git branch -r --merged origin/main", "passa"),
+    ("git push -u origin HEAD:claude/x", "passa"), ("git push --dry-run origin x", "passa"),
+    ("python3 -I tools/pulisci-scorte.py --unite", "passa"), ("git branch -vv | grep -m 1 x", "passa"),
+    ("git update-ref refs/remotes/origin/x HEAD", "passa"),
+]
+# C6 10-6: `shutil.rmtree` e simili si negano solo nel codice in linea (python3 -c, node -e), non nel testo cercato.
+C6_10_6 = [
+    ("python3 - <<'EOF'\nimport re\nprint(len(re.findall(r'shutil.rmtree', open('registro.txt').read())))\nEOF", "passa"),
+    ("grep -n 'shutil.rmtree' tools/pulisci-scorte.py", "passa"), ("grep -rn 'remove_tree' tools/", "passa"),
+    # il caso vero del 13/12 07:00 in piccolo: la frase «python -c» dentro un testo non è codice in linea
+    ("cat > /tmp/n.md <<'EOF'\nforme: heredoc, python -c con os.system o shutil.rmtree, e basta\nEOF", "passa"),
+    ("python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"), ("python3 -Ic 'from shutil import rmtree as r; import shutil; shutil.rmtree(\"x\")'", "deny"),
+]
+BASH += C6_10_1 + C6_10_2 + C6_10_6
 
 errori = 0
 for cmd, atteso in BASH:
@@ -171,6 +241,110 @@ for s in STRUMENTI:
     if s not in matcher.split("|"):
         errori += 1
         print(f"✗ {s} non arriva alla guardia (matcher di .claude/settings.json)")
-totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI)
-print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+# C469 B1: difese del progetto (.claude/progetto.json › "difese"), dati e mai codice; lette DOPO le regole del kit.
+import importlib.util, tempfile, time
+
+
+def guardia_come_modulo():
+    spec = importlib.util.spec_from_file_location("guardia_prova", GUARDIA)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def con_progetto(cartella, contenuto):
+    os.makedirs(os.path.join(cartella, ".claude"), exist_ok=True)
+    p = os.path.join(cartella, ".claude", "progetto.json")
+    if contenuto is None:
+        if os.path.exists(p):
+            os.remove(p)
+        return cartella
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(contenuto if isinstance(contenuto, str) else json.dumps(contenuto))
+    return cartella
+
+
+def voce(**campi):
+    return {"id": "PT E203", "schema": r"(?i)drop\s+table", "messaggio": "usa la migrazione", **campi}
+
+
+G = guardia_come_modulo()
+DIFESE = []  # (descrizione, ok)
+# C9 (giudizio tecnico 14/12): un PreToolUse fuori tempo NON blocca (docs hooks «Timeouts», 14/12/2026); la riserva
+# `|| echo deny` scatta solo se Python si rompe. Ogni riga della guardia in settings.json vuole "onFailure": "block"
+# (campo dei command hook dalla CLI 2.1.295; una CLI più vecchia lo ignora). Kit 79 (B334, punti 33 e 36 di Mod Claude).
+with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
+    _righe_guardia = [h for gruppo in json.load(f).get("hooks", {}).get("PreToolUse", [])
+                      for h in gruppo.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")
+                      or "hooks/workflow-mario.py" in h.get("command", "")]  # anche la regola «Workflow solo se lo scrivo io»
+DIFESE.append((f"settings.json: {len(_righe_guardia)} righe della guardia e di workflow-mario, tutte con onFailure «block» (fuori tempo = blocco)",
+               bool(_righe_guardia) and all(h.get("onFailure") == "block" for h in _righe_guardia)))
+with tempfile.TemporaryDirectory() as finto:
+    def caso(contenuto, nome, ingresso, atteso, errori_attesi=None, testo=""):
+        con_progetto(finto, contenuto)
+        avuto = decide(nome, ingresso, CLAUDE_PROJECT_DIR=finto)
+        n_err = len(G.difese_del_progetto(finto)[1])
+        ok = avuto == atteso and (errori_attesi is None or n_err == errori_attesi)
+        DIFESE.append((f"{testo}: atteso {atteso} ({errori_attesi} errori), avuto {avuto} ({n_err})", ok))
+    DROP = {"command": "psql -c 'DROP TABLE x'"}
+    caso(None, "Bash", DROP, "passa", 0, "1 niente progetto.json")
+    caso({"giro": "locale"}, "Bash", DROP, "passa", 0, "2 senza «difese»")
+    caso({"difese": [voce()]}, "Bash", DROP, "deny", 0, "3 difesa DROP TABLE")
+    con_progetto(finto, {"difese": [voce()]})
+    r = subprocess.run(COMANDO, input=json.dumps({"tool_name": "Bash", "tool_input": DROP}),
+                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+    DIFESE.append(("3 il motivo dice l'id e il messaggio", "difesa del progetto PT E203: usa la migrazione" in r.stdout))
+    caso({"difese": []}, "Bash", DROP, "passa", 0, "4 stesso comando senza difese")
+    caso("{", "Bash", DROP, "passa", 1, "5 progetto.json rotto")
+    caso({"difese": "x"}, "Bash", DROP, "passa", 1, "6 «difese» non è un elenco")
+    caso({"difese": [voce(id="PT E1", schema="("), voce()]}, "Bash", DROP, "deny", 1, "7 una voce rotta e una buona")
+    caso({"difese": [voce(messaggio=""), voce(decisione="allow")]}, "Bash", DROP, "passa", 2, "8 senza messaggio e «allow»")
+    caso({"difese": [voce(id="PT E2", strumento=["Bash", "WebFetch"]), voce()]}, "Bash", DROP, "deny", 1,
+         "8 bis «strumento» lista (collaudo E2): saltata, la buona blocca ancora")
+    con_progetto(finto, {"difese": [voce(schema=r"rm\s+-rf")]})
+    r = subprocess.run(COMANDO, input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm -rf x"}}),
+                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+    DIFESE.append(("9 rm -rf: vince il motivo del kit", "rm ricorsivo forzato" in r.stdout and "PT E203" not in r.stdout))
+    caso({"difese": [voce(strumento="WebFetch", schema=r"esempio\.com/segreto")]}, "WebFetch",
+         {"url": "https://esempio.com/segreto/1", "prompt": "x"}, "deny", 0, "10 difesa WebFetch")
+    caso({"difese": [voce(decisione="ask")]}, "Bash", DROP, "ask", 0, "11 decisione «ask»")
+    # 12 tempo dentro il processo: 30 difese semplici su un comando di 5.000 caratteri, sotto 50 ms
+    con_progetto(finto, {"difese": [voce(id=f"PT E{i}", schema=rf"parola{i}\b") for i in range(30)]})
+    vecchio = os.environ.get("CLAUDE_PROJECT_DIR")
+    os.environ["CLAUDE_PROJECT_DIR"] = finto
+    try:
+        inizio = time.perf_counter()
+        G.controlla_progetto("Bash", {"command": "x" * 5000})
+        ms = (time.perf_counter() - inizio) * 1000
+    finally:
+        if vecchio is None:
+            os.environ.pop("CLAUDE_PROJECT_DIR", None)
+        else:
+            os.environ["CLAUDE_PROJECT_DIR"] = vecchio
+    DIFESE.append((f"12 trenta difese su 5.000 caratteri in {ms:.1f} ms (tetto 50)", ms < 50))
+    # 13 regex lenta: la guardia lascia passare entro 1 secondo, difese_lente la segnala
+    con_progetto(finto, {"difese": [voce(schema=r"(a+)+$")]})
+    inizio = time.perf_counter()
+    avuto = decide("Bash", {"command": "a" * 40 + "!"}, CLAUDE_PROJECT_DIR=finto)
+    secondi = time.perf_counter() - inizio
+    lente = G.difese_lente(G.difese_del_progetto(finto)[0])
+    DIFESE.append((f"13 regex lenta: {avuto} in {secondi:.2f} s, segnalata {len(lente)}", avuto == "passa" and secondi < 1 and len(lente) == 1))
+# Le difese di QUESTO progetto si provano coi loro esempi (G9)
+buone, rotte = G.difese_del_progetto(QUI)
+for riga in rotte + G.difese_lente(buone):
+    DIFESE.append((f"difese di questo progetto: {riga}", False))
+for v in buone:
+    if not v.get("blocca"):
+        DIFESE.append((f"difesa {v['n']} ({v['id']}): senza esempi «blocca»", False))
+    for esempio in v.get("blocca") or []:
+        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve bloccare «{esempio}»", bool(v["re"].search(str(esempio)))))
+    for esempio in v.get("passa") or []:
+        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve lasciar passare «{esempio}»", not v["re"].search(str(esempio))))
+for testo, ok in DIFESE:
+    if not ok:
+        errori += 1
+        print(f"✗ difese del progetto · {testo}")
+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE)
+print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+      + (" · guardia del kit, dal lanciatore" if KIT else ""))
 sys.exit(1 if errori else 0)
