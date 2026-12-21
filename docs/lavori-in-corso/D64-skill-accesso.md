@@ -10,4 +10,6 @@
 
 ## Diario
 - 21/12 21:05 · aiutante (analista, Opus Extra) scrive la bozza in scratchpad/skill-accesso/SKILL.md dalle fonti di Jona + ricerca web (passkey, Google su iPhone PWA, memoria svuotata); chiesto alla chat RVC le sue esperienze e chi fa il kit.
-PUNTO ESATTO (21/12 21:05): aspetto la bozza dell'aiutante e la risposta di RVC; poi rileggo, unisco, metto la skill in .claude/skills/accesso-garantito/, prova delle intestazioni, commit, push, proposta al kit.
+- 21/12 21:12 · Bozza dell aiutante (137 righe, fonti con data) letta e messa in .claude/skills/accesso/SKILL.md; prova intestazioni ERRORI 0; nessun nome vero né Gmail. Proposta in docs/PER-IL-KIT.md. 3 punti deboli di Jona → D65.
+
+PUNTO ESATTO (21/12 21:12): Aspetto da RVC: le sue esperienze (da unire nella skill) e chi fa il kit; poi send_message alla casa del kit con la proposta.
