@@ -4,9 +4,13 @@ account, sessione, per qualsiasi situazione, e me lo segnali se vedi anomalie; l
 
 Costa zero token finché va tutto bene: è un programma, legge la trascrizione e parla SOLO con un'anomalia (una riga).
   spreco-token.py inizio (UserPromptSubmit): anomalie del turno prima, non ancora dette → UNA riga di contesto
-                         («dillo a Mario in una riga»); poi azzera i contatori del turno.
+                         («dillo a Mario in una riga»); poi azzera i contatori del turno. Con l'interruttore
+                         "avviso_telefono" (C10 B4): l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più
+                         di TELEFONO caratteri → un richiamo, una volta al giorno, nessun blocco.
   spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
-                         subito («fermati e cambia strada»), una volta sola per comando.
+                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
+                         "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
+                         fila con Fable → una riga, una volta nel turno («mettili in UN comando o a un cercatore»).
   spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
                          nello stato; totale del giorno della sessione in .git/consumo/ (la scorta lo copia in archivio/consumo/)
                          (aggiunto all'indice di git: va su GitHub col primo commit della sessione).
@@ -20,7 +24,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo, 
   avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
 Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
 «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
-`costo` = dollari di listino (C497): memoria letta 0,20 $/M con Opus e Fable, scritta a 1 ora ×2 l'ingresso, uscita ×5; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
+`costo` = dollari di listino (C497) dalla tabella `PREZZI` di tools/gemello-token.py, la sola (C10 A1): senza il gemello
+niente stima e una riga all'avvio, una volta per sessione; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
 Prova: python3 -I tools/test-spreco-token.py
 """
 import datetime
@@ -36,7 +41,7 @@ USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
 RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
 CRESCITA_TURNO = 100_000  # contesto cresciuto in un turno solo
 AVVIO = 130_000           # contesto dopo le letture d'avvio (prime AVVIO_CHIAMATE chiamate del primo turno)
-# C469 A10: le letture d'avvio (CLAUDE, ERRORI, consegne, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
+# C469 A10: le letture d'avvio (CLAUDE, ERRORI, lavoro in corso, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
 # fine del primo turno e una sessione che lavora tutta in un turno solo passava per «avvio pesante».
 AVVIO_CHIAMATE = 12
 USCITA_TURNO = 25_000     # token scritti da Claude in un turno
@@ -55,6 +60,13 @@ CAMBIO_ADESSO = 100_000   # oltre questo contesto, cambiare motore a metà chat 
 PAGELLA_LEGGERI = 5       # turni Fable leggeri in 7 giorni oltre cui la pagella parla
 ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rules', '.sql', '.sh')
 CODICE_MOTORE = 'C454'
+RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
+CODICE_RIPETUTI = 'Mod Claude 12/12'
+MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
+SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
+# Il blocco che aspetta Mario, solo come intestazione a inizio riga. Scritto uguale in da-solo.py: lo controlla la prova.
+ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 
 
 def progetto():
@@ -142,8 +154,24 @@ def voci(percorso):
     return uscita
 
 
-PREZZI = {  # C497: dollari per milione, listino del 03/11/2026 (skill claude-api): ingresso, memoria letta, uscita
-    'fable': (8.0, 0.20, 40.0), 'opus': (4.0, 0.20, 20.0), 'sonnet': (2.0, 0.10, 10.0)}
+_GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
+AVVISO_GEMELLO = 'spreco-token: stima dei costi spenta, manca tools/gemello-token.py'
+
+
+def gemello():
+    """tools/gemello-token.py, cercato partendo da QUESTO file (mai dalla cartella di lavoro) e caricato una volta;
+    None a ogni errore: allora l'hook non stima i costi (mai una seconda tabella) e lo dice all'avvio."""
+    if not _GEMELLO:
+        try:
+            import importlib.util
+            via = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'gemello-token.py')
+            spec = importlib.util.spec_from_file_location('gemello_token', via)
+            modulo = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(modulo)
+            _GEMELLO.append(modulo)
+        except Exception:
+            _GEMELLO.append(None)
+    return _GEMELLO[0]
 
 
 def grezzi_turno(usi):
@@ -163,11 +191,15 @@ def grezzi_turno(usi):
 
 
 def costo_usd(g, motore):
-    """→ dollari di listino; motore senza prezzo → None (mai un prezzo inventato)."""
-    p = PREZZI.get(motore)
-    if not p:
+    """→ dollari di listino dalla tabella del gemello (g = [ingresso, letti, scritti a 1 ora, scritti a 5 minuti,
+    uscita]); gemello assente, motore senza prezzo o errore → None (mai un prezzo inventato)."""
+    m = gemello()
+    if m is None or motore not in getattr(m, 'ALIAS', {}):
         return None
-    return (g[0] * p[0] + g[1] * p[1] + g[2] * 2 * p[0] + g[3] * 1.25 * p[0] + g[4] * p[2]) / 1e6
+    try:
+        return m.costo(m.ALIAS[motore], inp=g[0], rd=g[1], w1=g[2], w5=g[3], out=g[4])
+    except Exception:
+        return None
 
 
 def minuti(a, b):
@@ -248,7 +280,7 @@ def conti_turno(tutte):
         'ctx_avvio': ctx(usi[min(len(usi), AVVIO_CHIAMATE) - 1]) if usi else ctx_prima,
         'uscita': sum(int(u.get('output_tokens') or 0) for u in usi), 'peso': round(peso),
         'ripetuti': [k for k, n in chiamate.items() if n >= RIPETUTO], 'grandi': grandi, 'aiutanti': aiutanti,
-        'primo_turno': primo_turno, 'motore': motore, 'strumenti': strumenti, 'errori': errori, 'scritti': scritti,
+        'primo_turno': primo_turno, 'chiamate': len(usi), 'motore': motore, 'strumenti': strumenti, 'errori': errori, 'scritti': scritti,
         'scadute': len(rifatte), 'ricreati': sum(rifatte),
         'grezzi': grezzi_turno(usi), 'costo': costo_usd(grezzi_turno(usi), motore), 'fredde': fredde,
     }
@@ -269,7 +301,7 @@ def consiglio_motore(c, mot):
     mot['fila'] = mot.get('fila', 0) + 1 if fable_leggero(c) else 0
     scelta = None
     if mot['fila'] >= FABLE_FILA:
-        quando = (f"dalla prossima chat (qui il contesto è {c['ctx_fine'] // 1000}k: cambiare adesso lo rilegge tutto e costa di più)"
+        quando = (f"dopo il prossimo riassunto o /compact (qui il contesto è {c['ctx_fine'] // 1000}k: cambiare adesso lo rilegge tutto e costa di più)"
                   if c['ctx_fine'] > CAMBIO_ADESSO else 'anche adesso (contesto piccolo)')
         scelta = ('giu', f"⬇️ {mot['fila']} turni di fila su Fable senza file scritti e con poco ragionamento: per domande e "
                          f'letture basta Opus (Sonnet per le sole domande), {quando}')
@@ -354,6 +386,14 @@ def nome_blocco(a):
 STOP_FEEDBACK = re.compile(r'\[command hook (\d+)\]:\s*([^\n]*)')
 
 
+def testo_blocco(a):
+    """Risparmio 41 (C455): le prime 200 lettere del testo di un blocco in allegato (PreToolUse, PostToolUse), per gli
+    esempi: prima solo l'ora, e le 82 fermate «PostToolUse:Edit» del 26/11-04/12 non dicevano quale hook né perché."""
+    e = a.get('blockingError')
+    t = e.get('blockingError') if isinstance(e, dict) else e
+    return ' '.join(t.split())[:200] if isinstance(t, str) else ''
+
+
 def ora_italiana(v):
     """«HH:MM» italiana dal timestamp UTC della voce («??» se manca): per leggere un blocco accanto ai messaggi."""
     try:
@@ -404,7 +444,8 @@ def conta_blocchi(dati, tutte):
         visti.append(chiave)
         n = nome_blocco(a)
         nuovi[n] = nuovi.get(n, 0) + 1
-        esempi.setdefault(n, []).append(ora_italiana(v))
+        t = testo_blocco(a)
+        esempi.setdefault(n, []).append(ora_italiana(v) + (f' · {t}' if t else ''))
     if not nuovi:
         return
     st['blocchi_visti'] = visti[-500:]
@@ -442,12 +483,16 @@ def salva_consumo(dati, c, nuove):
             g[i] += n
     if c.get('costo') is not None:
         tot['costo'] = round(tot.get('costo', 0) + c['costo'], 4)
-        if c.get('ricreati'):
-            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + c['ricreati'] * 2 * PREZZI[c['motore']][0] / 1e6, 4)
+        fredde_usd = costo_usd([0, 0, c['ricreati'], 0, 0], c['motore']) if c.get('ricreati') else None
+        if fredde_usd is not None:
+            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + fredde_usd, 4)
     if c.get('scadute'):  # C455: memoria veloce scaduta (attesa lunga): quante volte e quanti token riscritti
         tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
         tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
         tot['fredde'] = ((tot.get('fredde') or []) + (c.get('fredde') or []))[-20:]
+    # C575 F6: costo dell'avvio, misurato da solo. `avvio` = primo turno della sessione (una volta).
+    if c.get('primo_turno') and 'avvio' not in tot:
+        tot['avvio'] = {'peso': c['peso'], 'costo': c.get('costo'), 'chiamate': c.get('chiamate', 0), 'contesto': c.get('ctx_avvio', 0), 'grezzi': list(c.get('grezzi') or [0] * 5)}
     tot['uscita'] += c['uscita']
     tot['contesto_max'] = max(tot['contesto_max'], c['ctx_fine'])
     tot['anomalie'] = (tot['anomalie'] + nuove)[-10:]
@@ -567,10 +612,98 @@ def due_tempi(prima, ora):
     return ''
 
 
+def mod_sforzo():
+    """C6 01-4: la mod Sforzo è fra le mod in prova del progetto (.claude/progetto.json › "mod_in_prova")."""
+    try:
+        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return 'sforzo' in (json.load(f).get('mod_in_prova') or [])
+    except Exception:
+        return False
+
+
+LIMITE_GRADINI = (80, 90, 95)  # C6 voce 5: % della settimana dell'account; da 90 la skill cambio-account
+
+
+def limite_settimana():
+    """C6 voce 5 (14/12): i limiti dell'account il motore li dà alle mod (`$.session.usage().rateLimits`); la mod Sforzo li
+    salva a ogni fine turno (`costi.limiti` nel suo archivio). → (percento più alto, riparte) della settimana, o None
+    (niente mod, settimana già ripartita). Prima servivano le foto della pagina dell'utilizzo."""
+    cartella = os.environ.get('SPRECO_STORE') or os.path.expanduser('~/.claude/plugins/store')
+    adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+    trovati = []
+    for p in sorted(glob.glob(os.path.join(cartella, 'sforzo_*.json'))):
+        try:
+            with open(p, encoding='utf-8') as f:
+                v = json.load(f)
+            v = v.get('values', v)
+            for lim in (v.get('costi') or {}).get('limiti') or []:
+                r = str(lim.get('resetsAt') or '')
+                if str(lim.get('kind') or '').startswith('seven_day') and r[:19] > adesso:
+                    trovati.append((int(lim.get('percentUsed') or 0), r))
+        except Exception:
+            continue
+    return max(trovati) if trovati else None
+
+
+def riparte_italiano(iso):
+    try:
+        import zoneinfo
+        d = datetime.datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(zoneinfo.ZoneInfo('Europe/Rome'))
+        return d.strftime('%d/%m alle %H:%M')
+    except Exception:
+        return iso[8:10] + '/' + iso[5:7] + ' alle ' + iso[11:16] + ' UTC'
+
+
+def ultimo_messaggio(dati):
+    """Il testo dell'ultimo messaggio della chat a Mario: l'ultima risposta con del testo nella coda del registro
+    (il testo scritto fra gli strumenti viene prima, e l'app lo nasconde); '' se non si trova."""
+    try:
+        with open(dati.get('transcript_path') or '', 'rb') as f:
+            f.seek(max(0, os.path.getsize(f.name) - 1_000_000))
+            righe = f.read().decode('utf-8', 'ignore').splitlines()
+    except Exception:
+        return ''
+    for r in reversed(righe):
+        if '"assistant"' not in r:
+            continue
+        try:
+            d = json.loads(r)
+        except Exception:
+            continue
+        c = (d.get('message') or {}).get('content') if isinstance(d, dict) else None
+        if d.get('type') != 'assistant' or d.get('isSidechain') or not isinstance(c, list):
+            continue
+        testo = '\n'.join(str(b.get('text') or '') for b in c if isinstance(b, dict) and b.get('type') == 'text')
+        if testo.strip():
+            return testo
+    return ''
+
+
+def avviso_telefono(dati, detto):
+    """C10 B4: risposte a misura di telefono. Solo un richiamo al turno dopo, una volta al giorno, nessun blocco:
+    l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più di TELEFONO caratteri. Senza nessuno dei due blocchi
+    non scatta mai, per quanto lungo (uno studio si legge con calma). `detto` = il giorno dell'ultimo richiamo."""
+    if detto == oggi() or not acceso('avviso_telefono'):
+        return ''
+    testo = ultimo_messaggio(dati)
+    m = ASPETTA.search(testo)
+    n = len(testo[:m.start()].strip(' \t\r\n─')) if m else 0
+    if n <= TELEFONO:
+        return ''
+    return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '
+            'Con ❓ DOMANDE o 👉 DA FARE TU: prima il risultato in 2 righe e la domanda, i dettagli dopo la risposta. '
+            'È solo un richiamo, una volta al giorno.')
+
+
 def inizio(dati):
     st = leggi_stato(dati)
     da_dire = st.get('da_dire') or []
     righe = []
+    telefono = st.get('telefono') or ''
+    riga = avviso_telefono(dati, telefono)
+    if riga:
+        telefono = oggi()
+        righe.append(riga)
     if da_dire:
         righe.append(f'SPRECO TOKEN ({CODICE}): ' + '; '.join(dict.fromkeys(da_dire))[:400] + '. Dillo a Mario in '
                      'UNA riga in «⚠️ ATTENZIONE» (cosa, quanto, perché) e da ora lavora nel modo che costa meno; niente altro.')
@@ -582,17 +715,30 @@ def inizio(dati):
     ora = motore_e_impegno(dati)
     visto = st.get('visto') or ''
     if ora and ora != visto:
-        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
-                     'sotto «Ho capito» (o in testa), solo in questa risposta.')
+        if not mod_sforzo():  # C6 01-4: la mod Sforzo dice «righe 🧠 non scriverle mai»: niente ordine opposto
+            righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
+                         'sotto «Ho capito» (o in testa), solo in questa risposta.')
         tempi = due_tempi(visto, ora)
         if tempi:
             righe.append(tempi)
         visto = ora
+    sett = st.get('settimana') or {}
+    lim = limite_settimana()
+    if lim:
+        pct, riparte = lim
+        if sett.get('riparte') != riparte:
+            sett = {'riparte': riparte, 'gradino': 0}
+        gradino = max((g for g in LIMITE_GRADINI if pct >= g), default=0)
+        if gradino > (sett.get('gradino') or 0):
+            sett['gradino'] = gradino
+            righe.append(f'LIMITE SETTIMANALE (C6 voce 5): l\'account ha usato il {pct} % della settimana (riparte il '
+                         f'{riparte_italiano(riparte)}). Una riga a Mario in «⚠️ ATTENZIONE»'
+                         + ('; da 90 %: skill cambio-account (REGOLE «Cambio account»).' if gradino >= 90 else '.'))
     if righe:
         contesto('UserPromptSubmit', ' '.join(righe))
     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
     scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
-                        'blocchi_visti': st.get('blocchi_visti') or []})
+                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett, 'telefono': telefono})
     return 0
 
 
@@ -624,7 +770,39 @@ def peso_uscita(r):
     return 0
 
 
+def acceso(chiave):
+    """Interruttore del progetto (.claude/progetto.json): acceso solo con `true`; chiave o file assenti = spento."""
+    try:
+        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get(chiave) is True
+    except Exception:
+        return False
+
+
+def avviso_meccanica(dati, st):
+    """C10 B2: «mai meccanica su Fable» lo dice il codice. Conta nel turno le letture e i comandi di fila della chat
+    (`MECCANICI` del gemello meno chi scrive un file; ogni altro strumento rompe la fila; le chiamate di un aiutante
+    sono fuori: ha il suo motore). Alla quinta, se il motore è Fable, UNA riga nel turno. Nessun blocco."""
+    if dati.get('agent_id') or not acceso('avviso_meccanica'):
+        return ''
+    if 'mecc_nomi' not in st:  # la lista è una sola, nel gemello: letta una volta per turno (caricarlo costa ~17 ms)
+        st['mecc_nomi'] = sorted(set(getattr(gemello(), 'MECCANICI', ())) - set(SCRIVE))
+    if dati.get('tool_name') not in st['mecc_nomi']:
+        st['fila_mecc'] = 0
+        return ''
+    st['fila_mecc'] = st.get('fila_mecc', 0) + 1
+    if st['fila_mecc'] < MECCANICA_FILA or st.get('mecc_vista'):
+        return ''
+    st['mecc_vista'] = True  # il motore si guarda una volta nel turno
+    if not motore_e_impegno(dati).startswith('Fable'):
+        return ''
+    return (f'⚠️ {MECCANICA_FILA} letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un '
+            '`cercatore` (qui costano 6 volte di più che su Opus, misura del 14/12).')
+
+
 def tool(dati):
+    if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
+        return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
     # C469 fase 2 (rapporto 13 M6): ogni aiutante conta i suoi comandi (aiutanti lanciati insieme fanno lo stesso primo Glob)
     k = (str(dati.get('agent_id') or '') + str(dati.get('tool_name', ''))
          + json.dumps(dati.get('tool_input'), sort_keys=True, ensure_ascii=False))
@@ -649,6 +827,9 @@ def tool(dati):
         campo = max(risposta, key=lambda k: peso_uscita(risposta[k])) if isinstance(risposta, dict) and risposta else 'testo'
         righe.append(f'USCITA ENORME ({CODICE}): {kb} KB (~{round(kb * 0.3)}k token, campo «{campo}»), riletta a ogni chiamata '
                      'fino alla fine della sessione. Da ora a pezzi: grep -n, sed -n, head; uscite lunghe in un file.')
+    riga = avviso_meccanica(dati, st)
+    if riga:
+        righe.append(riga)
     if righe:
         contesto('PostToolUse', ' '.join(righe))
     scrivi_stato(dati, st)
@@ -686,8 +867,39 @@ def consumo_del_ramo():
         return {}
 
 
-def avvio(_dati):
-    ieri = (datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
+def blocco_normale(n):
+    """Mario 12/12 («monitora i conflitti o problemi»): «Stop 11 · 📮 2 righe di oggi» e «… 📮 1 righe …» sono lo
+    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano."""
+    testa, _, resto = str(n).partition(' · ')
+    return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
+
+
+def avviso_gemello(dati):
+    """C10 A1: senza tools/gemello-token.py l'hook non stima i costi, e non in silenzio: UNA riga per sessione (segno in
+    .git; lanciato a mano non scrive il segno)."""
+    if gemello() is not None:
+        return []
+    segno = os.path.join(progetto(), '.git', f'spreco-gemello-{sessione(dati)}')
+    if os.path.exists(segno):
+        return []
+    try:
+        if not a_mano():
+            open(segno, 'w').close()
+    except Exception:
+        pass
+    return [AVVISO_GEMELLO]
+
+
+def avvio(dati):
+    """SessionStart: la riga del gemello assente e i conti degli ultimi giorni, in UN contesto solo."""
+    testo = avviso_gemello(dati) + conti_avvio(dati)
+    if testo:
+        contesto('SessionStart', ' '.join(testo))
+    return 0
+
+
+def conti_avvio(_dati):
+    ieri =(datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
     per_acc, motori, leggeri = {}, {}, 0
     costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
     nuovi = set()
@@ -699,9 +911,9 @@ def avvio(_dati):
     # Una sessione nata ieri e ancora accesa dopo mezzanotte l'avviso non l'ha avuto: non conta (stesso codice nel nome).
     di_ieri = {n[11:-5] for n in nomi if n.startswith(ieri)}
     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
-        return 0
+        return []
     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
-    sessioni, pesanti = {}, {}
+    sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
     for base, nome in nomi.items():
         giorno = base[:10]
         if giorno > ieri or giorno < (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=7)).isoformat():
@@ -723,6 +935,10 @@ def avvio(_dati):
         for n, p in (t.get('motori') or {}).items():
             motori[n] = motori.get(n, 0) + int(p or 0)
         totali += 1
+        for n, k in (t.get('blocchi') or {}).items():
+            nb = blocco_normale(n)
+            ripetuti[nb] = ripetuti.get(nb, 0) + int(k or 0)
+            chat_b.setdefault(nb, set()).add(t.get('sessione') or base[11:-5])
         if t.get('bilancia') == 2:  # C497: totale con token veri e dollari di listino
             b2 += 1
             costo += float(t.get('costo') or 0)
@@ -778,6 +994,20 @@ def avvio(_dati):
                 open(segno_f, 'w').close()
         except Exception:
             pass
+    segno_r = os.path.join(cartella_consumo(), f'ripetuti-{oggi()}')
+    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE), reverse=True)[:3]
+    if spesso and not os.path.exists(segno_r):
+        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni') for v, n in spesso)
+        testo.append(f'ERRORI CHE SI RIPETONO ({CODICE_RIPETUTI}): negli ultimi 7 giorni i controlli hanno fermato la chat '
+                     f'sempre per lo stesso motivo: {elenco_r}. Per ognuno la causa vera (spesso un conflitto fra regole '
+                     'o un controllo che blocca a vuoto: si corregge quello, non si aggiunge una regola) e la difesa in '
+                     'docs/ERRORI.md; una riga a Mario nel primo messaggio, con l\'effetto (turni rifatti, token).')
+        try:
+            if not a_mano():
+                os.makedirs(cartella_consumo(), exist_ok=True)
+                open(segno_r, 'w').close()
+        except Exception:
+            pass
     noti = strumenti_noti()
     nuovi = sorted(nuovi - noti) if noti is not None else []
     if nuovi:  # C497: ieri visti da qualche chat e non ancora nell'elenco; si ripete ogni mattina finché non ci sono
@@ -785,9 +1015,7 @@ def avvio(_dati):
                      f'{", ".join(nuovi[:8])}. Pesano su ogni chat: una riga a Mario nel primo messaggio; col suo ok la chat '
                      'del kit li vieta in .claude/settings.json (permissions.deny) se non servono e in ogni caso li aggiunge '
                      'a .claude/strumenti-noti.txt.')
-    if testo:
-        contesto('SessionStart', ' '.join(testo))
-    return 0
+    return testo
 
 
 def main():

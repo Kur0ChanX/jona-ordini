@@ -19,10 +19,11 @@ Foto «di questa sessione»: aggiunte o rifatte da un commit del registro dei mo
 Modi:
   (niente)   hook Stop: con foto aperte blocca la fine del turno (uscita 2, una riga su stderr), una volta per turno
              finché restano aperte: ogni uscita è un comando solo e lascia traccia (invio, riga, `git mv`).
-  --aperte [--trascrizione FILE]   le cartelle aperte, una per riga; uscita 1 se ce ne sono (`tools/consegne.py
-             controlla`: niente handoff con foto aperte).
+  --aperte [--trascrizione FILE]   le cartelle aperte, una per riga; uscita 1 se ce ne sono.
   --arretrati [GIORNI]   stima una tantum (di base 14 giorni): cartelle di foto aggiunte da chiunque e mai citate in
              una riga «- gg/mm ·» nella storia di `docs/DA-FARE.md` che c'è (copia corta = stima); sempre uscita 0.
+Domande nella pagina (C572, Kit 75; prima `bacheca.mjs --controlla` della 📌 Bacheca): una riga di OGGI in «## 0.
+             Aspetta Mario» senza «📮 B<n>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
 Secondo giro (`stop_hook_active`), progetto senza `archivio/` o senza sezione 0, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-foto-chieste.py
 """
@@ -43,6 +44,9 @@ SEZIONE_0 = re.compile(r'^## 0\. Aspetta Mario.*?$(.*?)(?=^## |\Z)', re.M | re.S
 RIGA_ASPETTA = re.compile(r'^\+- \d\d/\d\d ·')
 DI_LAVORO = ('lavoro', 'rapporti', 'collaudo')
 MEMORIA = 'foto-chieste.json'
+NELLA_PAGINA = re.compile(r'📮\s*B\d+\b')  # scheda nella pagina «Da fare per Mario»: uguale a NELLA_PAGINA di avvio-check.py (E158)
+RIGA_DATA = re.compile(r'^-\s*(\d{1,2})/(\d{1,2})\s*·\s*(.*)$')
+OGGI_PROVA = os.environ.get('FOTO_CHIESTE_OGGI_PROVA')  # «gg/mm» al posto di oggi: solo per la prova
 TOLLERANZA = 5  # secondi fra l'ora del file e l'ora dell'invio
 
 
@@ -290,6 +294,46 @@ def arretrati(progetto, giorni):
     return 0
 
 
+def oggi_roma():
+    """→ (giorno, mese) di oggi in Italia (l'orologio del contenitore è UTC, E235)."""
+    if OGGI_PROVA:
+        g, m = OGGI_PROVA.split('/')
+        return int(g), int(m)
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        d = datetime.now(ZoneInfo('Europe/Rome'))
+    except Exception:  # noqa: BLE001 (senza fusi orari: l'ora del contenitore)
+        d = __import__('datetime').datetime.now()
+    return d.day, d.month
+
+
+def pagina_raggiungibile(progetto):
+    """E7 di Mod Claude (12/12): la pagina «Da fare per Mario» è di un altro account → da qui 404, nessuna scheda
+    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
+    in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get('pagina_da_fare', True) is True
+    except Exception:  # noqa: BLE001 (senza file o file rotto: il controllo resta acceso)
+        return True
+
+
+def senza_scheda(progetto):
+    """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
+    «📮 B<n>» (la loro scheda nella pagina «Da fare per Mario»). Solo quelle di oggi: le più vecchie hanno la scheda
+    della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
+    testo = sezione_zero(progetto)
+    if not testo or not pagina_raggiungibile(progetto):
+        return None
+    oggi = oggi_roma()
+    fuori = [x.group(3).strip() for x in map(RIGA_DATA.match, testo.splitlines())
+             if x and (int(x.group(1)), int(x.group(2))) == oggi and not NELLA_PAGINA.search(x.group(0))]
+    if not fuori:
+        return None
+    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «{fuori[0][:60]}»)'
+
+
 def main():
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     argomenti = sys.argv[1:]
@@ -307,8 +351,13 @@ def main():
         return 0
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or progetto
     fuori = aperte(progetto, dati.get('transcript_path') or '')
+    riga_pagina = senza_scheda(progetto)  # prima del ritorno «niente foto»: foto e righe insieme = una fermata, due righe
+    if riga_pagina:
+        print(f'📮 {riga_pagina} (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mario» (skill domande '
+              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 B<n>» nella riga, poi commit. '
+              'A Mario non riscrivere il messaggio.', file=sys.stderr)
     if not fuori:
-        return 0
+        return 2 if riga_pagina else 0
     print('📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» '
           f'(C516, E498): {elenco(fuori)}. Per Mario → mandali ORA con la domanda, oppure scrivi subito la riga col '
           'percorso (anche se dorme o il piano dice «alla fine»). Ricevuti da lui → nome o cartella con «mario»; di '

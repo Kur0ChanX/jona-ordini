@@ -27,6 +27,27 @@ def file_memoria(progetto):
     return os.path.join(os.environ.get('TURNO_TMP') or tempfile.gettempdir(), f'turno-breve-{nome}.json')
 
 
+PROVA_RIGA = "🧪 Prova della riga (C9): questa riga l'ha scritta il codice a fine turno, non Claude."
+
+
+def prova_riga(progetto):
+    """C9 (15/12): prova dal vivo, UNA volta sola: una riga scritta dal codice a fine turno arriva a Mario, anche sul
+    telefono? Si accende con "prova_riga": true in .claude/progetto.json; il segno in .git/ la spegne dopo la prima
+    volta. Senza .git o con un guasto: niente riga (mai una riga a ogni turno)."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            if json.load(f).get('prova_riga') is not True:
+                return ''
+        segno = os.path.join(progetto, '.git', 'prova-riga-fatta')
+        if os.path.exists(segno):
+            return ''
+        with open(segno, 'w', encoding='utf-8') as f:
+            f.write(str(time.time()))
+    except Exception:
+        return ''
+    return PROVA_RIGA
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -34,7 +55,9 @@ def main():
         dati = {}
     if isinstance(dati, dict) and dati.get('agent_id'):
         return 0  # C469 fase 2 (rapporto 14 voce 5): un aiutante non ha messaggi di Mario in coda
-    modo = sys.argv[1] if len(sys.argv) > 1 else 'tool'
+    if isinstance(dati, dict) and str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
+        return 0  # C560: chiamata di un mod (pannello «Sessioni», anche fra un turno e l'altro): non è lavoro del turno
+    modo =sys.argv[1] if len(sys.argv) > 1 else 'tool'
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     mem_path = file_memoria(progetto)
     adesso = float(os.environ.get('TURNO_ORA') or time.time())
@@ -48,8 +71,10 @@ def main():
     except Exception:
         m = {}
     avviso = ''
+    riga = ''
     if modo == 'stop':
         m = {}
+        riga = prova_riga(progetto)
     else:
         if not m.get('inizio') or adesso - m.get('ultimo', 0) > PAUSA * 60:
             m = {'inizio': adesso}
@@ -72,6 +97,8 @@ def main():
         pass
     if avviso:
         print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': avviso}}))
+    if riga:
+        print(json.dumps({'systemMessage': riga}))
     return 0
 
 

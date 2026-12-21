@@ -82,14 +82,8 @@ CAMBIO ACCOUNT
 - Se i token finiscono di colpo, riparti dal ramo unico del progetto e unisci la sua scorta (ramo scorta/<ramo>, la segnala l'hook di avvio).
 ```
 
-## Prompt per la prima sessione nel nuovo account
-Claude lo scrive già pronto al momento del cambio. Forma (Jona):
-
-```
-git fetch origin claude/jona-ramo-definitivo && git checkout claude/jona-ramo-definitivo && git merge --ff-only origin/claude/jona-ramo-definitivo
-Leggi CLAUDE.md, docs/ERRORI.md e docs/PASSAGGIO-CONSEGNE.md. Sessione nel nuovo account: rinominati 🟤 ▶ ATTIVA · #<NN> · Jona Ordini · …
-Poi attendi le mie istruzioni.
-```
+## Prima chat nel nuovo account (dal Kit 89)
+Niente testi da copiare e niente consegne (skill `cambio-account` e `compattazione`): Mario apre una chat su `Kur0ChanX/jona-ordini` nell'altro account e scrive il nome della catena («Principale»). La chat riparte da `python3 -I .claude/hooks/ponte-riassunto.py erede Principale` e dalla coda del file del lavoro in `docs/lavori-in-corso/`.
 
 ## Cambio del 10/10/2026 (fatto)
 - Alle 17:21 Mario è passato dall'account Gmail personale al secondo account (quello del Relais). RVC era già passato alle 16:00 (#50, #51); Jona riparte con la #63.

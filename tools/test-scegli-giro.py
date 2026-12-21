@@ -133,6 +133,15 @@ altri = [
      (sg.scegli('versione', minuti(), False)[0], sg.scegli('versione', minuti(gh=100, bs=2990), False)[0],
       sg.scegli('versione', minuti(gh=1990, bs=2990), False)[0]), ('blacksmith', 'github', 'locale')),
     ('ultimo verde sconosciuto: zitto', sg.avviso_macchina('github', None), ''),
+    # C512 A11: caso «correzione» con durate sue. 100 minuti liberi su GitHub e Blacksmith finito: la correzione va su
+    # GitHub (2 giri corti ci stanno), la versione resta qui come prima (2 giri completi no).
+    ('correzione: 100 liberi su GitHub, Blacksmith finito → github; versione → locale',
+     (sg.scegli('correzione', minuti(gh=1716, bs=3000), False)[0], sg.scegli('versione', minuti(gh=1716, bs=3000), False)[0]),
+     ('github', 'locale')),
+    ('correzione: casa prima di tutti, poi Blacksmith, niente minuti = qui',
+     (sg.scegli('correzione', minuti(), True)[0], sg.scegli('correzione', minuti(), False)[0],
+      sg.scegli('correzione', minuti(gh=1990, bs=3000), False)[0]), ('casa', 'blacksmith', 'locale')),
+    ('correzione: progetto «giro = prove in locale» → locale', sg.scegli_locale('correzione')[0], 'locale'),
     # C511 p.11: progetto senza prove su GitHub, «giro = prove in locale» in .claude/progetto.json
     ('giro locale: impostazione letta', progetto_finto('{"giro": "locale"}'), True),
     ('giro locale: file mancante, rotto, altro valore, lista = no',

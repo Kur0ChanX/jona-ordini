@@ -1,0 +1,435 @@
+{
+ "_nota": "📌 Bacheca (Kit 57): una scheda per ogni riga di «## 0. Aspetta Mario» (skill domande «Scheda della Bacheca»); node tools/atlante/bacheca.mjs --nuova --scrivi.",
+ "_ultimo": 33,
+ "schede": {
+  "B1": {
+   "trova": "ok alla foto della v124 (📌",
+   "titolo": "ok alla foto della v124 (",
+   "tipo": "foto",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B2": {
+   "trova": "v112 online (14/10, ~09:40):",
+   "titolo": "v112 online (14/10, ~09:40): Cantina Vini → Carta → scrivi «cannonau» → Cerca…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B3": {
+   "trova": "Fix per tutti i progetti da",
+   "titolo": "Fix per tutti i progetti da RVC #117 (FIX-TUTTI-I-PROGETTI.md, chiesto da…",
+   "tipo": "foto",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B4": {
+   "trova": "Cantina Vini: **online v84**",
+   "titolo": "Cantina Vini: online v84 (PR #95). Resta solo la domanda a Mario: come…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B5": {
+   "trova": "Aggiungere **Context7** come",
+   "titolo": "Aggiungere Context7 come connettore personalizzato su…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B6": {
+   "trova": "Collegare **5stelle** (gestionale",
+   "titolo": "Collegare 5stelle (gestionale dell'hotel) per sapere da soli check-in,…",
+   "tipo": "foto",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B7": {
+   "trova": "v76 online: Fornitori → **Importa",
+   "titolo": "v76 online: Fornitori → Importa listini → Fattura elettronica XML → scegli una…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B8": {
+   "trova": "v77 online: alla prossima",
+   "titolo": "v77 online: alla prossima consegna, in Arrivi → Controlla → foto della bolla →…",
+   "tipo": "foto",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B9": {
+   "trova": "v79 online: in **Fornitori**",
+   "titolo": "v79 online: in Fornitori tocca Ricette e costo dei piatti → Nuova ricetta →…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B10": {
+   "trova": "v71 online (18:53): riapri",
+   "titolo": "v71 online (18:53): riapri l'app e guarda se il logo JONA all'apertura ora è…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B11": {
+   "trova": "Scegliere la miglioria del",
+   "titolo": "Scegliere la miglioria del logo: Ovvia (logo più grande all'apertura), Furba…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B12": {
+   "trova": "Attivare l'autenticazione a",
+   "titolo": "Attivare l'autenticazione a due fattori (2FA) su GitHub per Kur0ChanX e per…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B13": {
+   "trova": "Preferenze dei due account",
+   "titolo": "Preferenze dei due account (Gmail e Hotmail): aggiungi la riga nuova di CAMBIO…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B14": {
+   "trova": "Preparare l'account Hotmail",
+   "titolo": "Preparare l'account Hotmail per il cambio account",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B15": {
+   "trova": "Chiedere al commercialista se",
+   "titolo": "Chiedere al commercialista se può mandare ogni mese le fatture dei fornitori…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B16": {
+   "trova": "v67 online (dal 10/10): Fornitori →",
+   "titolo": "v67 online (dal 10/10): Fornitori → Importa listini → foto delle fatture (DAC,…",
+   "tipo": "foto",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B17": {
+   "trova": "v53 online: chiudi e riapri",
+   "titolo": "v53 online: chiudi e riapri l'app (o tocca «App da aggiornare»), manda un…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B18": {
+   "trova": "Impostazioni del telefono →",
+   "titolo": "Impostazioni del telefono → cerca «schermo intero» → App a schermo intero →…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B19": {
+   "trova": "Dopo la v63 online: apri",
+   "titolo": "Dopo la v63 online: apri l'app (si aggiorna da sola o tocca «App da…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B20": {
+   "trova": "v62 fatta e online (PR #72).",
+   "titolo": "v62 fatta e online (PR #72). Resta solo la prova su Android della maschera SVG…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B21": {
+   "trova": "v61 online: agenda come Admin",
+   "titolo": "v61 online: agenda come Admin Chef o F&B Mauro (NON «Staff»). Prova «Giorno»…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B22": {
+   "trova": "Maurizio riapre l'app (si",
+   "titolo": "Maurizio riapre l'app (si aggiorna alla v46): se compare «La richiesta non è…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B23": {
+   "trova": "Dalla v52: Staff → in fondo",
+   "titolo": "Dalla v52: Staff → in fondo «Versione di prova» → Manda la versione di prova a…",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B24": {
+   "trova": "Inviti nuovi allo staff dall'app (Staff",
+   "titolo": "Inviti nuovi allo staff dall'app (Staff → Invita) + togliere la vecchia icona",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B25": {
+   "trova": "Telefono in attesa `ISLyK5…`",
+   "titolo": "Telefono in attesa ISLyK5… (nome «Mari…», cognome «S…»): chi è? approvarlo o…",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B26": {
+   "trova": "Cancellare `invito` e `jona-notifiche`",
+   "titolo": "Cancellare invito e jona-notifiche dal VECCHIO account Cloudflare",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B27": {
+   "trova": "Maurizio crea il profilo e tu",
+   "titolo": "Maurizio crea il profilo e tu lo approvi",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B28": {
+   "trova": "Dare a Maurizio il ruolo",
+   "titolo": "Dare a Maurizio il ruolo Admin Chef",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B29": {
+   "trova": "«Oggi si ordina» arriva a",
+   "titolo": "«Oggi si ordina» arriva a Maurizio",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B30": {
+   "trova": "Mauro e Maurizio: contratto",
+   "titolo": "Mauro e Maurizio: contratto «Full time Responsabile»",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B31": {
+   "trova": "Stampare e appendere il QR da",
+   "titolo": "Stampare e appendere il QR da cucina",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B32": {
+   "trova": "Prove dal vero della v35",
+   "titolo": "Prove dal vero della v35",
+   "tipo": "rispondi",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  },
+  "B33": {
+   "trova": "Prova la v36 sul telefono",
+   "titolo": "Prova la v36 sul telefono",
+   "tipo": "telefono",
+   "minuti": 2,
+   "contesto": {
+    "cosa": "",
+    "perche": "",
+    "senza": ""
+   },
+   "nata": "02/12/2026",
+   "storia": []
+  }
+ }
+}

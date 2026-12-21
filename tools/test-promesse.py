@@ -67,9 +67,11 @@ def modo(*argomenti, **kw):
 
 
 # Promesse vere senza voce con 👁 → blocco
-for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando appena finisce il giro.",
-              "Ti mando la fattura con la v100.", "Domani vedrai il riquadro nuovo.",
-              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione."):
+for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando appena finisce il giro e lo vedrai nell'app.",
+              "Ti mando la fattura con la v100.", "Ti mostro le foto: domani la trovi online.", "Domani vedrai il riquadro nuovo.",
+              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione.",
+              # L5 (20/12): «poi + verbo» resta una promessa col segno dell'app o un tempo oltre la sessione
+              "Poi pubblico la versione nuova.", "Subito dopo carico le foto nell'app.", "Poi lo sistemo."):
     rc, err = stop("✅ FATTO\n" + frase)
     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
 
@@ -94,9 +96,27 @@ for nome, testo in (
         ("condizione (P3)", "Se succede, lo correggo."),
         ("condizione dopo un punto (P3)", "Prove verdi. Se viene rosso, prima lo correggo (circa 2 ore, stima)."),
         ("«frase» non è «fra» (P2)", "Alle ragazze arriva una frase generica che si adatta a qualsiasi cosa scriva."),
-        ("«fra» non di tempo (P2)", "Il testo arriva da Drive stesso, cioè dal ponte fra Claude e Drive.")):
+        ("«fra» non di tempo (P2)", "Il testo arriva da Drive stesso, cioè dal ponte fra Claude e Drive."),
+        # Risparmio 41 (C455, B236 = 1): invio in chat, niente da vedere nell'app (31 dei 79 blocchi del 26/11-04/12)
+        ("invio in chat", "Te lo mando appena finisce il giro."),
+        ("foto in chat", "Poi ti mando le foto nuove a confronto con le vecchie."),
+        ("domanda dopo", "Dopo la tua risposta te le porto una per messaggio."),
+        ("disegno prima del codice", "Prima di scrivere il codice ti mostro un disegno."),
+        ("foto appena finisce l'aiutante (era «vera» dal 12/11)", "Le foto te le mando appena l'aiutante finisce."),
+        # Mod Claude C6 08-3 (13/12): stime e ipotesi non sono promesse
+        ("stima (C6 08-3)", "Stasera pubblico la versione, è una stima."),
+        ("stime (C6 08-3)", "Domani vedrai il riquadro nuovo: stime del giro di stanotte."),
+        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova."),
+        # L5 (C17, 20/12): il prossimo passo del lavoro in corso non è una promessa (3 blocchi veri del 18-20/12)
+        ("prossimo passo (L5)", "Poi accendo il robot."),
+        ("prossimo passo con un'altra chat (L5)", "Poi mando le 7 domande all'Officina r1 e ti faccio la prima domanda."),
+        ("ordine dei lavori (L5)", "Prima finisco il trasloco del kit via da RVC, poi correggo il kit.")):
     rc, err = stop(testo)
     controlla(rc == 0, "non bloccata: " + nome, err)
+
+# C6 08-3: la stima vale solo per la SUA frase; una promessa vera nella stessa riga resta bloccata
+rc, err = stop("✅ FATTO\nIl giro dura 2 ore, stima. Caricherò l'inventario attuale della biancheria.")
+controlla(rc == 2 and "👁" in err, "C6 08-3: stima in una frase, promessa vera nella frase dopo → bloccata", err)
 
 # Una voce senza 👁 non basta: «turni più comodi» promessi → blocco
 controlla(stop("I turni più comodi li metto nella v101.")[0] == 2, "voce senza 👁 non conta")
@@ -168,7 +188,7 @@ for nome, testo in (
          "- 🛑 Principale 602 · Camere scelte con l'aiuto dell'app")):
     rc, err = stop(testo)
     controlla(rc == 0, "non bloccata (falso del 12/11): " + nome, err)
-for frase in ("La v5 arriva da sola entro le 18:41.", "Le foto te le mando appena l'aiutante finisce.",
+for frase in ("La v5 arriva da sola entro le 18:41.",
               "| Cosa | Quando |\n|---|---|\n| Turni | arriva con la v152 |", "Appena finisce ti arriva l'avviso.",
               "Caricherò l'inventario domani.", "Aspettano te le foto: te le mando stasera.", "⚠ Aspettano te: 1\n- Principale 602\nCaricherò l'inventario domani.", "Ti arriverà l'avviso appena finisce.",
               "Ho capito: vuoi i turni nuovi. Li metto stasera nella v153.",
@@ -177,5 +197,44 @@ for frase in ("La v5 arriva da sola entro le 18:41.", "Le foto te le mando appen
               "Se viene rosso lo correggo. Domani vedrai il riquadro nuovo.", "⚠️ Aspettano te: 1\n- Principale 602 · Camere\n\nLe foto te le mando stasera."):
     rc, err = stop("✅ FATTO\n" + frase)
     controlla(rc == 2, "promessa vera bloccata ancora: " + frase, err)
+
+# E682: voce nuova 🔴/🟠 (dalla C591) senza frase in atlante/atlante.json › lavoriFacili → difetto; con la frase, o vecchia, no.
+VOCE = "| C700 | 🟠 **Nuova** cosa. | Claude | 🟠 |\n| C500 | 🔴 **Vecchia** cosa. | Claude | 🔴 |\n"
+for facili, atteso in (({}, True), ({"C700": "frase"}, False), (None, False)):
+    p = progetto(da_fare=VOCE)
+    try:
+        if facili is not None:
+            os.makedirs(os.path.join(p, "atlante"))
+            with open(os.path.join(p, "atlante", "atlante.json"), "w", encoding="utf-8") as fh:
+                json.dump({"lavoriFacili": facili}, fh)
+        r = lancia(p, "--controlla")
+        controlla(("C700: manca la frase semplice" in r.stdout) == atteso and "C500: manca" not in r.stdout,
+                  f"E682 lavoriFacili {facili}", r.stdout)
+    finally:
+        shutil.rmtree(p)
+
+# C6 08-3 / 07-3: una frase segnata come stima o ipotesi è una previsione, non una promessa; la promessa vera nella stessa riga resta
+for frase in ("Restano circa 20 punti fino alle 13:20, ne useremo una parte (stima).",
+              "Stima: 5 punti l'uno, 60 in tutto; ci staranno.",
+              "Ipotesi: la riga comparirà quando il turno si chiude."):
+    rc, err = stop(frase)
+    controlla(rc == 0, f"C6 08-3: stima o ipotesi non è una promessa ({frase[:40]})", err[-200:])
+rc, err = stop("Il conto è una stima. Domani ti mando le foto del pannello.")
+controlla(rc == 2, "C6 08-3: la promessa vera accanto a una stima resta una promessa", err[-200:])
+
+# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla sua riga al «───» dopo, o alla fine) è un parere, non promette niente.
+# Regola sulla forma del messaggio, non sul senso; fuori dal blocco tutto come prima.
+PROMESSA = "Domani vedrai il riquadro nuovo."
+for nome, testo in (("PARERE in grassetto fino al «───»", f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**\n{PROMESSA}\n───\n👉 DA FARE TU\n1. Apri il link"),
+                    ("PARERE senza grassetto, fino alla fine", f"✅ FATTO\n- Prove verdi.\n───\n💡 PARERE\n- Prima cosa.\n- {PROMESSA}"),
+                    ("frase sulla stessa riga del PARERE", f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**: {PROMESSA}")):
+    rc, err = stop(testo)
+    controlla(rc == 0, f"D3: promessa dentro il {nome}: non ferma", err[-200:])
+rc, err = stop(f"✅ FATTO\n- {PROMESSA}\n───\n💡 **PARERE**\nStrada sicura.")
+controlla(rc == 2 and "riquadro nuovo" in err, "D3: la stessa frase nel blocco «✅ FATTO» ferma come prima", err[-200:])
+rc, err = stop(f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**\nStrada sicura.\n───\n🔎 DA PROVARE\n{PROMESSA}")
+controlla(rc == 2 and "riquadro nuovo" in err, "D3: PARERE chiuso dal «───», promessa dopo: ferma per quella", err[-200:])
+rc, err = stop(f"💡 **PARERE**\nStasera pubblico la versione.\n───\n{PROMESSA}")
+controlla(rc == 2 and "riquadro nuovo" in err and "pubblico" not in err, "D3: ferma per la frase fuori dal PARERE, non per quella dentro", err[-200:])
 
 print(f"test-promesse: {ok_n} controlli ok")

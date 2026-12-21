@@ -4,7 +4,7 @@
 Uso:  python3 -I tools/scegli-giro.py <caso> [--minuti FILE] [--senza-casa]
 --senza-casa (C482, Mario 11/11: «prima mio pc poi black poi github server»): il PC di casa non ha preso il giro
       (spento o occupato, lo dice `tools/giro-partito.py`): lo si dice a Mario e si sceglie il posto dopo.
-Casi: lavoro (prove della parte cambiata) · versione (giro completo prima di pubblicare) · urgenza ·
+Casi: lavoro (prove della parte cambiata) · correzione (corsia rapida, C512) · versione (giro completo prima di pubblicare) · urgenza ·
       rosso (un giro fuori è fallito) · lunedi (giro automatico con l'iPhone «apple»).
 Legge i minuti con `.claude/conta-minuti.py --json` (o da FILE, per le prove di questo programma).
 Scrive una riga «DOVE: <posto>» e il perché. La tabella della «bravura» è nella skill `minuti-github`.
@@ -19,6 +19,13 @@ import sys
 
 # Durata di un giro completo, minuti (23-24/10: Blacksmith 16-17, contenitore ~35; GitHub 87 il 10/11, C471: 476 prove).
 DURATA = {'blacksmith': 17, 'github': 87, 'locale': 35}
+# C512 A11 (rapporto 02 › voce 11): una correzione rapida fa poche prove (area + chiave) più la parte fissa. STIME dai tempi
+# di A3 (archivio/C512/misure, PC di casa 0.6.11: preparazione 7 min + area grande e chiave ~6-8): Blacksmith ~12, GitHub ~40
+# (browser ~5 volte più lento). Da rifare coi primi giri veri della corsia.
+DURATA_CORSIA = {'blacksmith': 12, 'github': 40, 'locale': 20}
+# Minuti di Blacksmith tenuti per le correzioni fuori dal conto delle versioni: 0 (Mario 24/11, B25: niente minuti a
+# pagamento; la riserva di GitHub la tiene C541 con tools/riserva-minuti.py).
+RISERVA_CORREZIONI = 0
 GIRI_DI_SCORTA = 2  # un giro fuori parte solo se ne restano almeno 2 (il primo può venire rosso)
 GIRI_AL_GIORNO = 2  # stima per le versioni, giri rossi compresi: il giro del lunedì non deve toglierli
 REPO = 'Kur0ChanX/jona-ordini'
@@ -98,9 +105,9 @@ def scegli_locale(caso):
     """(posto, perché) per un progetto con «giro = prove in locale»: niente minuti né macchine fuori."""
     if caso == 'lunedi':
         return 'nessuno', 'progetto con «giro = prove in locale» (.claude/progetto.json): niente giro del lunedì fuori'
-    if caso in ('lavoro', 'rosso', 'versione', 'urgenza'):
+    if caso in ('lavoro', 'rosso', 'versione', 'urgenza', 'correzione'):
         return 'locale', 'progetto con «giro = prove in locale» (.claude/progetto.json): tutte le prove qui, niente giri fuori'
-    raise SystemExit(f'caso sconosciuto: {caso} (lavoro · versione · urgenza · rosso · lunedi)')
+    raise SystemExit(f'caso sconosciuto: {caso} (lavoro · versione · urgenza · correzione · rosso · lunedi)')
 
 
 def leggi_minuti(argv):
@@ -127,6 +134,15 @@ def scegli(caso, m, casa=False):
     if caso == 'rosso':
         return 'locale', ('prima si rifà QUI la prova rossa (stesso file, --repeat-each), gratis; '
                           'mai rilanciare il giro fuori senza la causa (E22)')
+    if caso == 'correzione':
+        # C512 A11: corsia corta, soglie sue (2 giri CORTI di scorta), stesso ordine delle versioni.
+        if casa:
+            return 'casa', f'correzione: il PC di casa, veloce e senza minuti; {conti}'
+        if m['blacksmith_attivo'] and bs_restano - RISERVA_CORREZIONI >= GIRI_DI_SCORTA * DURATA_CORSIA['blacksmith']:
+            return 'blacksmith', f"correzione: Blacksmith (~{DURATA_CORSIA['blacksmith']} min, stima); {conti}"
+        if gh_per_prove >= GIRI_DI_SCORTA * DURATA_CORSIA['github']:
+            return 'github', f"correzione: GitHub (~{DURATA_CORSIA['github']} min, stima) coi minuti oltre la riserva; {conti}"
+        return 'locale', f'correzione: niente minuti fuori, il giro qui (unità e la prova del difetto; il resto da main col giro); {conti}'
     # Mario #296 «1» (E162): versioni e urgenze su Blacksmith (~17 min, stesse prove); GitHub fa il secondo parere
     # del lunedì (macchina più lenta + iPhone) e le versioni solo se Blacksmith è fermo o finito.
     if caso == 'versione':
@@ -148,7 +164,7 @@ def scegli(caso, m, casa=False):
         if bs_ok and bs_restano >= (m['giorni'] * GIRI_AL_GIORNO + GIRI_DI_SCORTA) * DURATA['blacksmith']:
             return 'blacksmith', f'avanzano minuti anche per le versioni della settimana; {conti}'
         return 'nessuno', f'minuti da tenere per le versioni: il giro del lunedì si salta; {conti}'
-    raise SystemExit(f'caso sconosciuto: {caso} (lavoro · versione · urgenza · rosso · lunedi)')
+    raise SystemExit(f'caso sconosciuto: {caso} (lavoro · versione · urgenza · correzione · rosso · lunedi)')
 
 
 if __name__ == '__main__':

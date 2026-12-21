@@ -7,7 +7,7 @@ oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto 
 - Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
 - Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
 - Niente avviso per: data diversa da oggi, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
-  («entro le», «fino alle», «sveglia», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> »), registri dei
+  («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
   messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
 Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
 """
@@ -25,10 +25,10 @@ ESTENSIONI = ('.md', '.txt')
 SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGGIO', 'docs/ULTIMA-RISPOSTA',
          'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
 MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
-ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5]\d)(?!\d)')
+ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
 DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
 FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
-                    r'|prossim\w*|domani|ripart\w*|riprov\w*)\b|⏰|~|≈', re.I)
+                    r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
 DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
 
 
@@ -63,7 +63,9 @@ def sospette(aggiunte, tolte, adesso):
             s = m.start()
             if chiave(riga, m) in tolte or FUTURO.search(riga[max(0, s - 28):s]) or DOPO.match(riga[m.end():m.end() + 14]):
                 continue
-            t = int(m.group(1)) * 60 + int(m.group(2))
+            if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
+                continue
+            t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
             d = DATA.search(riga[max(0, s - 24):s])
             if d:
                 avanti = t - minuti
@@ -80,7 +82,7 @@ def sospette(aggiunte, tolte, adesso):
 def del_commit(cartella):
     """Righe aggiunte e tolte dall'ultimo commit nei file guardati; ([], set()) se è un merge o non è appena fatto."""
     r = subprocess.run(['git', '-c', 'core.quotepath=off', 'show', 'HEAD', '-U0', '--no-color', '--format=%P|%ct', '--',
-                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, timeout=8)
+                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=8)
     testa, _, corpo = r.stdout.partition('\n')
     genitori, _, quando = testa.partition('|')
     if r.returncode or len(genitori.split()) > 1 or abs(time.time() - int(quando or 0)) > FRESCO:
@@ -113,7 +115,7 @@ def main():
             altre = f' e altre {len(trovate) - MASSIMO}' if len(trovate) > MASSIMO else ''
             testo = (f'Ora nel futuro (E399): nel commit appena fatto {elenco}{altre}; ora italiana vera '
                      f'{adesso:%H:%M}. Se è un fatto: rileggi `TZ=Europe/Rome date`, correggi e fai un commit nuovo. '
-                     'Se è un programma voluto: scrivilo («entro le», «stima») o ignora.')
+                     'Se è un programma voluto: scrivilo («entro le», «programmata alle», «stima») o ignora.')
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': testo}},
                              ensure_ascii=False))
     except Exception:  # noqa: BLE001

@@ -33,6 +33,20 @@ falsi in modo intelligente e [solo quando] qualcuno mi ha fatto una domanda» (s
 le righe di QUESTA sessione (stesso nome E stesso numero: «Giri 92», mai «Giri 91»). Prima contavano tutte le righe
 della catena: la Giri 92 appena aperta aveva «❓16» senza nessuna domanda nella sua chat. La riga sparisce quando Mario
 risponde, e con lei il segno. Titolo senza catena o rosso/nero: silenzio (le chiuse non hanno più il «❓»).
+C536 (Mario 22/11: «il ❓N solo se in QUESTA sessione c'è una domanda nuova o ancora in sospeso»; la Controllo 12 appena
+aperta aveva «❓1» senza domande, con una riga a suo nome scritta dalla sessione di prima): le righe contano solo se in
+questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓» o «👉 DA FARE TU», in tutta la trascrizione).
+B363 (Mario 20/12 «la 1»: conta tutto ciò che aspetta Mario nella chat, domande e cose da fare, non i controlli, sempre;
+la chat ferma diventa gialla): C536 superata, le righe della chat contano anche senza domanda in chat; a fine turno un
+titolo verde col « ❓N» diventa giallo (`in_giallo`). Causa provata il 20/12: Principale r28 verde senza ❓ con 2 righe.
+C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
+subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
+lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
+C19 T1 D3 (19/12, «Segno delle domande» dopo ogni riassunto): titolo «<Nome> r<N>» → contano le righe «<Nome> r<da base a
+N>» di QUESTA chat (base e r in .claude/riassunti/<Nome>.json; senza il contatore: da r1 a N); una chat nuova della catena
+parte dalla sua base e non conta le righe della vecchia; col numero semplice solo lo stesso numero. Titolo: tools/titolo.py.
+C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
+lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
 Prova: python3 -I tools/test-titolo-giallo.py
 """
 import datetime
@@ -40,15 +54,19 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
 ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
 
 BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
-TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU)', re.M)
+TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVARE)', re.M)
+# C561: riga di «0. Aspetta Mario» che è un controllo: «🔎» fra i segni subito dopo la data («- 30/11 · 🔎 · 📒 Bacheca 24 · …»,
+# anche dopo 🔴 · 🛑 · 📨). Stessa regola in avvio-check.py e in tools/atlante/bacheca.mjs (SEGNI_INIZIO), E158.
+CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
 TITOLO = re.compile(r'(?:^|__)set_session_title$')
 GIALLI = ('🟡', '🟨', '💛', '✴️', '📒')
-ROSSI = ('🔴', '❤️', '❌', '🟥', '📕')  # sessione chiusa: non si rinomina più (skill consegne, fase 6)
+ROSSI = ('🔴', '❤️', '❌', '🟥', '📕')  # sessione chiusa: non si rinomina più (skill compattazione «Titoli»)
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 
@@ -56,12 +74,44 @@ SEZIONE_0 = '## 0. Aspetta Mario'
 DECISIVA = '🛑'
 
 
+# C527 (Codice 33-34): il blocco «⚠️ Aspettano te» elenca domande di ALTRE chat (anche 🛑): fino al prossimo «───» non conta.
+ASPETTANO_TE = re.compile(r'^.*⚠️\W*aspettano te.*$(?:\n(?!───).*)*', re.I | re.M)
+
+
 def decisiva(testo):
-    return DECISIVA in BLOCCHI_CODICE.sub(' ', testo)
+    return DECISIVA in ASPETTANO_TE.sub(' ', BLOCCHI_CODICE.sub(' ', testo))
+
+
+# C16 (20/12): un blocco «🔁 te la ripropongo» (tools/riproponi.py) è una cosa già chiesta, con la sua riga: non chiede di nuovo
+RIPROPOSTA = re.compile(r'(?m)^[\s>*#_]*(?:❓[^\n]*|👉\s*DA FARE TU[^\n]*)\n(?=[^\n]*🔁)')
 
 
 def tocca_a_mario(testo):
-    return bool(TOCCA_A_MARIO.search(BLOCCHI_CODICE.sub(' ', testo)))
+    return bool(TOCCA_A_MARIO.search(RIPROPOSTA.sub('', BLOCCHI_CODICE.sub(' ', testo))))
+
+
+def chiesto(percorso):
+    """→ True se in QUESTA sessione un messaggio di Claude ha già chiesto qualcosa a Mario (blocco «❓», «👉 DA FARE TU» o «🔎 DA PROVARE»
+    fuori dai blocchi di codice), in tutta la trascrizione (C536); trascrizione illeggibile: True (conta le righe come prima)."""
+    try:
+        f = open(percorso, 'rb')
+    except Exception:
+        return True
+    with f:
+        for grezza in f:
+            if b'assistant' not in grezza or not any(s in grezza for s in (b'\xe2\x9d\x93', b'\\u2753', b'DA FARE TU', b'DA PROVARE')):
+                continue
+            try:
+                voce = json.loads(grezza)
+            except Exception:
+                continue
+            contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
+            if isinstance(contenuto, str):
+                contenuto = [{'type': 'text', 'text': contenuto}]
+            for b in contenuto if isinstance(contenuto, list) else []:
+                if isinstance(b, dict) and b.get('type') == 'text' and tocca_a_mario(str(b.get('text', ''))):
+                    return True
+    return False
 
 
 def inizio_turno(voce):
@@ -77,12 +127,13 @@ def inizio_turno(voce):
     return False
 
 
-def titoli_del_turno(percorso, tutta=False):
+def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
     """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
-    None se la trascrizione non si legge."""
+    None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
+    lista che riceve la sessione di ogni titolo (`bersagli[0]` è quella dell'ultimo titolo reso)."""
     try:
         with open(percorso, 'rb') as f:
-            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
+            f.seek(max(0, os.path.getsize(percorso) - 2_000_000) if da is None else da)
             righe = f.read().decode('utf-8', 'ignore').splitlines()
     except Exception:
         return None
@@ -92,16 +143,41 @@ def titoli_del_turno(percorso, tutta=False):
             voce = json.loads(riga)
         except Exception:
             continue
-        if not tutta and inizio_turno(voce):
+        if da is None and not tutta and inizio_turno(voce):
             break
-        if tutta and titoli:
+        if da is None and tutta and titoli:
             break
         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
         if isinstance(contenuto, list):
             for b in contenuto:
                 if isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', ''))):
                     titoli.append(str((b.get('input') or {}).get('title', '')))
+                    if bersagli is not None:
+                        bersagli.append(str((b.get('input') or {}).get('session_id', '')))
     return list(reversed(titoli))
+
+
+def sveglia_nel_turno(percorso):
+    """C16 (20/12 23:07): col modo «da solo» la sveglia (`send_later`) messa nel turno fa ripartire la chat fra un minuto:
+    è lavoro in corso, il titolo resta verde (niente giallo di B363)."""
+    try:
+        with open(percorso, 'rb') as f:
+            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
+            righe = f.read().decode('utf-8', 'ignore').splitlines()
+    except Exception:
+        return False
+    for riga in reversed(righe):
+        try:
+            voce = json.loads(riga)
+        except Exception:
+            continue
+        if inizio_turno(voce):
+            return False
+        contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
+        if isinstance(contenuto, list) and any(isinstance(b, dict) and b.get('type') == 'tool_use'
+                                               and str(b.get('name', '')).endswith('send_later') for b in contenuto):
+            return True
+    return False
 
 
 def oggi():
@@ -132,13 +208,62 @@ def righe_aspetta(progetto):
     return righe
 
 
-CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*) (\d+)( ❓\d+(?: → \d+)?| [❔❓])? · ")
+# C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
+CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
 DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
 VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
 
 
-def segno_domande(titolo, righe):
-    """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423)."""
+def versioni_mie(progetto, nome):
+    """→ (base, r) di QUESTA sessione dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    if not sid or not progetto:
+        return None
+    try:
+        with open(os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json"), encoding='utf-8') as f:
+            s = (json.load(f).get('sessioni') or {}).get(sid) or {}
+        base, r = int(s.get('base') or 0), int(s.get('r') or 0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    return (base, r) if 0 < base <= r else None
+
+
+def in_giallo(titolo):
+    """B363 (Mario 20/12: «la chat ferma diventa gialla»): titolo verde col « ❓N» → lo stesso col giallo della catena."""
+    t = str(titolo or '')
+    for v, g in zip(VERDI, GIALLI):
+        if t.startswith(v) and '❓' in t:
+            return g + t[len(v):]
+    return t
+
+
+def righe_mie(titolo, righe, progetto=None):
+    """→ le righe aperte di QUESTA chat, controlli 🔎 esclusi (lo stesso conto di `segno_domande`; C16, riproposta:
+    `tools/riproponi.py`); [] se il titolo non ha la forma «<segno> <icona> <Nome> <numero>»."""
+    t = ' '.join(str(titolo or '').split())
+    m = CATENA.match(t)
+    if not m or not righe:
+        return []
+    nome, numero = m.group(1), m.group(2)
+    # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
+    # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
+    # di questa chat (contatore delle versioni; senza: da r1 a N). Una chat nuova della catena ha la sua base: le righe
+    # della vecchia non le conta, né la vecchia le sue. Numero semplice («Principale 467»): solo lo stesso numero.
+    da = a = 0
+    if numero.startswith('r'):
+        da, a = versioni_mie(progetto, nome) or (1, 0)
+        a, numero = max(a, int(numero[1:])), r'r(\d+)'
+    else:
+        numero = re.escape(numero)
+    giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
+    return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
+        not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
+
+
+def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
+    """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423). `ha_chiesto()` False = questa
+    sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536). `progetto` = dove
+    cercare il contatore delle versioni «r<N>» (C19 T1 D3)."""
     t = ' '.join(str(titolo or '').split())
     m = CATENA.match(t)
     if not m or righe is None:
@@ -146,25 +271,69 @@ def segno_domande(titolo, righe):
     segno = t.split(' ', 1)[0]
     if segno not in VERDI and segno not in GIALLI:
         return ''
-    nome, numero = m.group(1), m.group(2)
-    # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
-    giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
     aperte = 0
-    for r in righe:
-        if re.search(giro, r):
-            q = DOMANDE_NELLA_RIGA.search(r)
-            aperte += int(q.group(1)) if q else 1
+    for r in righe_mie(t, righe, progetto):
+        q = DOMANDE_NELLA_RIGA.search(r)
+        aperte += int(q.group(1)) if q else 1
+    if aperte and not ha_chiesto():
+        aperte = 0
     voluto = f' ❓{aperte}' if aperte else ''
     if (m.group(3) or '') == voluto:
         return ''
     return t[:m.start(3)] + voluto + t[m.end(3):] if m.group(3) else t[:m.end(2)] + voluto + t[m.end(2):]
 
 
+def acceso(progetto, voce):
+    """C6 01-2 (in prova): interruttore SPENTO di serie, `.claude/progetto.json` › "titolo_auto": {"verde": true}."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return (json.load(f).get('titolo_auto') or {}).get(voce) is True
+    except Exception:
+        return False
+
+
+def file_stato(dati):
+    nome = re.sub(r'[^A-Za-z0-9_-]', '', str(dati.get('session_id') or ''))[:80] or 'sessione'
+    return os.path.join(os.environ.get('TITOLO_GIALLO_STATO') or tempfile.gettempdir(), f'titolo-verde-{nome}.json')
+
+
+def verde_dell_hook(dati, ultimo):
+    """C6 01-2: → il verde che l'hook ha messo a inizio turno, se è ancora l'ultimo titolo (stesso registro, stesso giallo
+    di partenza, nessun titolo dato dopo); sennò ''. Serve perché `sessionTitle` non lascia una chiamata nel registro."""
+    try:
+        percorso = dati.get('transcript_path') or ''
+        with open(file_stato(dati), encoding='utf-8') as f:
+            st = json.load(f)
+        if st['registro'] != percorso or st['da'] != ultimo or os.path.getsize(percorso) < st['byte']:
+            return ''
+        return str(st['titolo']) if titoli_del_turno(percorso, da=st['byte']) == [] else ''
+    except Exception:
+        return ''
+
+
 def inizio(dati):
     """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
-    titoli = titoli_del_turno(dati.get('transcript_path') or '', tutta=True)
+    percorso = dati.get('transcript_path') or ''
+    bersagli = []
+    titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
     if not titoli or not titoli[-1].lstrip().startswith(GIALLI):
         return 0
+    # C6 01-2 (in prova): il verde lo mette l'hook, con le stesse parole e lo stesso « ❓N» del giallo. Solo se il giallo
+    # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
+    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
+        giallo = titoli[-1].lstrip()
+        verde = next(v + giallo[len(g):] for g, v in zip(GIALLI, VERDI) if giallo.startswith(g))
+        if verde_dell_hook(dati, titoli[-1]) == verde:
+            return 0  # l'hook l'ha già messo e nessuno l'ha cambiato: è già verde
+        try:
+            with open(file_stato(dati), 'w', encoding='utf-8') as f:
+                json.dump({'registro': percorso, 'da': titoli[-1], 'titolo': verde, 'byte': os.path.getsize(percorso)}, f)
+            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'sessionTitle': verde}}, ensure_ascii=False))
+            return 0
+        except Exception:
+            pass
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': (
         f'TITOLO GIALLO (E245): «{titoli[-1][:80]}». Se lavori in questo turno: subito il verde della tua catena '
         '(set_session_title, « ❓N» come prima, C454); giallo solo ferma ad aspettare Mario.')}}, ensure_ascii=False))
@@ -190,13 +359,21 @@ def main():
         return 0  # sessione chiusa: niente titolo da dare, niente messaggio da riscrivere (E255)
     giallo = bool(titoli) and titoli[-1].lstrip().startswith(GIALLI)
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    if not titoli and acceso(progetto, 'verde'):
+        # C6 01-2: il verde messo dall'hook a inizio turno è l'ultimo titolo vero, mai un «titolo dato nel turno»
+        ultimo = [verde_dell_hook(dati, ultimo[-1]) or ultimo[-1]]
     righe = righe_aspetta(progetto)
+    percorso = dati.get('transcript_path') or ''
+    ha_chiesto = lambda: True  # noqa: E731  B363 (Mario 20/12 «la 1»): le righe aperte contano sempre (C536 superata)
     if not domanda and not giallo:
-        giusto = segno_domande(ultimo[-1], righe)
+        giusto = segno_domande(ultimo[-1], righe, ha_chiesto, progetto) or ultimo[-1]
+        if not sveglia_nel_turno(percorso):
+            giusto = in_giallo(giusto)  # B363: chat ferma col ❓ → giallo; con la sveglia riparte, resta verde
+        giusto = '' if giusto == ultimo[-1] else giusto
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)
-            print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle righe della tua catena in «{SEZIONE_0}», '
-                  f'niente se non ce ne sono): rinomina SOLO col titolo «{giusto}» '
+            print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai i controlli; verde col « ❓» a fine turno → giallo (righe col suo nome e numero in «{SEZIONE_0}»), '
+                  f'B363): rinomina SOLO col titolo «{giusto}» '
                   '(set_session_title). NON riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)
             return 2
         return 0
@@ -206,7 +383,7 @@ def main():
     manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
                   and not any(giorno in r and DECISIVA in r for r in righe))
     if not manca_titolo and not manca_riga and not manca_stop:
-        giusto = segno_domande((titoli or ultimo)[-1], righe)
+        giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
         if giusto:
             print(f'Segno delle domande nel titolo «{giusto}» (era «{(titoli or ultimo)[-1]}»; C454, « ❓N»): rinomina SOLO col titolo «{giusto}» (set_session_title). NON '
                   'riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)
@@ -225,7 +402,10 @@ def main():
     if manca_stop:
         cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «{SEZIONE_0}» '
                     '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')
-    print(('Il turno finisce con una domanda o un passo a mano per Mario: ' if domanda else 'Titolo giallo in questo turno: ') + '; poi '.join(cosa) + '. NON riscrivere il '
+    # Risparmio 41 (C455): il titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py): al riconto si vede quante
+    # «rinomina» avevano già il giallo del turno prima (voluto: le 3 parole devono dire la domanda nuova) e quante il verde.
+    print(('Il turno finisce con una domanda o un passo a mano per Mario' if domanda else 'Titolo giallo in questo turno')
+          + f' (titolo adesso «{(titoli or ultimo)[-1][:40]}»): ' + '; poi '.join(cosa) + '. NON riscrivere il '
           'messaggio: Mario l\'ha già letto (E255, «3 messaggi di fila uguali»); chiudi con una riga di 3-5 parole' + ALTRI + '. La '
           'prossima volta: PRIMA del messaggio finale.', file=sys.stderr)
     return 2

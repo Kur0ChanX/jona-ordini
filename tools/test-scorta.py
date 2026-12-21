@@ -2,7 +2,7 @@
 # Prova della scorta automatica (hook scorta.py e avvio-check.py) su repo finti temporanei.
 # C148: una scorta per chat (principale e parallela), ruolo dal prompt di avvio o dalla trascrizione, push non in avanti.
 # C252: la scorta di un altro contenitore non si copre mai (E154).
-# C291: registro dei messaggi di Mario (docs/MESSAGGI-MARIO.md) e conto all'avvio dei messaggi dopo l'handoff.
+# C291: registro dei messaggi di Mario (docs/MESSAGGI-MARIO.md).
 # Uso: python3 tools/test-scorta.py
 import json, os, subprocess, sys, tempfile, time
 
@@ -216,6 +216,19 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(salvato.count("[segreto tolto dalla scorta]") == 6, "ogni segreto segnato come tolto")
     controlla("ecco il link" in salvato and "https://claude.ai/code perché è così" in salvato, "il resto del messaggio resta")
 
+    # 3d-bis. C9 giro 3 (18-privacy): email, telefoni, IBAN e codice fiscale non arrivano nell'archivio pubblico
+    sys.path.insert(0, HOOKS)
+    import importlib
+    scp = importlib.import_module("scorta")
+    personali = ["mario.rossi@example.com", "+39 335 123 4567", "3351234567", "+39 06 1234567",
+                 "IT60X0542811101000000123456", "IT60 X054 2811 1010 0000 0123 456", "RSSMRA80A01H501U"]
+    normali = ("345000 token alle 18:35 del 2026-12-14, 329,66 $, 2.336 copie, versione 0.11.1, "
+               "trig_015MtbYRprbSokEQpCojjqiJ, B12, 1185×2576, https://claude.ai/code perché è così")
+    pulito = scp.togli_segreti(" · ".join(personali) + " · " + normali)
+    controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
+    controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
+    controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
+
     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
     hook(repo, "msg", {"prompt": "salva 99%"})
@@ -382,7 +395,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(aspetta_chiusa(altro, parte_c), "C276: ramo a parte unito nel ramo → chiuso dalla scorta normale")
     controlla("SCORTA A PARTE" not in avvio(), "C276: ramo a parte chiuso: all'avvio niente avviso")
 
-# 10. C291: registro dei messaggi di Mario (non solo l'ultimo) e avviso all'avvio dei messaggi dopo l'handoff
+# 10. C291: registro dei messaggi di Mario (non solo l'ultimo) 
 with tempfile.TemporaryDirectory() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
@@ -391,9 +404,9 @@ with tempfile.TemporaryDirectory() as tmp:
         git(a, "config", k, v)
     git(a, "checkout", "-q", "-b", "claude/prova-1")
     os.makedirs(os.path.join(a, "docs"))
-    open(os.path.join(a, "docs", "PASSAGGIO-CONSEGNE.md"), "w").write("consegne\n")
+    open(os.path.join(a, "docs", "BASE.md"), "w").write("base\n")
     git(a, "add", "-A")
-    sh("git", "commit", "-q", "-m", "consegne", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2020-01-01T00:00:00+0000"))
+    sh("git", "commit", "-q", "-m", "base", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2020-01-01T00:00:00+0000"))
     git(a, "push", "-q", "-u", "origin", "claude/prova-1")
     hook(a, "msg", {"prompt": "primo messaggio", "session_id": "session_01AAAAAAAAAAAAAA"})
     hook(a, "msg", {"prompt": "<system-reminder>avviso</system-reminder>"})
@@ -413,9 +426,6 @@ with tempfile.TemporaryDirectory() as tmp:
     b = clona(tmp, "b")
     git(b, "fetch", "-q", "origin", f"+refs/heads/{nome_a}:refs/remotes/origin/{nome_a}")
     env = dict(os.environ, CLAUDE_PROJECT_DIR=b)
-    out = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=b, inp="{}", env=env)
-    controlla("MESSAGGI DOPO L'HANDOFF della chat principale: 2 dal 2020-01-01" in out,
-              "C291: all'avvio il conto dei messaggi dopo l'ultimo commit delle consegne (scorta non unita)")
     # C352: il contenitore nuovo è della stessa sessione (riavvio): la scorta per sessione è la sua
     hook(b, "msg", {"prompt": "terzo messaggio", "session_id": "session_01AAAAAAAAAAAAAA"}, nopush=True)
     reg_b = open(os.path.join(git(b, "rev-parse", "--absolute-git-dir"), "scorta-registro.md")).read()
@@ -426,13 +436,6 @@ with tempfile.TemporaryDirectory() as tmp:
     reg_b = open(os.path.join(git(b, "rev-parse", "--absolute-git-dir"), "scorta-registro.md")).read()
     controlla(reg_b.count("\n## ") == 40 and "riga 44" in reg_b and "primo messaggio" not in reg_b,
               "C291: tiene gli ultimi 40")
-    # consegne scritte dopo i messaggi: niente avviso
-    open(os.path.join(a, "docs", "PASSAGGIO-CONSEGNE.md"), "w").write("consegne nuove\n")
-    sh("git", "commit", "-qam", "consegne nuove", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2099-01-01T00:00:00+0000"))
-    controlla("MESSAGGI DOPO" not in sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=a, inp="{}",
-                                         env=dict(os.environ, CLAUDE_PROJECT_DIR=a)),
-              "C291: messaggi già prima delle consegne: niente avviso")
-
 # 11. I20: allo Stop l'inizio dell'ultima risposta di Claude, segreti tolti, nella scorta della propria chat
 with tempfile.TemporaryDirectory() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
@@ -498,7 +501,7 @@ with tempfile.TemporaryDirectory() as tmp:
     git(a, "add", "-A")
     git(a, "commit", "-q", "-m", "primo")
     git(a, "push", "-q", "-u", "origin", "claude/prova-1")
-    avvio_p44 = "[AVVIO] Chat parallela P44 «Handoff veloce» di RVC: git fetch origin claude/prova-1\nSei la chat parallela: leggi"
+    avvio_p44 = "[AVVIO] Chat parallela P44 «Lampo veloce» di RVC: git fetch origin claude/prova-1\nSei la chat parallela: leggi"
     hook(a, "msg", {"prompt": avvio_p44, "session_id": "session_01PPPPPPPPPPPPPP"})
     controlla(ruolo_file(a) == "parallela", "C352: «Sei la chat parallela» sulla seconda riga → parallela")
     hook(a, "msg", {"prompt": "lavoro della P44", "session_id": "session_01PPPPPPPPPPPPPP"})
@@ -604,7 +607,7 @@ with tempfile.TemporaryDirectory() as tmp:
     avvio = lambda repo, dati: sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=repo, inp=json.dumps(dati),
                                   env=dict(os.environ, CLAUDE_PROJECT_DIR=repo))
     sess_file = lambda repo: open(os.path.join(git(repo, "rev-parse", "--absolute-git-dir"), "scorta-sessione")).read().strip()
-    # sessione P (chat parallela «Handoff»)
+    # sessione P (chat parallela «Lampo»)
     hook(a, "msg", {"prompt": AVVIO_PAR, "session_id": "session_01PPPPPPPPPPPPPP"})
     open(os.path.join(a, "p.txt"), "w").write("lavoro P\n")
     out = hook_out(a, "stop", {"session_id": "session_01PPPPPPPPPPPPPP"})
@@ -660,14 +663,10 @@ with tempfile.TemporaryDirectory() as tmp:
     out = avvio(c, {"session_id": "session_01QQQQQQQQQQQQQQ"})
     controlla("giorni non guardate: 1" in out and "01OLDOLD" not in out,
               "C352: scorta più vecchia di 14 giorni → una riga col conto, niente fetch")
-    # tools/consegne.py: le scorte non unite vedono i nomi nuovi (la propria, col lavoro ormai nel commit, non conta)
+    # il lavoro della propria scorta entra nel ramo
     git(c, "add", "-A")
     git(c, "checkout", sq2, "--", "archivio")  # E331: avvio di b e di c = una voce solo nello stesso minuto
     git(c, "commit", "-qm", "lavoro Q nel ramo")
-    out = sh(sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import consegne; print(consegne.scorte_non_unite('claude/prova-1'))",
-             cwd=QUI + "/..", env=dict(os.environ, CLAUDE_PROJECT_DIR=c))
-    controlla(nome_p in out and "scorta-principale/claude/prova-1" in out and nome_q not in out and "01OLDOLD" not in out,
-              "C352: consegne.py elenca le scorte per sessione non unite (la propria unita no, le vecchie no)")
     # 14. C352 (P47): le scorte si scaricano in UN fetch (112 fetch = 65 s, oltre il limite dell'hook: avviso perso);
     # un ramo sparito fa fallire il fetch insieme → si riprova uno per uno; tempo finito → avviso, non hook fermato
     prova = ("import importlib.util, json, sys; sys.path.insert(0, {h!r}); "
@@ -688,7 +687,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "C352: tempo dell'avvio finito → avviso con il comando a mano, niente hook fermato")
 
     # 15. C352 (P48): id della sessione dalla variabile del cloud CLAUDE_CODE_REMOTE_SESSION_ID (cse_01… = la session_01…
-    # delle consegne), che vince sullo stdin dell'hook (in cloud porta l'id locale del CLI); senza variabile resta lo stdin.
+    # dei documenti), che vince sullo stdin dell'hook (in cloud porta l'id locale del CLI); senza variabile resta lo stdin.
     env_z = dict(os.environ, CLAUDE_PROJECT_DIR=e, CLAUDE_CODE_REMOTE_SESSION_ID="cse_01ZZZZZZZZZZZZZZ", JONA_SCORTA_NOPUSH="0")
     out = sh(sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HOOKS!r}); import scorta; "
              "print(scorta.sessione_di({}), scorta.sessione_di({'session_id': 'session_01PPPPPPPPPPPPPP'}), scorta.sessione_corta('cse_01WTjqUtzw5oABCDEF'))",
@@ -764,14 +763,36 @@ with tempfile.TemporaryDirectory() as t17:
     git(rb, "checkout", "-q", "-b", "scorta3", "HEAD~1")
     open(reg, "w").write(registro(("2026-11-01 10:00", "01DDDDDDDDDD", "vecchia, uscita per il tetto"), v1, v2))
     git(rb, "commit", "-q", "-am", "Scorta automatica 3")
+    # C6 11-1: una scorta col solo file dei consumi (archivio/consumo/, lo scrive la scorta stessa) = niente da unire
+    git(rb, "checkout", "-q", "-b", "scorta4", "ramo")
+    os.makedirs(os.path.join(rb, "archivio", "consumo"), exist_ok=True)
+    open(os.path.join(rb, "archivio", "consumo", "2026-12-12-abc.json"), "w").write("{}")
+    git(rb, "add", "-A"); git(rb, "commit", "-q", "-m", "Scorta automatica 4")
     git(rb, "checkout", "-q", "ramo")
     cwd_prima, sc9.CWD = sc9.CWD, rb
     try:
-        e2, e3 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3")
+        e2, e3, e4 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3"), sc9.lavoro_della_scorta("scorta4")
     finally:
         sc9.CWD = cwd_prima
+    controlla(e4 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente ({e4})")
     controlla(e2 == "nuovo", f"B6: scorta col solo messaggio di Mario non ancora nel ramo = da unire ({e2})")
     controlla(e3 == "niente", f"B6: scorta con le sole voci vecchie uscite per il tetto = niente ({e3})")
+
+# 17 bis. C469 D1 (E623): driver «scorta» = resta la data più nuova della prima riga (con «cp %B %A» vinceva la scorta vecchia)
+def testa(q):
+    return f"# Ultima risposta ({q} ora italiana)\n\ntesto {q}\n" if q else "# Ultima risposta\n\nsenza data\n"
+with tempfile.TemporaryDirectory() as t17b:
+    pa, pb = os.path.join(t17b, "A.md"), os.path.join(t17b, "B.md")
+    for nostro, loro, vince, nome in (("04/12/2026 00:48", "03/12/2026 18:39", 1, "nostro più nuovo"),
+                                      ("03/12/2026 18:19", "03/12/2026 18:27", 0, "scorta più nuova"),
+                                      ("", "03/12/2026 18:27", 0, "nostro senza data"), ("03/12/2026 18:27", "03/12/2026 18:27", 0, "date uguali"),
+                                      ("01/01/2027 00:05", "31/12/2026 23:50", 1, "nostro più nuovo a cavallo dell'anno")):
+        open(pa, "w", encoding="utf-8").write(testa(nostro)); open(pb, "w", encoding="utf-8").write(testa(loro))
+        u = sc9.driver_scorta_file("O", pa, pb)
+        controlla(u == 0 and open(pa, encoding="utf-8").read() == testa(nostro if vince else loro), f"D1: {nome} → vince {'il nostro' if vince else 'la scorta'}")
+    open(pa, "w", encoding="utf-8").write(testa("04/12/2026 01:59")); open(pb, "w", encoding="utf-8").write(testa("04/12/2026 02:14"))
+    r = subprocess.run([sys.executable, "-I", os.path.join(HOOKS, "scorta.py"), "unisci-scorta", "O", pa, pb], capture_output=True, stdin=subprocess.DEVNULL, timeout=20)
+    controlla(r.returncode == 0 and "02:14" in open(pa, encoding="utf-8").read(), "D1: comando unisci-scorta del driver: copia la scorta più nuova")
 
 # 18. C469 rapporto 12 voce 10: scorta non arrivata su GitHub (invio fallito) riparte al giro dopo, anche senza modifiche
 with tempfile.TemporaryDirectory() as t18:
@@ -791,5 +812,80 @@ with tempfile.TemporaryDirectory() as t18:
               and git(r18, "rev-parse", "-q", "--verify", "refs/scorta-principale/claude/prova-1") == locale18,
               "voce 10: invio fallito → al giro dopo riparte, senza una scorta nuova")
     aspetta_file(os.path.join(r18, ".git", "scorta-spinta")); time.sleep(0.5)  # E455
+
+# 19. PT E155 (Kit 51; sezione 20 di Pronti in Tavola, Mario 21/11 «1 Correggilo e mettilo come regola per tutti»): voce
+#     già nell'archivio intero del ramo ma uscita dal suo registro → NON è nuova e la scorta che la porta è «niente»
+#     (prima ogni scorta vecchia con quella voce diceva «1 nuovi» all'avvio)
+with tempfile.TemporaryDirectory() as t19:
+    r19 = os.path.join(t19, "r")
+    os.makedirs(os.path.join(r19, "docs")); os.makedirs(os.path.join(r19, "archivio", "messaggi-mario"))
+    git(r19, "init", "-q", "-b", "ramo")
+    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
+        git(r19, "config", k, v)
+    a, b, c = (("2026-11-19 15:00", "01AAAAAAAAAA", "prima"), ("2026-11-19 15:32", "01AAAAAAAAAA", "uscita dal registro"),
+               ("2026-11-19 16:00", "01AAAAAAAAAA", "dopo"))
+    reg19, arc19 = os.path.join(r19, "docs", "MESSAGGI-MARIO.md"), os.path.join(r19, "archivio", "messaggi-mario", "2026-11.md")
+    open(reg19, "w").write(sc9.scrivi_voci([a, b, c]))
+    open(arc19, "w").write(sc9.scrivi_archivio([a, b, c]))
+    git(r19, "add", "-A"); git(r19, "commit", "-q", "-m", "base")
+    git(r19, "checkout", "-q", "-b", "scorta")
+    git(r19, "commit", "-q", "--allow-empty", "-m", "Scorta automatica")
+    git(r19, "checkout", "-q", "ramo")
+    open(reg19, "w").write(sc9.scrivi_voci([a, c]))  # b uscita dal registro, resta nell'archivio
+    git(r19, "commit", "-q", "-am", "registro col tetto")
+    cwd_prima, sc9.CWD = sc9.CWD, r19
+    try:
+        nuove19 = sc9.messaggi_nuovi("scorta")
+        lavoro19 = sc9.lavoro_della_scorta("scorta")
+    finally:
+        sc9.CWD = cwd_prima
+    controlla(nuove19 == [], f"PT E155: voce già nell'archivio intero = non nuova ({nuove19})")
+    controlla(lavoro19 == "niente", f"PT E155: scorta con la sola voce già archiviata = niente da unire ({lavoro19})")
+
+# 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
+#     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
+with tempfile.TemporaryDirectory() as t20:
+    r20 = os.path.join(t20, "r")
+    os.makedirs(os.path.join(r20, "docs"))
+    git(r20, "init", "-q", "-b", "ramo")
+    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
+        git(r20, "config", k, v)
+    open(os.path.join(r20, "docs", "a.md"), "w").write("a\n")
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "base")
+    git(r20, "checkout", "-q", "-b", "scorta-consumo")
+    os.makedirs(os.path.join(r20, "archivio", "consumo"))
+    open(os.path.join(r20, "archivio", "consumo", "2026-12-13-abc.json"), "w").write('{"token": 1}\n')
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
+    git(r20, "checkout", "-q", "-b", "scorta-doc")
+    open(os.path.join(r20, "docs", "b.md"), "w").write("b\n")
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
+    git(r20, "checkout", "-q", "ramo")
+    cwd_prima, sc9.CWD = sc9.CWD, r20
+    try:
+        solo20, doc20 = sc9.lavoro_della_scorta("scorta-consumo"), sc9.lavoro_della_scorta("scorta-doc")
+    finally:
+        sc9.CWD = cwd_prima
+    controlla(solo20 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente da unire ({solo20})")
+    controlla(doc20 == "nuovo", f"C6 11-1: consumi più un documento = nuovo ({doc20})")
+
+# 21. E711 (16/12): la voce «?» (rifatta dall'ultimo messaggio) uguale a una con la sessione vera è un doppione, anche col
+#     dato personale coperto da una parte sola e a 1 minuto di distanza; resta la vera col testo più lungo. Il driver
+#     dell'archivio unisce senza conflitto una scorta che si porta dietro i doppioni di prima.
+vera21 = "## 2026-12-11 10:34 · 01WTjqUvcZyr\nnell'altro account nome@example.com\n"
+ignota21 = "## 2026-12-11 10:35 · ?\nnell'altro account [dato personale tolto dalla scorta]\n"
+altra21 = "## 2026-12-11 10:40 · ?\nun messaggio diverso\n"
+u21 = sc9.unisci_voci(vera21, ignota21 + altra21)
+controlla([v[1] for v in u21] == ["01WTjqUvcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
+lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Rispondeva a: la domanda\n"
+u21b = sc9.unisci_voci(vera21, lunga21)
+controlla(len(u21b) == 1 and u21b[0][1] == "01WTjqUvcZyr" and "Rispondeva" in u21b[0][2],
+          f"E711: resta la sessione vera col testo più lungo ({u21b})")
+with tempfile.TemporaryDirectory() as t21:
+    nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
+    open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
+    open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
+    esito21 = sc9.driver_registro("", nostro21, loro21, archivio=True)
+    uniti21 = sc9.leggi_voci(open(nostro21, encoding="utf-8").read())
+    controlla(esito21 == 0 and len(uniti21) == 1, f"E711: driver dell'archivio senza conflitto e senza doppione ({esito21}, {uniti21})")
 
 print(f"Scorta: {ok_n} controlli riusciti")

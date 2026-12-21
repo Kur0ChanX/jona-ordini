@@ -116,6 +116,9 @@ def turno(*voci):
         if tipo == "file":
             righe.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "SendUserFile", "input": {"files": x}}]}})
+        elif tipo == "pagina":
+            righe.append({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "ArtifactData", "input": {"collection": "domande", "doc_id": "prova--" + x}}]}})
         else:
             righe.append({"type": "user", "isMeta": tipo == "sistema", "message": {"content": x}})
     nome = os.path.join(TMP, "turno.jsonl")
@@ -173,7 +176,7 @@ c, err = stop_media(RICORDO, [("mario", "[AVVIO]")], sessione="c9c6a68f-locale",
 controlla(c == 2 and "archivio/c1/colori.png" in err, "cloud: catena dall'id dell'ambiente, foto da rimandare", f"{c} {err}")
 c, err = stop_media(RICORDO, [("mario", "[AVVIO]")], sessione="c9c6a68f-locale", remoto="cse_altra")
 controlla(c == 0 and not err, "cloud: sessione fuori dalla tabella = niente catena, passa", f"{c} {err}")
-# Rodato dal vivo (09/11, Risparmio 10): righe «Catena N → M» (dopo un handoff) e la riga corta «⚠️ Aspettano te».
+# Rodato dal vivo (09/11, Risparmio 10): righe «Catena N → M» (dopo un cambio account) e la riga corta «⚠️ Aspettano te».
 open(os.path.join(TMP, "archivio", "c1", "logo.png"), "w").write("x")
 with open(os.path.join(TMP, "docs", "DA-FARE.md"), "w") as f:
     f.write("# Da fare\n## 0. Aspetta Mario\n- 09/11 · 💛 Scorte 70 → 71 · colori del logo (`archivio/c1/logo.png`): 1 · 2.\n\n## 1. Altro\n")
@@ -196,7 +199,7 @@ c, err = stop_media(BLOCCO + "\n\nPoi: colori del logo (Scorte 71) da rifare.", 
 controlla(c == 2 and "archivio/c1/logo.png" in err, "il blocco finisce alla riga vuota: la catena nominata DOPO chiede ancora la foto", f"{c} {err}")
 
 # kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
-SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
+SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina https://esempio.test/\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
 CON = SENZA.replace("👉 DA FARE TU\n", "👉 DA FARE TU\nA cosa serve: così l'app vede la chiave.\n")
 c, err = stop(SENZA)
 controlla(c == 2 and "A cosa serve" in err, "«👉 DA FARE TU» senza «A cosa serve»: blocca una volta", f"{c} {err}")
@@ -204,6 +207,8 @@ c, err = stop(SENZA, attivo=True)
 controlla(c == 0 and not err, "«👉 DA FARE TU» al secondo giro: passa", f"{c} {err}")
 c, err = stop(CON)
 controlla(c == 0 and not err, "«👉 DA FARE TU» con «A cosa serve»: passa", f"{c} {err}")
+c, err = stop("✅ FATTO\n- ok\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare le Preferenze")
+controlla(c == 0 and not err, "C16 t4: cosa riproposta («🔁») senza «A cosa serve»: passa (detto quando è nata)", f"{c} {err}")
 c, err = stop("✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. passo\n───\nA cosa serve: in un altro blocco")
 controlla(c == 2, "«A cosa serve» fuori dal blocco non conta", f"{c} {err}")
 
@@ -212,4 +217,151 @@ passa("✅ FATTO\n- Avvio.\n───\n❓ Resta la DOMANDA 1 del messaggio di p
       "promemoria di una domanda già fatta")
 blocca("❓ DOMANDA 1\nVuoi il tasto verde nella scheda camere?", "domanda nuova senza contesto né scelte", "📌")
 blocca("❓ Resta la DOMANDA 1: il tasto.\n1 · Verde · 2 · Blu", "promemoria con le scelte = domanda vera", "📌")
+# kit 55 (E562; Mario 27/11 «quando mi dici vai lì, vai là, mandami il collegamento sempre»): caso vero del 27/11
+VERO = ("✅ FATTO\n- ok\n───\n👉 DA FARE TU\nA cosa serve: esce la v169.\n1. Apri l'Atlante e tocca 🔄.\n"
+        "2. Vai in «📌 Bacheca» › **B125**: rispondi «1».\n───\n⚠️ **Aspettano te: 34**\n- Principale 653 · 📌 Bacheca: apri "
+        "l'Atlante, tocca 🔄\n- Le altre 31 sono tutte nell'Atlante")
+c, err = stop(VERO)
+controlla(c == 2 and "E562" in err and "Apri l'Atlante" in err and "Vai in «📌 Bacheca»" in err,
+          "«Apri l'Atlante» e «Vai in «📌 Bacheca»» senza link: blocca una volta, con le due righe", f"{c} {err}")
+controlla("tocca 🔄\n" not in err and "Principale 653" not in err, "il blocco «Aspettano te» (righe d'altri) non conta", err)
+c, err = stop(VERO, attivo=True)
+controlla(c == 0 and not err, "posto senza link al secondo giro: passa", f"{c} {err}")
+GIUSTO = VERO.replace("1. Apri l'Atlante e tocca 🔄.", "1. Apri l'Atlante https://atlante.esempio.test/#bacheca e tocca 🔄.")
+GIUSTO = GIUSTO.replace("2. Vai in «📌 Bacheca» › **B125**: rispondi «1».", "2. Vai in «📌 Bacheca» › **B125**:\n   https://atlante.esempio.test/#bacheca")
+passa(GIUSTO, "link sulla stessa riga o sulla riga subito dopo: passa")
+for frase in ("- A3 entra nella v170 e la v169 resta piccola.", "- La chat nuova la apri tu col nome della catena.",
+              "- Vai col consiglio 1.", "- L'app si apre da sola.", "> Mario: «apri l'Atlante»",
+              "```\napri la pagina\nvai su GitHub\n```", "Ho capito: vuoi che apra la Bacheca: apri l'Atlante.",
+              "1. Apri la cartella «Prove» (è sul desktop).", "1. Apri «Prove - Stato» dall'icona sul PC.",
+              "1. Apri il Terminale (sul tuo PC, senza link).",
+              # falso del 27/11 (E414): una citazione fra virgolette basse non è un posto da aprire
+              "- **Errore mio (E562):** stanotte ti ho scritto «Apri l'Atlante» senza collegamento.",
+              # falsi veri del riconto 03/12 (C455): niente indirizzo o link già dato altrove
+              "1. In questa chat apri il menu del motore e del pensiero.", "2. Apri il menu del motore e scegli **Opus**.",
+              "3. In alto apri il menu dell'ambiente cloud e scegli **Modifica**.",
+              "1. Apri la pagina dal link qui sopra e guarda il riquadro nuovo.",
+              "1. Apri la pagina dei giri dal tuo link fisso.", "1. Apri la pagina dei giri dal link nell'icona «Prove».",
+              "1. Apri il file che ti ho appena mandato qui in chat.",
+              "- Sotto i 5 minuti resta dov'eri, per esempio se vai in chat a rispondere."):
+    passa("✅ FATTO\n" + frase, f"non è un posto da aprire per Mario: {frase[:30]}")
+# veri del riconto 03/12: bloccano ancora
+for frase in ("1. Apri l'Atlante › 📌 Bacheca › B135.", "- Vai su 📌 Bacheca → progetto → scheda B184.",
+              "2. Se va bene, apri l'Atlante: in basso c'è il tasto 📌 Bacheca."):
+    c, err = stop("✅ FATTO\n" + frase)
+    controlla(c == 2 and "E562" in err, f"posto senza link (vero del 03/12): blocca ({frase[:30]})", f"{c} {err}")
+for frase in ("- Poi vai su GitHub › Settings.", "- Apri «Impostazioni» › Notifiche.", "- vai nell'app e tocca ⋯",
+              "- Apri la pagina dei giri."):
+    c, err = stop("✅ FATTO\n" + frase)
+    controlla(c == 2 and "E562" in err, f"posto senza link: blocca ({frase[:30]})", f"{c} {err}")
+# kit 56 (B123; Mario 27/11 «togli la regola che scegli tu»): il silenzio non è mai un «sì» al consiglio.
+# Casi veri dalle risposte del ramo (4 su 1.725 messaggi dal 20/10, tutti giusti) e frasi simili.
+for frase in ("- ⏭ vado col 1 (consiglio) finché non dici altro.", "Consiglio: 2. Se non rispondi, vado con la 2.",
+              "DOMANDA 1 (non ti blocca: se non rispondi vado col consiglio)", "- Senza tua risposta scelgo io il 1.",
+              "- Se non mi rispondi, procedo con la scelta 1.", "- ⏭ vado avanti col consiglio."):
+    c, err = stop("✅ FATTO\n" + frase)
+    controlla(c == 2 and "B123" in err, f"scelta al posto di Mario: blocca ({frase[:30]})", f"{c} {err}")
+c, err = stop("✅ FATTO\n- Se non rispondi, scelgo io.", attivo=True)
+controlla(c == 0 and not err, "scelta al posto di Mario al secondo giro: passa", f"{c} {err}")
+for frase in ("- Ho tolto la regola «se non rispondi, scelgo io» da tutte le chat.", "- Hai scelto 1: vado col 1.",
+              "- Se non rispondi, la domanda resta in «Aspettano te» e vado avanti con il resto.",
+              "> Mario: «se non rispondo scegli tu, a me non mi va bene»", "```\nse non rispondi vado col 1\n```"):
+    passa("✅ FATTO\n" + frase, f"non è una scelta al posto di Mario: {frase[:30]}")
+# C18 (Mario 18/12 «Casa del Kit»): riga di «Aspetta Mario» di una catena di più parole
+r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "
+                    "x = m.RIGA_CATENA.match(sys.argv[2]); print(x and (x.group(1), x.group(2)))", HOOK,
+                    "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
+controlla(r.stdout.strip() == "('Casa del Kit', 'r2')", "C18: riga di Aspetta Mario di una catena di più parole", r.stdout + r.stderr)
+# E53 (20/12, B358 = 1): domanda nuova della chat senza la scheda della pagina «Da fare per Mario»
+NUMERI = os.path.join(TMP, "docs", "misure", "numeri-scheda")
+os.makedirs(NUMERI, exist_ok=True)
+with open(os.path.join(NUMERI, "PAGINAPAGINA.txt"), "w") as f:
+    f.write("357\n358\n")
+SCHEDA = "❓ DOMANDE\nDOMANDA B358 · 📌 Di cosa parliamo: il colore dei pulsanti dell'app.\n1 · Blu (consiglio) · 2 · Verde"
+c, err = stop_media(SCHEDA, [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 2 and "E53" in err and "B358" in err, "E53: domanda nuova senza scheda della pagina: blocca", f"{c} {err}")
+c, err = stop_media(SCHEDA, [("mario", "ok"), ("pagina", "B358")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: scheda scritta (strumento della pagina con B358 nel registro): passa", f"{c} {err}")
+c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strumento manca)", [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: strumento mancante detto a Mario: passa", f"{c} {err}")
+c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
+c, err = stop_media(SCHEDA.replace("DOMANDA B358 ·", "DOMANDA B358 · 🔁 te la ripropongo ·"), [("mario", "ok")],
+                   remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "C16 t5: domanda riproposta («🔁») senza scheda nel registro: passa (decisa quando è nata)", f"{c} {err}")
+c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
+# C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
+# Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
+c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
+controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata quando è nata: niente «poco chiara»", f"{c} {err}")
+oggi = time.strftime("%d/%m")
+open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
+    f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+VISTA = os.path.join(GITDIR, "riproposta-vista.json")
+
+
+def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False):
+    nome = os.path.join(TMP, "rip.jsonl")
+    with open(nome, "w") as f:
+        f.write(json.dumps({"type": "user", "message": {"content": "ok"}}) + "\n" + json.dumps(
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title",
+                                                           "input": {"session_id": bersaglio, "title": titolo}}]}}) + "\n")
+    if os.path.exists(STATO):
+        os.remove(STATO)
+    r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(
+        {"session_id": "s", "stop_hook_active": attivo, "last_assistant_message": messaggio, "transcript_path": nome}),
+        capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP,
+                                                             CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
+    return r.returncode, r.stderr
+
+
+FATTO = "✅ FATTO\n- Prove verdi."
+mario_scrive()
+if os.path.exists(VISTA):
+    os.remove(VISTA)
+c, err = stop_rip(FATTO, attivo=True)
+controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err}")
+c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
+controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue righe non sono mie", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" in err,
+          "C16: righe mie aperte: in fondo al messaggio, coi CONTROLLO", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "B90" in err, "C16: Mario scrive di nuovo: torna", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu")
+controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+mario_scrive()
+# C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
+mario_scrive()
+c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu", attivo=True)
+controlla(c == 0 and not err, "C16 t6: secondo giro con «🔁»: passa", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16 t6: … e la riproposta è segnata: niente doppione al messaggio dopo", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
+controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
+# C16 trappola 7 (21/12, B369 alle 11:05): messaggio con una domanda NUOVA (blocco ❓ senza «🔁»): niente riproposta (si
+# aspetta Mario), ma il messaggio di Mario conta come servito: alla sveglia dopo (Mario non ha scritto) non torna niente
+mario_scrive()
+c, err = stop_rip(BUONA)
+controlla(c == 0 and not err, "C16 t7: domanda nuova: passa senza riproposta", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta della domanda appena fatta", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(BUONA, attivo=True)
+controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» della trappola 6)", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")

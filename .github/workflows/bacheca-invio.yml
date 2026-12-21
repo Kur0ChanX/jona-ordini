@@ -1,0 +1,44 @@
+# 📌 Bacheca di tutti i progetti (C555 N4): manda le domande di QUESTO progetto alla Bacheca di Mario (Atlante di RVC).
+# Parte solo quando cambia atlante/bacheca-pacco.json sul ramo di lavoro (lo rifà `node tools/atlante/bacheca.mjs
+# --pacco --scrivi`, uguale al byte se niente cambia): mai da docs/DA-FARE.md né dalle scorte. tools/atlante/manda.mjs
+# chiude il pacco per Mario (la sua chiave pubblica: il Worker non legge niente) e lo manda al Worker rvc-atlante con la
+# firma di GitHub (OIDC): nessun segreto da creare né da rinnovare; il Worker riconosce il progetto dal repository_id
+# della firma e accetta solo questo ramo. A mano: lancio dal ramo di lavoro (da main il Worker risponde «ramo»).
+# Lanciato da un estraneo manda solo il pacco che c'è già nel repo. Un lavoro solo, sui computer di GitHub, ~15 secondi.
+name: 'Bacheca: invio'
+
+on:
+  push:
+    branches: [claude/jona-ramo-definitivo]
+    paths:
+      - 'atlante/bacheca-pacco.json'
+      # Solo in RVC (C555 P7): la busta a parte con le foto delle schede (node tools/atlante/bacheca.mjs --pacco-foto).
+      - 'atlante/bacheca-foto-pacco.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# Due invii di fila: vale l'ultimo (il Worker tiene comunque il più nuovo, per l'ora del commit).
+concurrency:
+  group: bacheca-invio
+  cancel-in-progress: true
+
+jobs:
+  manda:
+    runs-on: ubuntu-latest
+    # 10 minuti (C563): la prima volta col Worker nuovo si caricano tutte le foto, una per una; poi solo le nuove.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A manda.mjs servono solo il pacco, le foto e i suoi due file (nome, icona e kit sono già nel pacco).
+          sparse-checkout: |
+            atlante
+            tools/atlante
+
+      - name: Manda la Bacheca
+        run: |
+          node --version
+          node tools/atlante/manda.mjs

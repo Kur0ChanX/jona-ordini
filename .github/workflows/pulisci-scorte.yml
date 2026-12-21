@@ -28,10 +28,10 @@ concurrency:
 
 jobs:
   pulisci:
-    runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-slim' }}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           sparse-checkout: |
@@ -45,9 +45,11 @@ jobs:
             archivio/consumo
 
       # Strumenti e docs/CHI-FA-COSA.md del ramo di lavoro, non quelli di main (vecchi fino alla versione dopo).
+      # B15 (Mario 14/12 «1»): questo file sta anche su main (GitHub fa partire l'orario solo da lì), dove
+      # .claude/ramo-di-lavoro.txt non c'è: allora vale il ramo scritto qui. Cambiato il ramo o questo file → copia su main.
       - name: Passa al ramo di lavoro
         run: |
-          RAMO=$(cat .claude/ramo-di-lavoro.txt)
+          RAMO=$(cat .claude/ramo-di-lavoro.txt 2>/dev/null || echo claude/jona-ramo-definitivo)
           git checkout -q -B lavoro "origin/$RAMO"
           echo "RAMO=$RAMO" >> "$GITHUB_ENV"
 
