@@ -1,9 +1,25 @@
-# Ultima risposta di Claude (21/12/2026 22:32 ora italiana)
+# Ultima risposta di Claude (21/12/2026 23:13 ora italiana)
 
-I 6 commit restano ancora solo qui: alle 22:32 il giro della versione 125 era in corso e un push lo annullerebbe. Li mando appena finisce. Le 3 schede della pagina «Da fare» non posso farle, perché in questa chat manca lo strumento: le domande restano scritte nella lista del progetto.
+✅ **FATTO**
+**La versione 126 è pronta, ma non online**: aspetta il tuo ok sulle 3 schermate nelle foto. Le prove legate al rientro sono verdi, con accessi finti e non sul server vero. Il giro completo parte dopo il tuo ok.
 
-📌 **Di cosa parliamo:** la schermata «La tua password è cambiata», a destra nella foto. La vede chi è rientrato con nome utente e password, se la password cambia mentre l'app è chiusa.
+| Prova nuova | Risultato |
+|---|---|
+| Tablet condiviso | Resta dentro chi ci lavora, anche se la password di un altro cambia |
+| Rete che cade mentre cambi la password | Al ritorno della rete l'app finisce da sola |
+| Due telefoni cambiano la stessa password insieme | C'era un difetto: poteva restare valida quella sbagliata. Corretto |
 
-1 · Va bene così (consigliato) · 2 · Cambia qualcosa (dimmi cosa)
+💡 **PARERE**
+- Pubblicherei …
 
-La schermata nuova va bene così, e la metto nella versione …
+## Domande a Mario
+
+❓ **DOMANDE**
+📌 **Di cosa parliamo:** le 3 schermate nuove del rientro.
+- **Foto 1:** su iPhone, il pulsante «Non ricordo la password» e la guida.
+- **Foto 2:** nella scheda Staff, l'avviso quando una sola persona può ricollegare i telefoni.
+- **Foto 3:** «La tua password è cambiata».
+
+1 · Vanno bene, pubblica (consigliato) · 2 · Cambia qualcosa (dimmi quale foto e cosa)
+
+Le 3 schermate vanno bene, e pubblico la versione 126 sul sito di Jona appena il giro completo è verde?
