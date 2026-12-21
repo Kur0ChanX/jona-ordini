@@ -246,7 +246,9 @@ with tempfile.TemporaryDirectory() as tmp:
               "--consumo: solo la versione più avanti delle scorte chiuse, uguale byte per byte; niente dell'aperta: " + out[-160:])
     git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "consumo"); git(repo, "push", "-q", "origin", ramo)
     rc, out = pulisci(repo, "--unite")
-    controlla("già nel ramo (o col solo commit automatico): 1;" in out,
-              "dopo --consumo la scorta chiusa col solo consumo è «già nel ramo»: " + out[:220])
+    # Mod Claude C6 11-1 (13/12): il consumo non è più «lavoro da unire», quindi anche l'altra scorta chiusa col solo consumo
+    # (versione meno avanti, già raccolta da --consumo) è «già nel ramo»: 2, non più 1
+    controlla("già nel ramo (o col solo commit automatico): 2;" in out,
+              "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
 
 print(f"Pulisci scorte: {ok_n} controlli riusciti")

@@ -10,8 +10,9 @@ Tre modi:
       in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
       Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
-      («se dici sì…»). La stessa frase blocca una volta sola (.git/promesse-viste.json).
-  --aperte     le voci con 👁, una per riga (avvio, consegne, prima di ogni versione); --breve: una riga sola.
+      («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola
+      (.git/promesse-viste.json).
+  --aperte     le voci con 👁, una per riga (avvio, prima di ogni versione); --breve: una riga sola.
   --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
   --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
 Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: silenzio, uscita 0.
@@ -37,8 +38,7 @@ PROMESSE = [
     re.compile(r"\b(?:vedrai|vedrete|troverai|potrai)\b", re.I),
     re.compile(r"\bsar(?:à|anno)\s+(?:pront|online|caricat|visibil|nell|in\s+app|attiv|fatt|complet)", re.I),
     re.compile(rf"\b(?:lo|la|li|le|ne|l'|ti)\s?(?:{PRESENTE})\b", re.I),  # Risparmio 29: «ti mando le foto» (P1)
-    re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito|stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+"
-               rf"(?:{PRESENTE})\b", re.I),
+    re.compile(rf"\b(?:stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+(?:{PRESENTE})\b", re.I),
     # Risparmio 29 (C455 P1, Mario 18/11 «1»): via «entra nella vN»: stato delle versioni, già nel nastro di Da fare
     # Risparmio 25 (blocchi falsi del 12/11): «mi arriva l'avviso» è di Claude, non una promessa; la finestra non passa
     # il «|» (due celle di tabella: «la spunta arriva tardi | scritto 10 secondi dopo»)
@@ -47,9 +47,18 @@ PROMESSE = [
     re.compile(r"\b(?:appena|dopo|stasera|domani|entro|con\s+la\s+v\d+)\b[^.!?\n|]{0,60}?"
                r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
 ]
+# L5 (C17, 20/12; 3 blocchi su 7 in 3 giorni, nessuno una promessa vera): «Poi accendo il robot», «poi correggo il kit»
+# sono il prossimo passo del lavoro in corso, che sta già in coda al file del lavoro. Ferma solo con un segno dell'app
+# o un tempo oltre la sessione nella stessa frase («poi pubblico la versione», «dopo lo metto online»).
+PASSO = re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito)\s+(?:{PRESENTE})\b", re.I)
 CODICE = re.compile(r'```.*?```', re.S)
+# C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
+STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
 CITAZIONE = re.compile(r'«[^»\n]*»')
 INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
+# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla riga che lo contiene al «───» dopo, o alla fine) è un parere, non una
+# promessa: regola sulla forma del messaggio, non sul senso delle frasi.
+PARERE = re.compile(r'💡\s?(?:\*\*)?PARERE')
 FINE_SALTO = re.compile(r'^\s*─{3,}')
 SEPARATORE = re.compile(r'^\s*\|?\s*:?-{3,}')
 SCELTA = re.compile(r'^[\s>*_-]*\d+\s*·')
@@ -61,7 +70,15 @@ VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
 SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
 CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
 NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
+STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)  # Mod Claude C6 08-3: stime e ipotesi non sono promesse
+# Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
+# un invio in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
+# mandati li ferma già foto-chieste.py. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
+# sessione (stasera, domani, entro…) blocca come prima.
+IN_CHAT = re.compile(r'\b(?:ti|te\s+(?:lo|la|li|le|ne))\s+(?:mando|mostro|porto|scrivo|rimetto|mander[òo]|mostrer[òo]|porter[òo]|scriver[òo])\b', re.I)
+DELL_APP = re.compile(r"\b(?:vedrai|vedrete|troverai|potrai|versione|online|pubblic\w*|nell'app|stasera|stanotte|domani|dopodomani|settimana|entro)\b|\bv\d+\b", re.I)
 PERCORSO_DA = 558  # E574: le promesse dalla C558 col percorso passo passo; le vecchie si riscrivono via via
+FACILI_DA = 591  # E682: dalla C591 ogni voce 🔴 o 🟠 ha la sua frase in atlante/atlante.json › lavoriFacili
 LO_VEDI = re.compile(r'👁\s*Lo vedi:\s*(?P<dove>[^|]+?)\s*·\s*prova:\s*(?P<prova>[^|]+)', re.I)
 VISTO = re.compile(r'👁\s*Visto da Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)', re.I)
 TITOLO = re.compile(r'\*\*(.+?)\*\*')
@@ -122,6 +139,24 @@ def controlla(progetto):
     difetti += [f'{v["n"]}: «Lo vedi» senza percorso: almeno 2 passi «→» dall\'apertura, coi nomi dello schermo (E574)'
                 for v in aperte(progetto) if v['dove'] and numero_voce(v) < 10**9 and numero_voce(v) >= PERCORSO_DA
                 and v['dove'].count('→') + v['dove'].count('›') < 2]
+    # 🧭 E682 (C590 Concierge 152, C591 Principale 678, prima E333): voce nuova 🔴 o 🟠 senza la sua frase semplice in
+    # `atlante/atlante.json` › `lavoriFacili` = `tests/atlante.test.js` «lavori per stato» rossa sul ramo. Solo dalla
+    # C591 in su (le vecchie le giudica la prova, che sa quali servono); solo nei progetti con l'Atlante.
+    facili = os.path.join(progetto, 'atlante', 'atlante.json')
+    if os.path.isfile(facili):
+        try:
+            with open(facili, encoding='utf-8') as f:
+                chiavi = json.load(f).get('lavoriFacili', {})
+        except Exception:  # noqa: BLE001
+            chiavi = None
+        if chiavi is not None:
+            for c in righe_tabelle(leggi(progetto, DA_FARE)):
+                n = c[0].strip()
+                cifre = ''.join(ch for ch in n if ch.isdigit())
+                if (n.startswith('C') and cifre and int(cifre) >= FACILI_DA and len(c) > 1
+                        and c[1].lstrip().startswith(('🔴', '🟠')) and n not in chiavi):
+                    difetti.append(f'{n}: manca la frase semplice in atlante/atlante.json › lavoriFacili '
+                                   f'(sennò tests/atlante.test.js «lavori per stato» è rossa, E682)')
     for c in righe_tabelle(leggi(progetto, FATTE)):
         cosa = ' '.join(c[1:2])
         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
@@ -132,13 +167,19 @@ def controlla(progetto):
 def frasi_promesse(testo):
     """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
     testo = CITAZIONE.sub('«»', CODICE.sub('', testo or ''))
-    trovate, salto, aspettano = [], False, False
+    trovate, salto, aspettano, parere = [], False, False, False
     righe = testo.splitlines()
     # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
     # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
     testate = {i for i in range(len(righe) - 1)
                if righe[i].lstrip().startswith('|') and SEPARATORE.match(righe[i + 1])}
     for i, riga in enumerate(righe):
+        if PARERE.search(riga):  # C19 T1 D3: dentro il «💡 PARERE» fino al «───»
+            parere = True
+        if parere:
+            parere = not FINE_SALTO.match(riga)
+            salto = salto and parere  # il «───» chiude anche un blocco ❓/👉 aperto prima, come sempre
+            continue
         if i in testate:
             continue
         aspettano = bool(ASPETTANO.match(riga)) or (aspettano and bool(VOCE_ELENCO.match(riga)))
@@ -154,7 +195,7 @@ def frasi_promesse(testo):
             salto = True
         if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
             continue
-        for modello in PROMESSE:
+        for modello in PROMESSE + [PASSO]:
             frase = None
             for m in modello.finditer(riga):
                 if NEGATA.search(riga[:m.start()]):
@@ -163,7 +204,9 @@ def frasi_promesse(testo):
                 inizio = inizio + 2 if inizio >= 0 else 0
                 fine = riga.find('. ', m.end())
                 f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
-                if not CONDIZIONE.match(f):
+                if modello is PASSO and not DELL_APP.search(f):
+                    continue
+                if not CONDIZIONE.match(f) and not STIMA.search(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
                     frase = f[:140]
                     break
             if frase:

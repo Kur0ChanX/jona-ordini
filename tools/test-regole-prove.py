@@ -67,6 +67,14 @@ try:
     letta = conversazione("letta", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
     c, e = lancia("npx vitest run", sessione="s4", conv=letta)
     controlla(c == 0 and e == "", "regola già letta: passa", e)
+    # C575 D4: una volta per tratto. Regola letta PRIMA di un riassunto: dopo il riassunto si rilegge (il riassunto la toglie).
+    dopo_rias = conversazione("dopo-riassunto", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
+    with open(dopo_rias, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"type": "system", "subtype": "compact_boundary", "compactMetadata": {"trigger": "auto"}}) + "\n")
+    c, e = lancia("npx vitest run", sessione="s4", conv=dopo_rias)
+    controlla(c == 2 and "dopo ogni riassunto" in e, "D4: regola letta prima del riassunto, prove dopo → fermo una volta", e)
+    c, e = lancia("npx vitest run", sessione="s4", conv=dopo_rias)
+    controlla(c == 0, "D4: secondo comando di prove dopo il riassunto → passa", e)
     prova = conversazione("prova", [("Edit", "/home/user/RVC/tests/e2e/hotel-chiaro.spec.js")])
     c, e = lancia("npm run prove", sessione="s5", conv=prova)
     controlla(c == 0, "file delle prove aperto (regola caricata da sola): passa", e)

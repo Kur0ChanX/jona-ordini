@@ -24,14 +24,14 @@ import sys
 
 TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
 PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
-NON_CONTANO = ('docs/', 'archivio/')  # cambiano a ogni consegna e scorta: non rendono vecchia una copia dell'app
+NON_CONTANO = ('docs/', 'archivio/')  # cambiano a ogni scorta: non rendono vecchia una copia dell'app
 VOLUTI = re.compile(r'prima|vecchi', re.I)
 MAX_ELENCO = 8
 MAX_MEMORIA = 400
 
 
 def git(cartella, *argomenti):
-    r = subprocess.run(['git', '-C', cartella, *argomenti], capture_output=True, text=True, timeout=TEMPO)
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', cartella, *argomenti], capture_output=True, text=True, errors='replace', timeout=TEMPO)
     return r.stdout.strip() if r.returncode == 0 else None
 
 

@@ -8,8 +8,9 @@ vecchia di quella pubblicata, la scarico dalla fonte del kit: `pubblicata.json` 
 si prendono da quel commit (una fotografia). Stessi controlli di `aggiornaDaSolo` in hooks/register.tsx: nome, numeri,
 commit fisso, nomi dei file a regola, tetto, codice col numero giusto; prima tutto in memoria, poi si scrive, il
 manifesto per ULTIMO (o tutto o niente); mai all'indietro.
-Perché qui e non nel riquadro (H7, provato il 01/12): in una chat vera la rete del riquadro non passa dal proxy che
-aggiunge la chiave della fonte (il motore non ha HTTPS_PROXY, gli hook sì): la fonte gli risponde 404 e resta vecchio.
+Perché anche qui (H7, provato il 01/12): allora la fonte era un ramo privato e la rete del riquadro non passava dal proxy
+che aggiunge la chiave (il motore non ha HTTPS_PROXY, gli hook sì): 404. Dalla v0.5.2 la fonte è pubblica; questo hook
+resta per le chat dove la copia manca e come seconda via se il riquadro non si aggiorna.
 Il motore legge le cartelle dei riquadri solo quando parte (E586) e non rilegge i file cambiati: copia e versione nuova
 si vedono dal riavvio dopo del motore (riparte da solo più volte al giorno). Mai /reload-plugins: nel cloud è rifiutato.
 Zero token: non stampa MAI niente, esce sempre con 0, al massimo TEMPO secondi. Con la copia presente guarda la fonte
@@ -26,9 +27,11 @@ import sys
 import time
 import urllib.request
 
-FONTE = "https://raw.githubusercontent.com/RVC-Operation-by-YNOY-CORP/RVC"
-RAMO = "claude/rvc-ramo-definitivo"
-CARTELLA = ".claude/skills/sessioni"
+# C6 20-1: dalla v0.5.2 la fonte è il repo pubblico del pannello (come `sessioni/hooks/register.tsx`); prima il repo del kit, fermo alla 0.5.0.
+FONTE = "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude"
+RAMO = "main"
+CARTELLA_FONTE = "sessioni"  # dove sta il pannello dentro la fonte
+CARTELLA = ".claude/skills/sessioni"  # dove sta la copia, sotto la casa
 MANIFESTO = ".claude-plugin/plugin.json"
 MODULO = "hooks/register.tsx"
 TEMPO = 5.0           # secondi in tutto, rete compresa
@@ -129,7 +132,7 @@ def installa(radice, scadenza):
     locale = stato(radice)
     if locale is None:
         return True
-    j = json.loads(scarica(f"{FONTE}/{RAMO}/{CARTELLA}/pubblicata.json", scadenza))
+    j = json.loads(scarica(f"{FONTE}/{RAMO}/{CARTELLA_FONTE}/pubblicata.json", scadenza))
     if not isinstance(j, dict) or j.get("nome") != "sessioni" or not numeri(j.get("versione")):
         return False
     if locale != "manca" and not piu_nuova(j["versione"], locale):
@@ -145,7 +148,7 @@ def installa(radice, scadenza):
         return False
 
     # Prima tutto in memoria e controllato; solo dopo si scrive.
-    testi = {n: scarica(f"{FONTE}/{commit}/{CARTELLA}/{n}", scadenza) for n in nomi}
+    testi = {n: scarica(f"{FONTE}/{commit}/{CARTELLA_FONTE}/{n}", scadenza) for n in nomi}
     if versione_di(testi[MANIFESTO]) != j["versione"]:
         return False
     if "export const register" not in testi[MODULO] or f"VERSIONE = '{j['versione']}'" not in testi[MODULO]:
