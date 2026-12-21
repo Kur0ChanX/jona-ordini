@@ -1,10 +1,5 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:30 ora italiana)
 
-Riga corretta del passo 1:
+Correzione alla domanda su RVC. 📌 Di cosa parliamo: RVC (l'app dell'hotel) vuole mandare a Jona i tavoli per gli ospiti, i guasti e gli eventi. Per finire il collegamento le servono 14 risposte su come Jona riceve i messaggi. Le scelte sono: 1 · Sì, rispondi · 2 · Più tardi.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
-
-Resto in attesa della tua risposta sulla v124.
-
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+Le prove della v124 sono ripartite su GitHub. Il primo giro si è annullato perché ho salvato un documento mentre girava: errore mio, che segno nel diario degli errori dopo la pubblicazione. Fra 50 minuti ricontrollo da solo.
