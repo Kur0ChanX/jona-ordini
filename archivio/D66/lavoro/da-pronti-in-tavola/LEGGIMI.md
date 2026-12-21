@@ -16,6 +16,8 @@ Copia del 21/12/2026, letta in sola lettura (ramo `claude/pronti-ramo-definitivo
 | `prova-guida.js` | pezzi di `tools/prova.js` | prova della guida da sola (10 controlli) |
 | `pagina-di-prova.html` | nuova | pagina neutra per prova e registratore |
 | `esempio-video.jpg` | nuova | fotogrammi: iPhone sopra, Android sotto |
+| `notifiche.txt` | pezzi di `app.js`, `style.css` e di una modifica mai pubblicata | tutto ciò che chiede le notifiche; da solo NON gira |
+| `esempio-notifiche.jpg` | nuova | scheda col disegno del «Consenti» e foglio «Riaccendi» |
 
 Provato qui il 21/12: `node prova-guida.js` 10 su 10 verdi; i 6 video registrati senza errori (circa 15 s e 100 KB l'uno). Non provato: telefoni veri.
 
@@ -99,3 +101,69 @@ Se il tasto di Chrome arriva a video aperto, il video si chiude e compare il tas
 - Le foto dei telefoni, le note di lavoro e i messaggi: parlano del cliente e di persone.
 - Le prove dell'invito dentro l'app: usano dati e funzioni di quell'app. Cosa controllano: carta senza velo e sopra la barra in basso, «Sì» → video o finestra di Chrome, «Non ora» → domani, foglio aperto → la carta aspetta, tasto di Chrome che arriva a video aperto, «Ce l'hai già!».
 - I commenti del codice (nomi e citazioni): al loro posto poche note nuove.
+
+# Notifiche (aggiunta del 22/12/2026)
+
+**Da sapere subito**
+- Là le notifiche si spingono forte, ma **non bloccano mai l'app**. L'ha deciso Mario, due volte (sotto). «Forzare» vuol dire: un tasto solo, niente «No», e torna finché non sono accese.
+- Il «Non consentire» del telefono non si può togliere: nessuna app può. Dopo quel «no» il sito non può più chiedere.
+- Su iPhone le notifiche esistono solo nell'app aperta dall'icona: **prima l'icona, poi le notifiche**.
+- Qui non ci sono video. I disegni sono due: la finestra del telefono con «Consenti» cerchiato, e il foglio «Riaccendi le notifiche» in 3 figure, **mai pubblicato là**.
+
+## Dove e quando le chiede (cliente)
+| Dove | Quando | Se rimanda |
+|---|---|---|
+| Foglio «Ultimo passo: le notifiche» | 2,5 s dopo l'apertura dall'icona | «Più tardi» = domani |
+| Foglio «Salva l'app» (Android, PC) | sotto il tasto per salvare | «Più tardi» = domani |
+| Scheda in cima al menù «Due tocchi e sei a posto» | a ogni apertura, finché non sono accese | «Più tardi» = fino alla prossima apertura |
+| Scheda dopo «Ordine inviato!» | a ogni ordine | link «Preferisco…WhatsApp» = fino alla prossima apertura |
+| Impostazioni → Notifiche | sempre | non serve |
+
+- La finestra del telefono compare **solo dopo un tocco** su un nostro tasto, mai da sola.
+- Non compare mai prima che la persona abbia scritto il nome. Il suo «sì» resta ricordato.
+- Acceso il permesso, il telefono si iscrive di nuovo da solo a ogni apertura.
+
+**Chi gestisce**: nessun invito. Ha solo Impostazioni → Notifiche, con «✅ Questo telefono è iscritto: a ogni ordine nuovo suona.» o «❌ Questo telefono NON è ancora iscritto agli ordini.» Dopo il sì parte una notifica di prova dal server.
+
+## Testi, parola per parola
+- Foglio: «Ultimo passo: le notifiche. CHI GESTISCE ti avvisa quando il tuo ordine è pronto o se ti propone un altro giorno. Tocca il tasto e poi **Consenti**.» Tasto: «Attiva le notifiche». In fondo: «Più tardi».
+- In cima al menù: «Attiva le notifiche» · «CHI GESTISCE ti avvisa quando il tuo ordine è pronto o se ti propone un altro giorno.»
+- Dopo l'ordine: «🔔 Vuoi sapere quando è pronto? Appena CHI GESTISCE lo segna pronto, ti suona il telefono. Niente messaggi in più.» Tasto: «🔔 Avvisami quando è pronto». Disegno: «Il telefono te lo chiede così: tocca **«Consenti»** 👆». Link: «Preferisco che CHI GESTISCE mi scriva su WhatsApp».
+- Riuscito: «Fatto! Quando il tuo ordine è pronto, ti arriva un avviso qui.» Riquadro verde, il foglio si chiude da solo dopo 3 s.
+- Richiesta scaduta: «Non attivato: la richiesta del telefono si è chiusa prima del «Consenti». Tocca di nuovo e scegli «Consenti».»
+- Prova: «Notifica mandata: guarda in alto sul telefono. Non c'è? Controlla che il telefono non sia in «Non disturbare».»
+
+## Permesso negato o bloccato
+Compare «**Il telefono blocca le notifiche di questo sito.** Per sbloccarle:», i passi del suo telefono e il tasto «Riprova». Alla seconda volta: «**Ancora bloccate:** prima i passi qui sopra, poi «Riprova».» Se la persona dà il permesso e torna nell'app, riparte da solo.
+
+| Telefono | Passi |
+|---|---|
+| iPhone, iPad | Impostazioni del telefono → Notifiche → NOME APP → attiva Consenti notifiche |
+| Android Chrome | simbolo a sinistra dell'indirizzo → Autorizzazioni → Notifiche → Consenti. Non c'è? 3 puntini → Impostazioni → Impostazioni sito → Notifiche. Ancora niente? Impostazioni del telefono → App → Chrome → Notifiche |
+| Android dall'icona | Impostazioni del telefono → App → NOME APP → Notifiche → attiva. Non c'è? Lo stesso con Chrome |
+| Samsung Internet | come Chrome, senza i 3 puntini |
+| Firefox Android | 3 puntini → Impostazioni → Impostazioni dei siti web → Eccezioni → il sito → Notifica → Consentito |
+| Computer | simbolo a sinistra dell'indirizzo → Notifiche → Consenti |
+
+Dopo un ordine, con le notifiche negate: «🔕 Avvisi spenti. Quando è pronto, CHI GESTISCE ti scrive su WhatsApp. Per riaccenderli:» e i passi.
+
+## Scelte di Mario già fatte là
+- 21/11: «deve essere facilissimo, con un click … Però non vorrei neanche bloccare l'app per mettere le notifiche … se non metti la notifica non vai avanti. Non mi piace molto come idea.»
+- 04/12: «attiva notifiche, clicca senza dire sì e no … non che l'app non lo fa andare avanti, ci mancherebbe, quello non deve succedere».
+- Il momento scelto: subito dopo l'ordine, un tasto solo. Niente regali a chi le accende.
+- 07/12: «permesso non dato» era un vicolo cieco → passi per sbloccarle e «Riprova».
+
+## Difetti trovati là
+- Chrome 155 su Android: la richiesta è piccola e scade da sola. Non è un «no»: si può richiedere. Chi tocca «Consenti» più tardi, dal menù del browser, non veniva iscritto: ora sì.
+- L'esito era una riga piccola («clicco e non succede nulla»): ora è un riquadro verde grande.
+- Chi non era ancora approvato girava in tondo: ora il «sì» si ricorda e parte da solo.
+- Ancora aperto: chi ha negato tempo prima non vede più niente in cima al menù; trova i passi solo dopo un ordine o in Impostazioni.
+- Non fatto: la campanella fissa in alto e il foglio a disegni (in `notifiche.txt`, sezione «MAI PUBBLICATO LÀ»).
+
+## Per portarle in Jona
+- Jona ha già molto: `pushAsk` (riquadro «Attiva le notifiche», «Più tardi» = 3 giorni), `pushHelp` (passi per marca), `PUSH_INST` e `PUSH_DENY`. Conviene migliorare quelli, non aggiungere un secondo sistema.
+- Mancano in Jona, a una lettura veloce: il disegno del «Consenti» e la ripartenza da sola quando il permesso arriva. Da ricontrollare nel codice.
+- «Devono attivare le notifiche» (22/12) e «mai bloccare l'app» (21/11 e 04/12) vanno chiariti con Mario prima del codice.
+- `iscriviCliente` e `iscriviTelefono` non sono copiate: parlano col server di quell'app, Jona ha il suo.
+
+Provato qui il 22/12: sintassi, passi di sblocco letti dal codice su 5 browser finti, disegni resi in `esempio-notifiche.jpg`. Non provato: telefoni veri.
