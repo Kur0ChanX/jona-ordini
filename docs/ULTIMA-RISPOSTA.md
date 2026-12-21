@@ -1,10 +1,15 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
 
-Riga corretta del passo 1:
+Ho unito alla skill le esperienze di RVC:
+- la password legata al telefono, che va bene quando ognuno ha il suo;
+- PIN e impronta;
+- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
+- la password dimenticata che si cambia senza bisogno di Claude;
+- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
 
-Resto in attesa della tua risposta sulla v124.
+Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
 
-⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+⚠️ Aspettano te: 2
+- Prova …
