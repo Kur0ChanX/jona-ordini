@@ -84,3 +84,4 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 
 ## App e codice
 - **E59** Identità solo nella memoria del browser = persone fuori quando il telefono la svuota (anche «Cancella dati di navigazione» fatto a mano, che la memoria protetta non ferma). Ogni app: accesso sul server recuperabile con password salvata dal telefono o passkey, sblocco tramite almeno 2 persone, prova «telefono svuotato → stesso profilo» (`docs/RIENTRO.md`, D58-D59). Vale per TUTTI i progetti.
+- **E68** Cosa creata su un servizio (accesso Firebase) e scritta nel profilo solo DOPO: app chiusa o lavoro interrotto a metà = accesso con una password che nessuno conosce, rifiutato in silenzio (v122-v125). Prima si scrive cosa si vuole (`staff.svn`), poi si crea, poi si conferma; un lavoro alla volta (`svFila`); mai chiudere un'app Firebase che un altro lavoro sta usando. Prova: `tools/test-firebase-orfano.mjs`.
