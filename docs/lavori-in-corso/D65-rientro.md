@@ -19,5 +19,6 @@ Nati dalla skill `accesso` (21/12/2026). Via di Mario: «continua» (21/12, da s
 
 ## Diario
 - 21/12 22:20 · Punto 1 riprodotto con la risposta di Firebase imitata: dopo il cambio password il telefono rientrato con la password finisce su «Benvenuto! Dicci chi sei».
+- 21/12 22:27 · Punto 1 corretto in locale: svResta (telefono aperto rientra da solo col nuovo svh, anche su tablet condiviso), svRientra in fbSignIn (all apertura prova jona_sv_c, mai subito un telefono anonimo), schermata «La tua password è cambiata» (err sv_pw in wallFb/screenJoin) con «Non ricordo la password» (svDim). test-firebase-salvagente parte G: 41 PASS. Schermata nuova = serve la foto approvata da Mario prima di pubblicare la v126.
 
-PUNTO ESATTO (21/12 22:20): Prima la v125: giro PR #133 sul commit 70044a6 verde → squash → sito APP_VER=125 → 401 dal server vero → merge main → scrivere a RVC che è online. NESSUN push prima (E64; questo commit è solo locale). Poi D65 punto 1: prova rossa, codice, v126. In sottofondo: server 8765 e emulatore Firebase (miei, si spengono da soli).
+PUNTO ESATTO (21/12 22:27): v125: giro PR #133 (70044a6) in corso, NESSUN push. Verde → squash → sito APP_VER=125 → 401 dal server vero → merge main → push → a RVC una riga «online, ora». D65: foto della schermata nuova a Mario (domanda sull aspetto), misura allineamenti, test-firebase-google/rientro/telefoni + test-giro, poi v126 (APP_VER, CACHE v131, NEWS con v106 in news.json, struttura.md con jona_sv_c). Poi punti 2 e 3.

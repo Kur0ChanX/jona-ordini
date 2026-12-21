@@ -1418,7 +1418,13 @@ function netWatch(p){
     toast('Questa rete Wi-Fi rallenta i messaggi: chiudi e riapri l\'app per usare un collegamento compatibile.','warn');updOn()},4000);
   Promise.resolve(p).then(()=>clearTimeout(t),()=>clearTimeout(t));return p}
 const fbTmo=(p,ms=20000)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'fb_slow'}),ms))]);
-async function fbSignIn(auth){await new Promise(r=>{const u=auth.onAuthStateChanged(()=>{u();r()})});if(!auth.currentUser)await auth.signInAnonymously();return auth.currentUser.uid}
+async function fbSignIn(auth){await new Promise(r=>{const u=auth.onAuthStateChanged(()=>{u();r()})});if(!auth.currentUser)await svRientra(auth);if(!auth.currentUser)await auth.signInAnonymously();return auth.currentUser.uid}
+/* D65: chi è dentro con nome utente e password perde l'accesso quando la password cambia (Firebase chiude le sessioni). jona_sv_c = {m,p,u}
+   (email finta, svh, nome utente) dell'accesso di questo telefono: all'apertura si riprova con quello; se la password è un'altra → 'sv_pw' =
+   «La tua password è cambiata», senza creare un telefono anonimo in attesa. Rete o altri errori: connect riprova. */
+async function svRientra(auth){const c=ls('jona_sv_c');if(!c||!c.m||!c.p)return;
+  try{await fbTmo(auth.signInWithEmailAndPassword(c.m,c.p))}
+  catch(e){const k=svCode(e);if(SV_BAD.test(k)||/too-many-requests|TOO_MANY/.test(k))throw{code:'sv_pw'};if(/operation-not-allowed|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|user-disabled|USER_DISABLED/.test(k))return;throw e}}
 async function fbPublic(){try{await need('firebase');const{fs}=fbInit();const d=await fbTmo(fs.doc('pubblico/stato').get(),12000);return!!(d.exists&&d.data().attivo)}catch(e){return null}}
 function FirebaseStore(key){
   const{fs,auth}=fbInit();
@@ -1427,7 +1433,7 @@ function FirebaseStore(key){
   const st={ready:false,err:'',pend:0,net:navigator.onLine!==false,busy:'',step:''};
   const ping=()=>schedule();
   addEventListener('online',()=>{st.net=true;ping()});addEventListener('offline',()=>{st.net=false;ping()});
-  const mapErr=e=>({code:!e?'fb':e.code==='not-found'?'not_found':e.code==='permission-denied'?'fb_perm':e.code==='unavailable'?'fb_net':e.code?'fb':'fb',msg:e&&e.message});
+  const mapErr=e=>({code:!e?'fb':e.code==='sv_pw'?'sv_pw':e.code==='not-found'?'not_found':e.code==='permission-denied'?'fb_perm':e.code==='unavailable'?'fb_net':e.code?'fb':'fb',msg:e&&e.message});
   let okReady;const readyP=new Promise(r=>okReady=r);
   const track=p=>{if(st.ready)netWatch(p);if(!st.pend){st.pendT=Date.now();setTimeout(ping,PEND_MS+100)}st.pend++;ping();p.then(()=>{if(!--st.pend)st.pendT=0;ping()},e=>{if(!--st.pend)st.pendT=0;const m=mapErr(e);if(m.code==='fb_perm'){st.err='fb_perm';st.ready=false}ping();toast(errMsg(m),'err')})};
   const run=f=>{track(readyP.then(f));return Promise.resolve()};
@@ -1455,7 +1461,7 @@ function FirebaseStore(key){
       st.step='';
       if(ls('jona_fb_upload')){st.busy='upload';ping();await loadAll(LocalStore.dump());ls('jona_fb_upload',null);st.busy='';toast('Database centrale attivo: i dati di questo telefono sono stati caricati')}
       st.ready=true;st.err='';ping();okReady();
-    }catch(e){st.err=e&&e.code==='fb_slow'?'fb_slow':mapErr(e).code;st.busy='';if(st.err==='fb_slow')ls('jona_fb_lp',1);ping();if(st.err!=='fb_perm')setTimeout(connect,5000)}
+    }catch(e){st.err=e&&e.code==='fb_slow'?'fb_slow':mapErr(e).code;st.busy='';if(st.err==='fb_slow')ls('jona_fb_lp',1);ping();if(st.err!=='fb_perm'&&st.err!=='sv_pw')setTimeout(connect,5000)}
   })();
   // ---- prodotti raggruppati per fornitore ----
   const L={data:{},fidOf:{},buf:new Map(),t:null};
@@ -1724,7 +1730,7 @@ function paint(el,html){
   if(id){const n=document.getElementById(id);if(n){n.focus({preventScroll:true});try{if(s1!=null)n.setSelectionRange(s1,s2)}catch(e){}}}
 }
 function render(){
-  obxTick();waitCheck();mpSave();svTick();const html=view();
+  obxTick();waitCheck();mpSave();svTick();svResta();const html=view();
   document.documentElement.classList.toggle('on-wall',S.wallMode);document.documentElement.classList.toggle('on-splash',!!S.splash);
   document.documentElement.classList.toggle('staff-ui',!S.wallMode&&!isMgr(meU()));
   if(html!==lastHtml){paint($('#app'),html);lastHtml=html}
@@ -1760,6 +1766,7 @@ function banner(){if(!S.upd)return'';return`<div class="obx" role="status">${ic(
 function updOn(){if(S.upd)return;S.upd=1;schedule()}
 const wallMsg=(t,p,act='')=>`<div class="wall linen"><div class="logo-full" role="img" aria-label="Jona Ristorante"></div><div class="wall-card"><h1>${esc(t)}</h1><p class="muted">${esc(p)}</p>${act}</div></div>`;
 function wallFb(s){
+  if(s.err==='sv_pw')return screenJoin();
   if(s.wait)return S.joinForce?screenJoin():screenPhone(s);
   if(s.err==='fb_perm')return wallMsg('Accesso non valido','Il codice di questo telefono non è più valido. Chiedi allo chef il QR code o il link e aprilo di nuovo.',`<button type="button" class="btn ghost block" data-a="fbLeave">Scollega questo telefono</button>`);
   if(s.busy==='upload')return wallMsg('Carico i dati…','Sto copiando sul database centrale i dati di questo telefono. Non chiudere l\'app.');
@@ -1950,6 +1957,14 @@ async function svProbe(){const c=ls('jona_sv_on');if(c&&Date.now()-c.t<864e5)ret
   try{const A=svAux();await A.auth.setPersistence('none');await A.auth.signInWithEmailAndPassword('prova-'+randKey(8).toLowerCase()+SV_DOM,'x-'+randKey(16))}
   catch(e){const s=svCode(e);on=/operation-not-allowed|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(s)?false:SV_BAD.test(s)?true:null}
   if(on!==null)ls('jona_sv_on',{t:Date.now(),on});return on}
+// D65: telefono aperto con l'accesso di riserva di una persona (anche se adesso ci lavora un altro, tablet condiviso): arriva il suo svh nuovo
+// → rientra subito nello stesso accesso, senza chiedere niente. svh si scrive un attimo prima della password vera: se è presto riprova.
+function svResta(){if(DEMO||svResta.go||Date.now()<(svResta.n||0)||!S.db||S.db.kind!=='firebase'||!S.db.status().ready)return;
+  const a=fbInit().auth,u=a.currentUser;if(!u||u.isAnonymous||!u.email||!u.email.endsWith(SV_DOM))return;
+  const m=u.email,c=ls('jona_sv_c')||{},x=Object.values(D().staff).find(y=>svOk(y)&&svMail(y.username)===m);
+  if(!x||x.stato==='disattivato'||(c.m===m&&c.p===x.svh))return;
+  const p=x.svh,n=x.username;svResta.go=1;
+  fbTmo(a.signInWithEmailAndPassword(m,p)).then(()=>{ls('jona_sv_c',{m,p,u:n});svResta.k=0;svResta.n=0},()=>{const ms=Math.min(6e5,4000*3**(svResta.k||0));svResta.k=(svResta.k||0)+1;svResta.n=Date.now()+ms;setTimeout(schedule,ms+100)}).finally(()=>{svResta.go=0;schedule()})}
 // una volta al giorno, sul telefono di chi è dentro: ripara l'accesso di riserva o controlla se si può creare
 function svTick(){const me=realU();if(DEMO||svTick.go||!me||!S.db||S.db.kind!=='firebase'||!S.db.status().ready||!ls('jona_key'))return;
   if(Date.now()-(ls('jona_sv_t')||0)<20*36e5||Date.now()<(svTick.n||0))return;svTick.go=1;svTick.n=Date.now()+6e5;
@@ -1989,7 +2004,7 @@ async function svEnter(){const u=normUser(S.sv.u),p=S.sv.p;if(!u||!p)return toas
     for(const s of q.docs)if(await sha(s.id+':'+p)===s.data().pass){x=Object.assign({},s.data(),{id:s.id});break}
     if(!x)return out('Questa è la password di prima: usa quella nuova.');
     if(x.stato==='disattivato')return out('Questo profilo è disattivato. Chiedi a Maurizio di riattivarlo.');
-    await rieVia(F,old,c.user.uid);ls('jona_key',d.k);ls('jona_member',c.user.uid);ls('jona_me',x.id);ls('jona_sv_t',null);svStore(u,p,fullName(x));S.sv={u:'',p:''};
+    await rieVia(F,old,c.user.uid);ls('jona_key',d.k);ls('jona_member',c.user.uid);ls('jona_me',x.id);ls('jona_sv_t',null);ls('jona_sv_c',{m:svMail(u),p:await svPw(u,p),u});svStore(u,p,fullName(x));S.sv={u:'',p:''};
     toast('Bentornato '+x.nome+'!');setTimeout(()=>location.reload(),600)}
   catch(e){await out('Serve la connessione: controlla la rete e riprova.')}
   finally{S.sv.busy=0}
@@ -2078,18 +2093,18 @@ function ggDopoLogin(id){try{if(!S.db||S.db.kind!=='firebase')return;const F=fbI
   if(!u||!(u.providerData||[]).some(p=>p&&p.providerId==='google.com'))return;const mail=ggMail(u);
   F.fs.doc('membri/'+u.uid).get().then(m=>{const d=m.exists?m.data():null;if(!d||!d.gg||d.sid)return;
     return F.fs.doc('membri/'+u.uid).update({sid:id}).then(()=>upd('staff',id,{gg:mail,ggu:u.uid}))}).catch(()=>{})}catch(e){}}
-function screenJoin(){const V=S.sv;need('firebase').catch(()=>{});
+function screenJoin(){const V=S.sv,pw=!!(S.db&&S.db.status&&S.db.status().err==='sv_pw');need('firebase').catch(()=>{});if(pw&&!V.u&&!V.tocc){V.u=(ls('jona_sv_c')||{}).u||'';V.tocc=1}
   return`<div class="wall linen"><div class="logo-full" role="img" aria-label="Jona Ristorante"></div>
-  <form class="wall-card login sv-in" data-form="sv" autocomplete="on" onsubmit="return false"><h1>Avevi già l'app?</h1>
-  ${ggIosApp()?'<p class="muted" style="margin-top:0">Rientra nel tuo profilo con nome utente e password.</p>':`<p class="muted" style="margin-top:0">Rientra nel tuo profilo con un tocco.</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`}
+  <form class="wall-card login sv-in" data-form="sv" autocomplete="on" onsubmit="return false"><h1>${pw?'La tua password è cambiata':'Avevi già l\'app?'}</h1>
+  ${pw?'<p class="muted" style="margin-top:0">Scrivi la password nuova: ritrovi il tuo profilo com\'era.</p>':''}${ggIosApp()?pw?'':'<p class="muted" style="margin-top:0">Rientra nel tuo profilo con nome utente e password.</p>':`<p class="muted" style="margin-top:0">Rientra nel tuo profilo con un tocco.</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`}
   <label class="lbl" for="sv-u">Nome utente</label><input class="inp" id="sv-u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(V.u)}" data-in="sv" data-k="u">
   <label class="lbl" for="sv-p">Password</label><input class="inp" id="sv-p" type="password" autocomplete="current-password" value="${esc(V.p)}" data-in="sv" data-k="p" enterkeyhint="go">
-  <div style="margin-top:18px"><button type="submit" class="btn primary block big" data-a="svEnter">Rientra</button></div>${S.joinForce?'<button type="button" class="btn ghost block" data-a="phBack" style="margin-top:10px">Indietro</button>':''}</form>
-  <div class="wall-card"><h1>È la prima volta?</h1>
+  <div style="margin-top:18px"><button type="submit" class="btn primary block big" data-a="svEnter">Rientra</button></div>${S.joinForce?'<button type="button" class="btn ghost block" data-a="phBack" style="margin-top:10px">Indietro</button>':''}${pw?'<button type="button" class="btn ghost block" data-a="svDim" style="margin-top:10px">Non ricordo la password</button>':''}</form>
+  ${pw?'</div>':`<div class="wall-card"><h1>È la prima volta?</h1>
   <p class="muted" style="margin-top:0">Chiedi allo chef di mostrarti il <b>QR code</b> dell'app e inquadralo con la <b>fotocamera</b> del telefono. Oppure apri il link che ti hanno mandato su WhatsApp.</p>
   <p class="muted small">Non ricordi la password? Fai lo stesso e scegli <b>Ho già un profilo</b>: chi approva ti rimette nel tuo profilo.</p>
   <label class="lbl" for="join-k">Oppure scrivi il codice d'invito (6 lettere)</label><input class="inp" id="join-k" placeholder="es. K7M4QX" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(S.joinK||'')}" data-in="joinK">
-  <div style="margin-top:18px"><button type="button" class="btn primary block big" data-a="fbJoin">Collega</button></div></div></div>`;
+  <div style="margin-top:18px"><button type="button" class="btn primary block big" data-a="fbJoin">Collega</button></div></div></div>`}`;
 }
 /* modifiche scritte sul telefono ma non ancora confermate dal server: senza rete lo dice; con la rete accesa ma bloccata (Wi-Fi con filtri)
    dopo PEND_MS mostra «non arrivate · Riprova» invece di far credere che sia tutto salvato */
@@ -2151,8 +2166,8 @@ async function fbActivate(){
   ls('jona_key',key);ls('jona_member',u);ls('jona_fb_upload',1);location.reload();
 }
 async function fbJoinKey(v){v=String(v||'').trim();const c=/(?:^|[\/=])([A-HJ-NP-Z2-9]{6})\/?$/i.exec(v);
-  if(c&&!/[#&?]k=/.test(v)){toast('Controllo il codice…');try{const k=await invRedeem(c[1].toUpperCase());ls('jona_key',k);ls('jona_member',null);location.reload()}catch(e){toast(e.message==='scaduto'?'Codice scaduto o sbagliato: chiedi allo chef un invito nuovo.':'Senza rete non riesco a controllare il codice: riprova tra poco.','warn')}return}
-  const m=/(?:^|[#&?]k=)([A-Za-z0-9]{16,64})/.exec(String(v||'').trim());if(!m)return toast('Codice non valido: controlla di averlo scritto tutto.','warn');ls('jona_key',m[1]);ls('jona_member',null);location.reload()}
+  if(c&&!/[#&?]k=/.test(v)){toast('Controllo il codice…');try{const k=await invRedeem(c[1].toUpperCase());ls('jona_key',k);ls('jona_member',null);ls('jona_sv_c',null);location.reload()}catch(e){toast(e.message==='scaduto'?'Codice scaduto o sbagliato: chiedi allo chef un invito nuovo.':'Senza rete non riesco a controllare il codice: riprova tra poco.','warn')}return}
+  const m=/(?:^|[#&?]k=)([A-Za-z0-9]{16,64})/.exec(String(v||'').trim());if(!m)return toast('Codice non valido: controlla di averlo scritto tutto.','warn');ls('jona_key',m[1]);ls('jona_member',null);ls('jona_sv_c',null);location.reload()}
 function fbCfgParse(t){const o={};for(const k of ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId']){const m=new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);if(m)o[k]=m[1]}return o.apiKey&&o.projectId&&o.appId?o:null}
 function avatar(u,size=44){u=u||{};const ini=((u.nome||'?').charAt(0)+(u.cognome||'').charAt(0)).toUpperCase();return`<span class="av" style="--s:${size}px;--c:${hue(u.id||u.nome)}">${u.foto?`<img src="${esc(u.foto)}" alt="">`:esc(ini)}</span>`}
 const pill=(k,l)=>`<span class="st ${k}">${esc(l)}</span>`;
@@ -5994,7 +6009,7 @@ syncRetry:()=>{if(!S.db||!S.db.netRetry)return;S.db.netRetry().catch(()=>{});if(
   addGo:()=>createProfile('admin'),
   doLogin:()=>doLogin(),
   logout:()=>logout(),
-  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
+  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),svDim:()=>{ls('jona_sv_c',null);location.reload()},ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
   photoCam:()=>{regKeep();pickFile({accept:'image/*',capture:'user'},setPhoto)},
   photoLib:()=>{regKeep();pickFile({accept:'image/*'},setPhoto)},
   tab:d=>{if(d.v==='carrello')animPrefetch();if(S.tab&&S.tab!==d.v){NAV.tabs=NAV.tabs.filter(t=>t!==S.tab).slice(-9);NAV.tabs.push(S.tab)}S.tab=d.v;while(sheets.length)closeSheet(true);window.scrollTo(0,0);render()},
@@ -6010,7 +6025,7 @@ syncRetry:()=>{if(!S.db||!S.db.netRetry)return;S.db.netRetry().catch(()=>{});if(
   invShare:async()=>{const inv=await invNew(),t=inviteText(inv.l,inv.c);if(navigator.share){try{await navigator.share({title:'Invito Jona',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')},
   invCard:async()=>{try{await inviteCard()}catch(e){toast('Cartolina non pronta: riprova con la rete.','warn')}},
   invCopy:async()=>copyText((await invNew()).l),demoCopy:()=>copyText(demoLink()),
-  fbLeave:async()=>{if(!await ask('Scollegare questo telefono?','L\'app su questo telefono non vedrà più i dati del ristorante finché non lo ricolleghi con il QR code. I dati sul database restano.','Scollega',true))return;ls('jona_key',null);ls('jona_member',null);ls('jona_fb_upload',null);try{LocalStore.load({})}catch(e){}location.reload()},
+  fbLeave:async()=>{if(!await ask('Scollegare questo telefono?','L\'app su questo telefono non vedrà più i dati del ristorante finché non lo ricolleghi con il QR code. I dati sul database restano.','Scollega',true))return;ls('jona_sv_c',null);ls('jona_key',null);ls('jona_member',null);ls('jona_fb_upload',null);try{LocalStore.load({})}catch(e){}location.reload()},
   fbCfgPaste:async()=>{const a=await ask('Configurazione Firebase','Incolla qui la configurazione dell\'app web presa da Firebase (il blocco firebaseConfig).','Salva',false,{label:'firebaseConfig',value:''});if(!a)return;const c=fbCfgParse(a.v);if(!c)return toast('Non trovo apiKey, projectId e appId: copia tutto il blocco.','warn');ls('jona_fb',c);toast('Configurazione salvata');S.fbActive=await fbPublic();refreshSheet()},
   viewAs:d=>{S.viewAs=VIEW_AS[d.v]?d.v:null;ls('jona_viewas',S.viewAs);S.cart=ls('jona_cart_'+S.me)||[];S.tab=null;window.scrollTo(0,0);render()},
   myProfile:()=>{closeSheet(true);profileSheet(S.me)},
@@ -6325,7 +6340,7 @@ addEventListener('popstate',()=>{if(NAV.skip){NAV.skip=0;return navSync()}NAV.tr
   if(c&&/^[A-HJ-NP-Z2-9]{6}$/i.test(c))ls('jona_icode',c.toUpperCase());
   if(/^[A-Za-z0-9]{20,64}$/.test(h.get('t')||''))ls('jona_itk',h.get('t'));
   if(h.get('c')){try{ls('jona_fb',JSON.parse(atob(h.get('c'))))}catch(e){}}
-  if(/^[A-Za-z0-9]{16,64}$/.test(k)&&ls('jona_key')!==k){ls('jona_key',k);ls('jona_member',null)}
+  if(/^[A-Za-z0-9]{16,64}$/.test(k)){ls('jona_sv_c',null);if(ls('jona_key')!==k){ls('jona_key',k);ls('jona_member',null)}}
   history.replaceState(null,'',location.pathname+location.search)})();
 async function boot(){
   applyTheme();document.documentElement.classList.add('intro');setTimeout(()=>document.documentElement.classList.remove('intro'),4100);
@@ -6337,7 +6352,7 @@ async function boot(){
     else if(S.vnCam)setTimeout(()=>{if(S.vnCam&&pickCb){S.vnCam=false;S.vnf?vnBozza(false):vnBozzaVia()}},2500)});
   $('#picker').addEventListener('change',()=>{const p=$('#picker');const fs=[...(p.files||[])];const cb=pickCb;pickCb=null;if(fs.length&&cb)guard(()=>cb(fs))});
   render();
-  const icod=ls('jona_icode');if(icod){ls('jona_icode',null);try{const k=await invRedeem(icod);if(ls('jona_key')!==k){ls('jona_key',k);ls('jona_member',null)}}catch(e){S.joinK=icod;toast(e.message==='scaduto'?'Codice d\'invito scaduto: chiedi allo chef un invito nuovo.':'Non riesco a leggere il codice: controlla la rete e tocca «Collega».','warn')}}
+  const icod=ls('jona_icode');if(icod){ls('jona_icode',null);try{const k=await invRedeem(icod);ls('jona_sv_c',null);if(ls('jona_key')!==k){ls('jona_key',k);ls('jona_member',null)}}catch(e){S.joinK=icod;toast(e.message==='scaduto'?'Codice d\'invito scaduto: chiedi allo chef un invito nuovo.':'Non riesco a leggere il codice: controlla la rete e tocca «Collega».','warn')}}
   const key=ls('jona_key');
   if(fbCfg()&&key){try{await need('firebase');S.db=FirebaseStore(key);render()}catch(e){S.fbLibErr=true;render();return}}
   else S.db=LocalStore;
