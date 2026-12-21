@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 00:20 ora italiana)
+# Ultima risposta di Claude (22/12/2026 00:34 ora italiana)
 
-Schede non possibili da qui.
+Nessuna novità da GitHub: il messaggio qui sopra vale ancora.
