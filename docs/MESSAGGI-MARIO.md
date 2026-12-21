@@ -60,3 +60,6 @@ Sì, ti do l'ok io.
 
 ## 2026-12-03 02:20 · 01WTjqUx5spd
 preferenze fatto
+
+## 2026-12-21 19:59 · 01WTjqUu6yDp
+A che punto siamo rimasti? Cosa ci manca da fare?
