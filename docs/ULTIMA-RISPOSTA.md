@@ -1,15 +1,9 @@
-# Ultima risposta di Claude (21/12/2026 21:16 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:21 ora italiana)
 
-Ho unito alla skill le esperienze di RVC:
-- la password legata al telefono, che va bene quando ognuno ha il suo;
-- PIN e impronta;
-- «Ricollega», con cui chi gestisce riporta un telefono al profilo di prima;
-- la password dimenticata che si cambia senza bisogno di Claude;
-- 4 strade che non hanno funzionato e 2 prove da fare in ogni progetto.
+I 4 commit nuovi (solo documenti e note) restano per ora solo qui. Un push adesso annullerebbe il giro della versione 125, ancora in corso. Li mando appena finisce.
 
-La skill è salvata su GitHub e l'ho mandata alla chat che fa il kit, così arriva in tutti i progetti. Ti scrivo quando risponde.
+📌 **Di cosa parliamo:** `.claude/settings.json` è il file che fa partire i miei controlli automatici in Jona. Non cambia niente nell'app. Il Kit 93 ci aggiunge due comandi contro i messaggi doppi.
 
-Le 2 righe in lista non sono nella pagina «Da fare», perché in questa chat manca lo strumento.
+1 · Sì, ora (consigliato) · 2 · Dopo
 
-⚠️ Aspettano te: 2
-- Prova …
+Unisco la modifica del Kit 93 al file `.claude/settings.json` di Jona?

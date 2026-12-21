@@ -2,6 +2,7 @@
 // A: «Metti al sicuro il tuo accesso» (password sbagliata rifiutata, giusta → accesso di riserva, membri sv approvato, non è un telefono).
 // B: «Entra» crea da solo l'accesso di riserva. C: telefono svuotato → rientra (sbagliata → fuori; giusta → dentro, nessun profilo nuovo).
 // D: il gestore cambia la password → l'accesso si aggiorna (vecchia → fuori, nuova → dentro). E: registrazione porta svh. F: Email/password spento.
+// G (D65): cambio password con telefoni già rientrati con la password: aperto → resta dentro; chiuso → chiede la nuova; dimenticata → via d'uscita.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 const _nc=b.newContext.bind(b);b.newContext=async o=>{const c=await _nc(o);await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));return c};
@@ -69,6 +70,16 @@ ok(await wait(W,()=>S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me==='t
 ok(await nStaff()===n0,'C: nessun profilo nuovo');
 await W.reload();ok(await wait(W,()=>S.db.status().ready&&meU()&&meU().id==='test_u1',null,15000),'C: riaperta, resta nel suo profilo');
 
+// D65: come il server vero (guida Firebase «Manage User Sessions»), dopo un cambio password i gettoni di prima non valgono più;
+// l'emulatore da solo non lo fa, quindi la risposta TOKEN_EXPIRED si imita qui per i gettoni messi in «revocati»
+const gettoni=p=>p.evaluate(()=>{const u=fbInit().auth.currentUser;return u?[u.refreshToken,u._delegate.stsTokenManager.accessToken]:[]});
+const revocati=async p=>{const l=[];const KO={status:400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({error:{code:400,message:'TOKEN_EXPIRED',status:'INVALID_ARGUMENT'}})};
+  const f=r=>{const d=r.request().postData()||'';return l.some(t=>t&&(d.includes(t)||d.includes(encodeURIComponent(t))))?r.fulfill(KO):r.continue()};
+  await p.ctx.route(/securetoken\.googleapis\.com/,f);await p.ctx.route(/accounts:lookup/,f);return l};
+const inAttesa=()=>A.evaluate(async()=>(await fbInit().fs.collection('membri').where('ok','==',false).get({source:'server'})).docs.filter(d=>!d.data().sv&&!d.data().gg).length);
+const rinnova=p=>p.evaluate(async()=>{try{await fbInit().auth.currentUser.getIdToken(true);return'ok'}catch(e){return e.code||String(e)}});
+const revW=await revocati(W),gW=await gettoni(W),uidW=await W.evaluate(()=>fbInit().auth.currentUser.uid);
+
 // D. il gestore cambia la password di Luca → l'accesso di riserva si aggiorna da solo
 const h0=await A.evaluate(()=>D().staff.test_u1.svh);
 await A.evaluate(()=>profileSheet('test_u1'));await A.waitForTimeout(400);
@@ -82,6 +93,30 @@ t0=Date.now();await W2.fill('#sv-p','nuova5678');await W2.click('[data-a="svEnte
 ok(await wait(W2,()=>S.db&&S.db.status&&S.db.status().ready&&S.me==='test_u1',null,45000),'D: con la password nuova rientra come Luca ('+Math.round((Date.now()-t0)/1000)+' s) '+await W2.evaluate(()=>JSON.stringify([S.me,$("#toasts").innerText,S.db&&S.db.kind])));
 ok(await nStaff()===n0,'D: nessun profilo nuovo');
 
+// G (D65). telefoni rientrati con la password quando la password cambia
+// G1: aperto durante il cambio → prende da solo la password nuova e resta dentro, anche dopo la riapertura
+ok(await wait(W,h=>(ls('jona_sv_c')||{}).p===D().staff.test_u1.svh&&D().staff.test_u1.svh!==h,h0,20000),'G1: telefono aperto: accesso rinnovato da solo con la password nuova');
+revW.push(...gW);const rG=await rinnova(W);
+ok(rG==='ok','G1: i gettoni di prima non valgono più, il telefono ne ha già di nuovi ('+rG+')');
+await W.reload();ok(await wait(W,u=>S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me==='test_u1'&&fbInit().auth.currentUser.uid===u,uidW,15000),'G1: riaperto, ancora dentro come Luca con lo stesso accesso '+(await txt(W)).slice(0,60));
+// G2: chiuso durante il cambio → chiede la password nuova, senza telefoni nuovi in attesa
+const a0=await inAttesa(),g2=await gettoni(W);await W.close();
+ok(await A.evaluate(()=>svEnsure('test_u1','terza9999'))==='ok','G2: password cambiata col telefono di Luca chiuso');
+revW.push(...g2);const V=await W.ctx.newPage();V.errs=[];V.on('pageerror',e=>V.errs.push(e.message));V.ctx=W.ctx;
+await V.goto('http://localhost:8765/index.html');
+ok(await wait(V,()=>/password è cambiata/i.test($('#app').innerText)&&!!document.querySelector('.sv-in [data-a="svEnter"]')&&$('#sv-u').value==='test1',null,15000),'G2: «La tua password è cambiata» con il nome utente già scritto · '+(await txt(V)).slice(0,90));
+ok(await inAttesa()===a0,'G2: nessun telefono nuovo in attesa di approvazione');
+// il profilo ha anche la password nuova (qui cambiata solo nell'accesso: si allinea come fa la scheda del profilo)
+await A.evaluate(async()=>{await upd('staff','test_u1',{pass:await sha('test_u1:terza9999')})});await A.waitForTimeout(400);
+if(await V.$('#sv-p')){await V.fill('#sv-p','terza9999');await V.click('[data-a="svEnter"]')}
+ok(await wait(V,()=>S.db&&S.db.status&&S.db.status().ready&&S.me==='test_u1',null,25000),'G2: scritta la password nuova: di nuovo dentro come Luca');
+// G3: password dimenticata → via d'uscita: «Ho già un profilo» con approvazione, mai bloccato
+await W2.evaluate(async()=>{ls('jona_sv_c',{m:svMail('test1'),p:'non-vale-piu'});await fbInit().auth.signOut()});await W2.reload();
+ok(await wait(W2,()=>!!document.querySelector('[data-a="svDim"]'),null,15000),'G3: c\'è «Non ricordo la password»');
+if(await W2.$('[data-a="svDim"]'))await W2.click('[data-a="svDim"]');
+ok(await wait(W2,()=>/Ho già un profilo/.test($('#app').innerText)&&S.db&&S.db.status().wait,null,15000),'G3: passa a «Ho già un profilo», come un telefono nuovo');
+ok(await nStaff()===n0,'G: nessun profilo nuovo');
+
 // E. registrazione: la richiesta porta l'accesso di riserva, copiato nel profilo solo se il nome utente resta quello
 ok(await A.evaluate(()=>{const st=D().staff;const a=phStaff({sid:'x1',nome:'Anna',username:'anna',pass:'p',svh:'h1',svu:'anna'},st,'');const c=phStaff({sid:'x2',nome:'Luca',username:'test1',pass:'p',svh:'h2',svu:'test1'},st,'');
   return a.svh==='h1'&&a.svu==='anna'&&c.username!=='test1'&&!('svh' in c)}),'E: phStaff copia svh solo se il nome utente non cambia');
@@ -93,5 +128,5 @@ await W3.fill('#sv-u','test1');await W3.fill('#sv-p','nuova5678');await W3.click
 ok(await wait(W3,()=>/non è ancora attivo/.test($('#toasts').innerText),null,12000),'F: «Il rientro con la password non è ancora attivo: usa il QR code» '+await toasts(W3));
 ok(await W3.evaluate(async()=>{ls('jona_sv_on',null);return await svProbe()===false&&!svNeed()}),'F: la prova del giorno vede «spento» e la striscia non compare');
 
-for(const [n,p] of [['A',A],['W',W],['W2',W2],['W3',W3]])ok(p.errs.length===0,n+': nessun errore '+p.errs.join(' | '));
+for(const [n,p] of [['A',A],['W',W],['V',V],['W2',W2],['W3',W3]])ok(p.errs.length===0,n+': nessun errore '+p.errs.join(' | '));
 await b.close();
