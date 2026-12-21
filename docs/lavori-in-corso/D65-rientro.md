@@ -51,7 +51,7 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - Ritorno in primo piano: `getIdToken()`; con user-token-expired e `jona_sv_c` → `svRientra`, sennò `sv_pw` senza ricaricare.
 - Vincolo: prima le prove rosse (nuovo `tools/test-firebase-buchi.mjs` dalle sonde), poi il codice; emulatore con una prova alla volta (8080/9099, forse da riaccendere).
 
-### Fatto il 22/12 ~01:00: 9 buchi chiusi in `index.html` (v126, non pubblicata)
+### Fatto il 22/12 ~00:54: 9 buchi chiusi in `index.html` (v126, non pubblicata)
 - Prove `tools/test-firebase-buchi.mjs [numeri]`: rosse sul codice di prima (n. 6 provato di nuovo dopo averla resa fedele), verdi ora.
 - Cambiato rispetto al disegno: 9 e 1 controllano tutto sull'app secondaria «ge» e passano l'accesso con `updateCurrentUser` solo alla fine. 6: la libreria 10.14.1 non fa uscire da sola con la chiave scaduta (nel file minificato manca l'attesa), quindi lo guarda l'app (`vivo`).
 - Limiti noti, non corretti: un nome utente lasciato da una persona e preso da un'altra trova l'accesso di riserva occupato (`x:1`, avviso allo sviluppatore); l'accesso col nome di prima resta aperto in Firebase con la password di allora, ma l'app lo ferma.
@@ -59,4 +59,4 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - Le prove di prima hanno trovato un difetto della correzione (profilo senza password salvata: accesso orfano), corretto: `segna` scrive `svn` con `s` vuoto. `test-firebase-buchi` aggiunta a `tools/prova-ci.sh`.
 
-PUNTO ESATTO (22/12 01:10): giro di tutte le prove firebase del rientro in sottofondo (uscita in scratchpad `fb-tutte.txt`). Verde → riga «Entra con Google apre sempre il tuo profilo» nelle Novità v126 e `dev`, etichetta `giro-github` sulla PR #134, PR pronta, un giro, unione col verde, controllo del sito. Rosso → causa vera, poi di nuovo.
+PUNTO ESATTO (22/12 00:58): giro di tutte le prove firebase del rientro in sottofondo (uscita in scratchpad `fb-tutte.txt`). Verde → riga «Entra con Google apre sempre il tuo profilo» nelle Novità v126 e `dev`, etichetta `giro-github` sulla PR #134, PR pronta, un giro, unione col verde, controllo del sito. Rosso → causa vera, poi di nuovo.
