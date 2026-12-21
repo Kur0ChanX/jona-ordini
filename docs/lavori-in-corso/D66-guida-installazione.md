@@ -9,5 +9,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 ## Diario
 - 22/12 00:19 · Ricerca su GitHub vuota, sito pubblico di Pronti in Tavola non trovato, la sua chat non è fra le ultime 20. Strada: chat di servizio sul repo Jona che fa il ponte in sola lettura (add_repo qui spegnerebbe gli hook di questa chat) e copia solo la guida in archivio/D66/lavoro/da-pronti-in-tavola/. Revisione v126: un aiutante (analista) al lavoro.
+- 22/12 00:27 · Copia arrivata dalla chat di servizio (commit 712763c) in archivio/D66/lavoro/da-pronti-in-tavola/: i video sono disegni animati fatti dal codice, per iPhone Safari, iPhone Chrome e Android Chrome. PC e iPad: solo passi scritti, nessun video nemmeno là.
 
-PUNTO ESATTO (22/12 00:19): aspetto la chat di servizio (file in archivio/D66/lavoro/da-pronti-in-tavola/) e il rapporto della revisione v126.
+PUNTO ESATTO (22/12 00:27): adattare la guida a Jona (skill nuova-funzione): una sola guida al posto dei passi sparsi (PUSH_INST), prove, foto e video a Mario; intanto aspetto la revisione v126.
