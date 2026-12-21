@@ -2,32 +2,34 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-21",
-"turni": 15,
-"peso": 3998572,
-"uscita": 105478,
+"turni": 16,
+"peso": 5100264,
+"uscita": 161604,
 "contesto_max": 342057,
 "anomalie": [
 "1 uscite di strumento enormi (100 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "48k token scritti in un turno",
-"3 uscite di strumento enormi (545 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+"3 uscite di strumento enormi (545 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"1 uscite di strumento enormi (250 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"56k token scritti in un turno"
 ],
 "remota": "01WTjqUu6yDp",
 "aiutanti": 1,
-"strumenti": 158,
+"strumenti": 207,
 "motori": {
-"opus": 3998572
+"opus": 5100264
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-286,
-30779091,
-314389,
+347,
+36335065,
+526712,
 0,
-105478
+161604
 ]
 },
-"costo": 10.7817,
+"costo": 14.7142,
 "avvio": {
 "peso": 1347948,
 "costo": 4.1963935999999995,
@@ -43,7 +45,7 @@
 },
 "blocchi": {
 "Stop 16 · There are untracked files in": 1,
-"Stop 4 · Notifica non letta (in coda": 6,
+"Stop 4 · Notifica non letta (in coda": 7,
 "Stop 7 · Il turno finisce con una": 4,
 "Stop 10 · 📮 1 righe di oggi": 9,
 "Stop 9 · Promessa a Mario senza voce": 1,
@@ -55,7 +57,7 @@
 "Stop 16 · There are 5 unpushed commit(s)": 1,
 "Stop 7 · Titolo giallo in questo turno": 1,
 "Stop 10 · 📮 2 righe di oggi": 2,
-"Stop 10 · 📮 3 righe di oggi": 1,
+"Stop 10 · 📮 3 righe di oggi": 2,
 "Stop 16 · There are 6 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
@@ -63,9 +65,9 @@
 "20:15 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"20:59 · Notifica non letta (in coda dalle 20:56: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "21:14 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"22:16 · Notifica non letta (in coda dalle 22:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"22:16 · Notifica non letta (in coda dalle 22:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"23:01 · Notifica non letta (in coda dalle 23:01: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 7 · Il turno finisce con una": [
 "20:27 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
@@ -113,10 +115,21 @@
 "22:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 10 · 📮 3 righe di oggi": [
-"22:32 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"22:32 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"23:01 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 16 · There are 6 unpushed commit(s)": [
 "22:32 · There are 6 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
-}
+},
+"costo_fredde": 0.4724,
+"memoria_scaduta": 1,
+"ricreati": 59047,
+"fredde": [
+[
+90,
+1,
+0
+]
+]
 }

@@ -2039,9 +2039,9 @@ const ggIosApp=()=>iosDev()&&!iosWeb();
 /* D65: iPhone con l'app sulla Home: lì Google non funziona, in Safari sì (memoria separata). Chi ha dimenticato la password entra con Google da
    Safari, ne mette una nuova e torna nell'app. «x-safari-» apre Safari dall'app sulla Home da iOS 17 (non è nella guida di Apple): prima, solo l'indirizzo. */
 function iosV(){const u=navigator.userAgent,m=/OS (\d+)[_ ]/.exec(u)||(/Macintosh/.test(u)?/Version\/(\d+)/.exec(u):null);return m?+m[1]:0}
-function iosApri(){return`<div class="btns col">${iosV()>=17?`<a class="btn primary block" href="x-safari-${esc(location.origin)}/">Apri in Safari</a>`:''}<button type="button" class="btn ghost block" data-a="iosCopia">${ic('copy')} Copia l'indirizzo</button></div>`}
+function iosApri(){return`<div class="btns col" style="margin-top:16px">${iosV()>=17?`<a class="btn primary block" href="x-safari-${esc(location.origin)}/">Apri in Safari</a>`:''}<button type="button" class="btn ghost block" data-a="iosCopia">${ic('copy')} Copia l'indirizzo</button></div>`}
 function iosSos(){const pw=!!(S.db&&S.db.status&&S.db.status().err==='sv_pw');
-  openSheet({cls:'tall',render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Non ricordi la password?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Non ricordi la password?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   <p>Nell'app aperta dalla schermata Home non si può entrare con Google. <b>In Safari sì</b>: da lì metti una password nuova.</p>
   <ol class="ph-ol"><li>Apri Jona in <b>Safari</b> con il pulsante qui sotto. Oppure copia l'indirizzo e incollalo in Safari.</li><li>Tocca <b>Entra con Google</b> e scegli il tuo Gmail.</li><li>Tocca <b>la tua foto</b> in alto → <b>Modifica profilo</b>. Scrivi due volte la password nuova e tocca <b>Salva</b>.</li><li>Torna qui ed entra con il nome utente e la password nuova.</li></ol>
   ${iosApri()}

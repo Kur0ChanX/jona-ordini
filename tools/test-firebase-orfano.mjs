@@ -38,4 +38,29 @@ await p.evaluate(()=>{svTick.n=0;svTick()});ok(await wait(id=>!svAtt(D().staff[i
 // 5. accesso con una password che nessuno conosce (vecchi orfani): niente silenzio, una riga nella scatola nera
 await crea('orfx');const x=await p.evaluate(async()=>{const A=svAux();await A.auth.setPersistence('none');await A.auth.createUserWithEmailAndPassword(svMail('orfx'),'sconosciuta-1');const r=await svEnsure('orfx','prima123');return[r,Object.keys(ERR.seen).some(k=>/orfx/.test(k))]});
 ok(x[0]==='vecchia'&&x[1]&&await wait(()=>!D().staff.orfx.svn,null,6000),'password sconosciuta: avviso allo sviluppatore, niente tentativi all\'infinito '+JSON.stringify(x));
+// 6. due telefoni cambiano la stessa password nello stesso momento: apre quella scritta nel profilo, non l'altra
+const T=await b.newContext({viewport:{width:820,height:1180},serviceWorkers:'block'});
+await T.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
+await T.addInitScript(cfg=>{localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg))},CFG);
+const q=await T.newPage();q.on('pageerror',e=>er.push('tablet '+e.message));const waitT=(f,a,ms=20000)=>q.waitForFunction(f,a,{timeout:ms}).then(()=>true,()=>false);
+await q.goto('http://localhost:8765/index.html');await waitT(()=>!!document.querySelector('.sv-in [data-a="svEnter"]'));
+await q.fill('#sv-u',u);await q.fill('#sv-p','nuova999');await q.click('[data-a="svEnter"]');
+ok(await waitT(id=>S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me===id&&!!D().staff.orfr,io),'tablet: entrato con nome utente e password');
+await crea('orfd');await p.evaluate(()=>svEnsure('orfd','prima123'));await waitT(()=>!!(D().staff.orfd||{}).svh);
+const cambia=(pg,pw)=>pg.evaluate(async pw=>{S.form=Object.assign(clone(D().staff.orfd),{pw,pw2:pw});await saveProfile('orfd');await svFila(async()=>{})},pw);
+for(let g=0;g<3;g++){const [k1,k2]=['capo1111'+g,'luca2222'+g];await Promise.all([cambia(p,k1),cambia(q,k2)]);
+  const w=await p.evaluate(async([k1,k2])=>{await new Promise(r=>setTimeout(r,500));const s=(await fbInit().fs.doc('staff/orfd').get({source:'server'})).data();const v=await sha('orfd:'+k1)===s.pass?k1:await sha('orfd:'+k2)===s.pass?k2:'';
+    const f=await svEnsure('orfd');return[v,f]},[k1,k2]); // svEnsure senza password = quello che fa svTick sul telefono della persona
+  const a=await entra('orfd',k1),b2=await entra('orfd',k2);ok(!!w[0]&&(w[0]===k1?a&&!b2:b2&&!a),'due telefoni insieme, giro '+(g+1)+': apre solo la password del profilo '+JSON.stringify([w,a,b2]));if(g===2)var vince=w[0]}
+// 7. tablet condiviso: aperto con l'accesso di Mario, ci lavora un altro; la password di Mario cambia altrove → il tablet resta dentro, con l'altro
+await q.evaluate(()=>logout());await waitT(()=>!!document.querySelector('.login'));await q.fill('#li-u','orfd');await q.fill('#li-p',vince);await q.click('[data-a="doLogin"]');
+ok(await waitT(()=>S.me==='orfd'),'tablet condiviso: ora ci lavora un altro');
+const mem=()=>p.evaluate(async()=>(await fbInit().fs.collection('membri').get({source:'server'})).size),m0=await mem();
+await p.evaluate(async id=>{S.form=Object.assign(clone(D().staff[id]),{pw:'mario777',pw2:'mario777'});await saveProfile(id);await svFila(async()=>{})},io);
+const h7=await p.evaluate(x=>svPw(x,'mario777'),u);ok(await waitT(h=>(ls('jona_sv_c')||{}).p===h,h7)&&await q.evaluate(()=>S.me)==='orfd','tablet condiviso: password di Mario cambiata altrove, il tablet si aggiorna da solo e resta dell\'altro');
+await q.reload();ok(await waitT(()=>typeof S!=='undefined'&&S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me==='orfd')&&await mem()===m0,'tablet condiviso: riaperto, stessa persona e nessun telefono in più');
+// 8. senza rete: password cambiata offline → il foglio si chiude; al ritorno della rete l'app finisce da sola
+await c.setOffline(true);const off=await p.evaluate(async id=>{S.form=Object.assign(clone(D().staff[id]),{pw:'offline88',pw2:'offline88'});return Promise.race([saveProfile(id).then(()=>'chiuso'),new Promise(r=>setTimeout(()=>r('fermo'),5000))])},io);
+ok(off==='chiuso','senza rete: il salvataggio non resta appeso ('+off+')');await p.waitForTimeout(800);await c.setOffline(false);
+ok(await p.evaluate(async()=>{for(let i=0;i<20;i++){svTick.n=0;svTick();await new Promise(r=>setTimeout(r,700));const me=realU();if(!svAtt(me)&&svOk(me))return true}return false})&&await entra(u,'offline88'),'senza rete: al ritorno la password nuova apre');
 ok(!er.length,'nessun errore '+er.join(' | '));await b.close();
