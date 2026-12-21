@@ -9,6 +9,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+- 21/12 · 🟡 Principale r1 · sistemare il ponte con RVC prima del collegamento (📌 Di cosa parliamo: il ponte è la strada da cui l'app dell'hotel manda a Jona tavoli, ospiti del giorno, guasti ed eventi; leggendo il codice per RVC ho trovato 5 buchi: oltre 20 messaggi in una volta si perdono senza avviso, i nomi degli ospiti restano 30 giorni e tornano all'hotel, un messaggio annullato può tornare vivo, niente chiave di riserva quando si cambia, mancano alcuni avvisi d'errore; D17, dettagli in docs/lavori-in-corso/D60-google.md 21/12 20:38; 1 · Sì, sistemali dopo la v124 · 2 · Più tardi; consiglio 1; non è nella pagina «Da fare»: qui lo strumento manca)
 
 ## Riassunto: cosa manca, in ordine
 
