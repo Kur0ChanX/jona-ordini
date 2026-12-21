@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida: pagina di prova</title><link rel="stylesheet" href="guida.css">
+<style>body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f8fafc; color: #1d1d1f; } main { padding: 16px; }</style></head>
+<body><main id="guida"></main>
+<script>window.GUIDA_APP = { nome: 'NOME APP', sigla: 'NA', indirizzo: 'indirizzo-app…', sito: 'indirizzo-app.example', colore: '#334155' };</script>
+<script src="guida-video.js"></script>
+<script>
+document.getElementById('guida').innerHTML = GuidaIPhone.guidaIPhone();
+document.addEventListener('click', e => { if (e.target.closest('[data-a="gv-apri"]')) GuidaIPhone.apriVolante(); });
+</script></body></html>

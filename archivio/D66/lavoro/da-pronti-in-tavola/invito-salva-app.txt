@@ -1,0 +1,131 @@
+/* PEZZO DI APP, da solo non gira: usa render, UI, P, Dati, ico, esc, mostraToast dell'altra app. Copia ripulita: vedi LEGGIMI.md. */
+let installa = null;
+addEventListener('beforeinstallprompt', e => { installa = e;
+  if (window.GuidaIPhone && document.querySelector('.gv-volante [data-gv="an"]')) { GuidaIPhone.chiudiVolante(true); if (!UI.foglio) UI.foglio = { tipo: 'installa', os: 'android' }; }
+  render(); });
+let giaInstallata = false;
+try { if (navigator.getInstalledRelatedApps && /^https?:$/.test(location.protocol)) navigator.getInstalledRelatedApps().then(a => { giaInstallata = (a || []).some(x => x.platform === 'webapp'); if (giaInstallata) render(); }).catch(() => {}); } catch (e) {}
+addEventListener('appinstalled', () => { installa = null; P.installata = true; salvaP(); render(); mostraToast('Fatto! Trovi NOME APP tra le app del telefono.'); });
+const suHome = () => P.installata || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const dispositivo = () => /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ipad'
+  : /iPhone|iPod/.test(navigator.userAgent) ? 'ios' : /Android|Mobi/i.test(navigator.userAgent) ? 'android' : 'pc';
+const PASSI_IPAD = () => [`Tocca <b>Condividi</b> ${CONDIVIDI} in alto a destra, accanto all'indirizzo.`, 'Tocca <b>Mostra altro</b> e poi <b>Aggiungi alla schermata Home</b>.<br><small class="tenue">Non c\'è? In fondo tocca <b>Modifica azioni</b> e aggiungilo.</small>', 'Lascia acceso <b>Apri come app web</b> e tocca <b>Aggiungi</b>.'];
+const TASTO_PUNTINI = '<span class="tasto-puntini" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></span>';
+const suFirefoxAndroid = () => /Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent);
+const PASSI_FIREFOX = () => [`Tocca i <b>3 puntini</b> ${TASTO_PUNTINI} a destra, in alto o in basso.`,
+  'Tocca <b>Installa</b> (o <b>Aggiungi app alla schermata principale</b>).<br><small class="tenue">Non c\'è? Tocca prima <b>Altro</b>.</small>',
+  'Tocca <b>Aggiungi</b>.<br><small class="tenue">Su Xiaomi non compare? Nelle impostazioni del telefono dai a Firefox il permesso per le scorciatoie.</small>'];
+const PASSI_ANDROID = () => suFirefoxAndroid() ? PASSI_FIREFOX() : [`Tocca i <b>3 puntini</b> ${TASTO_PUNTINI} in alto a destra.<br><small class="tenue">Su Samsung Internet: <b>≡</b> in basso.</small>`, 'Tocca <b>Installa e crea scorciatoia</b> (o <b>Installa app</b>, <b>Aggiungi a schermata Home</b>).', 'Tocca <b>Installa</b>.'];
+const videoAndroid = () => !installa && window.GuidaIPhone && !!GuidaIPhone.tipoAndroid(navigator.userAgent);
+const TASTO_VIDEO_AN = '<button type="button" class="btn pieno grande gv-apri" data-a="gv-apri" data-v="an">▶ Guarda come si fa</button>';
+const PASSI_PC = () => ['<b>Chrome</b>: tocca i <b>3 puntini</b> ' + TASTO_PUNTINI + ' in alto a destra → <b>Trasmetti, salva e condividi</b> → <b>Installa pagina come app</b>.<br><small class="tenue">A volte basta l\'icona col computer e la freccia, a destra nell\'indirizzo.</small>', '<b>Edge</b>: tocca <b>…</b> in alto a destra → <b>Altri strumenti</b> → <b>App</b> → <b>Installa questo sito come app</b>.', 'Tocca <b>Installa</b>: la trovi nel menu Start e sulla barra in basso.'];
+const telefono = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : 'android';
+const CONDIVIDI = '<svg class="ico-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function guidaInstalla() {
+  const os = UI.guidaOS || dispositivo();
+  const pp = os === 'ipad' ? PASSI_IPAD() : os === 'pc' ? PASSI_PC() : os === 'ios' ? [
+    `Tocca <b>Condividi</b> ${CONDIVIDI} vicino all'indirizzo (su Safari tocca prima <b>⋯</b>).`,
+    '<b>Scorri in giù</b> l\'elenco e tocca <b>Aggiungi alla schermata Home</b>.<br><small class="tenue">Non c\'è? In fondo tocca <b>Modifica azioni</b> e aggiungilo.</small>',
+    'Lascia acceso <b>Apri come app web</b> e tocca <b>Aggiungi</b>.'] : PASSI_ANDROID();
+  const tab = (v, t) => `<button type="button" class="gi-tab" data-a="guida-os" data-v="${v}" aria-pressed="${os === v}">${t}</button>`;
+  return `<div class="guida-inst"><div class="gi-tabs" role="group" aria-label="Il tuo telefono">${tab('ios', 'iPhone')}${tab('android', 'Android')}${tab('ipad', 'iPad')}${tab('pc', 'Computer')}</div>
+    ${os === 'ios' && window.GuidaIPhone ? GuidaIPhone.guidaIPhone() : os === 'android' && videoAndroid() ? TASTO_VIDEO_AN : `<ol class="gi-passi">${pp.map(t => `<li>${t}</li>`).join('')}</ol>`}</div>`;
+}
+const notifPossibili = () => 'Notification' in window && 'serviceWorker' in navigator && Notification.permission !== 'denied' && !P.avvisiCliente && !P.vuoleAvvisi && !(Dati.attivo && Dati.io.gestore);
+function serveInvito() {
+  if (P.ruolo !== 'cliente' || UI.invitoFatto || UI.foglio || serveBenvenuto() || statoLucchetto() || senzaNome()) return false;
+  if (Dati.attivo && !Dati.io.letto) return false;
+  if ((P.invitoDopo || 0) > Date.now()) return false;
+  if (!(sulSito() || UI.invitoProva || (Dati.finto && location.origin === new URL(SITO).origin))) return false;
+  return !suHome() || notifPossibili();
+}
+function controllaInvito() {
+  if (!serveInvito()) return;
+  UI.invitoFatto = true;
+  const prova = () => {
+    if (P.ruolo !== 'cliente' || senzaNome() || serveBenvenuto() || (P.invitoDopo || 0) > Date.now()) return;
+    if (UI.foglio || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { setTimeout(prova, UI.invitoProva ? 200 : 8000); return; }
+    if (giaInstallata && !suHome()) { UI.foglio = { tipo: 'installa', os: dispositivo(), gia: true }; render(); return; }
+    if (suHome()) { UI.foglio = { tipo: 'installa', os: null }; render(); return; }
+    apriSalva();
+  };
+  setTimeout(prova, UI.invitoProva ? 50 : ATTESA_SALVA);
+}
+const rimandaInvito = () => { if (Dati.finto) return; P.invitoDopo = Date.now() + 864e5; salvaP(); };
+const ATTESA_SALVA = 2500;
+function apriSalva() {
+  chiudiSalva();
+  const mio = dispositivo(), pc = mio === 'pc';
+  const dove = pc ? 'sul computer' : mio === 'ipad' ? 'sull\'iPad' : 'sul telefono';
+  const righe = ['Non occupa spazio: meno di una foto', pc ? 'Si apre con un clic, gratis' : 'Si apre con un tocco, gratis', 'Ti avvisa quando il tuo ordine è pronto'];
+  const d = document.createElement('div');
+  d.className = 'salva-carta'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-labelledby', 'salva-tit');
+  d.innerHTML = `<div class="sc-testa"><img src="ICONA-APP.png" alt=""><h2 id="salva-tit">Vuoi salvare l'app ${dove}?</h2></div>
+    <ul class="sc-pro">${righe.map(r => `<li>${r}</li>`).join('')}</ul>
+    <div class="sc-tasti"><button type="button" class="btn chiaro" data-a="salva-no">Non ora</button><button type="button" class="btn pieno" data-a="salva-si">Sì, salvala</button></div>`;
+  document.body.appendChild(d);
+}
+const chiudiSalva = () => document.querySelectorAll('.salva-carta').forEach(d => d.remove());
+function foglioInstalla() {
+  const f = UI.foglio, mio = dispositivo();
+  const testa = (t, s) => `<div class="chiudi"><button type="button" class="icona" data-a="chiudi" aria-label="Chiudi">${ico('x')}</button></div>
+    <div class="dentro inv-app"><div class="inv-logo"><img src="ICONA-APP.png" alt=""></div><h1>${t}</h1><p class="tenue" style="margin:0 0 12px">${s}</p>`;
+  const notifBtn = UI.notEsito && UI.notEsito.bloccato ? bloccoNotifiche(UI.notEsito.chi) : `<button type="button" class="btn pieno grande" data-a="avvisi-cliente"${UI.notProva ? ' disabled' : ''}>${ico('invito')}${UI.notProva ? 'Un attimo…' : 'Attiva le notifiche'}</button>
+    ${UI.notEsito ? (UI.notEsito.ok ? `<div class="avviso verde" style="margin:10px 0 0">${ico('spunta')}<div><b>Notifiche attive!</b><br>${esc(UI.notEsito.t)}</div></div>`
+      : `<div class="avviso" style="margin:10px 0 0">${ico('x')}<div>${esc(UI.notEsito.t)}</div></div>`) : ''}`;
+  const piede = `<div class="piede"><button type="button" class="btn chiaro" data-a="chiudi">${UI.notEsito && UI.notEsito.ok ? 'Chiudi' : 'Più tardi'}</button></div>`;
+  if (f.gia && !suHome()) return testa('Ce l\'hai già!', 'NOME APP è già sul tuo telefono: aprila dalla sua icona, tra le app.') + '</div>'
+    + '<div class="piede"><button type="button" class="btn pieno" data-a="chiudi">Ok</button></div>';
+  if (suHome()) return testa('Ultimo passo: le notifiche', 'CHI GESTISCE ti avvisa quando il tuo ordine è pronto o se ti propone un altro giorno. Tocca il tasto e poi <b>Consenti</b>.')
+    + notifBtn + '</div>' + piede;
+  if (!f.os) {
+    const scelta = (v, t, s) => `<button type="button" class="inv-tel${v === mio ? ' mio' : ''}" data-a="inv-os" data-v="${v}"><b>${t}</b><span>${s}</span>${v === mio ? '<em>Il tuo telefono</em>' : ''}</button>`;
+    return testa('Salva l\'app sul telefono', 'Gratis, in un minuto. La ritrovi tra le app, come WhatsApp, e CHI GESTISCE ti avvisa quando il tuo ordine è pronto.')
+      + `<p style="margin:0 0 8px"><b>Che telefono hai?</b></p><div class="inv-scelta">${scelta('ios', 'iPhone', 'Apple')}${scelta('android', 'Android', 'Samsung, Xiaomi, Motorola…')}${scelta('ipad', 'iPad', 'Tablet Apple')}${scelta('pc', 'Computer', 'Windows, Mac')}</div></div>` + piede;
+  }
+  const altro = `<button type="button" class="link piccolo" data-a="inv-os" data-v="">← Ho un altro telefono</button>`;
+  if (f.os === 'ios') return testa('Salva l\'app su iPhone', 'Un video ti mostra dove toccare.')
+    + (window.GuidaIPhone ? GuidaIPhone.guidaIPhone() : guidaInstalla())
+    + `<p class="tenue piccolo" style="margin:10px 0 0">Poi apri <b>NOME APP</b> dall'icona: ti chiederà di attivare le notifiche.</p>${altro}</div>` + piede;
+  const olP = pp => `<ol class="gi-passi">${pp.map(t => `<li>${t}</li>`).join('')}</ol>`;
+  if (f.os === 'ipad') return testa('Salva l\'app su iPad', 'Con Safari, tre tocchi:') + olP(PASSI_IPAD())
+    + `<p class="tenue piccolo" style="margin:10px 0 0">Poi apri <b>NOME APP</b> dall'icona: ti chiederà di attivare le notifiche.</p>${altro}</div>` + piede;
+  if (f.os === 'pc') return testa('Salva l\'app sul computer', installa ? 'Un clic qui sotto, poi <b>Installa</b>.' : 'Con Chrome o Edge:')
+    + (installa ? `<button type="button" class="btn pieno grande" data-a="installa">${ico('scarica')}Salva l'app</button>` : olP(PASSI_PC()))
+    + (notifPossibili() || UI.notEsito ? `<p style="margin:14px 0 6px"><b>E le notifiche:</b> così sai quando il tuo ordine è pronto.</p>${notifBtn}` : '') + altro + '</div>' + piede;
+  const video = videoAndroid();
+  return testa('Salva l\'app su Android', installa ? 'Un tocco qui sotto, poi <b>Installa</b>.' : video ? 'Un video ti mostra dove toccare.' : 'Tre tocchi:')
+    + (installa ? `<button type="button" class="btn pieno grande" data-a="installa">${ico('scarica')}Salva l'app</button>` : video ? TASTO_VIDEO_AN : olP(PASSI_ANDROID()))
+    + (notifPossibili() || UI.notEsito ? `<p style="margin:14px 0 6px"><b>E le notifiche:</b> così sai quando il tuo ordine è pronto.</p>${notifBtn}` : '') + altro + '</div>' + piede;
+}
+function cartaHome(dopo) {
+  if (suHome() || giaInstallata) return '';
+  const passi = pp => pp.map((t, i) => `<div class="passo-invito"><span class="num">${i + 1}</span><div>${t}</div></div>`).join('');
+  let h = `<section class="scheda passi-invito carta-home"><h2>${ico('scarica')}Salva l'app sul telefono</h2><p class="tenue" style="margin:0">Così la apri con un tocco, come le altre app.</p>`;
+  h += installa ? `<button type="button" class="btn pieno grande" data-a="installa">Salvala sul telefono</button>` : guidaInstalla();
+  if (dopo) h += `<p class="tenue piccolo" style="margin:8px 0 0">${dopo}</p>`;
+  return h + '</section>';
+}
+
+const AZIONI_DEI_TASTI = {
+  'guida-os'(el) { UI.guidaOS = el.dataset.v; render(); },
+  'inv-os'(el) { UI.foglio = { tipo: 'installa', os: el.dataset.v || null }; render(); },
+  async installa() {
+    if (!installa) return;
+    const e = installa; installa = null;
+    await e.prompt(); const r = await e.userChoice.catch(() => null);
+    if (r && r.outcome === 'accepted') { P.installata = true; salvaP(); }
+    render();
+  },
+  'salva-si'() {
+    chiudiSalva();
+    if (installa) return A.installa().then(() => { if (!P.installata) rimandaInvito(); });
+    const mio = dispositivo();
+    if (mio === 'ios' && window.GuidaIPhone && GuidaIPhone.apriVolante({ alChiudi: rimandaInvito })) return;
+    if (mio === 'android' && videoAndroid() && GuidaIPhone.apriVolante({ tipo: 'an', alChiudi: rimandaInvito })) return;
+    UI.foglio = { tipo: 'installa', os: ['ios', 'android', 'ipad', 'pc'].includes(mio) ? mio : null }; render();
+  },
+  'salva-no'() { chiudiSalva(); rimandaInvito(); },
+  chiudi() { if (UI.foglio && UI.foglio.tipo === 'installa' && !(UI.notEsito && UI.notEsito.ok)) rimandaInvito(); chiudiFoglio(); },
+  'gv-apri'(el) { chiudiSalva(); if (UI.foglio && UI.foglio.tipo === 'installa') chiudiFoglio(); if (window.GuidaIPhone) GuidaIPhone.apriVolante(el && el.dataset.v ? { tipo: el.dataset.v } : {}); },
+};
