@@ -97,6 +97,11 @@ await finto(P,'g-luca2','luca.nuovo@gmail.com');t0=Date.now();await P.click('.ph
 ok(await dentro(P,'test_u1'),'P: dal telefono in attesa «Entra con Google» → di nuovo Luca ('+Math.round((Date.now()-t0)/1000)+' s) '+await P.evaluate(()=>JSON.stringify([S.me,$('#toasts').innerText])));
 ok(await A.evaluate(async u=>!(await fbInit().fs.doc('membri/'+u).get({source:'server'})).exists,pUid),'P: la richiesta in attesa di quel telefono è sparita (niente telefono fantasma per i gestori)');
 ok(await nStaff()===n0,'P: nessun profilo nuovo');
+// E (21/12, foto di Mario): dopo «Esci» la schermata «Accedi» ha «Entra con Google» in cima e riporta nel profilo
+await P.evaluate(()=>logout());
+ok(await wait(P,()=>!!document.querySelector('.login [data-a="ggEnter"]'),null,8000)&&/oppure con nome utente e password/.test(await txt(P)),'E: dopo «Esci», in «Accedi» c\'è «Entra con Google» in cima');
+await finto(P,'g-luca2','luca.nuovo@gmail.com');t0=Date.now();await P.click('.login [data-a="ggEnter"]');
+ok(await dentro(P,'test_u1'),'E: da «Accedi» «Entra con Google» → di nuovo Luca ('+Math.round((Date.now()-t0)/1000)+' s)');
 
 // scheda del gestore: Google collegato, e non è un telefono
 await A.evaluate(()=>logout());await A.waitForTimeout(500);

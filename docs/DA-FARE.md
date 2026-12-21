@@ -9,7 +9,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 21/12 · 🛑 · 🟡 Principale r1 · 📮 B1 · ok alla foto della v124 (📌 Di cosa parliamo: «Avevi già l'app?» sotto «Benvenuto», per chi riscansiona il QR; 1 Sì, pubblica · 2 Cambia · 3 Non serve più; chiesta la prima volta il 02/12; non è nella pagina «Da fare»: qui lo strumento manca)
 - 21/12 · 🟡 Principale r1 · la chat Principale di RVC (`session_01WTjqUugijeHTF361XcZ6rG`, 21/12 20:04) chiede 14 risposte sul ponte RVC ↔ Jona (D17), solo lettura del codice; dice che Mario l'ha autorizzata: rispondo solo col sì di Mario in questa chat (1 Sì, rispondi · 2 Più tardi)
 
 ## Riassunto: cosa manca, in ordine

@@ -1239,10 +1239,10 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
 const APP_VER=124;
 const NEWS=[
-  {v:124,data:'2026-12-02',titolo:'«Entra con Google» anche mentre aspetti l\'approvazione',
-    tutti:['Hai riscansionato il QR dopo aver cambiato telefono? Sotto «Benvenuto» c\'è «Avevi già l\'app?»: tocca «Entra con Google» (o nome utente e password) e sei subito nel tuo profilo, senza aspettare.'],
+  {v:124,data:'2026-12-02',titolo:'«Entra con Google» anche mentre aspetti l\'approvazione e in «Accedi»',
+    tutti:['Hai riscansionato il QR dopo aver cambiato telefono? Sotto «Benvenuto» c\'è «Avevi già l\'app?»: tocca «Entra con Google» (o nome utente e password) e sei subito nel tuo profilo, senza aspettare.','Anche nella schermata «Accedi» (per esempio dopo «Esci») c\'è «Entra con Google» in cima.'],
     chef:['Chi rientra così non lascia una richiesta in attesa da approvare.'],
-    dev:['`phRieH` in `screenPhone` (Benvenuto e richiesta inviata), `phPass`/`phBack` → `screenJoin` con `S.joinForce`; `rieVia` cancella `membri/<uid anonimo>` con `ok:false` dopo `ggEnter`/`svEnter`; attese di `ggEnter` 25 s.']},
+    dev:['`phRieH` in `screenPhone` (Benvenuto e richiesta inviata), `phPass`/`phBack` → `screenJoin` con `S.joinForce`; `rieVia` cancella `membri/<uid anonimo>` con `ok:false` dopo `ggEnter`/`svEnter`; attese di `ggEnter` 25 s. `screenLogin`: Google in cima (solo Firebase, non `ggIosApp`).']},
   {v:123,data:'2026-12-02',titolo:'Entra con Google: cambi telefono e ritrovi tutto',
     chef:['Nella prima schermata c\'è «Entra con Google»: scegli il tuo Gmail e sei di nuovo nel tuo profilo, con tutto quello che avevi. Anche se cambi telefono o l\'app si svuota.','Ognuno collega il suo Gmail una volta sola: in alto compare «Collega il tuo Gmail», oppure dal proprio profilo.','Aprendo una persona in Staff vedi «Rientro con Google: collegato» oppure «non ancora».','Sull\'iPhone, con l\'app aperta dall\'icona, Google non si può usare (limite di Apple): lì si rientra con nome utente e password.'],
     staff:['Tocca «Collega il tuo Gmail»: se un giorno cambi telefono o l\'app si svuota, tocchi «Entra con Google» e sei di nuovo nel tuo profilo.'],
@@ -2174,6 +2174,7 @@ function screenLogin(){
   const L=S.login;
   return`<div class="wall linen"><div class="logo-full" role="img" aria-label="Jona Ristorante"></div><p class="wall-sub">Ordini di cucina e sala</p>${obxBar()}
   <form class="wall-card login" data-form="login" autocomplete="on" onsubmit="return false"><h1>Accedi</h1>
+  ${S.db&&S.db.kind==='firebase'&&!ggIosApp()?`<p class="muted" style="margin-top:0">Rientra nel tuo profilo con un tocco.</p><button type="button" class="btn gg-btn block big" data-a="ggEnter">${GG_G} Entra con Google</button><p class="muted small gg-or">oppure con nome utente e password</p>`:''}
   <label class="lbl" for="li-u">Nome utente</label><input class="inp" id="li-u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(L.u)}" data-in="login" data-k="u">
   <label class="lbl" for="li-p">Password</label><input class="inp" id="li-p" type="password" autocomplete="current-password" value="${esc(L.p)}" data-in="login" data-k="p" enterkeyhint="go">
   <div style="margin-top:20px"><button type="submit" class="btn primary block big" data-a="doLogin">Entra</button></div>
