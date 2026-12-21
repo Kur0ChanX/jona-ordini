@@ -57,4 +57,6 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - Limiti noti, non corretti: un nome utente lasciato da una persona e preso da un'altra trova l'accesso di riserva occupato (`x:1`, avviso allo sviluppatore); l'accesso col nome di prima resta aperto in Firebase con la password di allora, ma l'app lo ferma.
 - Il server locale delle prove ora vive solo per la corsa (`con-server.mjs` nello scratchpad); emulatore 8080/9099 da riaccendere se cade.
 
-PUNTO ESATTO (22/12 01:00): in corso tutte le prove firebase del rientro; poi Novità v126 con «Google apre sempre il tuo profilo», giro (`scegli-giro.py`), PR #134 pronta, unione col verde (ok di Mario del 22/12), controllo del sito.
+- Le prove di prima hanno trovato un difetto della correzione (profilo senza password salvata: accesso orfano), corretto: `segna` scrive `svn` con `s` vuoto. `test-firebase-buchi` aggiunta a `tools/prova-ci.sh`.
+
+PUNTO ESATTO (22/12 01:10): giro di tutte le prove firebase del rientro in sottofondo (uscita in scratchpad `fb-tutte.txt`). Verde → riga «Entra con Google apre sempre il tuo profilo» nelle Novità v126 e `dev`, etichetta `giro-github` sulla PR #134, PR pronta, un giro, unione col verde, controllo del sito. Rosso → causa vera, poi di nuovo.

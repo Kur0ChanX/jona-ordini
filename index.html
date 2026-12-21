@@ -1980,16 +1980,16 @@ async function svEnsure1(id,p,o,g=0){
     if(p&&sd.pass&&await sha(id+':'+p)!==sd.pass)p=''; // intanto un altro telefono ha messo una password diversa: vale quella del profilo
     const pw=p?await svPw(x.username,p):svVol(x)||svMio(x);if(!pw)return'';
     // certa = so che è la password di adesso (scritta ora, o `svn` di adesso): solo allora la segno in `svn`
-    const certa=!!sd.pass&&(!!p||svMia(x)),segna=f=>({u:x.username,p:pw,s:sd.pass,f,t:now()}),era=x.svn&&x.svn.x?1:0;
+    const certa=!!sd.pass&&(!!p||svMia(x)),segna=f=>({u:x.username,p:pw,s:certa?sd.pass:'',f,t:now()}),era=x.svn&&x.svn.x?1:0;
     A=svAux();await A.auth.setPersistence('none');
     c=await svIn(A.auth,em,pw);
     // al massimo 3 password di prima a giro (Firebase conta i tentativi); se era «sconosciuta» il giro dopo prova le altre
     if(!c){const alt=[...new Set([x.svu===x.username?x.svh:'',x.svo,...(x.svs||[]),x.svn&&x.svn.p])].filter(v=>v&&v!==pw);
       for(const v of era?alt.slice(3,7):alt.slice(0,3)){c=await svIn(A.auth,em,v);if(!c)continue;
         await svScrivi(id,()=>({svh:pw,svu:x.username,svo:v,...(certa?{svn:segna(0)}:{})}));await fbTmo(c.user.updatePassword(pw));break}}
-    if(!c){if(certa&&!(svMia(x)&&x.svn.p===pw))await svScrivi(id,()=>({svn:segna(0)}));
+    if(!c){if(certa?!(svMia(x)&&x.svn.p===pw):x.svh!==pw&&!(x.svn&&x.svn.p===pw))await svScrivi(id,()=>({svn:segna(0)}));
       try{c=await fbTmo(A.auth.createUserWithEmailAndPassword(em,pw))}catch(e){if(!/email-already-in-use|EMAIL_EXISTS/.test(svCode(e)))throw e;c=await svIn(A.auth,em,pw)}}
-    if(!c){await svScrivi(id,d=>d.pass===sd.pass?{svn:{...segna(0),s:certa?sd.pass:'',x:1}}:{});
+    if(!c){await svScrivi(id,d=>d.pass===sd.pass?{svn:{...segna(0),x:1}}:{});
       if(!era)errLog('Salvagente: l\'accesso di riserva di @'+x.username+' ha una password sconosciuta. Va cancellato dalla console di Firebase (Authentication → Users), poi si rifà da solo.');return'vecchia'}
     const uid=c.user.uid,m=await fbTmo(A.fs.doc('membri/'+uid).get(),12000),d=m.exists?m.data():null;
     if(!d)await fbTmo(A.fs.doc('membri/'+uid).set({k,ok:false,sid:id,sv:true,creato:now(),ua:'salvagente'}),12000);

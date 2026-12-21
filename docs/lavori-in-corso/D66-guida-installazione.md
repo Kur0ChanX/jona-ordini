@@ -34,4 +34,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Skill generica del kit (come `accesso`, D64): si scrive a lavoro finito e provato in Jona, la proposta va alla Casa del Kit; non prima.
 - Notifiche: idea forte per invogliarle, senza bloccare l'app (sua scelta là, 21/11 e 04/12).
 
+- Deciso (22/12 01:10): notifiche = invogliare e insistere, MAI bloccare. Mario dice «incentivare»; in Pronti in Tavola l'aveva già scelto due volte.
+
 PUNTO ESATTO (22/12 00:41): D65 prima: prove in `tools/test-firebase-buchi.mjs` (scritte, la n. 1 da sistemare), poi correzioni, versione, giro, pubblicazione; poi D66 (codice, video PC, notifiche), poi la skill.
