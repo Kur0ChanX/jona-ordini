@@ -1,0 +1,30 @@
+{
+"account": "108763",
+"sessione": "280aa8257810",
+"giorno": "2026-12-22",
+"turni": 1,
+"peso": 0,
+"uscita": 0,
+"contesto_max": 329705,
+"anomalie": [],
+"blocchi": {
+"Stop 9 · Promessa a Mario senza voce": 1,
+"Stop 4 · Notifica non letta (in coda": 1,
+"Stop 7 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 9 · Promessa a Mario senza voce": [
+"00:20 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quello che trova, lo correggo prima di pubblicare.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o "
+],
+"Stop 4 · Notifica non letta (in coda": [
+"00:20 · Notifica non letta (in coda dalle 00:19: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 7 · Il turno finisce con una": [
+"00:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installa»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per "
+]
+},
+"remota": "01WTjqUu6yDp",
+"aiutanti": 0,
+"strumenti": 0,
+"bilancia": 2
+}

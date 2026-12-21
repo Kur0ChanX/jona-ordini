@@ -1,9 +1,17 @@
-# Ultima risposta di Claude (21/12/2026 22:32 ora italiana)
+# Ultima risposta di Claude (22/12/2026 00:20 ora italiana)
 
-I 6 commit restano ancora solo qui: alle 22:32 il giro della versione 125 era in corso e un push lo annullerebbe. Li mando appena finisce. Le 3 schede della pagina «Da fare» non posso farle, perché in questa chat manca lo strumento: le domande restano scritte nella lista del progetto.
+🔎 **IN CORSO** (niente è ancora finito)
+- **Buchi della versione 126:** un aiutante rilegge da zero tutto il codice del rientro. Quello che trova, lo correggo prima di pubblicare.
+- **Guida per installare l'app:** ho aperto una chat di servizio che legge Pronti in Tavola senza modificarlo e copia qui solo la guida. L'ho fatto fare a lei perché, collegando quel progetto a questa chat, qui si spegnerebbero le protezioni automatiche.
 
-📌 **Di cosa parliamo:** la schermata «La tua password è cambiata», a destra nella foto. La vede chi è rientrato con nome utente e password, se la password cambia mentre l'app è chiusa.
+💡 **PARERE**
+- **I video forse vanno rifatti.** Il codice di Jona su GitHub è pubblico, quello di Pronti in Tavola è privato. Se nei video si vedono il marchio o …
 
-1 · Va bene così (consigliato) · 2 · Cambia qualcosa (dimmi cosa)
+## Domande a Mario
 
-La schermata nuova va bene così, e la metto nella versione …
+❓ **DOMANDE**
+📌 **Di cosa parliamo:** le 3 schermate nuove del rientro che ti ho mandato in foto. Hai scritto «Ok», ma non sono sicuro che fosse il via a pubblicare.
+
+1 · Sì, vanno bene: pubblica quando i buchi sono chiusi (consigliato) · 2 · Cambia qualcosa (dimmi quale foto e cosa)
+
+Pubblico la versione 126 sul sito di Jona dopo aver chiuso i buchi e col giro completo verde?
