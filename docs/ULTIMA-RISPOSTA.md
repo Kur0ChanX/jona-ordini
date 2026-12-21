@@ -1,10 +1,18 @@
-# Ultima risposta di Claude (02/12/2026 23:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:55 ora italiana)
 
-Riga corretta del passo 1:
+✅ Ricevuto: sistemo i buchi del ponte appena la v124 è online. Le prove della v124 girano ancora.
 
-1. Apri il testo nuovo delle Preferenze: https://github.com/Kur0ChanX/jona-ordini/blob/claude/jona-ramo-definitivo/docs/kit-progetto/PREFERENZE-CHAT.txt (è lo stesso file che ti ho mandato in chat).
+Per uno dei buchi mi serve una scelta tua.
 
-Resto in attesa della tua risposta sulla v124.
+## Domande a Mario
+
+❓ **DOMANDE**
+📌 Di cosa parliamo: ogni giorno l'hotel manda a Jona l'elenco di chi dorme in camera, con i cognomi. Oggi Jona li tiene 30 giorni, e li vede chiunque abbia la funzione Hotel accesa. A RVC prima hai detto 2 giorni, poi «farei 10 giorni».
+1. 2 giorni per tutti
+2. 10 giorni per tutti
+3. Lo staff vede solo oggi e domani; chi gestisce vede fino a 10 giorni
+
+Consiglio: **3**. Lo staff ha quello che serve per il servizio, e chi gestisce può ritrovare chi era in camera una certa sera.
 
 ⚠️ Aspettano te: 1
-- Principale 149 · ok alla foto della v124
+- Per quanti giorni tenere i nomi degli ospiti (1 · 2 · 3)
