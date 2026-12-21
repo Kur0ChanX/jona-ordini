@@ -16,7 +16,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 - 21/12 · 🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
 - 21/12 · 🟡 Principale r2 · Kit 93 · 📌 Di cosa parliamo: il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude; il kit nuovo ci aggiunge 2 comandi contro i messaggi doppi, permessi e divieti uguali. Unisco la modifica? 1 · sì, ora (consigliato) · 2 · dopo (nella pagina «Da fare» no: qui lo strumento manca)
 - 22/12 · 🟡 Principale r3 · schermate della v126 (D65; foto in `archivio/D65/`: `password-cambiata-confronto.jpg`, `avviso-due-persone-confronto.jpg`, `iphone-password-dimenticata.jpg`, mandate; il 21/12 «Ok, guarda se ci sono buchi»: non chiaro se è il via) · 📌 Di cosa parliamo: le 3 schermate nuove del rientro · 1 · vanno bene, pubblica quando i buchi sono chiusi (consigliato) · 2 · cambia qualcosa (nella pagina «Da fare» no: qui lo strumento manca)
-- 22/12 · 🟡 Principale r3 · chat di servizio «Ponte r1» (https://claude.ai/code/session_01WTjqUvSCPvweu1T4QRq6ar): se chiede di aggiungere `pronti-in-tavola`, tocca Sì (D66, serve a copiare la guida per installare l'app; si chiude da sola quando la chat scrive «fatto»)
 
 ## Riassunto: cosa manca, in ordine
 
