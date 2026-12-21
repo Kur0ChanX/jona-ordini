@@ -26,7 +26,7 @@ const staff=(id)=>A.evaluate(async id=>(await fbInit().fs.doc('staff/'+id).get({
 const fermo=p=>p.evaluate(()=>svFila(async()=>{}));
 const apre=(u,pw)=>A.evaluate(([u,pw])=>svFila(async()=>{const X=svAux();await X.auth.setPersistence('none');return!!await svIn(X.auth,svMail(u),await svPw(u,pw))}),[u,pw]);
 const cambia=async(id,pw,o={})=>{await A.evaluate(([id,pw,o])=>{S.form=Object.assign(clone(D().staff[id]),{pw,pw2:pw},o);return saveProfile(id)},[id,pw,o])};
-const persona=(id,u)=>A.evaluate(async([id,u])=>{await put('staff',id,{id,nome:'P'+u,cognome:'Prova',username:u,ruolo:'staff',reparto:'cucina',mansione:'',foto:'',stato:'attivo',pass:await sha(id+':prima1234'),creato:Date.now()});await svEnsure(id,'prima1234')},[id,u]);
+const persona=(id,u)=>A.evaluate(async([id,u])=>{await put('staff',id,{id,nome:'P'+u,cognome:'Prova',username:u,ruolo:'staff',reparto:'cucina',mansione:'',foto:'',stato:'attivo',pass:await sha(id+':prima1234'),creato:Date.now()});for(let i=0;i<40&&!D().staff[id];i++)await new Promise(r=>setTimeout(r,100));if(await svEnsure(id,'prima1234')!=='ok')throw new Error('accesso di '+u+' non creato')},[id,u]);
 for(const u of ['8080/emulator/v1/projects/demo-jona/databases/(default)/documents','9099/emulator/v1/projects/demo-jona/accounts'])await fetch('http://127.0.0.1:'+u,{method:'DELETE'});
 const A=await mk();await A.goto(U);await wait(A,()=>!!document.querySelector('[data-a="formset"][data-v="dev"]'));await A.click('[data-a="formset"][data-v="dev"]');
 for(const [k,v] of Object.entries({nome:'Capo',cognome:'Prova',username:'capo',pw:'prova1234',pw2:'prova1234'}))await A.fill('input[data-k="'+k+'"]',v);
@@ -36,7 +36,7 @@ const capo=await A.evaluate(()=>S.me);await A.evaluate(()=>svEnsure(S.me,'prova1
 const KO={status:400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({error:{code:400,message:'TOKEN_EXPIRED',status:'INVALID_ARGUMENT'}})};
 
 if(fai(1)||fai(9)){await persona('b1','luca');const T=await mk();await rientra(T,'luca','prima1234');await dentro(T,'b1');
-  await google(T,'luca');await T.evaluate(()=>ggLink());ok(await wait(T,()=>D().staff.b1&&D().staff.b1.gg==='luca@gmail.com'),'1: Luca collega il suo Gmail');
+  await T.waitForTimeout(1500);await google(T,'luca');await T.evaluate(()=>ggLink());ok(await wait(T,()=>D().staff.b1&&D().staff.b1.gg==='luca@gmail.com'),'1: Luca collega il suo Gmail '+await toasts(T)+' '+(await txt(T)).slice(0,80));
   await T.evaluate(()=>logout());await wait(T,()=>!!document.querySelector('.login'));await google(T,'luca');await T.click('.login [data-a="ggEnter"]');await T.waitForTimeout(1500);await dentro(T,'b1');
   await accedi(T,'capo','prova1234');ok(await dentro(T,capo),'1: stesso tablet, ora entra il gestore con la password');await T.waitForTimeout(1500);
   if(fai(1)){const Z=await mk();await Z.goto(U);await wait(Z,()=>!!document.querySelector('.sv-in'));await google(Z,'luca');await Z.click('[data-a="ggEnter"]');await Z.waitForTimeout(1500);
