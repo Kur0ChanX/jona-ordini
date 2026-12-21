@@ -26,4 +26,16 @@ Nati dalla skill `accesso` (21/12/2026). Via di Mario: «continua» (21/12, da s
 - 21/12 23:07 · Prove nuove in test-firebase-orfano: tablet condiviso e senza rete verdi; due telefoni che cambiano la stessa password insieme: difetto vero, corretto con svn (password voluta, scritta con pass, MAI cancellata; x:1 = accesso con password sconosciuta), svs (ultime 8 provate), svScrivi (transazione). Foto iPhone in archivio/D65/iphone-password-dimenticata.jpg (da mandare a Mario con avviso-due-persone-confronto.jpg).
 - 21/12 23:13 · v126 PRONTA in locale: APP_VER 126, cache v131, NEWS, struttura.md. Prove verdi: orfano 24, salvagente 41, google 49, rientro 31, telefoni 31, news 95, moduli 75, hotel 49, giro schermate.
 
-PUNTO ESATTO (21/12 23:13): aspetta l ok di Mario sulle 3 schermate (foto mandate). Ok → minuti-github/scegli-giro, PR #134 pronta (un giro) → verde → squash → sito APP_VER=126 → merge main. Niente push col giro in corso. Resta la prova su iPhone vero (Maurizio, in stand-by).
+## Revisione v126 (22/12, aiutante analista): 8 buchi, tutti riprodotti sull'emulatore. Sonde in `archivio/D65/lavoro/revisione/`
+Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di `index.html` a 52c3d36.
+- [ ] 1 🔴 GRAVE, GIÀ ONLINE (v125): «Entra con Google» apre il profilo di un altro, anche dello sviluppatore. `mpSave` (1917) scrive `sid` = chi lavora ora in `membri/<uid Google>`, `ggEnter` (2126) si fida. → `ggEnter` cerca prima `staff.ggu===uid`; `mpSave` non scrive `sid` sugli accessi gg/sv. Sonde s4, s4b.
+- [ ] 2 🔴 NUOVO: un telefono con la v125 cambia la password, la v126 rimette quella vecchia. `svVol`/`svAtt` 1953, 1967. → `svn` porta l'impronta di `pass`, vale solo se uguale a `staff.pass`. Sonda s1.
+- [ ] 3 🔴 il capo cambia la password di un altro e si interrompe: nessuno finisce il lavoro (`svTick` 1999 ripara solo sé). → i gestori finiscono gli `svAtt` degli altri; `svOk` falso con `svAtt`; messaggio vero (3871). Sonda s2.
+- [ ] 4 🟡 `svh` scritto prima di `updatePassword` (1971): a metà nessuno lo vede. → `svn` «in corso» finché l'accesso non è cambiato. Sonda s2.
+- [ ] 5 🟡 NUOVO: accesso `x:1` cancellato dalla console rinasce con la password vecchia (1974). → con `x:1` usare `svn.p`. Sonda s5.
+- [ ] 6 🟡 telefono in sottofondo da più di un'ora durante il cambio: niente dati nuovi e nessun avviso. → al ritorno `getIdToken()`, con `user-token-expired` la schermata «password cambiata». Sonda s5b.
+- [ ] 7 🟡 cambiato solo il nome utente: il rientro resta sul vecchio (2035). → chiedere la password o avvisare. Sonda s2.
+- [ ] 8 ⚪ tablet condiviso: «La tua password è cambiata» col nome utente di un altro (2137). → nome vuoto e testo neutro. Sonda s5.
+- [ ] Ipotesi: `svEnsure1` prova fino a ~10 password (`svs`, 1970) → al massimo 3; `svRientra` (1428) scambia «troppi tentativi» per password cambiata.
+
+PUNTO ESATTO (22/12 00:30): corregger gli 8 buchi della revisione, il n. 1 per primo (è già online).
