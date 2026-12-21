@@ -50,17 +50,27 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(r.returncode == 0 and uscita != "", f"esce sempre con un avviso valido (uscita {r.returncode})")
     controlla(durata < 10, f"entro il tetto, non dopo i tentativi del fetch ({durata:.0f} s)")
     controlla(uscita.startswith("ATTENZIONE avvio lento") and "ramo fermato" in uscita
-              and "non controllati: scorte, altri rami, messaggi di Mario, Aspetta Mario, promesse" in uscita,
+              and "non controllati: scorte, altri rami, chat nuova, Aspetta Mario, da ripetere, promesse" in uscita,
               "dice quale passo si è fermato e cosa non ha controllato: " + uscita[:120])
     controlla("python3 -I .claude/hooks/avvio-check.py" in uscita, "dice come rifarlo")
     controlla(not os.path.exists(os.path.join(repo, ".git", "avvio-in-corso")), "segno «avvio-in-corso» tolto")
-    controlla(git(repo, "config", "--get", "merge.scorta.driver") == "cp %B %A", "driver della scorta detto lo stesso")
+    controlla(git(repo, "config", "--get", "merge.scorta.driver") == "python3 -I .claude/hooks/scorta.py unisci-scorta %O %A %B",
+              "driver della scorta detto lo stesso (C469 D1: vince la data più nuova, E623)")
+    # collaudo E2: kit a metà, avvio-check.py nuovo accanto a uno scorta.py di prima (senza unisci-scorta) → resta «cp %B %A»
+    vecchia = os.path.join(tmp, "hook-vecchi")
+    os.makedirs(vecchia)
+    shutil.copy(HOOK, vecchia)
+    with open(os.path.join(vecchia, "scorta.py"), "w") as f:
+        f.write("SCORTE_GIORNI = 14\n")
+    r2 = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u; s = u.spec_from_file_location('a', "
+                         f"{os.path.join(vecchia, 'avvio-check.py')!r}); m = u.module_from_spec(s); s.loader.exec_module(m); "
+                         "print(m.DRIVER_SCORTA)"], capture_output=True, text=True, timeout=30)
+    controlla(r2.stdout.strip() == "cp %B %A", f"collaudo E2: scorta.py di prima → driver «cp %B %A» ({r2.stdout.strip() or r2.stderr[-120:]})")
     controlla(git(repo, "config", "--get", "merge.impostazioni.driver") == "python3 -I tools/unisci-json.py %O %A %B",
               "driver delle impostazioni detto lo stesso (E325)")
 
-# Principale 573 (10/11): contenitore nuovo, ruolo non ancora salvato; la sessione è nella riga «Principale» della tabella
-# «Catene» → l'avviso dei messaggi dopo l'handoff guarda solo il registro della principale (prima contava anche quello
-# della parallela: «40 messaggi della chat parallela», falso allarme da ~3k token a ogni avvio della Principale).
+# Mario 21/12 (niente più passaggi a una chat nuova): sessione fuori dalla tabella «## Catene» → riga «CHAT NUOVA» col
+# nome delle catene (la calcola `ponte-riassunto.py riprendi`, qui dall'avvio intero); sessione nella tabella → niente.
 with tempfile.TemporaryDirectory() as tmp:
     git(tmp, "init", "-q", "--bare", "origin.git")
     repo = os.path.join(tmp, "repo")
@@ -77,10 +87,7 @@ with tempfile.TemporaryDirectory() as tmp:
         env_data = dict(os.environ, GIT_COMMITTER_DATE=data, GIT_AUTHOR_DATE=data) if data else None
         subprocess.run(["git", "commit", "-q", "-m", rel], cwd=repo, env=env_data, check=True)
 
-    scrivi("docs/PASSAGGIO-CONSEGNE.md", "consegne\n", "2020-01-01T00:00:00+0000")
     scrivi("docs/MESSAGGI-MARIO.md", "# Registro\n\n## 2099-01-01 10:00 · 01PRINCIPALE\nmio\n")
-    scrivi("docs/CONSEGNE-PARALLELA-PROVA.md", "consegne della parallela\n")
-    scrivi("docs/MESSAGGI-MARIO-PARALLELA.md", "# Registro\n\n## 2099-01-01 10:00 · 01PARALL0000\nd'altri\n")
     git(repo, "push", "-q", "-u", "origin", "claude/prova")
     env = dict(os.environ, CLAUDE_PROJECT_DIR=repo, CLAUDE_CODE_REMOTE_SESSION_ID="session_01PRINCIPALE0",
                AVVIO_TEMPO_HOOK="60")
@@ -94,15 +101,18 @@ with tempfile.TemporaryDirectory() as tmp:
             return r.stdout
 
     uscita = avvio()
-    controlla("MESSAGGI DOPO L'HANDOFF della chat parallela" in uscita,
-              "senza tabella «Catene» né ruolo salvato: conta anche la parallela (meglio contare di più)")
-    scrivi("docs/CHI-FA-COSA.md", "# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n"
-           "|---|---|---|---|---|---|\n| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_01PRINCIPALE0` | — |\n\n## Lavori\n")
+    controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
+    testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                 "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
+    scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
     git(repo, "push", "-q", "origin", "claude/prova")
     uscita = avvio()
-    controlla("MESSAGGI DOPO L'HANDOFF della chat parallela" not in uscita
-              and "MESSAGGI DOPO L'HANDOFF della chat principale: 1 dal 2020-01-01" in uscita,
-              "Principale 573: sessione nella riga «Principale» → solo il registro della principale: " + uscita[:160])
+    controlla("CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome di una catena (Principale)" in uscita
+              and "ponte-riassunto.py erede <catena>" in uscita, "21/12: sessione fuori dalla tabella → riga CHAT NUOVA: " + uscita[:160])
+    scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01PRINCIPALE0"))
+    git(repo, "push", "-q", "origin", "claude/prova")
+    uscita = avvio()
+    controlla("CHAT NUOVA" not in uscita, "21/12: sessione nella riga «Principale» → niente riga CHAT NUOVA: " + uscita[:160])
     # C511 p.14: ramo di lavoro di un'altra chat (non una scorta) con lavoro nuovo → riga «ALTRI RAMI»; main, scorte e
     # rami fermi da oltre 7 giorni no
     for nome, data in (("claude/altra-chat", None), ("claude/chat-vecchia", "2020-02-01T00:00:00+0000"), ("main", None),
@@ -135,6 +145,50 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("fetch origin" in u and "LISTE NON STAMPATE" in u and "DECISIVE" not in u and "Minibar" not in u,
               "E330: fetch fallito → niente liste vecchie: " + u[:200])
 
+# C19 T1bis P3 (F9, 18/12 23:48): un file non salvato non è un ramo non allineato. HEAD = origin → le liste si stampano
+# e l'avviso dice «lavoro non salvato»; HEAD indietro su origin → liste spente, ma mai «ramo X non allineato a X».
+with tempfile.TemporaryDirectory() as tmp:
+    git(tmp, "init", "-q", "--bare", "origin.git")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "docs"))
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
+    with open(os.path.join(repo, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 12/11 · 🛑 · 🟢 Principale 603 · Minibar (C1). 📌 Di cosa parliamo: x\n")
+    with open(os.path.join(repo, "README.md"), "w", encoding="utf-8") as f:
+        f.write("leggimi\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "x")
+    git(repo, "push", "-q", "-u", "origin", "claude/prova")
+    with open(os.path.join(repo, "README.md"), "a", encoding="utf-8") as f:
+        f.write("una riga non salvata\n")
+
+    def avvio_p3():
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True,
+                           timeout=120, env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60"))
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    u = avvio_p3()
+    controlla("LISTE NON STAMPATE" not in u and "Minibar" in u and "lavoro non salvato" in u and "README.md" in u
+              and "non allineato" not in u,
+              "P3: file non salvato con HEAD = origin → liste stampate, «lavoro non salvato» e il file: " + u[:260])
+    altro = os.path.join(tmp, "altro")
+    git(tmp, "clone", "-q", "-b", "claude/prova", os.path.join(tmp, "origin.git"), altro)
+    git(altro, "config", "user.email", "prova@example.com")
+    git(altro, "config", "user.name", "prova")
+    with open(os.path.join(altro, "b.txt"), "w", encoding="utf-8") as f:
+        f.write("b\n")
+    git(altro, "add", "-A")
+    git(altro, "commit", "-q", "-m", "b")
+    git(altro, "push", "-q", "origin", "claude/prova")
+    u = avvio_p3()
+    controlla("LISTE NON STAMPATE" in u and "Minibar" not in u and "lavoro non salvato" in u
+              and "claude/prova non allineato a claude/prova" not in u and "origin/claude/prova" in u,
+              "P3: file non salvato con HEAD indietro → liste spente, il motivo giusto (mai «X non allineato a X»): "
+              + u[:300])
+
 # Giri 49 (Mario 12/11 12:3x «meno righe … ritorna una nuova … in ordine di sessione catena corrente poi le altre e di
 # urgenza»): blocco «⚠️ Aspettano te» a turno, le prime 3; prima la mia catena, poi le altre; in ognuna 🛑, poi le più vecchie.
 with tempfile.TemporaryDirectory() as tmp:
@@ -161,18 +215,18 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(giri[0] == "⚠️ Aspettano te: 5" and len(giri) == 5, "Giri: conto di tutte, 3 righe e il resto: " + repr(giri))
     controlla(giri[1].startswith("- 🛑 Giri 48 · Versione 17") and giri[2].startswith("- Giri 30 · PC di casa"),
               "Giri: prima la mia catena, la 🛑 in cima: " + repr(giri[1:3]))
-    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte in «## 0. Aspetta Mario» di docs/DA-FARE.md",
+    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Giri: poi le altre catene con la 🛑 prima, il resto contato: " + repr(giri[3:]))
     controlla(all("(C" not in r and "?" not in r for r in giri), "niente sigle tra parentesi né «?» nelle righe")
     principale = blocco("Principale", "2")
     controlla(principale[1].startswith("- 🛑 Principale 599") and principale[2].startswith("- Principale 590")
-              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte in «## 0. Aspetta Mario» di docs/DA-FARE.md",
+              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Principale, 2 righe: la sua 🛑, la sua più vecchia, poi il conto con le 🛑 nascoste: " + repr(principale))
     # Kit 57 (K1, C555): l'Atlante e il suo link solo dove c'è la Bacheca (tools/atlante/bacheca.mjs)
     os.makedirs(os.path.join(tmp, "tools", "atlante"))
     open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w").write("\n")
     con = blocco("Principale", "2")
-    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nell'Atlante › 📌 Bacheca (https://rvc-atlante.pages.dev/#bacheca)",
+    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Kit 57: con la Bacheca il link dell'Atlante: " + repr(con[3:]))
     shutil.rmtree(os.path.join(tmp, "tools"))
     controlla(any(r.startswith("- Dov'è 50 · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
@@ -186,16 +240,28 @@ with tempfile.TemporaryDirectory() as tmp:
     ctl = blocco("Giri")
     controlla(ctl[0] == "⚠️ Aspettano te: 3" and ctl[1].startswith("- 🛑 Giri 48") and not any("Giri 30" in r or "Dov'è 50" in r for r in ctl),
               "C561: 2 controlli (anche dopo 🔴) fuori dalla lista e dal conto: " + repr(ctl))
-    controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): righe con 🔎 in «## 0. Aspetta Mario» di docs/DA-FARE.md",
+    controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "C561: in fondo la riga col conto dei controlli: " + repr(ctl[-1]))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write("# Da fare\n\n## 0. Aspetta Mario\n- 09/11 · 🔎 · 🟨 Dov'è 50 · v151 online: guarda il pacco\n\n## 1. Lavori\n")
-    controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): righe con 🔎 in «## 0. Aspetta Mario» di docs/DA-FARE.md"],
+    controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)"],
               "C561: solo controlli: zero domande e il conto: " + repr(blocco("Giri")))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                 "- 30/11 · 📗 Giri 49 · Nella foto 🔎 la lente: va bene? 1 · sì · 2 · no\n"))
     controlla(blocco("Giri", "9")[0] == "⚠️ Aspettano te: 6", "C561: «🔎» nel testo dopo la chat non fa controllo")
+    # C572: la riga col segno «📮 B<n>» (scheda nella pagina «Da fare per Mario»): numero B e titolo corto dal resto
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
+                                "- 04/12 · 📒 Giri 50 · 📮 B249 · 📌 Di cosa parliamo: La lente nuova della ricerca: va bene così\n"))
+    pagina = blocco("Giri", "9")
+    controlla("- Giri 50 · B249 · La lente nuova della ricerca" in pagina, "C572: riga con 📮 B249: " + repr(pagina))
+    # C572 P4c (Concierge 84): con «→ 52» (passata alla chat dopo) il titolo resta il testo, non «→ 52»
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
+                                "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 B250 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
+    pagina = blocco("Giri", "9")
+    controlla("- 🛑 Giri 50 · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     BACHECA = os.path.join(os.path.dirname(HOOK), "..", "..", "tools", "atlante", "bacheca.mjs")
@@ -254,11 +320,118 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(len(poche) == 5 and poche[1].startswith("- Principale 590") and poche[2].startswith("- Principale 591")
               and poche[3].startswith("- Giri 30") and poche[4].startswith("- poi altre 3"),
               "Kit 69 follow-up: con meno di 3 righe mie il blocco resta di 3: " + repr(poche))
+    # B311 (Mario 10/12): righe di una chat col riassunto, «Giri r3» al posto del numero: restano della sua catena
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu\n"
+                "- 12/11 · 📒 Giri r3 · Foto della scatola da mandare\n\n## 1. Lavori\n")
+    vers = blocco69("Giri")
+    controlla(len(vers) >= 2 and vers[1].startswith("- Giri r3 · Foto della scatola"), "B311: riga «Giri r3» della catena Giri: " + repr(vers))
+
+# F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
+# di tua priorità per l'app»): segno «❗» = importante per l'app; ordine 🛑, poi ❗, poi le altre, a parità la più vecchia.
+# Una volta al giorno (ora italiana; prova: AVVIO_OGGI) in testa «📣 Da ripetere oggi a Mario: …» con la più importante
+# non di oggi; stato in .git/ (mai nel progetto); senza .git niente riga (le prove sopra restano uguali).
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "docs"))
+    with open(os.path.join(tmp, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 600 | `s` | — |\n| Giri | libri | 📗 📒 📕 📓 | 49 | `s` | — |\n")
+    righe38 = ("# Da fare\n\n## 0. Aspetta Mario\n"
+               "- 19/12 · ❗ · 🟡 Principale 600 · 📮 B9 · ❓ Domanda di oggi importante per il menu\n"
+               "- 08/11 · 📒 Giri 30 · Guida del PC di casa da leggere\n"
+               "- 10/11 · ❗ · 📒 Giri 31 · Impostazione della corrente da cambiare\n"
+               "- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n"
+               "- 09/11 · ❗️ · 🟡 Principale 590 · 📮 B7 · ❓ Colori del menu chiari o scuri\n"
+               "- 01/11 · 🔎 · 🟡 Principale 580 · Prova il menu nuovo nell'app\n"
+               "\n## 1. Lavori\n")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(righe38)
+
+    def blocco38(*a, oggi="2026-12-19"):
+        return subprocess.run([sys.executable, "-I", HOOK, "--aspettano", *a], cwd=tmp, capture_output=True, text=True,
+                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp, AVVIO_OGGI=oggi), timeout=30).stdout.strip().split("\n")
+
+    senza_git = blocco38("Giri", "9")
+    controlla(senza_git[0] == "⚠️ Aspettano te: 5", "F38: senza .git niente «📣» (stato solo in .git/): " + repr(senza_git))
+    controlla(all(x.startswith(y) for x, y in zip(senza_git[1:4], ["- 🛑 Giri 32 ·", "- ❗ Giri 31 ·", "- Giri 30 ·"])),
+              "F38: nella mia catena 🛑, poi ❗, poi le altre: " + repr(senza_git))
+    controlla(senza_git[4].startswith("- ❗ Principale 590") and senza_git[5].startswith("- ❗ Principale 600"),
+              "F38: nelle altre catene ❗ (anche «❗️») a parità la più vecchia: " + repr(senza_git))
+    tre = blocco38("Principale")
+    controlla(tre[1].startswith("- ❗ Principale 590") and tre[3].startswith("- 🛑 Giri 32")
+              and tre[4] == "- poi altre 2 (1 importanti ❗): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+              "F38: il conto delle ❗ nascoste: " + repr(tre))
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    primo = blocco38("Principale")
+    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
+              and primo[1] == "⚠️ Aspettano te: 5", "F38: primo giro del giorno → in testa la più importante non di oggi, senza «🛑»: " + repr(primo))
+    controlla(blocco38("Principale")[0] == "⚠️ Aspettano te: 5", "F38: stesso giorno → non si ripete")
+    stato = [n for n in os.listdir(os.path.join(tmp, ".git")) if "ripet" in n]
+    controlla(len(stato) == 1 and not git(tmp, "status", "--porcelain", "--ignored", "--untracked-files=all").count(".git"),
+              "F38: stato in un file dentro .git/, niente nel progetto: " + repr(stato))
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(righe38.replace("- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n", ""))
+    dopo = blocco38("Giri", oggi="2026-12-20")
+    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · B7 · Colori del menu")
+              and dopo[0].endswith("(dal 09/11, importante)"),
+              "F38: giorno nuovo → la ❗ più vecchia (Mario ha risposto alla 🛑): " + repr(dopo[0]))
+    controlla(blocco38("Giri", oggi="2026-12-20")[0].startswith("⚠️"), "F38: giorno nuovo, secondo giro → niente")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 21/12 · 🟡 Principale 600 · Domanda nata oggi sul menu\n"
+                "- 01/11 · 🔎 · 🟡 Principale 580 · Prova il menu nuovo nell'app\n\n## 1. Lavori\n")
+    controlla(blocco38("Giri", oggi="2026-12-21")[0] == "⚠️ Aspettano te: 1", "F38: solo righe di oggi e controlli 🔎 → niente «📣»")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(righe38)
+    controlla(blocco38("Giri", oggi="2026-12-21")[0].startswith("📣 Da ripetere oggi a Mario"),
+              "F38: senza «📣» detto (niente da dire) il giorno resta libero")
 
 import importlib.util
 spec = importlib.util.spec_from_file_location("avvio_check", HOOK)
 av = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(av)
+# F38: all'avvio la stessa riga «📣» (una volta al giorno, condivisa con --aspettano) col rimando a «Domande scadute».
+with tempfile.TemporaryDirectory() as tmp:
+    rip = getattr(av, "ripeti_avvio", None)
+    controlla(rip is not None and 'fase("da ripetere", ripeti_avvio)' in open(HOOK, encoding="utf-8").read(),
+              "F38: avvio-check.py ha ripeti_avvio() e l'avvio la chiama")
+    os.makedirs(os.path.join(tmp, "docs"))
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 08/11 · 🟡 Principale 590 · Colori del menu chiari o scuri\n\n## 1. Lavori\n")
+    vecchio, os.environ["AVVIO_OGGI"] = av.CWD, "2026-12-19"
+    av.CWD = tmp
+    r = rip() if rip else ""
+    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · Colori del menu")
+              and "Domande scadute" in r and "🛑" not in r, "F38: avvio → riga «📣» col rimando: " + repr(r))
+    controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
+    av.CWD = vecchio
+    os.environ.pop("AVVIO_OGGI")
+
+# C19 T5 P2: una volta a settimana (settimana ISO, ora italiana; prova: AVVIO_OGGI) l'avvio NOMINA la pagella, non la
+# lancia; la settimana segnata in un file dentro .git/. Progetto senza tools/registro.py o senza .git: niente.
+with tempfile.TemporaryDirectory() as tmp:
+    pag = getattr(av, "pagella_settimana", None)
+    controlla(pag is not None and 'fase("pagella", pagella_settimana)' in open(HOOK, encoding="utf-8").read(),
+              "T5 P2: avvio-check.py ha pagella_settimana() e l'avvio la chiama")
+    vecchio = av.CWD
+    av.CWD = tmp
+    giro = lambda oggi: (os.environ.__setitem__("AVVIO_OGGI", oggi), pag() if pag else "x")[1]
+    controlla(giro("2026-12-19") == "", "T5 P2: senza .git niente avviso")
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    controlla(giro("2026-12-19") == "", "T5 P2: senza tools/registro.py niente avviso (il kit vive anche in altri progetti)")
+    os.makedirs(os.path.join(tmp, "tools"))
+    open(os.path.join(tmp, "tools", "registro.py"), "w").close()
+    controlla(giro("2026-12-19") == "📊 Pagella della settimana: python3 -I tools/registro.py pagella",
+              "T5 P2: prima volta nella settimana → la riga")
+    controlla(giro("2026-12-19") == "" and giro("2026-12-20") == "", "T5 P2: stessa settimana ISO (sab, dom) → niente")
+    controlla(giro("2026-12-21").startswith("📊 Pagella") and giro("2026-12-27") == "", "T5 P2: lunedì dopo → di nuovo, una volta")
+    stato = subprocess.run(["git", "-C", tmp, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
+    dentro = os.listdir(os.path.join(tmp, ".git"))
+    controlla(stato.strip() == "?? tools/registro.py" and getattr(av, "PAGELLA", "?") in dentro,
+              "T5 P2: settimana segnata in .git/, niente nel progetto: " + repr(stato))
+    av.CWD = vecchio
+    os.environ.pop("AVVIO_OGGI")
+
 # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
 # risposte niente riga; lunghe: tagliate col rimando al comando intero.
 with tempfile.TemporaryDirectory() as tmp:
@@ -287,28 +460,9 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         av.subprocess.run = vero
     controlla(r.startswith("ATTENZIONE Atlante: risposte non lette (oltre 10 s)"), "Kit 57: tempo scaduto: " + r)
-# Kit 57 (K1, C555): negli altri progetti le risposte della Bacheca comune (tools/atlante/posta.mjs nuove, K2)
-with tempfile.TemporaryDirectory() as tmp:
-    av.CWD = tmp
-    controlla(av.risposte_bacheca() == "", "Kit 57: senza posta.mjs niente riga")
-    os.makedirs(os.path.join(tmp, "tools", "atlante"))
-    finto = os.path.join(tmp, "tools", "atlante", "posta.mjs")
-    open(finto, "w").write("\n")
-    controlla(av.risposte_bacheca() == "", "Kit 57: posta.mjs zitto (centro o niente di nuovo) = niente riga")
-    open(finto, "w").write("if (process.argv[2] === 'nuove') console.log('Mario ha risposto dalla 📌 Bacheca alla B7: 1');\n")
-    r = av.risposte_bacheca()
-    controlla(r.startswith("RISPOSTE DI MARIO DALLA BACHECA (1, valgono come suoi messaggi)") and r.endswith("alla B7: 1"),
-              "Kit 57: la risposta della Bacheca arriva alla chat: " + r)
-    open(finto, "w").write("console.error('rete assente'); process.exit(1);\n")
-    r = av.risposte_bacheca()
-    controlla(r.startswith("ATTENZIONE Bacheca: risposte non lette (rete assente)"), "Kit 57: errore di posta.mjs: " + r)
-    vero = av.subprocess.run
-    av.subprocess.run = lento
-    try:
-        r = av.risposte_bacheca()
-    finally:
-        av.subprocess.run = vero
-    controlla(r.startswith("ATTENZIONE Bacheca: risposte non lette (oltre 10 s)"), "Kit 57: posta.mjs oltre il tetto: " + r)
+# C572 P4c (Kit 75): via la posta della 📌 Bacheca comune (prima risposte_bacheca con tools/atlante/posta.mjs nuove).
+controlla(not hasattr(av, "risposte_bacheca") and "posta.mjs" not in open(av.__file__, encoding="utf-8").read(),
+          "Kit 75: l'avvio non legge più la posta della Bacheca")
 with tempfile.TemporaryDirectory() as tmp:
     av.CWD = tmp
     controlla(av.avvia_difetti() is None and av.riga_difetti(None) == "", "C505: senza l'attrezzo niente")
@@ -495,5 +649,285 @@ with tempfile.TemporaryDirectory() as tmp:
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
     else:
         os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
+# C575 E1: la scorta di una sessione della MIA catena non è mai «vecchia» (va guardata); fuori da ogni catena sì
+import importlib.util
+_s = importlib.util.spec_from_file_location("avvio_e1", HOOK)
+av = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(av)
+venti = (datetime.date.today() - datetime.timedelta(days=20)).strftime("%Y%m%d")
+for catena, atteso in (({"nome": "NZXT", "ids": ["xxxxxxxxxx1", "miamiamia01"]}, "guardata"), (None, "vecchia")):
+    presi = []
+    av.git = lambda *a, **k: "claude/x" if a[:1] == ("symbolic-ref",) else ""
+    av.tutte_le_scorte = lambda ramo: [{"nome": f"scorta-{venti}-xxxxxxxxxx1/claude/x", "ruolo": "?", "data": venti, "id": "xxxxxxxxxx1", "ramo": "claude/x", "ferma": ""}]
+    av.catena_di = lambda base, mia, c=catena: c
+    av.scarica = lambda voci: presi.extend(voci) or set()
+    av.scorte_a_parte = lambda tutte, scaricate: []
+    av.scrivi_sessione = lambda *a, **k: None
+    try:
+        u = av.controlla_scorta("miamiamia01")
+    except Exception as e:
+        u = f"ECCEZIONE {e!r}"
+    vista = "guardata" if presi and "ferme da più" not in u else "vecchia" if not presi and "ferme da più" in u else f"? {u[:120]}"
+    controlla(vista == atteso, f"E1: scorta di 20 giorni {'della mia catena' if catena else 'fuori da ogni catena'} → {atteso} ({vista})")
+# 21/12: la riga «CHAT NUOVA» la calcola `ponte-riassunto.py riprendi <mia>` (casi nella sua prova); qui il collegamento
+_s = importlib.util.spec_from_file_location("avvio_e2", HOOK)
+av2 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(av2)
+_finto = tempfile.mkdtemp()
+av2.PONTE = os.path.join(_finto, "ponte.py")
+with open(av2.PONTE, "w", encoding="utf-8") as f:
+    f.write("import sys\nprint('RIGA', *sys.argv[1:])\n")
+controlla(av2.da_riprendere("miamiamia001") == "RIGA riprendi miamiamia001", "21/12: avvio chiede al ponte «riprendi <mia>» e ne passa la riga")
+av2.PONTE = os.path.join(_finto, "non-esiste.py")
+controlla(av2.da_riprendere("miamiamia001") == "", "21/12: ponte mancante → muto, avvio intero")
+# E5 Mod Claude (12/12): le mod in prova di .claude/progetto.json › "mod_in_prova" tornano nella cartella dei mod della chat nuova.
+with tempfile.TemporaryDirectory() as tmp:
+    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
+    os.makedirs(os.path.join(repo, ".claude"))
+    os.makedirs(os.path.join(repo, "sforzo", ".claude-plugin", "types"))
+    os.makedirs(os.path.join(repo, "sforzo", "hooks"))
+    open(os.path.join(repo, "sforzo", ".claude-plugin", "plugin.json"), "w").write('{"name": "sforzo"}\n')
+    open(os.path.join(repo, "sforzo", ".claude-plugin", "types", "x.d.ts"), "w").write("// del motore\n")
+    open(os.path.join(repo, "sforzo", "hooks", "register.tsx"), "w").write("// mod\n")
+    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
+    av.CWD = repo
+    os.environ["CLAUDE_CONFIG_DIR"] = conf
+    sid = "65300bd8-ec0a-5656-80c6-f50dc6138a2e"
+    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: senza .claude/progetto.json → muto")
+    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"giro": "locale", "mod_in_prova": ["sforzo"]}\n')
+    r = av.mod_in_prova({"session_id": sid})
+    dest = os.path.join(conf, "dev-mods", sid, "sforzo")
+    controlla(r.startswith("MOD IN PROVA DA ACCENDERE (E5)") and "plugin-authoring" in r, "E5: chat nuova → mod copiata e avviso")
+    controlla(os.path.isfile(os.path.join(dest, "hooks", "register.tsx")) and not os.path.exists(os.path.join(dest, ".claude-plugin", "types")),
+              "E5: copiata senza i tipi del motore")
+    open(os.path.join(dest, "hooks", "register.tsx"), "w").write("// prova a metà\n")
+    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: già lì (riavvio della stessa chat) → muto")
+    controlla(open(os.path.join(dest, "hooks", "register.tsx")).read() == "// prova a metà\n", "E5: la copia già lì non si tocca")
+    controlla(av.mod_in_prova({}).startswith("MOD IN PROVA SPENTE (E5)"), "E5: numero della sessione ignoto → dice come fare")
+    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"mod_in_prova": ["manca"]}\n')
+    controlla(av.mod_in_prova({"session_id": sid}).startswith("ATTENZIONE mod in prova"), "E5: mod tolta dal repo → avviso")
+    av.CWD = vecchio
+    if vecchia_conf is None:
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+    else:
+        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
+# C6 01-3 (13/12): al RIAVVIO le frasi fisse identiche all'ultimo riavvio della stessa sessione non si ripetono (rimando
+# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, CHAT NUOVA e Aspetta Mario sempre interi;
+# dopo un riassunto, sessione diversa o registro illeggibile: tutto di nuovo.
+FRASE = "RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
+RAMO = "Avvio: ramo claude/prova allineato a GitHub. Fetch e merge già fatti dall'hook: non rifarli."
+PROM = "PROMESSE APERTE a Mario: 1."
+AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente nel ramo. È della tua sessione (s1: riavvio): "
+          "uniscila. SCORTE con lavoro non presente nel ramo (1): origin/scorta-y. Se è una chat ancora attiva NON unirla (E97).",
+          "ATTENZIONE mod in prova (E5): copia di sforzo fallita. Avvisa Mario.",
+          "CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome di una catena (Principale), sei quella catena.",
+          "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
+acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
+controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
+with tempfile.TemporaryDirectory() as tmp:
+    if acc and conta:
+        def giro(pezzi, ora, sess="s1", n=0, dove="m1.json"):
+            return " ".join(a for a in acc(list(pezzi), sess, n, os.path.join(tmp, dove), ora) if a)
+        stato = [FRASE, RAMO, "", *AZIONI, PROM]
+        primo = giro(stato, "12:12")
+        controlla(all(p in primo for p in stato) and "Riavvio delle 12:12." in primo, "01-3: primo RIAVVIO della sessione → tutto intero, con la sua ora")
+        secondo = giro(stato, "12:46")
+        controlla("il resto come al riavvio delle 12:12" in secondo and secondo.startswith("RIAVVIO del contenitore (12:46)")
+                  and FRASE not in secondo and RAMO not in secondo and PROM not in secondo and len(secondo) < len(primo),
+                  "01-3: secondo RIAVVIO, stesso stato → frasi fisse non ripetute, rimando all'ora del primo: " + secondo[:90])
+        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, CHAT NUOVA e Aspetta Mario sempre interi")
+        terzo = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:03")
+        controlla("PROMESSE APERTE a Mario: 2." in terzo and RAMO not in terzo and "riavvio delle 12:12" in terzo,
+                  "01-3: frase fissa cambiata → ristampata, le altre no")
+        quarto = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:39")
+        controlla("PROMESSE" not in quarto and "riavvio delle 12:12 e delle 13:03" in quarto, "01-3: il rimando dice le ore dove le frasi sono intere: " + quarto[:90])
+        solo = [FRASE, RAMO, PROM]
+        a, b = giro(solo, "09:00", dove="m2.json"), giro(solo, "09:30", dove="m2.json")
+        controlla(len(b) < 0.4 * len(a) and "come al riavvio delle 09:00" in b, f"01-3: solo frasi fisse → il 2° è meno del 40 % del 1° ({len(b)} su {len(a)})")
+        rotto = "ATTENZIONE: git fetch origin claude/prova fallito. Riprova a mano prima di lavorare."
+        giro([FRASE, rotto], "10:00", dove="m3.json")
+        controlla(rotto in giro([FRASE, rotto], "10:30", dove="m3.json"), "01-3: ATTENZIONE uguale a prima → ripetuta intera lo stesso")
+        dopo = giro(stato, "14:00", n=1)
+        controlla(all(p in dopo for p in stato), "01-3: dopo un riassunto → tutto intero di nuovo")
+        controlla(FRASE not in giro(stato, "14:10", n=1), "01-3: stesso riassunto, riavvio dopo → di nuovo corto")
+        altra = giro(stato, "14:20", sess="s2", n=1)
+        controlla(all(p in altra for p in stato), "01-3: un'altra sessione → tutto intero")
+        controlla(giro(stato, "14:30", sess="s2", n=None) == " ".join(p for p in stato if p)
+                  and giro(stato, "14:40", sess="", n=1) == " ".join(p for p in stato if p),
+                  "01-3: registro illeggibile o sessione ignota → uscita come prima, niente tagli")
+        reg = os.path.join(tmp, "registro.jsonl")
+        open(reg, "w").write('{"type":"user"}\n{"type":"user","isCompactSummary":true,"message":{}}\n')
+        controlla(conta({"transcript_path": reg}) == 1 and conta({"transcript_path": reg + "x"}) is None and conta({}) is None,
+                  "01-3: riassunti contati dal registro; registro che manca → None")
+    # a ciclo intero: due «resume» di fila della stessa sessione (fetch fallito: l'ATTENZIONE resta), poi un riassunto
+    repo, reg = os.path.join(tmp, "repo"), os.path.join(tmp, "reg.jsonl")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "non-esiste.git"))
+    open(os.path.join(repo, "a.txt"), "w").write("a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "x")
+    open(reg, "w").write('{"type":"user"}\n')
+    def resume():
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
+                           input=json.dumps({"source": "resume", "session_id": "s013prova", "transcript_path": reg}),
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", CLAUDE_CODE_REMOTE_SESSION_ID="s013prova",
+                                    CLAUDE_CONFIG_DIR=os.path.join(tmp, "conf")))
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+    u1, u2 = resume(), resume()
+    controlla(u1.startswith(FRASE) and "ATTENZIONE: git fetch" in u1, "01-3 intero: primo RIAVVIO con la frase fissa: " + u1[:60])
+    controlla("il resto come al riavvio delle" in u2 and FRASE not in u2 and "ATTENZIONE: git fetch" in u2 and "LISTE NON STAMPATE" in u2,
+              "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
+    open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
+    controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
+# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
+_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
+pv = importlib.util.module_from_spec(_p)
+_p.loader.exec_module(pv)
+with tempfile.TemporaryDirectory() as casa:
+    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
+    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
+    os.makedirs(os.path.dirname(man))
+    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
+    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
+    def copia(v):
+        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
+    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
+    os.environ["CLAUDE_CODE_REMOTE"] = "true"
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
+    copia("0.11.0")
+    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
+    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
+    r = pv.pannello_vecchio(casa, time.time() + 7200)
+    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
+    copia("0.12")
+    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
+    copia("0.13.0")
+    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
+    copia("0.11.0")
+    pubblicata["v"] = ""
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
+    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
+    os.environ["CLAUDE_CODE_REMOTE"] = "false"
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
+    if vecchio_remoto is None:
+        os.environ.pop("CLAUDE_CODE_REMOTE", None)
+    else:
+        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
+# C18 (Mario 18/12 «Casa del Kit»): catena di più parole con la versione «r2» nella colonna Numero
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "docs"))
+    with open(os.path.join(tmp, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 600 | `s` | — |\n| Casa del Kit | libri | 📗 📒 📕 📓 | r2 | `s` | — |\n")
+    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu (C1)\n"
+                "- 18/12 · 📒 Casa del Kit r2 · Scegli la strada del kit (C17)\n\n## 1. Lavori\n")
+    casa = subprocess.run([sys.executable, "-I", HOOK, "--aspettano", "Casa del Kit"], cwd=tmp, capture_output=True, text=True,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+    controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
+              "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
+# E708 (Kit 81 di RVC, 15/12; preso qui con K4 di C17): segni di conflitto rimasti nei DOCUMENTI del ramo dopo un'unione
+# finita male (nel codice li vedono già le prove: non si compila). `segni_conflitto` li cerca in md, txt e json di HEAD,
+# a inizio riga, e l'avvio lo dice fra i primi avvisi. I segni qui non sono mai scritti interi: si fanno con «* 7».
+_s = importlib.util.spec_from_file_location("avvio_e708", HOOK)
+e7 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(e7)
+_segni = getattr(e7, "segni_conflitto", lambda: "MANCA segni_conflitto in avvio-check.py")
+APRE, CHIUDE = "<" * 7, ">" * 7
+with tempfile.TemporaryDirectory() as tmp:
+    e7.CWD = tmp
+    controlla(_segni() == "", "E708: fuori da un repo git niente riga: " + _segni()[:60])
+    git(tmp, "init", "-q", "--bare", "origin.git")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "docs"))
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
+
+    def metti(rel, testo, salva=True):
+        os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
+        with open(os.path.join(repo, rel), "w", encoding="utf-8") as f:
+            f.write(testo)
+        if salva:
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", rel)
+
+    def avvio_e708():
+        git(repo, "push", "-q", "-u", "origin", "claude/prova")
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, CLAUDE_CODE_REMOTE_SESSION_ID="session_01PROVAE7080",
+                                    AVVIO_TEMPO_HOOK="60"))
+        try:
+            return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+        except Exception:  # noqa: BLE001
+            return "USCITA NON VALIDA: " + r.stdout[:200] + r.stderr[-200:]
+
+    e7.CWD = repo
+    rotto = f"prima\n{APRE} HEAD\nmio\n=======\nsuo\n{CHIUDE} scorta\ndopo\n"
+    metti("docs/pulito.md", f"Nel testo «{APRE}» e «{CHIUDE}» non a inizio riga.\n=======\n  {APRE} rientrato\n{APRE}attaccato\n")
+    metti("tools/codice.py", rotto)
+    controlla(_segni() == "", "E708: ramo pulito (segni dentro una riga, rientrati, attaccati, o nel codice) → niente: " + _segni()[:60])
+    pulito = avvio_e708()
+    controlla("Avvio: ramo" in pulito and "segni di conflitto" not in pulito, "E708: avvio vero su un ramo pulito → nessuna riga in più: " + pulito[:60])
+    metti("docs/a-meta.md", rotto, salva=False)
+    controlla(_segni() == "", "E708: file solo sul disco, non ancora nel ramo → niente")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "unione finita male")
+    r = _segni()
+    controlla(r.startswith("ATTENZIONE: segni di conflitto") and "in 1 file del ramo: docs/a-meta.md. " in r and "(E708)" in r,
+              "E708: un documento coi segni → ATTENZIONE col nome del file: " + r[:100])
+    metti("archivio/però.txt", f"{CHIUDE}\n")
+    metti("dati.json", f"{APRE} HEAD\n")
+    r = _segni()
+    controlla("in 3 file del ramo" in r and "archivio/però.txt" in r and "dati.json" in r and " …" not in r,
+              "E708: anche txt e json, nome accentato leggibile, fino a 5 tutti i nomi: " + r[:150])
+    for n in range(4):
+        metti(f"docs/z{n}.md", rotto)
+    r = _segni()
+    controlla("in 7 file del ramo" in r and " …. Un'unione" in r and "docs/z3.md" not in r,
+              "E708: 7 file → il conto giusto, i primi 5 nomi e «…»: " + r[:60])
+    rotto_avvio = avvio_e708()
+    controlla("ATTENZIONE: segni di conflitto" in rotto_avvio and "in 7 file del ramo" in rotto_avvio
+              and 0 <= rotto_avvio.find("segni di conflitto") < rotto_avvio.find("Leggi docs/ERRORI.md"),
+              "E708: avvio vero su un ramo coi segni → l'ATTENZIONE c'è, prima della frase fissa: "
+              + rotto_avvio[max(0, rotto_avvio.find("ATTENZIONE: segni")):][:70])
+# B358 (20/12): «--tutte» = tutte le cose di Mario aperte, dalla più vecchia, col lavoro che bloccano; «--tutte C<n>» = solo quel lavoro
+import tempfile as _tf58
+tmp58 = _tf58.mkdtemp()
+os.makedirs(os.path.join(tmp58, "docs", "lavori-in-corso"))
+with open(os.path.join(tmp58, "docs", "lavori-in-corso", "C16-niente-si-dimentica.md"), "w", encoding="utf-8") as f:
+    f.write("# C16 · Niente si dimentica (16/12/2026)\n")
+with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("# Da fare\n\n## 0. Aspetta Mario\n"
+            "- 20/12 · 📒 Casa del Kit r19 · 📮 B358 · ❓ C16, come non dimenticare le cose | aperte: 1 · Sì · 2 · No\n"
+            "- 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token\n"
+            "- 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare il file dal computer\n"
+            "\n## 1. Lavori\n")
+
+
+def tutte58(*a):
+    return subprocess.run([sys.executable, "-I", HOOK, "--tutte", *a], cwd=tmp58, capture_output=True, text=True,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp58, AVVIO_OGGI="2026-12-20"), timeout=30)
+
+
+r58 = tutte58()
+l58 = r58.stdout.strip().split("\n")
+controlla(r58.returncode == 0 and len(l58) == 6 and l58[0] == "📋 Le tue cose aperte: 3, dalla più vecchia"
+          and l58[3] == "| 6 | 🔎 B11 · Conto vero dei token | — |" and l58[4] == "| 4 | 👉 B25 · caricare il file dal computer | C9 |"
+          and l58[5] == "| 0 | ❓ B358 · come non dimenticare le cose / aperte: 1 · Sì · 2 · No | C16 · Niente si dimentica |",
+          "B358: --tutte, dalla più vecchia, col lavoro che bloccano: " + repr(l58))
+r58 = tutte58("C16")
+controlla(r58.returncode == 1 and r58.stdout.startswith("⚠️ C16 è «a metà»: aspetta Mario su 1 cosa\n"),
+          "B358: --tutte C16 → «a metà», uscita 1: " + repr(r58.stdout[:80]))
+r58 = tutte58("C99")
+controlla(r58.returncode == 0 and "si può dire «fatto»" in r58.stdout, "B358: --tutte C99 senza righe → «fatto», uscita 0: " + repr(r58.stdout[:80]))
+with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("## 0. Aspetta Mario\n- 19/12 · 🔎 · 🟡 Principale r1 · 📮 B30 · Apri https://esempio.test/una/pagina/lunga → guarda il tasto\n\n## 1. Lavori\n")
+r58 = tutte58()
+controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

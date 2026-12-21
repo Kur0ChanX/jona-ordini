@@ -34,6 +34,7 @@ STILE = """
            color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
   .coppia { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .stretta { width: 150px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+  .emo { width: 8em; margin: 0; font: 16px/1.4 monospace; }  /* «Porterxxx…» non sta nella riga: va a capo per forza */
   .chip { padding: 4px 10px; border-radius: 12px; background: #eee; }
   .tasto { display: inline-flex; align-items: center; justify-content: center; width: 120px; height: 40px;
            border-radius: 10px; background: #e8dcc0; }
@@ -74,6 +75,8 @@ GIUSTI = f"""
 <section id="ok-dopo"><span class="tasto"><span class="breve" data-breve="5stelle">{CERCHIO16}Carica dati 5stelle</span></span></section>
 <section id="ok-taglio" class="riga"><span class="tasto">Planner</span><p class="taglio">Dati di 5stelle mai caricati finora
   e ancora una riga <span class="tondo">?</span></p></section>
+<section id="ok-emoji-dopo"><p class="emo">aaaa 🛎 Porterxxxxxxxxxxxx</p></section>
+<section id="ok-emoji-blocco"><p class="emo">Apri: 🧳</p><p class="emo">Porterxxxxxxxxxxxx</p></section>
 """
 STORTI = f"""
 <section id="no-icona"><span class="tondo" style="padding-left:6px">{CERCHIO}</span></section>
@@ -87,8 +90,9 @@ STORTI = f"""
   <span class="chip">Mer</span></section>
 <section id="no-lati"><span class="tasto"><svg width="16" height="16" viewBox="0 0 16 16" style="margin-right:8px"><circle
   cx="8" cy="8" r="7" fill="#555"/></svg><span style="display:none">Impostazioni</span></span></section>
+<section id="no-emoji"><p class="emo">aaaa → 🧳 Porterxxxxxxxxxxxx</p></section>
 """
-# Gli stessi 7 casi, corretti come si farebbe nell'app.
+# Gli stessi 8 casi, corretti come si farebbe nell'app.
 CORRETTI = f"""
 <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
 <section id="si-numero"><span class="tondo">7</span></section>
@@ -98,6 +102,7 @@ CORRETTI = f"""
   <span class="pallino"></span><span>Da controllare</span></span></section>
 <section id="si-fila" class="riga"><span class="chip">Lun</span><span class="chip">Mar</span><span class="chip">Mer</span></section>
 <section id="si-lati"><span class="tasto">{CERCHIO16}<span style="display:none">Impostazioni</span></span></section>
+<section id="si-emoji"><p class="emo">aaaa → <span style="white-space:nowrap">🧳 Porterxxxxxxxxxxxx</span></p></section>
 """
 
 
@@ -141,11 +146,12 @@ def main():
         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
         e, testo = lancia(t, str(finta), '--larghezze', '390')
         righe = [r for r in testo.splitlines() if r.startswith('390 px · ')]
-        ok(e == 1, f'pagina coi 7 storti: esce 1 (uscita {e})')
-        ok(len(righe) == 7, f'esattamente 7 problemi (trovati {len(righe)}):\n' + testo)
+        ok(e == 1, f'pagina con gli 8 storti: esce 1 (uscita {e})')
+        ok(len(righe) == 8, f'esattamente 8 problemi (trovati {len(righe)}):\n' + testo)
         ok(not any('ok-' in r for r in righe), 'nessun caso giusto segnalato (falsi)')
         attesi = [('dentro', 'no-icona'), ('dentro', 'no-numero'), ('in riga', 'no-bollino'),
-                  ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati')]
+                  ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati'),
+                  ('insieme', 'no-emoji')]
         for tipo, dove in attesi:
             ok(any(f'· {tipo}: ' in r and dove in r for r in righe), f'trovato «{tipo}» in #{dove}')
         numero = next((r for r in righe if 'no-numero' in r), '')
