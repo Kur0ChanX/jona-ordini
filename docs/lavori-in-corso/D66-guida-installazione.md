@@ -1,0 +1,13 @@
+# D66 · Guida con i video per installare l'app (Android, iPhone, PC)
+
+Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei portare, mi sembra che l'avevo fatto sull'applicazione pronti in tavola, avevo fatto per delle guide per installare l'app in home sia su Android sia su iOS sia su PC. Avevo fatto proprio dei passaggi creando dei video proprio su cosa doveva fare il cliente per installarla ad home. Dovresti prendere quello che ho fatto su pronti in tavola e portarlo qua. Solo il modo per installarla l'app ad home.»
+
+1. Buchi di esecuzione della v126 (D65): revisione di un aiutante senza la mia opinione, poi correzioni con prova.
+2. Portare da Pronti in Tavola SOLO la guida per installare l'app (passaggi e video). Niente altro di quel progetto.
+- Il suo messaggio è l'ok scritto a leggere Pronti in Tavola (repo privato `Kur0ChanX/pronti-in-tavola`, ramo `claude/pronti-ramo-definitivo`); sola lettura.
+- L'«Ok» iniziale non lo conto come «1 · pubblica» delle schermate v126: lo chiedo.
+
+## Diario
+- 22/12 00:19 · Ricerca su GitHub vuota, sito pubblico di Pronti in Tavola non trovato, la sua chat non è fra le ultime 20. Strada: chat di servizio sul repo Jona che fa il ponte in sola lettura (add_repo qui spegnerebbe gli hook di questa chat) e copia solo la guida in archivio/D66/lavoro/da-pronti-in-tavola/. Revisione v126: un aiutante (analista) al lavoro.
+
+PUNTO ESATTO (22/12 00:19): aspetto la chat di servizio (file in archivio/D66/lavoro/da-pronti-in-tavola/) e il rapporto della revisione v126.
