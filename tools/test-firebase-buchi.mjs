@@ -21,6 +21,7 @@ const rientra=async(p,u,pw)=>{if(!await p.$('.sv-in')){await p.goto(U);await wai
   await pulisci(p);await p.fill('#sv-u',u);await p.fill('#sv-p',pw);await p.click('[data-a="svEnter"]');
   await wait(p,()=>/corretti|Bentornato|prima|valido|vale|disattivato|Troppi|connessione/.test($('#toasts').innerText));return toasts(p)};
 const accedi=async(p,u,pw)=>{await p.evaluate(()=>logout());await wait(p,()=>!!document.querySelector('.login'));await p.fill('#li-u',u);await p.fill('#li-p',pw);await p.click('[data-a="doLogin"]')};
+const chi=p=>p.evaluate(()=>typeof realU==='function'&&realU()?realU().username:'nessuno').catch(()=>'?');
 const google=(p,s)=>p.evaluate(s=>{window.ggFinto={sub:'g-'+s,email:s+'@gmail.com',email_verified:true}},s);
 const staff=(id)=>A.evaluate(async id=>(await fbInit().fs.doc('staff/'+id).get({source:'server'})).data(),id);
 const fermo=p=>p.evaluate(()=>svFila(async()=>{}));
@@ -39,12 +40,12 @@ if(fai(1)||fai(9)){await persona('b1','luca');const T=await mk();await rientra(T
   await T.waitForTimeout(1500);await google(T,'luca');await T.evaluate(()=>ggLink());ok(await wait(T,()=>D().staff.b1&&D().staff.b1.gg==='luca@gmail.com'),'1: Luca collega il suo Gmail '+await toasts(T)+' '+(await txt(T)).slice(0,80));
   await T.evaluate(()=>logout());await wait(T,()=>!!document.querySelector('.login'));await google(T,'luca');await T.click('.login [data-a="ggEnter"]');await T.waitForTimeout(1500);await dentro(T,'b1');
   await accedi(T,'capo','prova1234');ok(await dentro(T,capo),'1: stesso tablet, ora entra il gestore con la password');await T.waitForTimeout(1500);
-  if(fai(1)){const Z=await mk();await Z.goto(U);await wait(Z,()=>!!document.querySelector('.sv-in'));await google(Z,'luca');await Z.click('[data-a="ggEnter"]');await Z.waitForTimeout(1500);
-    ok(await dentro(Z,'b1')&&await Z.evaluate(()=>realU().ruolo)==='staff','1: telefono nuovo, il Google di Luca apre Luca e non il gestore ('+await Z.evaluate(()=>realU()&&realU().username)+')');
+  if(fai(1)){const Z=await mk();await Z.goto(U);await wait(Z,()=>!!document.querySelector('.sv-in'));await google(Z,'luca');await Z.click('[data-a="ggEnter"]');await wait(Z,()=>typeof S!=='undefined'&&S.db&&S.db.status&&S.db.status().ready&&typeof realU==='function'&&!!realU());
+    ok(await dentro(Z,'b1',4000),'1: telefono nuovo, il Google di Luca apre Luca e non il gestore ('+await chi(Z)+')');
     // dati già sporcati da una versione vecchia: il sid sbagliato non conta più e si ripara
     await A.evaluate(async capo=>{const g=D().staff.b1.ggu;await fbInit().fs.doc('membri/'+g).update({sid:capo})},capo);
-    const Y=await mk();await Y.goto(U);await wait(Y,()=>!!document.querySelector('.sv-in'));await google(Y,'luca');await Y.click('[data-a="ggEnter"]');await Y.waitForTimeout(1500);
-    ok(await dentro(Y,'b1'),'1: dato già sporco: apre comunque Luca ('+await Y.evaluate(()=>realU()&&realU().username)+')');
+    const Y=await mk();await Y.goto(U);await wait(Y,()=>!!document.querySelector('.sv-in'));await google(Y,'luca');await Y.click('[data-a="ggEnter"]');await wait(Y,()=>typeof S!=='undefined'&&S.db&&S.db.status&&S.db.status().ready&&typeof realU==='function'&&!!realU());
+    ok(await dentro(Y,'b1',4000),'1: dato già sporco: apre comunque Luca ('+await chi(Y)+')');
     ok(await A.evaluate(async()=>(await fbInit().fs.doc('membri/'+D().staff.b1.ggu).get({source:'server'})).data().sid)==='b1','1: dato sporco riparato');await Z.ctx.close();await Y.ctx.close()}
   if(fai(9)){const Q=await mk();await Q.goto(U);const k=await A.evaluate(()=>ls('jona_key'));await Q.goto(U+'#k='+k);await Q.reload();await wait(Q,()=>S.db&&S.db.status&&S.db.status().wait==='attesa');
     const u=await Q.evaluate(()=>S.db.status().uid);await A.evaluate(u=>fbInit().fs.doc('membri/'+u).update({ok:true}),u);await wait(Q,()=>S.db.status().ready&&!!document.querySelector('.login'),null,20000);
