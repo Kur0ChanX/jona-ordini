@@ -14,6 +14,7 @@ Per LANCIARE le prove valgono le lezioni rimaste in `docs/ERRORI.md` (sezione «
 - **E52** Per provare «senza rete» con il service worker: server proprio da spegnere (`server()`/`spegni()` in `tools/test-moduli.mjs`), non `setOffline`.
 - **E36** Come E26: la prova conta solo le notifiche che interessano e chiama `deadlineTick()` apposta; riprodurre con orario spostato nello scratchpad.
 - **E58** Aspettare lo STATO giusto (testo), non un pulsante che c'è in più stati: in `test-bolla` «Riprova adesso» c'è già in «la leggo tra poco» (giro del lunedì 19/10 rosso).
+- **E70** Prova coi servizi finti: PRIMA `c.route(u=>u.hostname!=='localhost', …abort)`, poi le risposte finte con l'indirizzo INTERO del sito + `/**` (`https://jona-notifiche.**` non prende niente e la prova parla col server vero), e un controllo «nessuna richiesta ai server veri». Per tutte le prove c'è `tools/sicura.mjs` (la caricano `prova-ci.sh` e `prova-tutto.sh`): ferma ciò che andrebbe al Worker vero.
 
 ## Regole delle prove di Jona (dal vecchio CLAUDE.md, kit 27.3: qui vincono sul kit perché fanno parte delle PR, scelta di Mario #143)
 - Prove: `tools/README.md` (server locale, Playwright con Chromium `/opt/pw-browsers/chromium`, emulatore Firebase con `localStorage.jona_fb_emu`).

@@ -179,6 +179,13 @@ html.staff-ui .news-btn .ic{width:18px;height:18px}
 @media (max-width:360px){.top{gap:6px}.top .mark{display:none}.news-btn,html.staff-ui .news-btn{width:34px;padding:0;justify-content:center}.news-l{display:none}}
 .news-v{padding:16px 2px 18px;border-top:1px solid var(--line)}
 .ph-t{font:500 16px/1.3 var(--font);margin:18px 0 6px}
+.push-ora{margin:16px 0 4px;padding:16px;border-radius:18px;background:var(--lagoon-soft);text-align:center}.push-ora b{font-size:18px;line-height:1.3}.push-ora p{margin:8px 0 12px;font-size:16px;line-height:1.4;color:var(--ink)}.push-figb{display:block;width:min(100%,280px);margin:0 auto 14px;padding:0;border:0;background:none}.push-fig{display:block;width:100%}
+.push-riga{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--lagoon-soft);font-size:15px;line-height:1.35}.push-riga span{flex:1}.push-riga .btn{flex:none}
+.salva-carta{position:fixed;z-index:46;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:var(--surface);color:var(--ink);border:1.5px solid var(--lagoon);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.32);padding:16px;animation:sc-sale .3s ease-out}
+.salva-carta .sc-testa{display:flex;align-items:center;gap:12px}.salva-carta img{border-radius:13px;flex:none}.salva-carta h2{margin:0;font:600 21px/1.2 var(--font)}
+.salva-carta ul{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:6px;font-size:16px}.salva-carta li{display:flex;gap:9px;line-height:1.35}.salva-carta li::before{content:'✓';color:var(--lagoon);font-weight:700}
+.salva-carta .sc-tasti{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.salva-carta .btn{width:100%;margin:0;min-height:50px}body:has(.sheet-wrap) .salva-carta{display:none}
+@keyframes sc-sale{from{transform:translateY(16px);opacity:0}}@media (prefers-reduced-motion:reduce){.salva-carta{animation:none}}
 .ph-ol{margin:4px 0 8px;padding-left:24px}.pst{white-space:nowrap}.pst.off{color:var(--corallo)}.ph-err{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--corallo) 18%,transparent);word-break:break-word}
 .ph-ol li{margin:10px 0;line-height:1.5;font-size:15.5px}
 .ph-brands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
@@ -1237,8 +1244,11 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=126;
+const APP_VER=127;
 const NEWS=[
+  {v:127,data:'2026-12-22',titolo:'Jona sulla schermata Home',
+    tutti:['Se apri Jona dal browser, ti chiede se vuoi salvare l\'app. Un video corto ti mostra dove toccare, su Android, iPhone e computer.','Lo ritrovi quando vuoi nel menù del tuo profilo: «Salva l\'app sul telefono».','Dopo aver mandato una richiesta puoi farti avvisare quando lo chef risponde: basta un tocco.','La carta delle notifiche dice quanti avvisi non hai ancora letto. Con «Più tardi» torna il giorno dopo.','Notifiche bloccate al computer? Ora i passi per sbloccarle sono quelli del computer.'],
+    dev:['D66: `INST` (`beforeinstallprompt`, `appinstalled`), carta `instCarta` dopo 2,5 s, «Non ora» torna dopo 1, 3, 7, 30 giorni (`jona_inst`); modulo `moduli/guida.js` (video disegnati dal codice, 5 tipi: Android, iPhone, iPhone con iOS 26, Chrome ed Edge al computer). Notifiche: `pushOra` nel foglio dopo l\'invio, `pushAsk` con `pushPersi`, `pushRiprendi` riaccende da sola se il permesso c\'è già e nessuno le ha spente. Prove `tools/test-guida.mjs` e `tools/test-notifiche.mjs`.']},
   {v:126,data:'2026-12-22',titolo:'Rientrare è più sicuro',
     tutti:['Se la tua password cambia, il telefono già aperto resta dentro da solo. Se l\'app era chiusa, ti chiede la password nuova e ritrovi il tuo profilo.','iPhone con l\'app sulla schermata Home: «Non ricordo la password» ti spiega come metterne una nuova da Safari con Google.','L\'accesso con nome utente e password funziona anche se l\'app si chiude o la rete cade mentre cambi la password.','«Entra con Google» apre sempre il tuo profilo, anche su un tablet usato da più persone.'],
     chef:['Cambi la password o il nome utente di una persona? Se su un telefono nuovo non apre ancora, l\'app te lo dice e finisce il lavoro da sola.','La scheda Staff avvisa quando una sola persona può davvero ricollegare i telefoni degli altri, e dice a chi chiedere di aprire l\'app.'],
@@ -1301,10 +1311,7 @@ const NEWS=[
     dev:['`vnMondo`: dopo 429 su flash e lite rifà la domanda senza `google_search` (`vnMondoPrompt(q,true)`, `S.vnM.mem`, avviso `.vn-al`); scatola nera con il messaggio vero di Google. `gemCall`: 429 «per day» → messaggio «richieste gratis di oggi». Prova in `test-cantina`.']},
   {v:108,data:'2026-10-13',titolo:'Vini: cerca nel mondo',
     chef:['Nella Cantina Vini scrivi un nome nel campo di ricerca. Se il vino non è in cantina, tocca «Cerca nel mondo con l\'IA»: l\'IA cerca su Google e ti mostra fino a 6 vini con le annate. Tocchi quello giusto (o la sua annata) e l\'IA scrive la scheda. Le foto della bottiglia funzionano come prima.'],
-    dev:['`vnMondo`/`vnMondoH`/`vnMondoSel`/`vnMondoLeggi` in `moduli/cantina.js` (lettori flash → lite con `tools:[{google_search:{}}]`, `S.vnM`). Worker `/gemini`: passa `tools` solo se è esattamente la ricerca Google. Prove in `test-cantina` e `test-gemini-server`.']},
-  {v:107,data:'2026-10-13',titolo:'Vini: l\'IA riprova da sola',
-    chef:['Se l\'IA non riesce a leggere la foto di un vino (Google ha troppo lavoro), tocca «Rileggila tu più tardi»: la foto resta lì e l\'app riprova da sola ogni 2 minuti, fino a 5 volte. Tieni aperta la scheda: quando ha letto, il telefono vibra.'],
-    dev:['`vnRiH`/`vnRiAuto`/`vnRiTick`/`vnRiProva` in `moduli/cantina.js`: `f.ko` dopo una lettura non riuscita, `f.au` {n,next} per i tentativi (`VN_RI_MS` 2 min, `VN_RI_MAX` 5), `vnIaGo(files,au)` restituisce vero/falso. Prova in `test-cantina`.']}
+    dev:['`vnMondo`/`vnMondoH`/`vnMondoSel`/`vnMondoLeggi` in `moduli/cantina.js` (lettori flash → lite con `tools:[{google_search:{}}]`, `S.vnM`). Worker `/gemini`: passa `tools` solo se è esattamente la ricerca Google. Prove in `test-cantina` e `test-gemini-server`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
@@ -1581,7 +1588,7 @@ function subscribe(name){
     const first=!S.loaded[name];const m={};
     snap.docs.forEach(d=>{m[d.id]=Object.assign({id:d.id},d.data())});
     if(name==='notifiche'&&!first)onNewNotifs(snap);
-    if(S.db.kind==='firebase'){pushWatch();gemSrvOk();codaWatch()}
+    if(S.db.kind==='firebase'){pushWatch();gemSrvOk(true);codaWatch()}
     if(name==='ordini'&&!first)codaFlush();
     S.data[name]=m;S.loaded[name]=true;
     if(name==='prodotti')rebuildIndex();
@@ -1611,20 +1618,24 @@ const pushCol=()=>fbInit().fs.collection('push');
 const pushActive=()=>pushOk()&&Notification.permission==='granted'&&!!ls('jona_push');
 const ub64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(t+'='.repeat((4-t.length%4)%4)),c=>c.charCodeAt(0))};
 async function pushId(ep){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep));return'p'+[...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}
-function pushWatch(){if(PUSH.on||now()<PUSH.retry||!pushFb())return;PUSH.on=true;
+function pushWatch(){pushRiprendi();if(PUSH.on||now()<PUSH.retry||!pushFb())return;PUSH.on=true;
   pushCol().onSnapshot(q=>{const m={};q.docs.forEach(d=>{m[d.id]=d.data()});PUSH.subs=m;PUSH.ld=true;pushSync();schedule()},()=>{PUSH.on=false;PUSH.retry=now()+60000})}
 async function pushSave(sub){const me=realU();if(!me)return;const id=await pushId(sub.endpoint);
   await pushCol().doc(id).set({u:me.id,sub:JSON.parse(JSON.stringify(sub)),creato:now()});ls('jona_push',id)}
 async function pushSync(){
   if(pushSync.busy||!pushActive()||!realU())return;const cur=PUSH.subs[ls('jona_push')];if(cur&&cur.u===realU().id)return;
   pushSync.busy=1;try{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(sub)await pushSave(sub);else ls('jona_push',null)}catch(e){}finally{pushSync.busy=0}}
-async function pushOn(){
-  const fail=m=>{toast(m,'err');pushHelp();return false};
+async function pushOn(zitto){if(pushOn.go)return false;pushOn.go=1;try{return await pushOn1(zitto)}finally{pushOn.go=0}}
+async function pushOn1(zitto){
+  const toast=(m,t)=>{if(!zitto)window.toast(m,t)},fail=m=>{toast(m,'err');if(!zitto)pushHelp();return false};
   if(iosWeb())return fail('Su iPhone le notifiche funzionano solo nell\'app aperta dall\'icona sulla schermata Home.');
   if(!pushOk())return fail(/iPhone|iPad/.test(navigator.userAgent)?'Su iPhone: apri l\'app dall\'icona sulla schermata Home.':'Questo telefono non riesce ad attivare le notifiche.');
   if(!pushFb())return toast('Le notifiche funzionano solo con il database centrale collegato.','err');
-  if(await Notification.requestPermission()!=='granted')return fail('Notifiche bloccate: segui la guida per consentirle.');
-  const {chiave}=await(await fetch(PUSH_URL+'/chiave')).json();
+  const per=await Notification.requestPermission();
+  if(per==='default'){toast('Non ancora attive: la domanda del telefono si è chiusa prima. Tocca di nuovo e poi scegli «Consenti».','warn');return false}
+  if(per!=='granted')return fail('Notifiche bloccate: segui la guida per consentirle.');
+  let chiave='';try{chiave=(await(await fetch(PUSH_URL+'/chiave')).json()).chiave}catch(e){}
+  if(!chiave){toast('Serve la connessione: controlla la rete e riprova.','err');return false}
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(sub&&ls('jona_push_k')!==chiave){await sub.unsubscribe();sub=null}
   S.pushErr='';if(!sub){const go=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64u(chiave)});
@@ -1633,39 +1644,51 @@ async function pushOn(){
       await new Promise(r=>setTimeout(r,1500));
       try{sub=await go()}catch(e2){S.pushErr=(e2&&e2.name||'errore')+(e2&&e2.message?': '+e2.message:'');
         return fail(e2&&e2.name==='AbortError'?'Il servizio notifiche di Google non risponde: segui la guida per il tuo telefono.':'Non riesco ad attivare le notifiche: segui la guida.')}}}
-  ls('jona_push_k',chiave);try{await pushSave(sub)}catch(e){return toast(e&&e.code==='permission-denied'?'Il database non accetta ancora le notifiche: lo sviluppatore deve aggiornare le regole.':'Non riesco a salvare: controlla la connessione e riprova.','err')}pushWatch();toast('Notifiche attive su questo telefono');schedule();return true}
+  ls('jona_push_k',chiave);try{await pushSave(sub)}catch(e){return toast(e&&e.code==='permission-denied'?'Il database non accetta ancora le notifiche: lo sviluppatore deve aggiornare le regole.':'Non riesco a salvare: controlla la connessione e riprova.','err')}pushWatch();toast('Notifiche attive su questo telefono');if(!zitto)pushEcco();schedule();return true}
 const PUSH_HELP=[
   ['iphone','iPhone',['Apri <b>Impostazioni</b> → <b>Generali</b> → <b>Info</b> e guarda <b>Versione iOS</b>: deve essere <b>16.4 o più alta</b>. Se è più bassa: <b>Impostazioni</b> → <b>Generali</b> → <b>Aggiornamento software</b>.','Apri Jona <b>solo dall\'icona sulla schermata Home</b>, non da Safari. Se l\'icona non c\'è: apri <b>Safari</b> su jona-ristorante-by-ynoy-corp.pages.dev, premi <b>Condividi</b> (il quadrato con la freccia in su) → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>.','Apri <b>Impostazioni</b> → <b>Notifiche</b> → <b>Jona Ordini</b> e accendi <b>Consenti notifiche</b>.','Se è accesa la <b>Full immersion</b> (la luna), le notifiche arrivano senza suono: spegnila dal Centro di Controllo.']],
   ['xiaomi','Xiaomi, Redmi, POCO',['Tieni premuto il dito sull\'icona di <b>Jona</b> → premi <b>Informazioni app</b>.','<b>Spegni</b> l\'interruttore <b>Sospendi l\'attività dell\'app se inutilizzata</b>.','Premi <b>Notifiche</b> e accendile.','Apri <b>Impostazioni</b> del telefono → <b>App</b> → <b>Gestisci app</b> → <b>Chrome</b> → <b>Risparmio batteria</b> → scegli <b>Nessuna restrizione</b>.','Nella stessa pagina di Chrome accendi <b>Avvio automatico</b>.']],
   ['samsung','Samsung',['Tieni premuto il dito sull\'icona di <b>Jona</b> → premi la <b>i</b> (Informazioni app).','Premi <b>Notifiche</b> e accendi <b>Consenti notifiche</b>.','Se c\'è, <b>spegni</b> <b>Sospendi attività app se non utilizzata</b>.','Apri <b>Impostazioni</b> → <b>App</b> → <b>Chrome</b> → <b>Batteria</b> → scegli <b>Senza restrizioni</b>.']],
   ['huawei','Huawei, Honor',['Controlla se sul telefono c\'è il <b>Play Store</b>. Se <b>non c\'è</b>, le notifiche ad app chiusa non possono funzionare: gli avvisi li trovi nella <b>campanella</b> quando apri l\'app.','Se il Play Store c\'è: <b>Impostazioni</b> → <b>Batteria</b> → <b>Avvio app</b> → <b>Chrome</b> → spegni <b>Gestisci automaticamente</b> e accendi tutti gli interruttori.','Tieni premuto il dito sull\'icona di <b>Jona</b> → <b>Informazioni app</b> → <b>Notifiche</b> → accendile.']],
   ['oppo','Oppo, Realme, OnePlus',['Tieni premuto il dito sull\'icona di <b>Jona</b> → <b>Informazioni app</b> → <b>Notifiche</b> → accendi <b>Consenti notifiche</b> e tutte le voci sotto.','Nella stessa pagina: <b>Utilizzo batteria</b> → scegli <b>Nessuna restrizione</b> (o accendi <b>Consenti attività in background</b>).','Sempre lì: <b>spegni</b> <b>Sospendi se inutilizzata</b>.','Apri <b>Impostazioni</b> → <b>App</b> → <b>Gestione app</b> → <b>Chrome</b> e ripeti: <b>Notifiche</b> accese, <b>Utilizzo batteria</b> → <b>Nessuna restrizione</b>, <b>Avvio automatico</b> acceso se c\'è.','Apri il <b>Play Store</b>, cerca <b>Google Play Services</b> e <b>Chrome</b>: se vedi <b>Aggiorna</b>, premilo.','Se usi una <b>VPN</b> o un blocco pubblicità, spegnilo e riprova.']],
-  ['altro','Altro telefono',['Usa <b>Chrome</b>: apri jona-ristorante-by-ynoy-corp.pages.dev in Chrome, premi i <b>tre puntini</b> in alto → <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>) e apri Jona dalla nuova icona.','Controlla che sul telefono ci sia il <b>Play Store</b>.','Apri <b>Impostazioni</b> → <b>App</b> → <b>Chrome</b>: <b>Notifiche</b> accese e <b>Batteria</b> senza restrizioni.']]];
-const PUSH_DENY={iphone:['Apri <b>Impostazioni</b> del telefono (l\'icona con l\'ingranaggio).','Premi <b>Notifiche</b>.','Scorri e premi <b>Jona Ordini</b>.','Accendi <b>Consenti notifiche</b>.','Chiudi del tutto Jona e riaprila <b>dall\'icona</b> sulla schermata Home.'],
+  ['altro','Altro telefono',['Usa <b>Chrome</b>: apri jona-ristorante-by-ynoy-corp.pages.dev in Chrome, premi i <b>tre puntini</b> in alto → <b>Installa e crea scorciatoia</b> (o <b>Aggiungi a schermata Home</b>) e apri Jona dalla nuova icona.','Controlla che sul telefono ci sia il <b>Play Store</b>.','Apri <b>Impostazioni</b> → <b>App</b> → <b>Chrome</b>: <b>Notifiche</b> accese e <b>Batteria</b> senza restrizioni.']]];
+const pcDev=()=>!/Android|iPhone|iPad|iPod/.test(navigator.userAgent)&&!iosDev();
+const PUSH_DENY={pc:['Apri Jona in <b>Chrome</b> o <b>Edge</b>. Se la usi dalla sua icona, apri lo stesso programma con cui l\'hai installata.','In alto, <b>a sinistra dell\'indirizzo</b>, clicca il disegno delle <b>informazioni sul sito</b>.','Con Chrome accendi <b>Notifiche</b>. Con Edge clicca <b>Impostazioni sito</b>, poi in <b>Notifiche</b> scegli <b>Consenti</b>.','Ricarica la pagina, oppure chiudi e riapri Jona.','Non arriva ancora niente? In Windows: <b>Start</b> → <b>Impostazioni</b> → <b>Sistema</b> → <b>Notifiche</b>. Devono essere accese, e <b>Non disturbare</b> spento.'],
+  iphone:['Apri <b>Impostazioni</b> del telefono (l\'icona con l\'ingranaggio).','Premi <b>Notifiche</b>.','Scorri e premi <b>Jona Ordini</b>.','Accendi <b>Consenti notifiche</b>.','Chiudi del tutto Jona e riaprila <b>dall\'icona</b> sulla schermata Home.'],
   android:['Tieni premuto il dito sull\'icona di <b>Jona</b> → premi <b>Informazioni app</b> (o la <b>i</b>).','Premi <b>Notifiche</b> e accendi <b>Consenti notifiche</b>.','Non trovi la voce? Apri <b>Chrome</b> → <b>tre puntini</b> in alto a destra → <b>Impostazioni</b> → <b>Impostazioni sito</b> → <b>Notifiche</b>.','Sotto <b>Bloccate</b> premi <b>jona-ristorante-by-ynoy-corp.pages.dev</b> → scegli <b>Consenti</b>.','Chiudi del tutto Jona e riaprila <b>dall\'icona</b>.']};
+PUSH_HELP.push(['pc','Computer',PUSH_DENY.pc]);
 /* v100: su iPhone/iPad le notifiche esistono solo nell'app aperta dall'icona della schermata Home; in Safari il permesso risulta «denied» ma non è un blocco */
 const iosDev=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const iosWeb=()=>iosDev()&&navigator.standalone!==true&&!(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches);
-const PUSH_INST=['Guarda la schermata Home: se c\'è già l\'icona di <b>Jona</b>, chiudi Safari e apri Jona <b>da lì</b>. Poi vai al passo 4.','Se l\'icona non c\'è: qui in Safari premi <b>Condividi</b> (il quadrato con la freccia in su; se non lo vedi, premi prima i <b>tre puntini ···</b>).','Scorri e premi <b>Aggiungi alla schermata Home</b>. Se c\'è l\'interruttore <b>Apri come app web</b>, lascialo acceso. Premi <b>Aggiungi</b>.','Apri Jona <b>dalla nuova icona</b> sulla schermata Home e rientra con il tuo profilo.','Tocca <b>la tua foto</b> in alto → <b>Attiva le notifiche</b> → <b>Consenti</b>.'];
+const PUSH_INST=['Guarda la schermata Home: se c\'è già l\'icona di <b>Jona</b>, chiudi Safari e apri Jona <b>da lì</b>. Poi vai al passo 4.','Se l\'icona non c\'è: qui in Safari premi <b>Condividi</b> (il quadrato con la freccia in su; se non lo vedi, premi prima i <b>tre puntini ···</b>).','Scorri e premi <b>Aggiungi alla schermata Home</b> (non c\'è? premi prima <b>Mostra altro</b>). Se c\'è l\'interruttore <b>Apri come app web</b>, lascialo acceso. Premi <b>Aggiungi</b>.','Apri Jona <b>dalla nuova icona</b> sulla schermata Home e rientra con il tuo profilo.','Tocca <b>la tua foto</b> in alto → <b>Attiva le notifiche</b> → <b>Consenti</b>.'];
 const pushDenied=()=>pushOk()&&!iosWeb()&&Notification.permission==='denied';
 function pushHelp(){
-  if(!S.pushBrand)S.pushBrand=/iPhone|iPad/.test(navigator.userAgent)?'iphone':/Xiaomi|Redmi|POCO/i.test(navigator.userAgent)?'xiaomi':/SM-[A-Z]\d|Samsung/i.test(navigator.userAgent)?'samsung':'';
+  if(!S.pushBrand)S.pushBrand=pcDev()?'pc':/iPhone|iPad/.test(navigator.userAgent)?'iphone':/Xiaomi|Redmi|POCO/i.test(navigator.userAgent)?'xiaomi':/SM-[A-Z]\d|Samsung/i.test(navigator.userAgent)?'samsung':'';
   if(sheets.some(x=>x.ph)){repaint();return}S.pushAll=false;
   openSheet({cls:'tall',ph:1,render:()=>{const g=PUSH_HELP.find(x=>x[0]===S.pushBrand);if(iosWeb()&&!S.pushAll)return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Prima installa Jona sull'iPhone</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   <p class="ph-inst">Ora Jona è aperta in <b>Safari</b>. Su iPhone e iPad le notifiche arrivano <b>solo</b> all'app aperta dall'icona sulla schermata Home. Per questo in <b>Impostazioni → Notifiche</b> non trovi ancora Jona.</p>
+  <div class="btns col" style="margin:0 0 14px"><button type="button" class="btn primary block" data-a="instOpen">Guarda il video</button></div>
   <ol class="ph-ol">${PUSH_INST.map(x=>`<li>${x}</li>`).join('')}</ol>
-  <div class="btns col"><button type="button" class="btn ghost block" data-a="pushAll">Ho un altro problema</button></div>`;if(pushDenied()&&!S.pushAll){const ios=/iPhone|iPad/.test(navigator.userAgent);return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Notifiche bloccate</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-  <p>Su questo telefono le notifiche di Jona sono <b>bloccate</b> (forse hai premuto <b>Blocca</b> o <b>Non consentire</b> per sbaglio). L'app non può chiedere di nuovo: vanno sbloccate a mano, così.</p>
-  <h3 class="ph-t">${ios?'iPhone':'Android'}</h3><ol class="ph-ol">${PUSH_DENY[ios?'iphone':'android'].map(x=>`<li>${x}</li>`).join('')}</ol>
+  <div class="btns col"><button type="button" class="btn ghost block" data-a="pushAll">Ho un altro problema</button></div>`;if(pushDenied()&&!S.pushAll){const ios=iosDev(),pc=pcDev();return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Notifiche bloccate</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  <p>Su questo ${pc?'computer':'telefono'} le notifiche di Jona sono <b>bloccate</b> (forse hai premuto <b>Blocca</b> o <b>Non consentire</b> per sbaglio). L'app non può chiedere di nuovo: vanno sbloccate a mano, così.</p>
+  <h3 class="ph-t">${ios?'iPhone':pc?'Computer':'Android'}</h3><ol class="ph-ol">${PUSH_DENY[ios?'iphone':pc?'pc':'android'].map(x=>`<li>${x}</li>`).join('')}</ol>
   <div class="btns col"><button type="button" class="btn primary block" data-a="pushOn">${ic('bell')} Riprova ad attivare</button><button type="button" class="btn ghost block" data-a="pushAll">Ho un altro problema</button></div>`}return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Le notifiche non arrivano?</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   ${S.pushErr?`<p class="ph-err">Errore del telefono: <b>${esc(S.pushErr)}</b><br>Fai una foto di questa riga e mandala a chi gestisce l'app.</p>`:''}
   <h3 class="ph-t">Prima prova così</h3><ol class="ph-ol"><li>Controlla di avere <b>internet</b>.</li><li>Chiudi del tutto Jona e riaprila <b>dall'icona</b> sulla schermata Home.</li><li>Tocca <b>la tua foto</b> → <b>Attiva le notifiche</b> → <b>Consenti</b>.</li></ol>
-  <h3 class="ph-t">Non va ancora? Scegli il tuo telefono</h3><div class="ph-brands">${PUSH_HELP.map(([k,l])=>`<button type="button" class="btn ghost" aria-pressed="${k===S.pushBrand}" data-a="pushBrand" data-v="${k}">${l}</button>`).join('')}</div>
+  <h3 class="ph-t">Non va ancora? Scegli il tuo telefono o computer</h3><div class="ph-brands">${PUSH_HELP.map(([k,l])=>`<button type="button" class="btn ghost" aria-pressed="${k===S.pushBrand}" data-a="pushBrand" data-v="${k}">${l}</button>`).join('')}</div>
   ${g?`<h3 class="ph-t">${g[1]}</h3><ol class="ph-ol">${g[2].map(x=>`<li>${x}</li>`).join('')}</ol>
   <p class="muted">Fatto? Premi qui sotto. Se non funziona ancora, chiedi allo sviluppatore e digli cosa c'è scritto nel messaggio rosso.</p>
   ${pushActive()?'':`<div class="btns col"><button type="button" class="btn primary block" data-a="pushOn">${ic('bell')} Riprova ad attivare</button></div>`}`:''}`}});
 }
-async function pushOff(){const id=ls('jona_push');ls('jona_push',null);
+/* permesso già dato ma qui mai accese (memoria svuotata, «Consenti» toccato più tardi dal menù del browser): si accendono da sole.
+   jona_push_k resta dopo «Spegni»: chi le ha spente apposta non se le ritrova accese. */
+function pushRiprendi(){if(!pushOk()||Notification.permission!=='granted'||ls('jona_push')||ls('jona_push_k')||!pushFb()||!realU()||now()<(pushRiprendi.n||0))return;
+  pushRiprendi.n=now()+6e5;pushOn(true).then(r=>{if(r)schedule()},()=>{})}
+if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'notifications'}).then(p=>{p.onchange=()=>{pushRiprendi.n=0;pushRiprendi();schedule()}},()=>{});
+// dopo il «sì»: una notifica vera, così si vede subito come avvisa
+async function pushEcco(){for(let i=0;i<20&&!PUSH.subs[ls('jona_push')];i++)await new Promise(r=>setTimeout(r,300));const id=ls('jona_push'),p=PUSH.subs[id];
+  if(p)pushPost([[id,p]],'Notifiche accese','Così ti avvisa Jona, anche con l\'app chiusa.').catch(()=>{})}
+async function pushOff(){const id=ls('jona_push');ls('jona_push',null);ls('jona_push_ask',now()+7*864e5);
   try{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   if(id)pushCol().doc(id).delete().catch(()=>{});toast('Notifiche spente su questo telefono')}
 function pushUnlink(){const id=ls('jona_push');if(id&&pushFb())pushCol().doc(id).delete().catch(()=>{})}
@@ -1767,8 +1790,44 @@ function view(){
 }
 /* v35 «App da aggiornare»: c'è una versione nuova (service worker cambiato mentre l'app era aperta) o serve il collegamento
    compatibile (netWatch). Niente riavvio automatico: lo decide la persona */
-function pushAsk(){if(S.upd||S.wallMode||!realU()||!pushOk()||!pushFb()||pushActive()||Number(ls('jona_push_ask')||0)>now())return'';const den=pushDenied(),iw=iosWeb();
-  return`<div class="obx push-ask" role="status">${ic('bell')}<div class="obx-i"><b>${iw?'Installa l\'app per le notifiche':den?'Notifiche bloccate':'Attiva le notifiche'}</b><span>${iw?'Su iPhone gli avvisi arrivano solo all\'app aperta dall\'icona sulla schermata Home. Ti spiego come.':den?'Su questo telefono gli avvisi di Jona sono bloccati. Ti spiego come sbloccarli.':'Così ti arrivano gli avvisi anche con l\'app chiusa. Basta un tocco.'}</span></div><div class="obx-b"><button type="button" class="btn ghost sm" data-a="pushLater">Più tardi</button><button type="button" class="btn primary sm" data-a="${den||iw?'pushHelp':'pushOn'}">${den?'Come fare':'Attiva'}</button></div></div>`}
+/* D66: app sulla schermata Home. INST.ev = richiesta di installazione del browser (Chrome, Edge, Samsung): con quella basta un tocco; senza, il
+   video disegnato di moduli/guida.js. jona_inst = {n: volte «Non ora», poi: quando richiederlo, ok: installata}. La carta sta fuori da #app,
+   così un ridisegno non la tocca. Mai sopra un foglio, la chat, un campo che si sta scrivendo, un carrello pieno, un invito in corso. */
+const INST={ev:null},INST_GG=[1,3,7,30],INST_SITO='jona-ristorante-by-ynoy-corp.pages.dev';
+const instSu=()=>navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches);
+const instSet=o=>ls('jona_inst',Object.assign({},ls('jona_inst'),o));
+function instPuo(){const c=ls('jona_inst')||{},a=document.activeElement;
+  if(DEMO||S.upd||OLD_URL||instSu()||c.ok||Number(c.poi||0)>now()||sheets.length||CHAT.box||ls('jona_itk')||document.hidden)return false;
+  if(location.hostname!==INST_SITO&&!ls('jona_inst_prova'))return false;
+  if(S.cart&&S.cart.length||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+  return!document.querySelector('.salva-carta,.gv-volante')}
+function instVia(){document.querySelectorAll('.salva-carta').forEach(d=>d.remove())}
+function instCarta(){if(!instPuo())return;const pc=!/Android|iPhone|iPad|iPod/.test(navigator.userAgent)&&!iosDev(),d=document.createElement('div');
+  d.className='salva-carta';d.setAttribute('role','dialog');d.setAttribute('aria-label','Salva l\'app');
+  d.innerHTML=`<div class="sc-testa"><img src="jona-icon-192.png" alt="" width="52" height="52"><h2>Vuoi salvare l'app?</h2></div>
+  <ul><li>Si apre con un tocco, come le altre app</li><li>Ti avvisa quando c'è una novità per te</li><li>Non la perdi tra le pagine del ${pc?'computer':'telefono'}</li></ul>
+  <div class="sc-tasti"><button type="button" class="btn ghost" data-a="instNo">Non ora</button><button type="button" class="btn primary" data-a="instGo">${INST.ev?'Salva l\'app':'▶ Guarda come si fa'}</button></div>`;
+  document.body.appendChild(d)}
+const instNo=()=>{const c=ls('jona_inst')||{},n=Number(c.n||0);instSet({n:n+1,poi:now()+INST_GG[Math.min(n,INST_GG.length-1)]*864e5});instVia()};
+const instGuida=f=>modLoad('guida').then(f,()=>toast('La guida non si apre senza rete. Riprova tra poco.','warn'));
+async function instGo(){instVia();const e=INST.ev;
+  if(!e)return instGuida(()=>{const t=Guida.tipoMio();if(!(t.video&&Guida.apriVideo(t.video,{alChiudi:()=>instSet({poi:now()+864e5})})))Guida.apri()});
+  INST.ev=null;try{await e.prompt();const x=await e.userChoice;if(x&&x.outcome!=='accepted')instNo()}catch(_){instGuida(()=>Guida.apri())}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;if((ls('jona_inst')||{}).ok)instSet({ok:0});if(document.querySelector('.salva-carta')){instVia();instCarta()}});
+addEventListener('appinstalled',()=>{INST.ev=null;instSet({ok:now()});instVia();toast('Fatto! Ora chiudi questa pagina e apri Jona dalla sua icona.')});
+function instAvvia(){if(DEMO||instSu())return;
+  if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(l=>{if(l&&l.length){instSet({ok:now()});instVia()}},()=>{});
+  setTimeout(()=>{instCarta();const t=setInterval(()=>{if(instSu()||(ls('jona_inst')||{}).ok)return clearInterval(t);instCarta()},8000)},2500)}
+// avvisi non ancora letti: lo stesso numero della campanella
+const pushPersi=()=>{const me=meU();return me?myNotifs(me).filter(n=>!n.letta).length:0};
+// disegno della finestra del telefono: si sa già cosa toccare. Chi tocca il «Consenti» disegnato apre la domanda vera
+const PUSH_FIG=`<svg class="push-fig" viewBox="0 0 220 104" role="img" aria-label="La finestra del telefono: tocca Consenti"><rect x="1" y="1" width="218" height="102" rx="16" fill="var(--sunk)" stroke="var(--line)"/><path d="M110 14a8 8 0 0 0-8 8v6l-3 4h22l-3-4v-6a8 8 0 0 0-8-8zm-3 21a3 3 0 0 0 6 0z" fill="var(--lagoon)"/><text x="110" y="55" text-anchor="middle" font-size="11.5" fill="var(--ink)">Jona vuole inviarti notifiche</text><text x="58" y="85" text-anchor="middle" font-size="12" fill="var(--muted)">Non consentire</text><rect x="116" y="68" width="92" height="26" rx="13" fill="var(--lagoon)"/><text x="162" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-lagoon)">Consenti</text></svg>`;
+/* nel momento in cui servono: subito dopo aver mandato una richiesta. '' = già accese o qui non si può */
+function pushOra(){if(pushActive()||!pushFb()||!(pushOk()||iosWeb()))return'';const den=pushDenied(),iw=iosWeb();
+  return`<div class="push-ora"><b>${ic('bell')} Vuoi sapere quando lo chef risponde?</b><p>${iw?'Su iPhone gli avvisi arrivano solo all\'app salvata sulla schermata Home. È facile: guarda il video.':den?'Su questo telefono gli avvisi sono bloccati. Si sbloccano in un minuto.':'Ti suona il telefono appena approva o rifiuta. Il telefono te lo chiede così:'}</p>${iw||den?'':`<button type="button" class="push-figb" data-a="pushOn" aria-hidden="true" tabindex="-1">${PUSH_FIG}</button>`}
+  <button type="button" class="btn primary block big" data-a="${iw?'instOpen':den?'pushHelp':'pushOn'}">${iw?'Guarda il video':den?'Come si sbloccano':'Avvisami quando risponde'}</button></div>`}
+function pushAsk(){if(S.upd||S.wallMode||!realU()||!pushOk()||!pushFb()||pushActive()||Number(ls('jona_push_ask')||0)>now())return'';const den=pushDenied(),iw=iosWeb(),k=pushPersi();
+  return`<div class="obx push-ask" role="status">${ic('bell')}<div class="obx-i"><b>${iw?'Installa l\'app per le notifiche':den?'Notifiche bloccate':k>1?k+' avvisi da leggere':'Attiva le notifiche'}</b><span>${iw?'Su iPhone gli avvisi arrivano solo all\'app aperta dall\'icona sulla schermata Home. Ti spiego come.':den?'Su questo telefono gli avvisi di Jona sono bloccati. Ti spiego come sbloccarli.':k>1?'Con le notifiche accese ti arrivano subito, anche con l\'app chiusa. Tocca «Attiva», poi «Consenti».':'Così ti arrivano gli avvisi anche con l\'app chiusa. Tocca «Attiva», poi «Consenti».'}</span></div><div class="obx-b"><button type="button" class="btn ghost sm" data-a="pushLater">Più tardi</button><button type="button" class="btn primary sm" data-a="${iw?'instOpen':den?'pushHelp':'pushOn'}">${iw?'Guarda il video':den?'Come fare':'Attiva'}</button></div></div>`}
 function oldUrl(){if(!OLD_URL||DEMO)return'';if(S.me&&!S.oldLog){S.oldLog=1;errLog('Vecchio indirizzo: app aperta da github.io')}
   return`<div class="obx old-url" role="status">${ic('warn')}<div class="obx-i"><b>Installa di nuovo l'app</b><span>Questa icona usa il vecchio indirizzo, che tra poco smetterà di funzionare. Tocca «Apri il nuovo», installa l'app dal browser (Aggiungi a schermata Home) e poi cancella questa icona.</span></div><div class="obx-b"><a class="btn primary sm" href="https://jona-ristorante-by-ynoy-corp.pages.dev/" target="_blank" rel="noopener">Apri il nuovo</a></div></div>`}
 function banner(){if(!S.upd)return'';return`<div class="obx" role="status">${ic('warn')}<div class="obx-i"><b>App da aggiornare</b><span>Hai una versione non aggiornata: potresti avere problemi o funzioni in meno. Ti consigliamo di chiudere e riaprire l'app.</span></div><div class="obx-b"><button type="button" class="btn primary sm" data-a="reload">Aggiorna ora</button></div></div>`}
@@ -2508,7 +2567,7 @@ async function sendCart(){
   else await notify('gm','Nuova richiesta da '+me.nome,`${REPARTI[me.reparto]||''}, ${items.length} ${items.length===1?'articolo':'articoli'}${nf?' da '+nf+(nf===1?' fornitore':' fornitori'):''}${dup.length?' (possibile doppione)':''}`,'richiesta',id);
   S.cart=[];saveCart();S.cnote='';S.tab='miei';render();window.scrollTo(0,0);
   await sendAnim();
-  openSheet({render:()=>`<div class="grab"></div><div class="done">${ic('check','big')}<h2>Inviato allo chef</h2><p class="muted">Riceverai una notifica quando approva o rifiuta la richiesta.</p><div class="btns col"><button type="button" class="btn primary block" data-a="closeSheet">Continua</button></div></div>`});
+  openSheet({render:()=>`<div class="grab"></div><div class="done">${ic('check','big')}<h2>Inviato allo chef</h2>${pushActive()?'<p class="muted">Ti suona il telefono quando approva o rifiuta la richiesta.</p>':'<p class="muted">Trovi la risposta in «I miei ordini».</p>'+pushOra()}<div class="btns col"><button type="button" class="btn ${!pushActive()&&pushOra()?'ghost':'primary'} block" data-a="closeSheet">${!pushActive()&&pushOra()?'Più tardi':'Continua'}</button></div></div>`});
 }
 
 // Richieste delle ultime 24 ore (non rifiutate, di chiunque) con lo stesso prodotto: stesso pid o un'alternativa
@@ -3585,9 +3644,9 @@ function impSheet(fid){
 const GEM_MODELS=['gemini-flash-latest','gemini-2.5-flash'];
 const gemKey=()=>ls('jona_gemini_key')||'';
 /* senza chiave sul telefono Gemini passa dal server del ristorante (/gemini nel Worker, chiave GEMINI_KEY), solo con Firebase */
-const gemSrv={ok:null,p:null};
-function gemSrvOk(){if(gemSrv.ok!==null)return Promise.resolve(gemSrv.ok);if(!pushFb())return Promise.resolve(false);
-  return gemSrv.p||(gemSrv.p=fetch(PUSH_URL+'/salute').then(r=>r.json()).then(j=>{gemSrv.ok=!!j.gemini;if(gemSrv.ok)refreshSheet();return gemSrv.ok}).catch(()=>false).finally(()=>{gemSrv.p=null}))}
+const gemSrv={ok:null,p:null,poi:0}; // poi: server che non risponde, da solo l'app riprova dopo un minuto
+function gemSrvOk(calma){if(gemSrv.ok!==null)return Promise.resolve(gemSrv.ok);if(!pushFb()||calma&&now()<gemSrv.poi)return Promise.resolve(false);
+  return gemSrv.p||(gemSrv.p=fetch(PUSH_URL+'/salute').then(r=>r.json()).then(j=>{gemSrv.ok=!!j.gemini;if(gemSrv.ok)refreshSheet();return gemSrv.ok}).catch(()=>{gemSrv.poi=now()+60000;return false}).finally(()=>{gemSrv.p=null}))}
 const gemOn=()=>!!gemKey()||(!!gemSrv.ok&&pushFb());
 const gemTxt=j=>((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.text||'').join('\n').trim();
 // v112: sig = AbortSignal facoltativo (la gara della ricerca vini ferma il lettore che perde)
@@ -5065,6 +5124,7 @@ function notifSheet(){
   const me=meU();const unread=myNotifs(me).filter(n=>!n.letta);
   const NI={bolla:'box',listino:'sheet',agenda:'calendar',richiesta:'inbox',approvata:'check',rifiutata:'x',ordinato:'truck',staff:'user',arrivo:'box',scadenza:'clock',promemoria:'bell',prezzi:'warn',urgente:'warn',orari:'calendar',cambio:'users'};
   openSheet({live:()=>true,render:()=>{const ns=myNotifs(me).slice(0,80);return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Notifiche</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  ${!pushActive()&&pushFb()&&(pushOk()||iosWeb())?`<div class="push-riga">${ic('bell')}<span>Su questo telefono non suonano: le vedi solo aprendo l'app.</span><button type="button" class="btn primary sm" data-a="${iosWeb()?'instOpen':pushDenied()?'pushHelp':'pushOn'}">${iosWeb()?'Guarda il video':pushDenied()?'Come fare':'Attiva'}</button></div>`:''}
   ${ns.length?ns.map(n=>`<div class="notif ${unread.some(x=>x.id===n.id)?'unread':''}">${ic(NI[n.tipo]||'bell')}<div><div class="nt">${esc(n.titolo)}</div>${n.testo?`<div class="nx">${esc(n.testo)}</div>`:''}<div class="nx small">${ago(n.creato)}</div></div></div>`).join(''):'<p class="muted">Nessuna notifica.</p>'}`}});
   runPool(unread.map(n=>()=>upd('notifiche',n.id,{letta:true})),4).catch(()=>{});
 }
@@ -5075,6 +5135,7 @@ function meMenu(){
   ${S.db&&S.db.kind==='firebase'?(pushActive()?`<div class="imp-opt">${ic('bell')}<div><b>Notifiche sul telefono</b><span>Attive: ti avvisano anche con l'app chiusa</span><div class="btns" style="margin-top:8px"><button type="button" class="btn ghost sm" data-a="pushTest">Prova</button><button type="button" class="btn ghost sm" data-a="pushOff">Spegni</button><button type="button" class="btn ghost sm" data-a="pushHelp">Non arrivano?</button></div></div></div>`:`<button type="button" class="imp-opt" data-a="pushOn">${ic('bell')}<div><b>Attiva le notifiche</b><span>Ti avvisano anche con l'app chiusa</span></div></button><button type="button" class="ph-link" data-a="pushHelp">Problemi con le notifiche? Guida</button>`):''}
   ${!isMgr(me)&&canUnlock(me)&&S.db&&S.db.kind==='firebase'?`<button type="button" class="imp-opt" data-a="phSheet">${ic('user')}<div><b>Ricollega un telefono</b><span>${phPend().length?phPend().length+' in attesa':'Telefoni di chi è rimasto fuori'}</span></div></button>`:''}
   ${isMgr(me)?`<button type="button" class="imp-opt" data-a="settings">${ic('gear')}<div><b>Impostazioni</b><span>Locale, consegna, backup dei dati</span></div></button>`:''}
+  ${DEMO?'':`<button type="button" class="imp-opt" data-a="instOpen">${ic('download')}<div><b>Salva l'app sul telefono</b><span>Passo passo, con i video per telefono e computer</span></div></button>`}
   <button type="button" class="imp-opt" data-a="logout">${ic('logout')}<div><b>Esci</b><span>Torna alla schermata di accesso</span></div></button></div>`});
 }
 function settingsSheet(){
@@ -6048,7 +6109,7 @@ function modLoad(n){return MOD[n]||(MOD[n]=new Promise((ok,ko)=>{const s=documen
 function brOpen(v){if(!funzOn('bar'))return;modLoad('bar').then(()=>brApri(v),()=>toast('Il Bar non si apre senza rete. Riprova tra poco.','warn'))}
 
 const A={
-  closeSheet:()=>closeSheet(),
+  closeSheet:()=>closeSheet(),instGo:()=>instGo(),instNo:()=>instNo(),instOpen:()=>{closeSheet();instGuida(()=>Guida.apri())},instDev:d=>{S.gvDev=d.v;refreshSheet()},
   brOpen:()=>brOpen(),brV:d=>{S.br.v=d.v;refreshSheet()},brF:d=>{S.br.f=d.v;S.br.n=60;refreshSheet()},brFat:()=>{S.br.fat=!S.br.fat;S.br.n=60;refreshSheet()},brPiu:()=>{S.br.n+=60;refreshSheet()},brC:d=>brShowC(d.v),brB:d=>brShowB(d.v),brNew:()=>brForm(null),brEdit:d=>{const b=brGet(d.v);if(b)brForm(b)},brSave:()=>brSave(),brDel:()=>brDel(),
   brPi:d=>{const b=brGet(S.brB);if(b)brSet(b.id,(+b.pi||0)+(+d.v),+b.ap||0,+d.v>0?'car':'conta')},brAp:d=>{const b=brGet(S.brB);if(b)brSet(b.id,+b.pi||0,+d.v,'conta')},brFin:()=>{const b=brGet(S.brB);if(b&&+b.pi>0)brSet(b.id,(+b.pi)-1,1,'fin')},brfCl:d=>{S.brf.cl=+d.v;refreshSheet()},brfAp:d=>{S.brf.ap=+d.v;refreshSheet()},
   funzSet:d=>funzSet(d.k,d.v==='1'),agOpen:()=>agOpen(),
@@ -6095,7 +6156,7 @@ syncRetry:()=>{if(!S.db||!S.db.netRetry)return;S.db.netRetry().catch(()=>{});if(
   addGo:()=>createProfile('admin'),
   doLogin:()=>doLogin(),
   logout:()=>logout(),
-  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+3*864e5);render()},svEnter:()=>svEnter(),svDim:()=>{ls('jona_sv_c',null);location.reload()},iosSos:()=>iosSos(),iosCopia:()=>copyText(location.origin+'/'),ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
+  pushOn:async()=>{if(await pushOn()){while(sheets.length)closeSheet(true)}},pushHelp:()=>pushHelp(),pushLater:()=>{ls('jona_push_ask',now()+864e5);render()},svEnter:()=>svEnter(),svDim:()=>{ls('jona_sv_c',null);location.reload()},iosSos:()=>iosSos(),iosCopia:()=>copyText(location.origin+'/'),ggEnter:()=>ggEnter(),phPass:()=>{S.joinForce=1;render()},phBack:()=>{S.joinForce=0;render()},ggLink:()=>ggLink(),ggDopo:()=>{ls('jona_gg_dopo',Date.now());render()},svSheet:()=>svSheet(),svSave:()=>svSave(),svDopo:()=>{ls('jona_sv_dopo',Date.now());render()},pushAll:()=>{S.pushAll=true;repaint()},pushBrand:d=>{S.pushBrand=d.v;repaint()},pushOff:async()=>{await pushOff();closeSheet(true)},pushTest:()=>pushTest(),
   photoCam:()=>{regKeep();pickFile({accept:'image/*',capture:'user'},setPhoto)},
   photoLib:()=>{regKeep();pickFile({accept:'image/*'},setPhoto)},
   tab:d=>{if(d.v==='carrello')animPrefetch();if(S.tab&&S.tab!==d.v){NAV.tabs=NAV.tabs.filter(t=>t!==S.tab).slice(-9);NAV.tabs.push(S.tab)}S.tab=d.v;while(sheets.length)closeSheet(true);window.scrollTo(0,0);render()},
@@ -6406,11 +6467,12 @@ document.addEventListener('keydown',e=>{
    passo indietro dentro il foglio (sugBack/impBack), foglio, scheda precedente. */
 const NAV={trap:false,skip:0,tabs:[]};
 const navVis=el=>!!(el&&el.getClientRects().length);
-const navCan=()=>!!(CHAT.box||sheets.length||NAV.tabs.length);
+const navCan=()=>!!(window.Guida&&Guida.aperto()||CHAT.box||sheets.length||NAV.tabs.length);
 function navSync(){if(NAV.skip)return;const need=navCan();
   if(need&&!NAV.trap){try{history.pushState({jona:1},'');NAV.trap=true}catch(e){}}
   else if(!need&&NAV.trap){NAV.trap=false;NAV.skip=1;history.back()}}
 function navBack(){
+  if(window.Guida&&Guida.aperto())return Guida.chiudiVideo();
   if(CHAT.box){const v=CHAT.box.querySelector('.cht-view');if(v)return v.remove();
     if(CHAT.box.querySelector('.cht-rb'))return chReClose();
     if(S.chat&&S.chat.rec)return chRecStop(false);
@@ -6448,7 +6510,7 @@ async function boot(){
   regRestore();vnRestore();codaAvvio();mpAsk();
   setTimeout(()=>{if(!allLoaded()){S.loadTimeout=true;render()}},5000);
 }
-boot();
+boot();instAvvia();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   // versione nuova pubblicata mentre l'app era aperta: il service worker nuovo prende il posto del vecchio → avviso «App da aggiornare»
   const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)updOn()});

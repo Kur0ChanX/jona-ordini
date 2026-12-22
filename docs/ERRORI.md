@@ -1,6 +1,6 @@
 # Diario degli errori (lezioni)
 
-Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa (date, cosa è successo, cause) in `docs/ERRORI-STORIA.md`, da leggere solo se serve. Le lezioni che servono solo per SCRIVERE codice o prove stanno in `.claude/rules/struttura.md` e `.claude/rules/prove.md` (regole a richiesta). Errore nuovo = una riga qui (o nella regola a richiesta della sua zona) + la riga completa in ERRORI-STORIA.md, poi commit.
+Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa in `docs/ERRORI-STORIA.md`, solo se serve. Lezioni per SCRIVERE codice o prove: `.claude/rules/struttura.md` e `.claude/rules/prove.md`. Errore nuovo = una riga qui (o nella regola della sua zona) + la riga completa in ERRORI-STORIA.md, poi commit.
 
 ## Lezioni ereditate da RVC (numeri «RVC E..»)
 - **RVC E1** Si lavora solo in Claude Code. Ogni file ricevuto va subito in `archivio/` con commit.
@@ -35,16 +35,13 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E9** Se i comandi non partono all'avvio (controllo permessi guasto): leggere le consegne, riprovare più tardi, non insistere.
 
 ## Handoff e sessioni
-- **E12** Se l'handoff dà «lineage depth 8, limit 8»: consegne pushate, Mario apre a mano una sessione nuova da claude.ai/code e incolla il prompt di 3 righe.
-- **E15** L'handoff apre la sessione nuova sempre con `source_url` + `source_revision`; per unire una PR basta che Mario scriva «unisci la PR N».
-- **E23** Un tema diverso dal programma ha la sua catena di sessioni (es. «Servizio account», ramo `claude/servizio-sessione-<NN>`) con le consegne nel suo file.
-- **E25** Un ambiente per progetto con nome chiaro (Jona = rete Full, RVC = Trusted); all'handoff passare `environment_id` (`docs/CAMBIO-ACCOUNT.md`).
-- **E31** Non aggiungere altri repo (`add_repo`) a una sessione Jona: gli hook non si caricano più; i file di RVC si chiedono con `send_message`. Se serve, commit e push a mano dopo ogni passo e `get_session` (oltre 140k handoff).
+- **E31** Non aggiungere altri repo (`add_repo`) a una sessione Jona: gli hook non si caricano più; i file di RVC si chiedono con `send_message`. Se serve, commit e push a mano dopo ogni passo e `get_session`.
 - **E4** Si lavora solo in Claude Code, mai nella chat di claude.ai; ogni file ricevuto si salva subito nel progetto e si committa.
 - **E45** Un agente appena creato in `.claude/agents/` si carica solo dalla sessione dopo: nella stessa usare `general-purpose` con «Prima leggi .claude/agents/<nome>.md».
 
-- **E63** `lavoro.py firma` stampa il PERCORSO del file col messaggio: si usa `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' --coda '<righe>')"` (righe Co-Authored comprese nella `--coda`), mai l'uscita passata come testo a `-F -`.
-- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (`prove.yml` ha `cancel-in-progress`: annulla il giro). Si salva con commit locali e si fa il push dopo l'unione.
+- **E63** `lavoro.py firma` stampa il PERCORSO del file col messaggio: si usa `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' --coda '<righe>')"` (Co-Authored nella `--coda`), mai con `-F -`.
+- **E71** Domande a Mario senza numero: pagina «Da fare» bloccata ≠ niente numero. Il B<n> si prende sempre (`tools/domanda.py`).
+- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (`prove.yml` ha `cancel-in-progress`: annulla il giro). Commit locali, push dopo l'unione. Fra push e «pronta» 25 secondi, poi controllo il giro.
 
 ## Scorta automatica (`scorta.py`)
 - **E28** `scorta.py` salta come «ultimo messaggio di Mario» i testi di sistema (`<task-notification`, `<system-reminder`, `<wake `, `[SYSTEM NOTIFICATION`).
@@ -70,12 +67,12 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 
 ## Prove e GitHub
 - **E10** `test-firebase-flow` può fallire tra le 23:30 e mezzanotte: non è un guasto, rilanciarla dopo.
-- **E14** Aggiungendo un indirizzo al Worker aggiornare tutti i Worker finti (`grep -l jona-notifiche tools/*.mjs`) (#124: dimenticato `/turni` → 2 prove Firebase rosse) (niente giro `tutto` extra: lo copre il lunedì, scelta di Mario #127).
+- **E14** Aggiungendo un indirizzo al Worker aggiornare tutti i Worker finti (`grep -l jona-notifiche tools/*.mjs`) (#124: dimenticato `/turni` → 2 prove Firebase rosse).
 - **E26** Prova rossa legata all'ora: rilanciare in locale; se fallisce sempre cercare un'ora fissa nei dati di prova (togliere l'ora limite agli altri fornitori di prova).
 - **E33** Controlli: check `prove` senza badare alle maiuscole, indirizzo `https://jona-ristorante-by-ynoy-corp.pages.dev/` senza index.html; prima di un'attesa lunga provare il comando una volta.
 - **E54** Mai `list_workflow_runs` (stampa il messaggio intero dello squash, migliaia di token): stato con `get_check_runs` (il numero del giro è nel suo `html_url`, `/runs/<id>/`); squash merge sempre con `commit_message` corto.
 - **E49** «App chiusa con la fotocamera aperta» = pagina nuova (`nuova()`), non reload; prima di dire «bloccato» guardare il passo del lavoro (`list_workflow_jobs`).
-- **E57** Prova che fallisce a caso con tempi lunghi: prima di alzare le attese, 5 giri sul codice originale + messaggi di diagnosi (in `test-coda` era un difetto vero: risultato ricreato da un telefono in ritardo). Niente «Mario» neanche nei commenti di `index.html` (`test-testbar`).
+- **E57** Prova che fallisce a caso con tempi lunghi: prima di alzare le attese, 5 giri sul codice originale + diagnosi (in `test-coda` era un difetto vero). Niente «Mario» neanche nei commenti di `index.html` (`test-testbar`).
 
 ## Immagini, animazioni e disegni
 - **E16** Difetto segnalato in un'immagine: segnare le zone sullo screenshot di Mario e fargliele scegliere prima di correggere; poi prima/dopo sullo stesso punto.
@@ -83,6 +80,6 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E19** Per richieste di gusto: prima 1 immagine con 2-3 bozze ferme e conferma di Mario, poi si costruisce solo quella; «scrivere» = tratti in ordine come una mano.
 
 ## App e codice
-- **E59** Identità solo nella memoria del browser = persone fuori quando il telefono la svuota (anche «Cancella dati di navigazione» fatto a mano, che la memoria protetta non ferma). Ogni app: accesso sul server recuperabile con password salvata dal telefono o passkey, sblocco tramite almeno 2 persone, prova «telefono svuotato → stesso profilo» (`docs/RIENTRO.md`, D58-D59). Vale per TUTTI i progetti.
+- **E59** Identità solo nella memoria del browser = persone fuori quando il telefono la svuota. Ogni app: rientro dal server, almeno 2 persone che sbloccano, prova «telefono svuotato → stesso profilo» (skill `accesso`).
 - **E68** Cosa creata su un servizio e scritta nel profilo solo DOPO = orfana se si interrompe (accesso di riserva, v122-v125). Prima scrivo cosa voglio, poi creo, poi confermo; un lavoro alla volta. Prova: `test-firebase-orfano`.
 - **E69** Un campo con due significati (`membri.sid`: di chi è l'accesso, chi usa ora il tablet) = «Entra con Google» nel profilo di un altro (v123-v125). Un campo, un significato; ogni accesso si prova sul tablet condiviso in due. Prova: `test-firebase-buchi` 1.

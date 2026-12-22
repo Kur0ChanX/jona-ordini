@@ -65,4 +65,11 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - 22/12 01:15 circa: tutte verdi in locale (255 controlli: corsa40, telefoni, google, rientro, salvagente, buchi, orfano; più news e moduli 170). Novità v126 aggiornate.
 
-PUNTO ESATTO (22/12, notte): PR #134 segnata pronta con l'etichetta `giro-github`: giro su GitHub in corso, NESSUN push finché non finisce. Verde → squash con testo mio, sito `APP_VER=126`, merge di `main`, nastro. Rosso → PR in bozza, causa vera, correzione.
+- 22/12 01:06: PR segnata pronta 2 secondi dopo il push → il giro è partito sul commit vecchio e quello del push (ancora «bozza») l'ha annullato. Rimedio: bozza, 25 secondi, pronta. D'ora in poi: push, pausa di 20-30 secondi, poi «pronta», e controllo che il giro sia «in_progress» sull'ultimo commit.
+
+- 22/12 01:38: giro 50931968544 verde su `ddbfb80`, PR #134 unita (squash `4af6762`), sito vero = `index.html` di `main` (stessa impronta), `APP_VER=126`, cache v131.
+
+- 22/12 01:40: `git merge origin/main` in conflitto su 9 file (documenti, bozze, video, contatori), annullato; `git diff ddbfb80 origin/main` vuoto. Causa: commit sul ramo mentre il giro correva, e il ramo è quello della PR (eccezione #143).
+- 22/12 02:00: Mario «1» (alla domanda «Quali copie tengo di quei 9 file?») = copie nuove del ramo. Unione fatta, ramo identico a prima.
+
+PUNTO ESATTO (22/12 02:00): D65 finita, resta solo la prova su un iPhone vero.

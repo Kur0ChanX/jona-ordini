@@ -43,4 +43,55 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Pensato, non scritto altrove: carta dopo 2,5 s, riprova ogni 8 s; «Non ora» torna dopo 1, 3, 7, 30 giorni; app già installata = nessuna carta; riga fissa nel menù del profilo «Salva l'app»; se `pushAsk` su iPhone è già visibile niente carta; video chiuso col tasto indietro (`navCan`/`navBack`).
 - Notifiche, idea forte: chiederle nel momento in cui servono (subito dopo aver inviato una richiesta: «Vuoi sapere quando lo chef l'approva?», allo chef sull'arrivo di una richiesta), un tasto solo; dopo il sì una notifica di prova vera; il disegno del «Consenti»; permesso negato = passi e «Riprova», riparte da solo. Si migliora `pushAsk`, niente secondo sistema.
 
-PUNTO ESATTO (22/12 01:02): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.
+### Provato il 22/12 01:13 su una copia separata (scratchpad `v127/`), niente ancora nel ramo dell'app
+- `archivio/D66/lavoro/d66-app.py <cartella>` mette nell'app la carta, il tasto nel menù del profilo, le azioni `inst*`, il tasto indietro e la voce in `sw.js`; `d66-mod.py` costruisce `guida.js`; `test-guida.mjs` 46 controlli verdi (Chromium, coi nomi di 9 browser finti: non telefoni veri).
+- Mostrati a Mario: `archivio/D66/foto-guida-android.png`, `video-prova-computer.mp4`. Aspetto il suo ok sull'aspetto.
+- Per la v127: dopo l'unione della v126, `d66-app.py .`, `d66-mod.py moduli/guida.js`, `test-guida.mjs` in `tools/` e in `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, manifest `related_applications`, testi vecchi (`PUSH_INST`, `PUSH_HELP` altro, foglio invito, `oldUrl`).
+
+### Notifiche, provate il 22/12 01:31 sulla stessa copia (non ancora nel ramo dell'app)
+- `d66-notifiche.py <cartella>` (dopo `d66-app.py`): domanda subito dopo l'invio della richiesta, col disegno di «Consenti» (che funziona da tasto); carta con lo stesso numero della campanella; riga «Attiva» nell'elenco degli avvisi; «Più tardi» = domani; notifica vera appena accese; domanda chiusa ≠ «bloccate»; senza rete lo dice; memoria svuotata col permesso già dato = si riaccendono da sole; chi le ha spente apposta non se le ritrova accese (`jona_push_k` resta) e per 7 giorni non insiste. L'app non si blocca mai.
+- `test-notifiche.mjs` 32 verdi, `test-guida.mjs` 59 verdi, allineamenti compresi (360, 390, 1366). Database e servizio push finti: su telefoni veri NON provato.
+- Errore mio: le prime corse di `test-notifiche` parlavano col server vero (l'indirizzo finto scritto con `jona-notifiche.**` non prende niente). Nessun dato scritto (403) e un invio a un indirizzo inventato. Difesa: nella prova tutto ciò che non è `localhost` è fermato e un controllo lo verifica.
+- `POST /invia` del Worker non chiede chi chiama: già deciso in D3 (in pausa: col controllo gli avvisi partiti senza rete arriverebbero in ritardo). Accetta solo indirizzi dei veri servizi push (`PUSH_HOSTS`), al massimo 50.
+
+### Testi e buchi vicini, scritti il 22/12 01:51, in prova su una seconda copia (scratchpad `v127b/`)
+- `d66-testi.py <cartella>` (dopo `d66-app.py` e `d66-notifiche.py`): notifiche bloccate al COMPUTER con i passi del computer (oggi, v126, mostra quelli di Android: difetto già online), «Guarda il video» in cima ai passi per iPhone, nome nuovo del tasto di Chrome su Android, `related_applications` nel manifest. `PUSH_INST` resta (prima pensavo di toglierlo: serve a chi ha già l'icona).
+- Prove vecchie sulla copia `v127/`: 227 controlli verdi, 0 rossi; `test-coda`, `test-v34` e `test-v35` senza emulatore si fermano uguali anche sulla v126, rifatte con l'emulatore acceso (esiti in `scratchpad/fb-v127.txt` e `scratchpad/tb.txt`).
+
+### Tre prove col database rosse sulla copia: esito del confronto (22/12 02:11)
+- `test-firebase-push` (29 verdi sulla v126) e `test-firebase-approva-arrivi` (36): PROVATA, partivano col permesso già dato e ora in quel caso l'app accende da sola le notifiche (voluto). Prove aggiornate con `archivio/D66/lavoro/d66-prove.py <cartella>` (permesso «da chiedere», «Più tardi» = domani): 65 verdi sulla copia. `test-v27` e `test-v30`: 35 verdi, nessuna modifica.
+- `test-coda`, due rossi in punti diversi sulla copia, nessuno sulla v126 (8 corse):
+  - «avviso ai gestori»: PROVATA, la prova leggeva l'avviso subito dopo la bolla senza aspettarlo; ora aspetta (`d66-prove.py`).
+  - «Gemini del telefono non risponde»: 1 rosso su 10 corse, causa NON trovata. SMENTITE: database appena acceso (v126 verde a freddo), ordine in ritardo (massimo 260 ms in tutte e due le versioni, attesa 1500), computer sotto sforzo (3 corse verdi per versione). Lasciata nella prova una riga DIAGNOSI: se ricapita, si parte da lì, non da ipotesi nuove. Precedente E57: questa stessa prova, rossa «a caso», era un difetto vero (risultato ricreato da un telefono in ritardo). Quindi un altro rosso qui ferma la v127.
+- Seconda copia `v127b/` (coi testi nuovi): 121 verdi.
+
+### Risposte di Mario
+- 22/12 02:00 «1» = i 9 file (D65). L'aspetto di guida e notifiche NON ha ancora una risposta.
+
+- 22/12 02:32: lampo bianco all'inizio e a ogni ripresa del video, in tutti e 5: corretto in `d66-mod.py`, prova in `test-guida.mjs` (rossa prima, 64 verdi dopo). I tre video rifatti e rimandati a Mario alle 02:34.
+
+- 22/12 02:44: `test-notifiche` rossa 1 volta su 5 («stesso numero della campanella»). Causa PROVATA: l'app ridisegna al fotogramma dopo il dato (`schedule`, requestAnimationFrame), la prova leggeva subito; carta e campanella cambiano insieme. Prova corretta: 14 corse su 14, 36 verdi.
+- Copia completa `v127c/` nella scratchpad (dal ramo + tutti i programmi, testi nuovi compresi). Sicura `sicura.mjs`: ferma e scrive ogni richiesta al Worker vero. Giro della lista «veloce» di `prova-ci.sh` in sottofondo: esiti in `giro-r7/tutto/risultati.txt`, fughe in `fughe.txt`.
+
+- 22/12 02:45: scritto `d66-versione.py <cartella>` (ultimo passo: `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, `tools/README.md`, `prova-ci.sh`, le due prove in `tools/`). Provato sulla copia `v127d/`: si applica e la sintassi è giusta; prove da fare dopo il giro.
+
+- 22/12 02:47: rilette le Novità contro il codice: corretti il nome del tasto («Salva l'app sul telefono») e la scritta che prometteva i video anche per l'iPad (lì solo passi scritti). Idea per dopo: video anche per iPad. Copia rifatta da zero con tutti e 6 i programmi in fila: `v127e/`.
+
+- 22/12 03:28: giro della lista di GitHub sulla copia `v127c/`: 66 prove, 1805 verdi, 2 rossi, tutti in `test-cantina` e uguali sulla v126 (tempo fisso nella prova: corretta sul ramo). Sicura messa nel repo (`tools/sicura.mjs`). Copia finale `v127f/` (versione 127, Novità, scritte corrette): 19 prove toccate in sottofondo, esiti in `giro-r7/finale/risultati.txt`.
+
+- 22/12 03:46: 19 prove sulla copia finale: 647 verdi, 3 rossi in `test-moduli`, tutti E55 (21 novità nell'app, massimo 20): dimenticato da me in `d66-versione.py`. Ora il programma sposta la v107 in cima a `data/news.json`. Copia rifatta (`v127g/`): `test-moduli`, `test-news`, `test-leggera`, `test-demo`, `test-guida`, `test-notifiche` 314 verdi, 0 rossi. `test-coda` 50 verdi (il rosso delle bolle non è ricapitato).
+
+- 22/12 03:55: buco vecchio trovato con la sicura: a ogni cambio di dati l'app richiede `/salute`; col server giù non smette mai (10 cambi = 10 domande). Corretto in `d66-server.py` (dopo `d66-testi.py`): da sola una volta al minuto, chi tocca un tasto subito. Prova nuova in `test-gemini-server` (rossa prima, 69 verdi dopo). Copia nuova `v127h/`. In corso in sottofondo: 10 prove col database, esiti in `giro-r7/h2/risultati.txt`.
+
+- 22/12 04:00: 10 prove col database sulla copia `v127h/`: 217 verdi, 0 rossi; domande `/salute` a vuoto da 253 a 19 nelle stesse 4 prove. Emulatore spento. `docs/DA-FARE.md`: 10 voci chiuse, con la prova, in `docs/DA-FARE-FATTE.md`.
+
+- 22/12 08:51: Mario «domanda si mettile nella 127» = sì all'aspetto di guida e notifiche. I 7 programmi applicati al ramo: 14 file identici alla copia provata `v127h/`.
+
+- 22/12 08:54 Mario: «hai installato il kit? perché le donande non hanno numero esembio b359 ecc cerca di capire il perché» → risposta in E71; Kit 105 aspetta il suo sì (B35).
+- 22/12 08:57: commit della v127 fatto solo qui: GitHub rifiuta il push (403, «Claude doesn't have GitHub access»), 5 tentativi dalle 08:5x; lettura ok. 5 prove sul ramo vero: 339 verdi, 0 rossi.
+
+- 22/12 09:06: Mario «1 ora» (B35) = sì al Kit 105. Installato; la pagina «Da fare» dichiarata non raggiungibile in `.claude/progetto.json`.
+
+- 22/12 09:06: il push è ripassato da solo (B36 chiusa senza Mario; causa del 403 non trovata). v127 e Kit 105 su GitHub.
+
+PUNTO ESATTO (22/12 09:06): PR #135 pronta con etichetta `giro-github`; giro completo in corso, NESSUN push finché non finisce. Verde sull'ultimo commit → squash con messaggio scritto a mano, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), nastro, poi D67 e prova su telefoni veri. Rosso → PR in bozza, correzione, giro nuovo.

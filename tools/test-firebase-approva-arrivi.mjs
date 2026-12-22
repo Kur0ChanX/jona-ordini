@@ -8,7 +8,7 @@ const KEY='B'+'A'.repeat(86);
 const sent=[];let down=false;
 const mk=async(cfg,name)=>{const c=await b.newContext({viewport:{width:400,height:800},serviceWorkers:'block'});
   await c.grantPermissions(['notifications'],{origin:'http://localhost:8765'});
-  await c.addInitScript(([cfg,name])=>{localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(cfg&&!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg));
+  await c.addInitScript(([cfg,name])=>{if(window.Notification){Object.defineProperty(Notification,'permission',{configurable:true,get:()=>localStorage.getItem('__per')||'default'});Notification.requestPermission=async()=>{localStorage.setItem('__per','granted');return'granted'}}localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(cfg&&!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg));
     const sub={endpoint:'https://fcm.googleapis.com/fcm/send/'+name,keys:{p256dh:'BX',auth:'Y'},toJSON(){return{endpoint:this.endpoint,keys:this.keys}},unsubscribe:async()=>true};
     Object.defineProperty(navigator,'serviceWorker',{value:{register:async()=>({}),ready:Promise.resolve({pushManager:{getSubscription:async()=>window.__sub||null,subscribe:async()=>window.__sub=sub}})}});
   },[cfg,name]);

@@ -189,5 +189,9 @@ const rv=await pg.locator('.sheet #rv-lett').innerText().catch(()=>'');
 ok(/Foto 1: Gemini Flash/.test(rv)&&/Foto 2: Cloudflare Llama 4 — prima Gemini Flash: nessuna risposta in tempo \(errore 504\).*Gemini Flash-Lite: Google ha risposto «limite di richieste raggiunto» \(errore 429\)/.test(rv),'v68: «Controlla e salva» says who read each photo ('+rv.replace(/\n/g,' / ')+')');
 await pg.evaluate(()=>{document.getElementById('rvt').remove();openSheet=window._os});
 await pg.evaluate(()=>{S.db=window._db});
+// v127: server che non risponde → da sola l'app riprova una volta al minuto, chi tocca un tasto subito
+{const r=await pg.evaluate(async()=>{const f=window.fetch,d=S.db,g={...gemSrv};let n=0;window.fetch=u=>{if(String(u).endsWith('/salute')){n++;return Promise.reject(new TypeError('giu'))}return f(u)};
+  S.db={kind:'firebase',status:()=>({ready:true})};Object.assign(gemSrv,{ok:null,p:null,poi:0});for(let i=0;i<10;i++)await gemSrvOk(true);const calmo=n;await gemSrvOk();const tasto=n;gemSrv.poi=0;await gemSrvOk(true);
+  const dopo=n;window.fetch=f;S.db=d;Object.assign(gemSrv,g);return{calmo,tasto,dopo}});ok(r.calmo===1&&r.tasto===2&&r.dopo===3,'server giù: 10 cambi di dati = 1 domanda, un tocco chiede subito, dopo un minuto riprova '+JSON.stringify(r))}
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();

@@ -64,7 +64,7 @@ P.append('''  let alChiudi=null;
   function apriVideo(tipo,op={}){
     if(!tipo)return false;stile();chiudiVideo(true);
     const d=document.createElement('div');d.className='gv-volante';d.setAttribute('role','dialog');d.setAttribute('aria-label','Video: salva l\\'app sulla schermata Home');
-    d.innerHTML=`<p class="gv-titolo">Salva l'app sul telefono</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
+    d.innerHTML=`<p class="gv-titolo">Salva l'app sul ${tipo.startsWith('pc')?'computer':'telefono'}</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
     document.body.appendChild(d);alChiudi=op.alChiudi||null;gv.t0=0;gv.fermo=null;avvia();if(gv.prova)fotogramma(d.querySelector('.gv'),0);navSync();return true}
   function chiudiVideo(muto){const era=document.querySelectorAll('.gv-volante');era.forEach(d=>d.remove());const f=alChiudi;alChiudi=null;if(era.length&&!muto){if(f)f();navSync()}}
   document.addEventListener('click',e=>{const t=e.target&&(e.target.closest?e.target:e.target.parentElement);if(!t)return;
@@ -77,4 +77,12 @@ P.append('''  window.Guida={apri,apriVideo,chiudiVideo,tipoIPhone,tipoAndroid,ti
 out='\n'.join(P)+'\n'
 for x in ('APP.sigla','qui(','GUIDA_APP','NOME APP','tipoVideo','PUNTINI('):
     assert x not in out,x
+def cambia(a,b):
+    global out
+    assert out.count(a)==1,(out.count(a),a[:70]); out=out.replace(a,b)
+# niente lampo bianco: la prima scena è piena da subito e, quando il video ricomincia, l'ultima sfuma sopra la prima
+cambia("strati.forEach((g, j) => g.setAttribute('opacity', j === i ? Math.min(1, r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));",
+"const daCapo = i === 0 && t >= giro && r < ENTRA;\n    strati.forEach((g, j) => g.setAttribute('opacity', j === i ? (i ? Math.min(1, r / ENTRA).toFixed(3) : 1) : daCapo && j === Q.length - 1 ? (1 - r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));")
+cambia("const k = cosa === 'icona' ? lento((r - 400) / 700) : 0; ico.style","const k = cosa === 'icona' ? lento((r - 400) / 700) : daCapo ? 1 : 0; ico.style")
+assert 'tre puntini ⋮' in out; out=out.replace('tre puntini ⋮','tre puntini\u00a0⋮')  # i tre puntini non vanno a capo da soli
 open(sys.argv[1] if len(sys.argv)>1 else 'archivio/D66/lavoro/guida.js','w',encoding='utf-8').write(out); print(len(out.encode()))

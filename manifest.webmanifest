@@ -15,5 +15,8 @@
     { "src": "jona-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "jona-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "jona-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://jona-ristorante-by-ynoy-corp.pages.dev/manifest.webmanifest", "id": "https://jona-ristorante-by-ynoy-corp.pages.dev/" }
   ]
 }

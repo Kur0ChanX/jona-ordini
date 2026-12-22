@@ -142,7 +142,7 @@
     if (tipo.startsWith('pc')) return (SCENE[chiave] = conDurate(scenePC(tipo)));
     if (tipo === 'an') {
       const T = TEMA[scuro ? 'scuro' : 'chiaro'];
-      Q.push(['Cerca questo tasto: <b>tre puntini ⋮</b>' + riga2('Di solito è in alto a destra (o in basso a destra).'), statoAndroid + cerca(PUNTINI_GRANDI(T.ico), 'tre puntini', T.tondo), null, 0, 'cerca'],
+      Q.push(['Cerca questo tasto: <b>tre puntini ⋮</b>' + riga2('Di solito è in alto a destra (o in basso a destra).'), statoAndroid + cerca(PUNTINI_GRANDI(T.ico), 'tre puntini', T.tondo), null, 0, 'cerca'],
         ['Tocca <b>⋮</b> in alto a destra', barraAndroid(T), [106, 31], 0],
         ['Tocca <b>Installa e crea scorciatoia</b>' + riga2('Non c\'è? Scorri in giù il menu.'), barraAndroid(T, false) + menuAndroid(T) + rigaMenu(T), [72, MENU_INSTALLA_Y], 0],
         ['Tocca <b>Installa</b>' + riga2('Se te lo chiede ancora, tocca di nuovo <b>Installa</b>.'), barraAndroid(T) + foglioAndroid(T), [58, 155], 0],
@@ -183,7 +183,8 @@
     while (r >= Q[i][3]) { r -= Q[i][3]; i++; }
     const [testo, , dito, , cosa] = Q[i];
     const strati = el.querySelectorAll('.gv-s');
-    strati.forEach((g, j) => g.setAttribute('opacity', j === i ? Math.min(1, r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));
+    const daCapo = i === 0 && t >= giro && r < ENTRA;
+    strati.forEach((g, j) => g.setAttribute('opacity', j === i ? (i ? Math.min(1, r / ENTRA).toFixed(3) : 1) : daCapo && j === Q.length - 1 ? (1 - r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));
     if (el.dataset.i !== String(i)) {
       el.dataset.i = i;
       const fine = i === Q.length - 1;
@@ -200,7 +201,7 @@
     if (cg) { const on = cosa === 'cerca', ko = (r % 1100) / 1100; cg.style.transform = `scale(${on ? (1 + .07 * Math.sin(2 * Math.PI * ko)).toFixed(3) : 1})`;
       co.setAttribute('r', ((el.dataset.gv.startsWith('pc') ? 24 : 30) + 14 * ko).toFixed(2)); co.setAttribute('opacity', on ? (.8 * (1 - ko)).toFixed(2) : 0); }
     const ico = el.querySelector('.gv-icona'), nome = el.querySelector('.gv-nome');
-    if (ico) { const k = cosa === 'icona' ? lento((r - 400) / 700) : 0; ico.style.transform = `scale(${(k * (1 + .25 * Math.sin(Math.PI * k))).toFixed(3)})`; nome.setAttribute('opacity', k.toFixed(2)); }
+    if (ico) { const k = cosa === 'icona' ? lento((r - 400) / 700) : daCapo ? 1 : 0; ico.style.transform = `scale(${(k * (1 + .25 * Math.sin(Math.PI * k))).toFixed(3)})`; nome.setAttribute('opacity', k.toFixed(2)); }
     const d = el.querySelector('.gv-dito'), onda = el.querySelector('.gv-onda'), punta = el.querySelector('.gv-punta');
     if (!dito) { d.setAttribute('opacity', 0); return; }
     let x, y, vis, tocco; const pc = el.dataset.gv.startsWith('pc');
@@ -236,7 +237,7 @@
   function apriVideo(tipo,op={}){
     if(!tipo)return false;stile();chiudiVideo(true);
     const d=document.createElement('div');d.className='gv-volante';d.setAttribute('role','dialog');d.setAttribute('aria-label','Video: salva l\'app sulla schermata Home');
-    d.innerHTML=`<p class="gv-titolo">Salva l'app sul telefono</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
+    d.innerHTML=`<p class="gv-titolo">Salva l'app sul ${tipo.startsWith('pc')?'computer':'telefono'}</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
     document.body.appendChild(d);alChiudi=op.alChiudi||null;gv.t0=0;gv.fermo=null;avvia();if(gv.prova)fotogramma(d.querySelector('.gv'),0);navSync();return true}
   function chiudiVideo(muto){const era=document.querySelectorAll('.gv-volante');era.forEach(d=>d.remove());const f=alChiudi;alChiudi=null;if(era.length&&!muto){if(f)f();navSync()}}
   document.addEventListener('click',e=>{const t=e.target&&(e.target.closest?e.target:e.target.parentElement);if(!t)return;
@@ -260,11 +261,11 @@
     if(dev==='ipad')return[`Tocca ${C}, in alto a destra: il quadrato con la freccia in su.`,`Tocca ${CASA}. ${ALTRO}`,'Tocca <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
     if(dev==='android')return br==='samsung'?['Tocca le <b>tre righe</b> in basso a destra.','Tocca <b>Aggiungi pagina a</b>, poi <b>Schermata Home</b>.','Tocca <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`]
       :br==='firefox'?['Tocca i <b>tre puntini</b> accanto all\'indirizzo.','Tocca <b>Installa</b> o <b>Aggiungi a schermata Home</b>.',`Conferma e apri <b>${APP.nome}</b> dalla nuova icona.`]
-      :['Tocca i <b>tre puntini ⋮</b> in alto a destra.','Tocca <b>Installa e crea scorciatoia</b> (o <b>Aggiungi a schermata Home</b>).','Tocca <b>Installa</b>. Se te lo chiede ancora, di nuovo <b>Installa</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
+      :['Tocca i <b>tre puntini ⋮</b> in alto a destra.','Tocca <b>Installa e crea scorciatoia</b> (o <b>Aggiungi a schermata Home</b>).','Tocca <b>Installa</b>. Se te lo chiede ancora, di nuovo <b>Installa</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
     return br==='safari'?[`Nel Mac, in Safari, clicca ${C} in alto a destra.`,'Clicca <b>Aggiungi al Dock</b>, poi <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dal Dock.`]
       :br==='edge'?['Clicca <b>…</b> in alto a destra.','Clicca <b>Altri strumenti</b> → <b>App</b> → <b>Installa questo sito come app</b>.','Clicca <b>Installa</b>.']
       :br==='firefox'||br==='altro'?[`Apri questa pagina con <b>Chrome</b> o <b>Edge</b>: ${APP.sito}`,'Clicca il disegno in fondo alla riga dell\'indirizzo, poi <b>Installa</b>.']
-      :['Clicca i <b>tre puntini ⋮</b> in alto a destra.','Clicca <b>Trasmetti, salva e condividi</b> → <b>Installa questa pagina come app</b>.','Clicca <b>Installa</b>.']}
+      :['Clicca i <b>tre puntini ⋮</b> in alto a destra.','Clicca <b>Trasmetti, salva e condividi</b> → <b>Installa questa pagina come app</b>.','Clicca <b>Installa</b>.']}
   const SCHEDE=[['iphone','iPhone'],['android','Android'],['ipad','iPad'],['pc','Computer']],VIDEO_DI={iphone:'26',android:'an',ipad:'',pc:'pc'};
   /* foglio con 4 schede: si apre su quella di questo telefono; le altre servono ad aiutare un collega */
   function apri(op={}){stile();const io=tipoMio();S.gvDev=op.dev||io.dev;
