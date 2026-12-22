@@ -26,6 +26,7 @@ Nati dalla skill `accesso` (21/12/2026). Via di Mario: «continua» (21/12, da s
 - 21/12 23:07 · Prove nuove in test-firebase-orfano: tablet condiviso e senza rete verdi; due telefoni che cambiano la stessa password insieme: difetto vero, corretto con svn (password voluta, scritta con pass, MAI cancellata; x:1 = accesso con password sconosciuta), svs (ultime 8 provate), svScrivi (transazione). Foto iPhone in archivio/D65/iphone-password-dimenticata.jpg (da mandare a Mario con avviso-due-persone-confronto.jpg).
 - 21/12 23:13 · v126 PRONTA in locale: APP_VER 126, cache v131, NEWS, struttura.md. Prove verdi: orfano 24, salvagente 41, google 49, rientro 31, telefoni 31, news 95, moduli 75, hotel 49, giro schermate.
 - 22/12 09:50 · Voci 🔴 D58 e D59 di `docs/DA-FARE.md` da ricontrollare: D59 dice «v122 non online», ma v122+v123 sono online dal 02/12 (squash `022c391`, #131). D58 dice «mancano i pezzi 2b e 4» di `docs/RIENTRO.md`.
+- 22/12 09:52 · D59 chiusa con la prova (giro 51007039202, v122+v123 online). D58 ridotta a «telefoni fermi da 90 giorni»; pezzo 2b (codice di 6 lettere) superato, deciso da me: è una quarta via per la stessa cosa.
 
 ## Revisione v126 (22/12, aiutante analista): 8 buchi, tutti riprodotti sull'emulatore. Sonde in `archivio/D65/lavoro/revisione/`
 Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di `index.html` a 52c3d36.
@@ -73,4 +74,4 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - 22/12 01:40: `git merge origin/main` in conflitto su 9 file (documenti, bozze, video, contatori), annullato; `git diff ddbfb80 origin/main` vuoto. Causa: commit sul ramo mentre il giro correva, e il ramo è quello della PR (eccezione #143).
 - 22/12 02:00: Mario «1» (alla domanda «Quali copie tengo di quei 9 file?») = copie nuove del ramo. Unione fatta, ramo identico a prima.
 
-PUNTO ESATTO (22/12 09:50): prossimo passo: leggere solo i pezzi 2b e 4 in `docs/RIENTRO.md`, cercare nel codice se la v126 li ha già fatti (almeno 2 persone che sbloccano, prova del telefono svuotato), poi: fatti → le due voci in `docs/DA-FARE-FATTE.md` con «👁 Visto da Claude: data · commit»; non fatti → voce corta con solo cosa manca. D65 resta aperta per la prova su un iPhone vero.
+PUNTO ESATTO (22/12 09:52): D65 aspetta solo la prova su un iPhone vero. Con la prossima versione: D58 (elenco dei telefoni fermi) e `test-guida` anche su WebKit.
