@@ -43,4 +43,4 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Pensato, non scritto altrove: carta dopo 2,5 s, riprova ogni 8 s; «Non ora» torna dopo 1, 3, 7, 30 giorni; app già installata = nessuna carta; riga fissa nel menù del profilo «Salva l'app»; se `pushAsk` su iPhone è già visibile niente carta; video chiuso col tasto indietro (`navCan`/`navBack`).
 - Notifiche, idea forte: chiederle nel momento in cui servono (subito dopo aver inviato una richiesta: «Vuoi sapere quando lo chef l'approva?», allo chef sull'arrivo di una richiesta), un tasto solo; dopo il sì una notifica di prova vera; il disegno del «Consenti»; permesso negato = passi e «Riprova», riparte da solo. Si migliora `pushAsk`, niente secondo sistema.
 
-PUNTO ESATTO (22/12 01:10): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.
+PUNTO ESATTO (22/12 01:02): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.
