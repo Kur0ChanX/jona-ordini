@@ -1,5 +1,6 @@
 ❓ DOMANDE
 DOMANDA B40: installo il Kit 111, che da lì in poi si aggiorna dall'indirizzo nuovo?
-📌 Di cosa parliamo: il kit è l'insieme di regole e strumenti con cui lavoro in tutti i tuoi progetti. Qui siamo al 105. Per installare il 111 devo unire 3 file che hanno il nome di Jona scritto a mano: di nostro non si perde niente e l'app non cambia. Il 111 cambia anche da dove arrivano gli aggiornamenti: dal repo `kit-ynoy`, sempre sul tuo GitHub, al posto di `Skill-Pannello-Claude`. Dopo si passa da solo all'ultimo, il 117. Le tue preferenze qui dicono ancora «solo dal vecchio». La Casa del Kit scrive che il cambio l'hai approvato lì oggi alle 10:51.
+📌 Di cosa parliamo: il kit è l'insieme di regole e strumenti con cui lavoro in tutti i tuoi progetti. Qui siamo al 105. Per installare il 111 devo unire 3 file che hanno il nome di Jona scritto a mano: di nostro non si perde niente e l'app non cambia. Il 111 cambia anche da dove arrivano gli aggiornamenti: dal repo `kit-ynoy`, sempre sul tuo GitHub, al posto di `Skill-Pannello-Claude`. Dopo dovrebbe passare da solo all'ultimo (stanotte è il 122). Le tue preferenze qui dicono ancora «solo dal vecchio». La Casa del Kit scrive che il cambio l'hai approvato lì oggi alle 10:51.
 1 · Sì, unisci i 3 file, installa il 111 e passa all'indirizzo nuovo ← consiglio
 2 · Dopo (resto col Kit 105, che funziona)
+3 · Non serve più
