@@ -108,3 +108,6 @@ domanda si mettile nella 127
 
 ## 2026-12-22 08:54 · 01WTjqUu6yDp
 hai installato il kit? perché le donande non hanno numero esembio b359 ecc cerca di capire il perché
+
+## 2026-12-22 08:59 · 01WTjqUu6yDp
+1 ora
