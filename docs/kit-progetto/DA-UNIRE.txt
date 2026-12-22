@@ -1,0 +1,4 @@
+# Kit 111 · impronta c3b25d18
+.claude/conta-minuti.py
+tools/scegli-giro.py
+tools/test-guardia.py
