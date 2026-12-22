@@ -78,3 +78,14 @@ Tabella completa (data, cosa è successo, causa, rimedio). Si legge solo se serv
 - E63 (21/12): commit `abe0817` col percorso di `.git/lavoro-firma-*.txt` al posto del messaggio (uscita di `firma` passata a `git commit -F -`); il messaggio giusto è nel commit dopo.
 - **E68** Cosa creata su un servizio e scritta nel profilo solo DOPO = interrotta a metà resta orfana (accesso di riserva con password sconosciuta, v122-v125). Prima si scrive cosa si vuole, poi si crea, poi si conferma; un lavoro alla volta; in due insieme vale il profilo. Prova: `tools/test-firebase-orfano.mjs`.
 - **E69** Un campo scritto da due funzioni con due significati («di chi è l'accesso» e «chi usa ora il tablet», `membri.sid`): «Entra con Google» apriva il profilo di un altro (v123-v125). Un campo = un significato, e chi decide un'identità legge il dato della persona (`staff.ggu`), mai quello del telefono. Ogni accesso nuovo si prova anche sul tablet condiviso con due persone. Prova: `tools/test-firebase-buchi.mjs` 1.
+
+## Lezioni tolte dal diario il 22/12/2026 perché superate (testo intero)
+Passaggi di consegne fra sessioni: il kit non li fa più («mai passaggi di consegne», REGOLE «Sessioni e Compattazione Ynoy»).
+- **E12** Se l'handoff dà «lineage depth 8, limit 8»: consegne pushate, Mario apre a mano una sessione nuova da claude.ai/code e incolla il prompt di 3 righe.
+- **E15** L'handoff apre la sessione nuova sempre con `source_url` + `source_revision`; per unire una PR basta che Mario scriva «unisci la PR N».
+- **E23** Un tema diverso dal programma ha la sua catena di sessioni (es. «Servizio account», ramo `claude/servizio-sessione-<NN>`) con le consegne nel suo file.
+- **E25** Un ambiente per progetto con nome chiaro (Jona = rete Full, RVC = Trusted); all'handoff passare `environment_id` (`docs/CAMBIO-ACCOUNT.md`).
+
+- E64 (22/12/2026, aggiunta): PR #134 segnata pronta 2 secondi dopo il push: il giro è partito sul commit vecchio e quello del push l'ha annullato.
+- E70 (22/12/2026): `test-notifiche.mjs` (D66) intercettava `https://jona-notifiche.**`: quel modello non prende niente e la prova parlava col Worker vero (`/chiave`, `/invia`, `/errori`, `/turni`). Nessun danno: 403 sulle scritture, e `/invia` scarta gli indirizzi che non sono di un servizio push. Scoperta da una riga rossa («arriva subito una notifica»). Difesa: tutto ciò che non è `localhost` è fermato, più un controllo che lo verifica.
+- E59, riga intera com'era nel diario fino al 22/12/2026 (ora il come sta nella skill `accesso`): Identità solo nella memoria del browser = persone fuori quando il telefono la svuota (anche «Cancella dati di navigazione» fatto a mano, che la memoria protetta non ferma). Ogni app: accesso sul server recuperabile con password salvata dal telefono o passkey, sblocco tramite almeno 2 persone, prova «telefono svuotato → stesso profilo» (`docs/RIENTRO.md`, D58-D59). Vale per TUTTI i progetti.
