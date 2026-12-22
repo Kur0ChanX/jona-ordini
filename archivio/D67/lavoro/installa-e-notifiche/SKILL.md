@@ -96,6 +96,15 @@ Se c'è la richiesta del browser vale sempre quella: un tocco batte qualunque vi
 - **Server delle notifiche:** accetta solo gli indirizzi dei veri servizi push, con un tetto per invio; toglie le iscrizioni scadute. Controllare anche chi chiede l'invio è più sicuro, ma va pensato per gli avvisi che partono dal service worker con l'app chiusa (in Jona è la voce D3).
 - **Service worker:** il modulo nuovo va nell'elenco dei file salvati per l'uso senza rete.
 
+### I file pronti (stessa cartella)
+| File | A cosa serve |
+|---|---|
+| `installa-app.js` | carta, video, passi scritti e foglio con 4 schede, in un file solo e senza librerie. Nome, icona, indirizzo e colori si danno in `window.INSTALLA_APP` (esempio in testa al file) |
+| `esempio.html` | la pagina più piccola che lo usa |
+| `prova-installa.mjs` | la prova: 9 browser finti, giorni di «Non ora», un tocco, dove non deve comparire, video sempre pieni |
+
+Sono provati su un'app inventata (35 controlli verdi), non su telefoni veri. `installa-app.js` lo genera un programma: non si cambia a mano. Le notifiche NON sono in un file pronto: dipendono dal database e dal server di ogni app, qui ci sono le regole (punti 2-4 e 7).
+
 ## 9. Prove da portare in ogni progetto
 1. **Guida:** la carta compare, il video giusto per 9 browser, «Non ora» coi giorni giusti, un tocco se il browser lo permette, tasto indietro, 4 schede, i posti dove NON deve comparire.
 2. **Notifiche:** tutta la tabella del punto 7, più domanda dopo l'invio, tasti visibili senza scorrere, disegno che funziona da tasto.

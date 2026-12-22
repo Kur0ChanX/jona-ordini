@@ -5,4 +5,6 @@ Mario, 22/12/2026 00:37: «Sì, appena fatto tutto, e hai preso le cose giuste d
 ## Diario
 - 22/12 01:42 · Bozza in `archivio/D67/lavoro/installa-e-notifiche/SKILL.md`. Scritto cosa è provato (browser finti) e cosa no.
 
-PUNTO ESATTO: la bozza aspetta la v127 online e la prova su telefoni veri («appena fatto tutto»). Poi: modulo `guida.js` e le due prove rese generiche (nome, icona, indirizzo, colore e funzioni dell'app come parametri), proposta alla Casa del Kit. Il kit lo cambia solo la sua casa.
+- 22/12 03:50 · Modulo generico pronto: `archivio/D67/lavoro/d67-modulo.py` lo ricava da `archivio/D66/lavoro/guida.js` (se l'aspetto cambia: prima `d66-mod.py`, poi lui). Esce `installa-e-notifiche/installa-app.js` (un file solo, colori e carattere suoi). Prova `prova-installa.mjs` su un'app inventata: 35 verdi. Telefoni veri: NON provato.
+
+PUNTO ESATTO (22/12 03:50): restano: parte notifiche come file pronto (oggi solo regole: dipende da database e server; idea: un file con le funzioni `salva`, `togli`, `serveAdesso` date dall'app); v127 online; prova su telefoni veri; poi proposta alla Casa del Kit, che è l'unica a cambiare il kit.
