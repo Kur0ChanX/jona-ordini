@@ -60,12 +60,12 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 ### Tre prove col database rosse sulla copia: esito del confronto (22/12 02:11)
 - `test-firebase-push` (29 verdi sulla v126) e `test-firebase-approva-arrivi` (36): PROVATA, partivano col permesso già dato e ora in quel caso l'app accende da sola le notifiche (voluto). Prove aggiornate con `archivio/D66/lavoro/d66-prove.py <cartella>` (permesso «da chiedere», «Più tardi» = domani): 65 verdi sulla copia. `test-v27` e `test-v30`: 35 verdi, nessuna modifica.
-- `test-coda`, sulla copia 2 rossi su 7 corse, in due punti diversi; sulla v126 0 su 4:
-  - «avviso ai gestori»: la prova legge l'avviso subito dopo la bolla senza aspettarlo; ora aspetta (`d66-prove.py`).
-  - «Gemini del telefono non risponde»: causa NON trovata. SMENTITE: database appena acceso (v126 verde 2 volte a freddo); ordine in ritardo (passaggio fra telefoni misurato 40 volte × 2 giri: massimo 260 ms sulla v126 e sulla copia, attesa 1500). Le modifiche quindi non rallentano. Ipotesi in prova: computer sotto sforzo (3 corse per versione, `scratchpad/bis/carico-*.txt`, riga DIAGNOSI).
+- `test-coda`, due rossi in punti diversi sulla copia, nessuno sulla v126 (8 corse):
+  - «avviso ai gestori»: PROVATA, la prova leggeva l'avviso subito dopo la bolla senza aspettarlo; ora aspetta (`d66-prove.py`).
+  - «Gemini del telefono non risponde»: 1 rosso su 10 corse, causa NON trovata. SMENTITE: database appena acceso (v126 verde a freddo), ordine in ritardo (massimo 260 ms in tutte e due le versioni, attesa 1500), computer sotto sforzo (3 corse verdi per versione). Lasciata nella prova una riga DIAGNOSI: se ricapita, si parte da lì, non da ipotesi nuove.
 - Seconda copia `v127b/` (coi testi nuovi): 121 verdi.
 
 ### Risposte di Mario
 - 22/12 02:00 «1» = i 9 file (D65). L'aspetto di guida e notifiche NON ha ancora una risposta.
 
-PUNTO ESATTO (22/12 02:18): leggere `scratchpad/bis/carico-*.txt`. Rosso anche sulla v126 sotto sforzo = è la prova, si corregge dove dice DIAGNOSI; rosso solo sulla copia = cercare nel pezzo delle notifiche. Mai pubblicare la v127 prima. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-prove.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, primo istante bianco quando il video ricomincia. Poi D67.
+PUNTO ESATTO (22/12 02:29): prove della copia tutte verdi. La v127 esce solo col giro completo verde su GitHub. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-prove.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, primo istante bianco quando il video ricomincia. Poi D67.
