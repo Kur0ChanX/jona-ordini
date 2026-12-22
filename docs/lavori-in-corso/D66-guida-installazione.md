@@ -43,6 +43,7 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Pensato, non scritto altrove: carta dopo 2,5 s, riprova ogni 8 s; «Non ora» torna dopo 1, 3, 7, 30 giorni; app già installata = nessuna carta; riga fissa nel menù del profilo «Salva l'app»; se `pushAsk` su iPhone è già visibile niente carta; video chiuso col tasto indietro (`navCan`/`navBack`).
 - Notifiche, idea forte: chiederle nel momento in cui servono (subito dopo aver inviato una richiesta: «Vuoi sapere quando lo chef l'approva?», allo chef sull'arrivo di una richiesta), un tasto solo; dopo il sì una notifica di prova vera; il disegno del «Consenti»; permesso negato = passi e «Riprova», riparte da solo. Si migliora `pushAsk`, niente secondo sistema.
 
+<<<<<<< HEAD
 ### Provato il 22/12 01:13 su una copia separata (scratchpad `v127/`), niente ancora nel ramo dell'app
 - `archivio/D66/lavoro/d66-app.py <cartella>` mette nell'app la carta, il tasto nel menù del profilo, le azioni `inst*`, il tasto indietro e la voce in `sw.js`; `d66-mod.py` costruisce `guida.js`; `test-guida.mjs` 46 controlli verdi (Chromium, coi nomi di 9 browser finti: non telefoni veri).
 - Mostrati a Mario: `archivio/D66/foto-guida-android.png`, `video-prova-computer.mp4`. Aspetto il suo ok sull'aspetto.
@@ -55,3 +56,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Da guardare (non fatto): `POST /invia` del Worker non chiede chi chiama, le altre strade sì (`membro`). Serve conoscere le iscrizioni per farci qualcosa; valutare il controllo.
 
 PUNTO ESATTO (22/12 01:31): foto delle notifiche e video Android, iPhone, computer (`archivio/D66/video-prova-*.mp4`) mandati a Mario, aspetto l'ok sull'aspetto (stessa domanda della guida). Prossimo: unione della v126 appena verde (D65), poi `d66-app.py .`, `d66-notifiche.py .`, `d66-mod.py moduli/guida.js`, le due prove in `tools/` e in `prova-ci.sh`, e la lista «Per la v127» qui sopra. Poi la skill (D67).
+=======
+PUNTO ESATTO (22/12 01:02): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.
+>>>>>>> origin/main

@@ -65,6 +65,10 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - 22/12 01:15 circa: tutte verdi in locale (255 controlli: corsa40, telefoni, google, rientro, salvagente, buchi, orfano; più news e moduli 170). Novità v126 aggiornate.
 
+<<<<<<< HEAD
 - 22/12 01:06: PR segnata pronta 2 secondi dopo il push → il giro è partito sul commit vecchio e quello del push (ancora «bozza») l'ha annullato. Rimedio: bozza, 25 secondi, pronta. D'ora in poi: push, pausa di 20-30 secondi, poi «pronta», e controllo che il giro sia «in_progress» sull'ultimo commit.
 
 PUNTO ESATTO (22/12 01:09): giro 50931968544 in corso su GitHub, commit ddbfb80. NESSUN push sul ramo finché non finisce (un push lo annulla). Verde → squash con testo mio, sito `APP_VER=126`, merge di `main`, nastro. Rosso → PR in bozza, causa vera, correzione. Promemoria di riserva fra 60 minuti. Intanto D66 solo in locale: una copia della cartella nello scratchpad, `index.html` del ramo non si tocca.
+=======
+PUNTO ESATTO (22/12, notte): PR #134 segnata pronta con l'etichetta `giro-github`: giro su GitHub in corso, NESSUN push finché non finisce. Verde → squash con testo mio, sito `APP_VER=126`, merge di `main`, nastro. Rosso → PR in bozza, causa vera, correzione.
+>>>>>>> origin/main

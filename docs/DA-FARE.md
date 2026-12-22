@@ -13,7 +13,10 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+<<<<<<< HEAD
 - 22/12 · 🟡 Principale r6 · aspetto della guida «Salva l'app» e delle notifiche · 📌 Di cosa parliamo: la carta che compare in basso a chi apre Jona dal browser, il video che parte, e la domanda sulle notifiche dopo aver mandato una richiesta (foto e video mandati il 22/12 notte). Va bene così? 1 · sì, mettila nella v127 (consigliato) · 2 · cambia qualcosa: scrivimi cosa (nella pagina «Da fare» no: qui lo strumento manca)
+=======
+>>>>>>> origin/main
 - 22/12 · 🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
 - 22/12 · 🟡 Principale r5 · Kit 93 · 📌 Di cosa parliamo: il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude; il kit nuovo ci aggiunge 2 comandi contro i messaggi doppi, permessi e divieti uguali. Unisco la modifica? 1 · sì, ora (consigliato) · 2 · dopo (nella pagina «Da fare» no: qui lo strumento manca)
 
@@ -26,7 +29,11 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 | D63 | **Buchi del ponte con RVC** (`docs/lavori-in-corso/D63-ponte.md`): **v125 online** (21/12 22:41, PR #133 squash `943bfec`; sito con `APP_VER=125` e 401 dal server vero verificati). Manca: la chiave del ponte (`PONTE_KEY`), quando RVC scrive che il suo lato è pronto. 👁 Lo vedi: nelle Novità «Messaggi con l'hotel più sicuri» · prova: tua foto o il tuo «visto» | Claude → Mario | ora |
 | D64 | **Skill «accesso garantito» per tutti i progetti** (Mario 21/12, parole in `docs/lavori-in-corso/D64-skill-accesso.md`). 👁 Lo vedi: in un progetto qualsiasi, dopo l'aggiornamento del kit, la skill «accesso-garantito» nell'elenco · prova: il file nel kit e il messaggio della casa del kit | Claude → Mario | stasera |
 | D65 | **Rientro più sicuro · v126** (`docs/lavori-in-corso/D65-rientro.md`), PR #134 in bozza; Mario 22/12: «Sì», si pubblica a buchi chiusi e giro verde. I 9 buchi sono chiusi. Mancano: giro su GitHub, pubblicazione, prova su un iPhone vero. 👁 Lo vedi: nelle Novità «Rientrare è più sicuro» · prova: `APP_VER=126` nel sito | Claude → Mario | ora |
+<<<<<<< HEAD
 | D66 | **Installare l'app coi video (Android, iPhone, computer) e notifiche spinte senza bloccare** (`docs/lavori-in-corso/D66-guida-installazione.md`), dopo la v126. 👁 Lo vedi: aprendo Jona dal browser compare «Vuoi salvare l'app?» col video; mandata una richiesta, l'app chiede «Vuoi sapere quando lo chef risponde?» e, appena accese le notifiche, ne arriva subito una · prova: video e lettura dal sito vero | Claude → Mario | ora |
+=======
+| D66 | **Installare l'app coi video (Android, iPhone, computer) e notifiche spinte senza bloccare** (`docs/lavori-in-corso/D66-guida-installazione.md`), dopo la v126. 👁 Lo vedi: aprendo Jona dal browser compare «Vuoi salvare l'app?» col video, poi l'invito alle notifiche · prova: video e lettura dal sito vero | Claude → Mario | ora |
+>>>>>>> origin/main
 | D67 | **Skill generica «installa e notifiche»** per tutti i progetti: video per Android, iPhone e computer, invito alle notifiche. Dopo D66; proposta alla Casa del Kit. 👁 Lo vedi: la skill nell'elenco del kit · prova: file in `.claude/skills/` dopo l'aggiornamento | Claude → Mario | dopo D66 |
 | D61 | **Email dell'assistenza di Google = Gmail del ristorante** (Mario 02/12: il suo Gmail privato non va mostrato): aggiungere la Gmail del ristorante al progetto Firebase, poi Authentication → Metodo di accesso → Google → cambiare l'email; pulsanti da controllare sul manuale. 👁 Lo vedi: nella pagina di Google su Firebase c'è la Gmail del ristorante · prova: tua foto | Claude → Mario | dopo che sei rientrato |
 | K48 | **Kit 90 nel progetto** (21/12, «Installa il kit… tutto» di Mario: da Kit 69 a Kit 90, prove 72/72, commit 67d92f3; da qui si aggiorna da solo ogni 2 ore con l'hook `kit-aggiorna.py`). 👁 Lo vedi: al prossimo messaggio nessun avviso del kit e la chat si chiama «… Principale r1 …» · prova: `docs/kit-progetto/VERSIONE` = «Kit 90» su GitHub (già vero) | Claude → Mario | al prossimo messaggio |

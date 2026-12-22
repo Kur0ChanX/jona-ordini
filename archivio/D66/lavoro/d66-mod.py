@@ -64,7 +64,11 @@ P.append('''  let alChiudi=null;
   function apriVideo(tipo,op={}){
     if(!tipo)return false;stile();chiudiVideo(true);
     const d=document.createElement('div');d.className='gv-volante';d.setAttribute('role','dialog');d.setAttribute('aria-label','Video: salva l\\'app sulla schermata Home');
+<<<<<<< HEAD
     d.innerHTML=`<p class="gv-titolo">Salva l'app sul ${tipo.startsWith('pc')?'computer':'telefono'}</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
+=======
+    d.innerHTML=`<p class="gv-titolo">Salva l'app sul telefono</p><button type="button" class="icon-btn gv-chiudi" aria-label="Chiudi il video">${ic('x')}</button>${video(tipo)}`;
+>>>>>>> origin/main
     document.body.appendChild(d);alChiudi=op.alChiudi||null;gv.t0=0;gv.fermo=null;avvia();if(gv.prova)fotogramma(d.querySelector('.gv'),0);navSync();return true}
   function chiudiVideo(muto){const era=document.querySelectorAll('.gv-volante');era.forEach(d=>d.remove());const f=alChiudi;alChiudi=null;if(era.length&&!muto){if(f)f();navSync()}}
   document.addEventListener('click',e=>{const t=e.target&&(e.target.closest?e.target:e.target.parentElement);if(!t)return;
@@ -77,5 +81,8 @@ P.append('''  window.Guida={apri,apriVideo,chiudiVideo,tipoIPhone,tipoAndroid,ti
 out='\n'.join(P)+'\n'
 for x in ('APP.sigla','qui(','GUIDA_APP','NOME APP','tipoVideo','PUNTINI('):
     assert x not in out,x
+<<<<<<< HEAD
 assert 'tre puntini ⋮' in out; out=out.replace('tre puntini ⋮','tre puntini\u00a0⋮')  # i tre puntini non vanno a capo da soli
+=======
+>>>>>>> origin/main
 open(sys.argv[1] if len(sys.argv)>1 else 'archivio/D66/lavoro/guida.js','w',encoding='utf-8').write(out); print(len(out.encode()))
