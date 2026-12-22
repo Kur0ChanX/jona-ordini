@@ -2,13 +2,14 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 4,
-"peso": 1107085,
-"uscita": 51430,
+"turni": 5,
+"peso": 2127735,
+"uscita": 109227,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"51k token scritti in un turno"
+"51k token scritti in un turno",
+"57k token scritti in un turno"
 ],
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 1,
@@ -46,27 +47,32 @@
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 36,
+"strumenti": 75,
 "bilancia": 2,
 "motori": {
-"opus": 1107085
+"opus": 2127735
 },
 "grezzi": {
 "opus": [
-39,
-5005291,
-279494,
+93,
+9993353,
+465738,
 0,
-51430
+109227
 ]
 },
-"costo": 4.2658,
-"costo_fredde": 0.5984,
-"memoria_scaduta": 1,
-"ricreati": 74805,
+"costo": 7.9095,
+"costo_fredde": 1.1763,
+"memoria_scaduta": 2,
+"ricreati": 147042,
 "fredde": [
 [
 114,
+0,
+0
+],
+[
+111,
 0,
 0
 ]
