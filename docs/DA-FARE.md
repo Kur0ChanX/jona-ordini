@@ -13,8 +13,8 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 21/12 · 🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
-- 21/12 · 🟡 Principale r2 · Kit 93 · 📌 Di cosa parliamo: il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude; il kit nuovo ci aggiunge 2 comandi contro i messaggi doppi, permessi e divieti uguali. Unisco la modifica? 1 · sì, ora (consigliato) · 2 · dopo (nella pagina «Da fare» no: qui lo strumento manca)
+- 22/12 · 🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi; non è nella pagina «Da fare»: qui lo strumento manca)
+- 22/12 · 🟡 Principale r5 · Kit 93 · 📌 Di cosa parliamo: il file `.claude/settings.json` di Jona, che fa partire i controlli automatici di Claude; il kit nuovo ci aggiunge 2 comandi contro i messaggi doppi, permessi e divieti uguali. Unisco la modifica? 1 · sì, ora (consigliato) · 2 · dopo (nella pagina «Da fare» no: qui lo strumento manca)
 
 ## Riassunto: cosa manca, in ordine
 
