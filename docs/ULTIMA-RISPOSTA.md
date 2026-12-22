@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 00:34 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:02 ora italiana)
 
-Nessuna novità da GitHub: il messaggio qui sopra vale ancora.
+Nessuna novità da GitHub. Le 2 schede nella pagina «Da fare» non posso crearle: qui quello strumento è bloccato.

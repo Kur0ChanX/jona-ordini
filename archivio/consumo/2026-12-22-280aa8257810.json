@@ -2,33 +2,37 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 4,
-"peso": 1107085,
-"uscita": 51430,
+"turni": 6,
+"peso": 2127735,
+"uscita": 109227,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"51k token scritti in un turno"
+"51k token scritti in un turno",
+"57k token scritti in un turno"
 ],
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 1,
-"Stop 4 · Notifica non letta (in coda": 2,
-"Stop 7 · Il turno finisce con una": 1,
+"Stop 4 · Notifica non letta (in coda": 4,
+"Stop 7 · Il turno finisce con una": 2,
 "Stop 6 · «👉 DA FARE TU» senza": 1,
 "Stop 7 · Segno delle domande nel titolo": 1,
-"Stop 10 · 📮 2 righe di oggi": 2,
-"Stop 10 · 📮 1 righe di oggi": 1
+"Stop 10 · 📮 2 righe di oggi": 3,
+"Stop 10 · 📮 1 righe di oggi": 1,
+"Stop 6 · Domanda a Mario poco chiara": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
 "00:20 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quello che trova, lo correggo prima di pubblicare.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o "
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"00:20 · Notifica non letta (in coda dalle 00:19: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"00:34 · Notifica non letta (in coda dalle 00:33: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"00:34 · Notifica non letta (in coda dalle 00:33: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"00:59 · Notifica non letta (in coda dalle 00:58: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"01:02 · Notifica non letta (in coda dalle 01:02: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 7 · Il turno finisce con una": [
-"00:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installa»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per "
+"00:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installa»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ",
+"00:59 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r5 ❓2 · buchi del rien»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per "
 ],
 "Stop 6 · «👉 DA FARE TU» senza": [
 "00:20 · «👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del blocco «A cosa serve: …» (cosa ottiene Mario, l'app o il lavoro). Riscrivi solo quel blocco."
@@ -38,35 +42,44 @@
 ],
 "Stop 10 · 📮 2 righe di oggi": [
 "00:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
-"00:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"00:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"01:02 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 10 · 📮 1 righe di oggi": [
 "00:34 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 6 · Domanda a Mario poco chiara": [
+"00:59 · Domanda a Mario poco chiara («❓ **DOMANDA · Kit 93** Il kit nuovo aggiunge due comandi aut», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 36,
+"strumenti": 75,
 "bilancia": 2,
 "motori": {
-"opus": 1107085
+"opus": 2127735
 },
 "grezzi": {
 "opus": [
-39,
-5005291,
-279494,
+93,
+9993353,
+465738,
 0,
-51430
+109227
 ]
 },
-"costo": 4.2658,
-"costo_fredde": 0.5984,
-"memoria_scaduta": 1,
-"ricreati": 74805,
+"costo": 7.9095,
+"costo_fredde": 1.1763,
+"memoria_scaduta": 2,
+"ricreati": 147042,
 "fredde": [
 [
 114,
+0,
+0
+],
+[
+111,
 0,
 0
 ]
