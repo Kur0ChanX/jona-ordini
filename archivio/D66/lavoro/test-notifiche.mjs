@@ -45,7 +45,9 @@ const G=await mk({dice:'granted',giu:true});await G.click('.push-ask [data-a="pu
 const L=await mk();await L.click('[data-a="pushLater"]');ok(!await carta(L)&&await L.evaluate(()=>Math.round((JSON.parse(localStorage.getItem('jona_push_ask'))-Date.now())/36e5))===24,'«Più tardi»: torna domani');
 // 5. avvisi persi
 const M=await mk();await M.evaluate(async()=>{for(let i=0;i<3;i++)await put('notifiche','np'+i,{a:S.me,titolo:'Prova '+i,testo:'',letta:false,creato:now()-i*36e5,da:'altro'});await put('notifiche','vecchia',{a:S.me,titolo:'Vecchia',testo:'',letta:false,creato:now()-9*864e5,da:'altro'});render()});
-ok(/^4 avvisi da leggere/.test(await carta(M))&&await M.innerText('.bell .dot')==='4','dice quanti avvisi non ha letto, stesso numero della campanella ('+(await carta(M)).split('\n')[0]+')');
+// lo schermo si ridisegna al fotogramma dopo il dato: si aspetta il numero, poi carta e campanella si leggono nello stesso istante
+await wait(M,()=>/^\d/.test((document.querySelector('.push-ask b')||{}).textContent||''));
+{const r=await M.evaluate(()=>[document.querySelector('.push-ask b').textContent,(document.querySelector('[data-a="notifs"] .dot')||{}).textContent||'niente']);ok(r[0]==='4 avvisi da leggere'&&r[1]==='4','dice quanti avvisi non ha letto, stesso numero della campanella (carta «'+r[0]+'», campanella «'+r[1]+'»)')}
 if(process.env.FOTO)await wait(M,()=>!document.querySelector('#toasts').children.length,null,12000),await M.screenshot({path:process.env.FOTO+'/n-carta.png'});
 await M.click('[data-a="notifs"]');ok(/non suonano/.test(await M.innerText('.sheet .push-riga'))&&await M.locator('.sheet .notif').count()===4,'elenco delle notifiche: riga «Attiva» e avvisi tutti leggibili');
 // 6. subito dopo aver mandato una richiesta
