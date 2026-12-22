@@ -96,16 +96,18 @@ gemOut={nome:'Turriga',cantina:'Argiolas',annata:'2019',gradi:14.5,tipo:'rosso',
 await pg.evaluate(async()=>{await modLoad('cantina');vnForm(null)});await wait(300);
 let fc=(await Promise.all([pg.waitForEvent('filechooser'),sc('[data-a="vnFotoF"]')]))[0];
 ok(await pg.evaluate(()=>{const p=document.querySelector('#picker');return p.getAttribute('capture')==='environment'&&!p.multiple}),'foto: apre la fotocamera');
-await fc.setFiles([await fimg('fronte.png',40)]);await wait(400);
+// il browser può rimandare di 1 secondo la compressione della foto (22/12/2026): si aspetta la foto, non un tempo fisso
+const foto=n=>pg.waitForFunction(n=>document.querySelectorAll('.sheet .vn-fi img').length===n,n,{timeout:8000}).catch(()=>{});
+await fc.setFiles([await fimg('fronte.png',40)]);await foto(1);await wait(400);
 const reqN=gemReq.length;
 t=await txt('.sheet');
 ok(await pg.locator('.sheet .vn-fi img').count()===1&&/Fronte pronto/.test(t)&&/Fotografa il retro/.test(t)&&/Leggi la foto con l'IA/.test(t)&&gemReq.length===reqN,'D44: dopo la prima foto aspetta il retro, l\'IA non parte da sola');
-fc=(await Promise.all([pg.waitForEvent('filechooser'),sc('[data-a="vnFotoF"]')]))[0];await fc.setFiles([await fimg('retro.png',42)]);await wait(400);
+fc=(await Promise.all([pg.waitForEvent('filechooser'),sc('[data-a="vnFotoF"]')]))[0];await fc.setFiles([await fimg('retro.png',42)]);await foto(2);await wait(100);
 t=await txt('.sheet');
 ok(/Fronte/.test(t)&&/Retro/.test(t)&&/Leggi le 2 foto con l'IA/.test(t),'D44: due foto «Fronte» e «Retro»');
 fc=(await Promise.all([pg.waitForEvent('filechooser'),sc('[data-a="vnFotoG"]')]))[0];
 ok(await pg.evaluate(()=>{const p=document.querySelector('#picker');return !p.hasAttribute('capture')&&p.multiple}),'D44: «Galleria» sceglie più foto');
-await fc.setFiles([await fimg('a.png',44),await fimg('b.png',46)]);await wait(400);
+await fc.setFiles([await fimg('a.png',44),await fimg('b.png',46)]);await foto(3);await wait(100);
 ok(await pg.locator('.sheet .vn-fi').count()===3&&/Bastano 3 foto/.test(await txt('body'))&&await pg.locator('.sheet [data-a="vnFotoF"]').count()===0,'D44: massimo 3 foto, poi niente più pulsanti per aggiungerne');
 await sc('[data-a="vnFotoDel"][data-v="2"]');await wait(300);
 ok(await pg.locator('.sheet .vn-fi').count()===2,'D44: la X toglie una foto');

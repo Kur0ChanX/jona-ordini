@@ -16,7 +16,7 @@ for t in $L; do
     curl -s -X DELETE "http://127.0.0.1:8080/emulator/v1/projects/$p/databases/(default)/documents" >/dev/null
     curl -s -X DELETE "http://127.0.0.1:9099/emulator/v1/projects/$p/accounts" >/dev/null
   done
-  timeout 600 node tools/$t.mjs > $S/log-$t.txt 2>&1
+  timeout 600 node --import ./tools/sicura.mjs tools/$t.mjs > $S/log-$t.txt 2>&1
   r=$?; echo "$r $t" >> $S/risultati.txt; echo "$r $t"
   [ $r -ne 0 ] && grep -m5 '^FAIL' $S/log-$t.txt
 done
