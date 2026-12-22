@@ -75,4 +75,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - 22/12 02:45: scritto `d66-versione.py <cartella>` (ultimo passo: `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, `tools/README.md`, `prova-ci.sh`, le due prove in `tools/`). Provato sulla copia `v127d/`: si applica e la sintassi è giusta; prove da fare dopo il giro.
 
+- 22/12 02:47: rilette le Novità contro il codice: corretti il nome del tasto («Salva l'app sul telefono») e la scritta che prometteva i video anche per l'iPad (lì solo passi scritti). Idea per dopo: video anche per iPad. Copia rifatta da zero con tutti e 6 i programmi in fila: `v127e/`.
+
 PUNTO ESATTO (22/12 02:32): sulla copia è tutto verde. Tutto il resto della v127 aspetta l'ok di Mario sull'aspetto; esce solo col giro completo verde su GitHub. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i programmi sul ramo (tutti dalla cartella principale del repo: `d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-prove.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`. Poi D67.
