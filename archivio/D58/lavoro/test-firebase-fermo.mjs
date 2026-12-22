@@ -45,15 +45,33 @@ await azione('stoggle','b1');ok((await staff('b1')).stato==='attivo','1: il gest
 ok(await legge(T)==='legge','1: riattivato, il telefono torna a leggere da solo');
 // 2. eliminata: chiuso per sempre
 await persona('b2','sara');const V=await mk();await rientra(V,'sara','prima1234');ok(await dentro(V,'b2'),'2: Sara è dentro col suo telefono');
-await azione('sdel','b2');ok(!(await staff('b2')),'2: il gestore elimina Sara');await V.waitForTimeout(2500);r=await legge(V);ok(r!=='legge','2: eliminata, il telefono di Sara NON legge più i dati ('+r+')');
+await azione('sdel','b2');ok(!(await staff('b2')),'2: il gestore elimina Sara');await V.waitForTimeout(2500);r=await legge(V);ok(r!=='legge','2: eliminata, il telefono di Sara NON legge più i dati ('+r+')');await V.reload();await V.waitForTimeout(4000);console.log('schermata eliminata, app riaperta: '+await txt(V));
+// documenti scritti come amministratore dell'emulatore (le regole non lasciano creare quello di un altro telefono)
+const doc=async(id,o)=>{const f={};for(const[k,v]of Object.entries(o))f[k]=typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(v)}:{stringValue:v};
+  const q=await fetch('http://127.0.0.1:8080/v1/projects/demo-jona/databases/(default)/documents/membri/'+id,{method:'PATCH',headers:{authorization:'Bearer owner','content-type':'application/json'},body:JSON.stringify({fields:f})});if(!q.ok)throw Error('doc '+q.status)};
+const okDi=id=>A.evaluate(async id=>{const d=await fbInit().fs.doc('membri/'+id).get({source:'server'});return d.exists?d.data().ok:'manca'},id);
 // 3. telefono senza accesso personale (tablet della cucina): l'ultimo che l'ha usato è disattivato, ma il tablet resta collegato
-await persona('b3','gino');await A.evaluate(async()=>fbInit().fs.doc('membri/tablet').set({k:'x',ok:true,sid:'b3',creato:Date.now(),ua:'tablet'})).catch(()=>{});
-const tab=()=>A.evaluate(async()=>{const d=await fbInit().fs.doc('membri/tablet').get({source:'server'});return d.exists?d.data().ok:'manca'});
-const c3=await tab();await azione('stoggle','b3');await A.waitForTimeout(1000);ok(c3!=='manca'?await tab()!==false:true,'3: il tablet condiviso resta collegato'+(c3==='manca'?' (SALTATA: le regole non lo fanno creare così)':''));
+await persona('b3','gino');await doc('tablet',{k:'x',ok:true,sid:'b3',creato:1,ua:'tablet'});await azione('stoggle','b3');await A.waitForTimeout(1500);
+ok(await okDi('tablet')===true,'3: il tablet condiviso resta collegato');
 const m3=()=>A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sid','==','b3').get({source:'server'})).docs.map(d=>d.data()).filter(x=>x.sv).map(x=>x.ok+'/'+x.fermo).join());
 ok(await m3()==='false/true','3: il suo accesso personale invece è chiuso ('+await m3()+')');
 // 4. disattivato da una versione vecchia (nessuno ha chiuso l'accesso): ci pensa il controllo da solo
 await persona('b4','ada');await A.evaluate(()=>upd('staff','b4',{stato:'disattivato'}));await A.waitForTimeout(800);await A.evaluate(()=>{if(typeof PF!=='undefined')PF.t=0;render()});await A.waitForTimeout(2500);
 ok((await A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sid','==','b4').get({source:'server'})).docs.map(d=>d.data()).filter(x=>x.sv).map(x=>x.ok).join()))==='false','4: chi era già disattivato viene chiuso dal controllo da solo');
+// 5. accesso personale di Eva con `sid` sbagliato (lo scrivevano le versioni prima della D65: chi usava il tablet): disattivo l'altra persona, Eva resta dentro
+await persona('b5','eva');await persona('b6','ugo');const E=await mk();await rientra(E,'eva','prima1234');ok(await dentro(E,'b5'),'5: Eva è dentro col suo telefono');
+await A.evaluate(async()=>{const q=await fbInit().fs.collection('membri').where('sid','==','b5').get({source:'server'});for(const d of q.docs)if(d.data().sv)await d.ref.update({sid:'b6'})});
+await azione('stoggle','b6');ok((await staff('b6')).stato==='disattivato','5: il gestore disattiva Ugo');await E.waitForTimeout(2000);r=await legge(E);const u6=await A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sid','==','b6').get({source:'server'})).docs.map(d=>d.data().ok+'/'+d.data().fermo).join());ok(/false\/true/.test(u6),'5: e l\'accesso vero di Ugo è chiuso ('+u6+')');ok(r==='legge','5: Eva, attiva, resta dentro anche se il suo accesso portava il nome di Ugo ('+r+')');
+// 6. cosa vede chi è chiuso quando riapre l'app, e il rientro vero dopo la riattivazione
+await persona('b7','ivo');const I=await mk();await rientra(I,'ivo','prima1234');ok(await dentro(I,'b7'),'6: Ivo è dentro');await azione('stoggle','b7');await I.waitForTimeout(1500);
+await I.reload();await I.waitForTimeout(5000);console.log('schermata chiuso, app riaperta: '+await txt(I));
+await azione('stoggle','b7');await I.waitForTimeout(4000);console.log('schermata riattivato: '+await txt(I));ok(await dentro(I,'b7',8000),'6: riattivato, Ivo è di nuovo nel suo profilo senza fare niente');
+await azione('stoggle','b7');await A.waitForTimeout(1500);const J=await mk();r=await rientra(J,'ivo','prima1234');ok(/disattivato/.test(r),'6: disattivato e telefono nuovo: legge il motivo vero ('+r+')');
+// 7. Google: vale `ggu` del profilo, non `sid`
+await persona('b8','leo');await persona('b9','mia');await A.evaluate(()=>upd('staff','b9',{gg:'mia@gmail.com',ggu:'gmia'}));await doc('gmia',{k:'x',ok:true,gg:true,sid:'b8',mail:'mia@gmail.com',creato:1});
+await azione('stoggle','b8');await A.waitForTimeout(1500);ok(await okDi('gmia')===true,'7: disattivo Leo, il Google di Mia (col nome di Leo) resta aperto');
+await azione('stoggle','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')===false,'7: disattivo Mia, il suo Google si chiude');
+await azione('stoggle','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')===true,'7: riattivo Mia, il suo Google si riapre');
+await azione('sdel','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')==='manca','7: elimino Mia, il suo Google non c\'è più');
 ok(await legge(A)==='legge','il telefono del gestore continua a leggere');
 ok(!er.length,'nessun errore in pagina '+er.slice(0,2).join(' | '));await b.close();process.exit();
