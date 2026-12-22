@@ -82,4 +82,4 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 ## App e codice
 - **E59** Identità solo nella memoria del browser = persone fuori quando il telefono la svuota. Ogni app: rientro dal server, almeno 2 persone che sbloccano, prova «telefono svuotato → stesso profilo» (skill `accesso`).
 - **E68** Cosa creata su un servizio e scritta nel profilo solo DOPO = orfana se si interrompe (accesso di riserva, v122-v125). Prima scrivo cosa voglio, poi creo, poi confermo; un lavoro alla volta. Prova: `test-firebase-orfano`.
-- **E69** Un campo con due significati (`membri.sid`: di chi è l'accesso, chi usa ora il tablet) = «Entra con Google» nel profilo di un altro (v123-v125). Un campo, un significato; ogni accesso si prova sul tablet condiviso in due. Prova: `test-firebase-buchi` 1.
+- **E69** Un campo con due significati (`membri.sid`: di chi è l'accesso, chi usa ora il tablet) = «Entra con Google» nel profilo di un altro (v123-v125). Un campo, un significato; ogni accesso si prova sul tablet condiviso in due. Prova: `test-firebase-buchi` 1, `-fermo` 5.

@@ -54,6 +54,7 @@ Il telefono in attesa diventa approvato con `membri/<uid> {ok:true, sid}`. In `a
 - Avviso ai gestori a ogni rientro: lo manda il telefono rientrato dopo `login` (`notify('gestori', …)`, come `itGo`), solo per le strade 2 e 3.
 
 ### Pezzo 2b · Codice di rientro dato da chi può sbloccare (Worker + app)
+**NON fatto e superato (22/12/2026)**: chi resta fuori rientra da solo con Google o password (v122-v126), oppure un gestore tocca «Ricollega» (v121). Il codice di 6 lettere sarebbe una quarta via per la stessa cosa.
 - `POST /rientro/codice` `{sid}` (telefono approvato): il robot legge `staff/<sid>`, deve essere `attivo`; cancella i codici di rientro vecchi di quel `sid`; inserisce in `inviti` un codice di 6 lettere (`INV_ABC`) con `sid`, 24 ore → `{codice, scade}`. Robot non pronto → 503 (l'app lancia `/rientro/robot` e dice «Riprova tra un minuto»).
 - `GET /invito/<codice>`: se la riga ha `sid` risponde `{k, r:1}`.
 - App di chi sblocca: `profileSheet` di un profilo attivo → «Ricollega il telefono» → foglio «Ricollega il telefono di <nome>»: codice grande, QR di `INV_URL/<codice>`, «Fagli scrivere queste 6 lettere in "Collega questo telefono". Vale 24 ore, una volta sola. Entra nel suo profilo di prima, senza password.», «Manda su WhatsApp» (il codice per primo nel testo: su iPhone il link apre Safari, non l'app della Home), «Copia».
@@ -81,6 +82,7 @@ Scelta tecnica cambiata (decisa da Claude, detta a Mario): niente robot nel Work
 - `checkForm`: rifiuta le password nuove troppo facili (uguali a nome o nome utente, `123456`, `000000`, `password`, `qwerty`…): «Scegli una password meno facile da indovinare».
 
 ### Pezzo 4 · Controllo e pulizia
+Primo punto fatto con la v126 (`ulWarn`, `ulPronti`: 60 giorni). Il secondo (telefoni fermi da 90 giorni) è scartato il 22/12/2026: d'inverno il ristorante è chiuso, risulterebbero fermi quasi tutti e toglierli lascerebbe fuori lo staff ad aprile. Al suo posto: D58 nuova.
 - Striscia ai gestori se meno di 2 persone che possono sbloccare hanno un telefono aperto negli ultimi 30 giorni (`membri` con `sid` e `visto`): «Tra chi può ricollegare i telefoni solo <nome> ha l'app attiva».
 - Telefoni non aperti da 90 giorni e robot vecchi (`robot:true` con uid diverso da quello in uso): elenco ai gestori con «Togli». Mai cancellazioni da sole.
 

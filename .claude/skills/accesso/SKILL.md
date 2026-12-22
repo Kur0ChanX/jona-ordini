@@ -2,7 +2,7 @@
 name: accesso
 description: "Usala per ogni app con un accesso: progetto nuovo, funzioni su profili, accessi o telefoni, regole del database. Nessuno resta fuori, sviluppatore compreso: si rientra col profilo di prima."
 metadata:
-  origin: bozza del 21/12/2026 dal progetto Jona Ordini (D58-D60, E59, E61, v120-v124); regola «Nessuno resta mai fuori» di `docs/kit-progetto/REGOLE.md`
+  origin: bozza del 21/12/2026 dal progetto Jona Ordini (D58-D60, D65, E59, E61, E68, E69, v120-v126); regola «Nessuno resta mai fuori» di `docs/kit-progetto/REGOLE.md`
 ---
 
 # Accesso garantito: nessuno resta mai fuori
@@ -115,6 +115,11 @@ Come si tiene: un solo pezzo di schermata condiviso (come `phRieH`) usato da tut
 | Pulizia automatica degli anonimi (Identity Platform, 30 giorni) | i telefoni solo anonimi vengono cancellati | non accenderla finché qualcuno entra solo da anonimo |
 | Nuova versione di Firebase | il popup Google può rompersi (iPad Safari con la 12, sezione 8) | rifare le prove d'accesso su WebKit e sul telefono vero |
 | Attese corte nelle prove | su GitHub 12 s non bastavano (v124) | 25 s; aspettare lo stato giusto, non un tempo fisso |
+| Un campo con due significati (di chi è l'accesso, chi usa ora il tablet) | sul tablet condiviso Google apre il profilo di un altro (v123-v125) | un campo, un significato; ogni accesso provato sul tablet in due (v126) |
+| Accesso creato prima e scritto nel profilo dopo | app chiusa a metà = accesso orfano, password che nessuno conosce (v122-v125) | prima scrivo cosa voglio, poi creo, poi confermo; un lavoro alla volta (v126) |
+| Password cambiata mentre il telefono è chiuso | alla riapertura «Benvenuto! Dicci chi sei»: sembra una persona nuova | chiedere la password nuova e riaprire lo stesso profilo (v126) |
+| Cambio password del gestore rimasto a metà | l'app dice «pronto» e la persona resta fuori | «pronto» solo dopo la prova vera; il lavoro si finisce da solo alla riapertura (v126) |
+| Tablet già dentro, Google con un Gmail non collegato | il tablet perde il profilo che aveva | l'accesso nuovo si prova a parte; quello vecchio resta finché il nuovo non riesce (v126) |
 | Meno di 2 che sbloccano | resta un solo «salvatore» | avviso e azione rifiutata, mai blocco di persone |
 
 ## 7. Prove obbligatorie prima di dire «fatto»
@@ -128,10 +133,10 @@ Come si tiene: un solo pezzo di schermata condiviso (come `phRieH`) usato da tut
 7. Gmail sconosciuto → fuori, chiave non leggibile (X); Gmail cambiato → il vecchio non apre più (G).
 8. «Ho già un profilo» o «Sono nuovo» con lo stesso nome → nessun doppione (`tools/test-firebase-rientro.mjs`, A e D).
 9. Chi sblocca non scende sotto 2 → avviso (`test-firebase-rientro`, E).
-10. Password cambiata dal gestore → vecchia fuori, nuova dentro (`test-firebase-salvagente`, D). Da aggiungere: un telefono già rientrato con la password resta dentro.
+10. Password cambiata dal gestore → vecchia fuori, nuova dentro (`test-firebase-salvagente`, D). Telefono già rientrato con la password: resta dentro, o chiede la password nuova e ritrova lo stesso profilo (`tools/test-firebase-buchi.mjs`, 2, 3 e 6).
 11. Modo d'accesso spento → messaggio chiaro, niente errore (`test-firebase-salvagente`, F).
 12. Memoria protetta chiesta all'avvio (`tools/test-memoria-protetta.mjs`).
-13. Da aggiungere in Jona: tablet condiviso (due persone, «Esci» e cambio: ognuna nel suo profilo, nessun Gmail dell'altra in vista); due persone che rientrano insieme; senza rete (messaggio, niente profili nuovi, niente cancellazioni).
+13. Tablet condiviso in due: Google apre il profilo giusto e un Gmail non collegato non butta fuori chi è dentro (`test-firebase-buchi`, 1, 8 e 9). App chiusa a metà o rete caduta durante un cambio password: nessun accesso orfano (`tools/test-firebase-orfano.mjs`).
 14. Le 2 prove fisse di ogni progetto: browser vuoto → stesso uid e un solo profilo (RVC `telefono-svuotato.spec.js`); chi gestisce perde l'accesso → rientra da gestore, mai come cliente.
 15. Sul telefono vero, prima di chiudere: Android con l'app dalla Home e iPhone (Safari e Home).
 
