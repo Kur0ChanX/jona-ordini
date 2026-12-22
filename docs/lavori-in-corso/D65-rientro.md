@@ -63,4 +63,6 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 - Aspettato: `test-firebase-telefoni` rosso nel mio primo giro solo perché il mio lanciatore non svuotava l'emulatore fra le prove (quello ufficiale sì).
 - In sottofondo (comando bnb3q3i9i, uscita nello scratchpad `fb-tutte.txt`): corsa40, telefoni, google, rientro, salvagente, buchi, orfano.
 
-PUNTO ESATTO (22/12 01:02): aspettare quel giro. Verde → Novità v126 (riga «Entra con Google apre sempre il tuo profilo, anche su un tablet usato da più persone», riga `dev` coi 9 buchi), etichetta `giro-github` sulla PR #134, PR pronta (UN giro, nessun push mentre corre), verde → squash col testo mio → sito `APP_VER=126` → merge di `main` → nastro. Rosso → causa vera, poi di nuovo. Finché il giro in sottofondo corre, `index.html` non si tocca.
+- 22/12 01:15 circa: tutte verdi in locale (255 controlli: corsa40, telefoni, google, rientro, salvagente, buchi, orfano; più news e moduli 170). Novità v126 aggiornate.
+
+PUNTO ESATTO (22/12, notte): PR #134 segnata pronta con l'etichetta `giro-github`: giro su GitHub in corso, NESSUN push finché non finisce. Verde → squash con testo mio, sito `APP_VER=126`, merge di `main`, nastro. Rosso → PR in bozza, causa vera, correzione.
