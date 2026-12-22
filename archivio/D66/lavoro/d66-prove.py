@@ -13,4 +13,6 @@ f('test-firebase-push.mjs',[(inizio+"if(cfg&&",PER+inizio+"if(cfg&&"),
  ("ls('jona_push_ask')>Date.now()+2.9*864e5),'Più tardi: avviso nascosto per 3 giorni')","Math.abs(ls('jona_push_ask')-Date.now()-864e5)<6e4),'Più tardi: avviso nascosto fino a domani')"),
  ("'avviso di nuovo visibile dopo i 3 giorni'","'avviso di nuovo visibile il giorno dopo'"),
  ("«Più tardi» lo nasconde per 3 giorni","«Più tardi» lo nasconde fino a domani")])
+# test-coda: l'avviso ai gestori si scrive dopo la bolla, la prova lo leggeva senza aspettarlo (1 rosso su 7 corse, 22/12)
+f('test-coda.mjs',[("const na=await A.evaluate(()=>Object.values(D().notifiche).filter(n=>n.tipo==='bolla')[0]);","await fino(A,()=>Object.values(D().notifiche).some(n=>n.tipo==='bolla'));const na=await A.evaluate(()=>Object.values(D().notifiche).filter(n=>n.tipo==='bolla')[0]);")])
 s=open(R+'test-firebase-approva-arrivi.mjs',encoding='utf-8').read(); assert s.count(inizio)>=1; open(R+'test-firebase-approva-arrivi.mjs','w',encoding='utf-8').write(s.replace(inizio,PER+inizio)); print('ok prove')
