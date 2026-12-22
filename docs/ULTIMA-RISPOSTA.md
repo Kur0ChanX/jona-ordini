@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 00:34 ora italiana)
+# Ultima risposta di Claude (22/12/2026 02:18 ora italiana)
 
-Nessuna novità da GitHub: il messaggio qui sopra vale ancora.
+Da GitHub niente di nuovo: la bozza non fa partire prove. Le corse sotto sforzo sono appena iniziate, riprendo quando finiscono.
