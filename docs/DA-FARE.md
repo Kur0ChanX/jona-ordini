@@ -13,14 +13,12 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 22/12 · 🟡 Main r8 · 📮 B34 · prova «Esci» → «Entra con Google» sulla v124 (D62: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro; scrivi «fatto» o cosa vedi)
 
 ## Riassunto: cosa manca, in ordine
 
 | N. | Cosa | Di chi | Quando |
 |----|------|--------|--------|
-| 🟡 D60 | **Entra con Google, per tutti** (✅ v123 online 02/12 14:33, Mario dentro: «fatto va» 14:3x; manca v124 e il Gmail collegato dallo staff) (Mario 02/12, parole in `docs/lavori-in-corso/D60-google.md`): v123 sopra la v122 (PR #131), porta dello sviluppatore (`dev` in `chiave/ristorante`), regole nuove da incollare; poi v124: Google anche su «Benvenuto! Dicci chi sei» (#149). 👁 Lo vedi: apri l'app → «Entra con Google» (anche dopo aver riscansionato il QR) → sei nel tuo profilo, anche dopo aver svuotato il telefono · prova: tua foto dentro l'app | Claude → Mario | oggi |
-| D62 | **v124 online** (21/12 ~21:00, PR #132 squash `182af5b`; sito con `APP_VER=124` verificato): «Entra con Google» anche in «Accedi» e sul telefono in attesa. 👁 Lo vedi: profilo in alto a destra → «Esci» → «Accedi» → «Entra con Google» → di nuovo dentro · prova: tua foto o il tuo «fatto» | Claude → Mario | ora |
+| 🟡 D60 | **Entra con Google, per tutti** (✅ v123 e v124 online, Mario dentro il 22/12 «fatto, entrato con Google»; manca il Gmail collegato dallo staff) (Mario 02/12, parole in `docs/lavori-in-corso/D60-google.md`): 👁 Lo vedi: apri l'app → «Entra con Google» (anche dopo aver riscansionato il QR) → sei nel tuo profilo, anche dopo aver svuotato il telefono · prova: tua foto dentro l'app | Claude → Mario | oggi |
 | D63 | **Buchi del ponte con RVC** (`docs/lavori-in-corso/D63-ponte.md`): **v125 online** (21/12 22:41, PR #133 squash `943bfec`; sito con `APP_VER=125` e 401 dal server vero verificati). Manca: la chiave del ponte (`PONTE_KEY`), quando RVC scrive che il suo lato è pronto. 👁 Lo vedi: nelle Novità «Messaggi con l'hotel più sicuri» · prova: tua foto o il tuo «visto» | Claude → Mario | ora |
 | D64 | **Skill «accesso garantito» per tutti i progetti** (Mario 21/12 21:04, parole in `docs/lavori-in-corso/D64-skill-accesso.md`): pronta in Jona, proposta alla Casa del Kit, non ancora nel Kit 105. 👁 Lo vedi: in un progetto qualsiasi, dopo l'aggiornamento del kit, la skill «accesso-garantito» nell'elenco · prova: il file nel kit e il messaggio della casa del kit | Claude → Mario | stasera |
 | D65 | **Rientro più sicuro · v126** (`docs/lavori-in-corso/D65-rientro.md`) online dal 22/12 (PR #134). Manca: prova su un iPhone vero. 👁 Lo vedi: nelle Novità «Rientrare è più sicuro» · prova: `APP_VER=126` nel sito | Claude → Mario | ora |
