@@ -1,9 +1,19 @@
-# Ultima risposta di Claude (22/12/2026 09:09 ora italiana)
-
-**Il Kit 105 è installato e la v127 è in prova su GitHub.** Il controllo finisce verso le 09:35 (stima). Se è verde pubblico subito e ti avviso; se è rosso correggo, e servono circa 2 ore.
+# Ultima risposta di Claude (22/12/2026 10:24 ora italiana)
 
 ✅ **FATTO**
-- **Kit 105:** installato tutto, con le sue prove verdi. L'app non è stata toccata.
-- **GitHub:** accetta di nuovo i salvataggi, quindi la B36 è chiusa e non devi ricollegare niente. Non so perché si era bloccato.
-- **Numeri alle domande:** ho messo l'impostazione del kit per i progetti dove la pagina «Da fare» non si può scrivere. Le domande restano qui in chat, sempre col numero.
-- **Le tue …
+**Anche i telefoni approvati a mano ora si possono scollegare.** Per ora solo su una copia con dati finti: l'app online non è cambiata.
+- **Disattivi o elimini una persona:** l'app ti chiede se scollegare anche il suo telefono. Se la riattivi, il telefono torna da solo.
+- **Chi è già disattivato:** trovi il tasto «Scollega questo telefono» nella sua scheda.
+- **Eliminare un profilo ora richiede la connessione:** senza, il suo telefono resterebbe collegato per sempre.
+- **Difetto vecchio corretto:** con due domande di fila, il tasto della seconda poteva non rispondere.
+
+Funzionano …
+
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B38: va bene questa domanda quando disattivi una persona?**
+📌 Di cosa parliamo: chi non lavora più da voi non deve poter leggere i dati del ristorante dal suo telefono. Se il telefono è stato approvato a mano, l'app non può sapere se è suo o se è il tablet della cucina. Per questo lo chiede a chi gestisce, come nelle 2 foto qui sopra.
+1 · Sì, va bene così ← consiglio
+2 · Scollega sempre, senza chiedere (rischio: si può scollegare anche il tablet della cucina)
+3 · Cambia qualcosa (dimmi cosa)
