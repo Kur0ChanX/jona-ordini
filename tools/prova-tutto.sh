@@ -13,7 +13,7 @@ for t in tools/test-*.mjs; do
     curl -s -X DELETE "http://127.0.0.1:8080/emulator/v1/projects/$p/databases/(default)/documents" >/dev/null
     curl -s -X DELETE "http://127.0.0.1:9099/emulator/v1/projects/$p/accounts" >/dev/null
   done
-  timeout 600 node $t > $S/log-$(basename $t .mjs).txt 2>&1
+  timeout 600 node --import ./tools/sicura.mjs $t > $S/log-$(basename $t .mjs).txt 2>&1
   echo "$? $t" >> $S/risultati.txt
 done
 echo FINE >> $S/risultati.txt
