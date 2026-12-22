@@ -142,7 +142,7 @@
     if (tipo.startsWith('pc')) return (SCENE[chiave] = conDurate(scenePC(tipo)));
     if (tipo === 'an') {
       const T = TEMA[scuro ? 'scuro' : 'chiaro'];
-      Q.push(['Cerca questo tasto: <b>tre puntini ⋮</b>' + riga2('Di solito è in alto a destra (o in basso a destra).'), statoAndroid + cerca(PUNTINI_GRANDI(T.ico), 'tre puntini', T.tondo), null, 0, 'cerca'],
+      Q.push(['Cerca questo tasto: <b>tre puntini ⋮</b>' + riga2('Di solito è in alto a destra (o in basso a destra).'), statoAndroid + cerca(PUNTINI_GRANDI(T.ico), 'tre puntini', T.tondo), null, 0, 'cerca'],
         ['Tocca <b>⋮</b> in alto a destra', barraAndroid(T), [106, 31], 0],
         ['Tocca <b>Installa e crea scorciatoia</b>' + riga2('Non c\'è? Scorri in giù il menu.'), barraAndroid(T, false) + menuAndroid(T) + rigaMenu(T), [72, MENU_INSTALLA_Y], 0],
         ['Tocca <b>Installa</b>' + riga2('Se te lo chiede ancora, tocca di nuovo <b>Installa</b>.'), barraAndroid(T) + foglioAndroid(T), [58, 155], 0],
@@ -260,11 +260,11 @@
     if(dev==='ipad')return[`Tocca ${C}, in alto a destra: il quadrato con la freccia in su.`,`Tocca ${CASA}. ${ALTRO}`,'Tocca <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
     if(dev==='android')return br==='samsung'?['Tocca le <b>tre righe</b> in basso a destra.','Tocca <b>Aggiungi pagina a</b>, poi <b>Schermata Home</b>.','Tocca <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`]
       :br==='firefox'?['Tocca i <b>tre puntini</b> accanto all\'indirizzo.','Tocca <b>Installa</b> o <b>Aggiungi a schermata Home</b>.',`Conferma e apri <b>${APP.nome}</b> dalla nuova icona.`]
-      :['Tocca i <b>tre puntini ⋮</b> in alto a destra.','Tocca <b>Installa e crea scorciatoia</b> (o <b>Aggiungi a schermata Home</b>).','Tocca <b>Installa</b>. Se te lo chiede ancora, di nuovo <b>Installa</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
+      :['Tocca i <b>tre puntini ⋮</b> in alto a destra.','Tocca <b>Installa e crea scorciatoia</b> (o <b>Aggiungi a schermata Home</b>).','Tocca <b>Installa</b>. Se te lo chiede ancora, di nuovo <b>Installa</b>.',`Apri <b>${APP.nome}</b> dalla nuova icona.`];
     return br==='safari'?[`Nel Mac, in Safari, clicca ${C} in alto a destra.`,'Clicca <b>Aggiungi al Dock</b>, poi <b>Aggiungi</b>.',`Apri <b>${APP.nome}</b> dal Dock.`]
       :br==='edge'?['Clicca <b>…</b> in alto a destra.','Clicca <b>Altri strumenti</b> → <b>App</b> → <b>Installa questo sito come app</b>.','Clicca <b>Installa</b>.']
       :br==='firefox'||br==='altro'?[`Apri questa pagina con <b>Chrome</b> o <b>Edge</b>: ${APP.sito}`,'Clicca il disegno in fondo alla riga dell\'indirizzo, poi <b>Installa</b>.']
-      :['Clicca i <b>tre puntini ⋮</b> in alto a destra.','Clicca <b>Trasmetti, salva e condividi</b> → <b>Installa questa pagina come app</b>.','Clicca <b>Installa</b>.']}
+      :['Clicca i <b>tre puntini ⋮</b> in alto a destra.','Clicca <b>Trasmetti, salva e condividi</b> → <b>Installa questa pagina come app</b>.','Clicca <b>Installa</b>.']}
   const SCHEDE=[['iphone','iPhone'],['android','Android'],['ipad','iPad'],['pc','Computer']],VIDEO_DI={iphone:'26',android:'an',ipad:'',pc:'pc'};
   /* foglio con 4 schede: si apre su quella di questo telefono; le altre servono ad aiutare un collega */
   function apri(op={}){stile();const io=tipoMio();S.gvDev=op.dev||io.dev;

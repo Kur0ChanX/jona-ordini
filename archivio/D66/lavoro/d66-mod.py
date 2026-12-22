@@ -77,4 +77,5 @@ P.append('''  window.Guida={apri,apriVideo,chiudiVideo,tipoIPhone,tipoAndroid,ti
 out='\n'.join(P)+'\n'
 for x in ('APP.sigla','qui(','GUIDA_APP','NOME APP','tipoVideo','PUNTINI('):
     assert x not in out,x
+assert 'tre puntini ⋮' in out; out=out.replace('tre puntini ⋮','tre puntini\u00a0⋮')  # i tre puntini non vanno a capo da soli
 open(sys.argv[1] if len(sys.argv)>1 else 'archivio/D66/lavoro/guida.js','w',encoding='utf-8').write(out); print(len(out.encode()))
