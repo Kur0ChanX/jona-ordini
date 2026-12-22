@@ -1,18 +1,26 @@
 # D66 · ultimo passo della v127: numero, memoria dell'app, Novità, struttura, elenco delle prove.
 # Uso, dalla cartella principale del repo e dopo gli altri programmi: python3 -I archivio/D66/lavoro/d66-versione.py <cartella>
-import sys,datetime,zoneinfo,shutil,os
+import sys,datetime,zoneinfo,shutil,os,json,subprocess
 R=sys.argv[1].rstrip('/')+'/'; oggi=datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).strftime('%Y-%m-%d')
 def cambia(f,*coppie):
     s=open(R+f,encoding='utf-8').read()
     for a,b in coppie:
         assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     return f,s
+FINE='\n' if open(R+'data/news.json',encoding='utf-8').read().endswith('\n') else ''
 fatti=[]
 NOVITA="""const NEWS=[
   {v:127,data:'"""+oggi+"""',titolo:'Jona sulla schermata Home',
     tutti:['Se apri Jona dal browser, ti chiede se vuoi salvare l\\'app. Un video corto ti mostra dove toccare, su Android, iPhone e computer.','Lo ritrovi quando vuoi nel menù del tuo profilo: «Salva l\\'app sul telefono».','Dopo aver mandato una richiesta puoi farti avvisare quando lo chef risponde: basta un tocco.','La carta delle notifiche dice quanti avvisi non hai ancora letto. Con «Più tardi» torna il giorno dopo.','Notifiche bloccate al computer? Ora i passi per sbloccarle sono quelli del computer.'],
     dev:['D66: `INST` (`beforeinstallprompt`, `appinstalled`), carta `instCarta` dopo 2,5 s, «Non ora» torna dopo 1, 3, 7, 30 giorni (`jona_inst`); modulo `moduli/guida.js` (video disegnati dal codice, 5 tipi: Android, iPhone, iPhone con iOS 26, Chrome ed Edge al computer). Notifiche: `pushOra` nel foglio dopo l\\'invio, `pushAsk` con `pushPersi`, `pushRiprendi` riaccende da sola se il permesso c\\'è già e nessuno le ha spente. Prove `tools/test-guida.mjs` e `tools/test-notifiche.mjs`.']},"""
 fatti.append(cambia('index.html',('const APP_VER=126;','const APP_VER=127;'),('const NEWS=[',NOVITA)))
+# E55: in NEWS al massimo 20 voci; la più vecchia (v107) passa in cima a data/news.json
+s=fatti[0][1]; i=s.index('const NEWS=['); f=s.index('\n];',i); L=s[i:f].split('\n'); t=[k for k,l in enumerate(L) if l.startswith('  {v:')]
+assert len(t)==21 and L[t[-1]].startswith('  {v:107,'),(len(t),L[t[-1]][:12])
+js='\n'.join(L[t[-1]:]).strip().rstrip(','); voce=json.loads(subprocess.run(['node','-e','process.stdout.write(JSON.stringify(eval("("+require("fs").readFileSync(0,"utf8")+")")))'],input=js,capture_output=True,text=True,check=True).stdout)
+testa='\n'.join(L[:t[-1]]).rstrip().rstrip(','); fatti[0]=('index.html',s[:i]+testa+s[f:])
+vecchie=json.loads(open(R+'data/news.json',encoding='utf-8').read()); assert vecchie[0]['v']==106,vecchie[0]['v']
+fatti.append(('data/news.json',json.dumps([voce]+vecchie,ensure_ascii=False,separators=(',',':'))+FINE))
 fatti.append(cambia('sw.js',("const CACHE = 'jona-ordini-v131';","const CACHE = 'jona-ordini-v132';")))
 fatti.append(cambia('tools/prova-ci.sh',(' test-push-iphone ',' test-push-iphone test-guida test-notifiche ')))
 f='.claude/rules/struttura.md'; s=open(R+f,encoding='utf-8').read(); L=s.split('\n'); c=[i for i,l in enumerate(L) if l.startswith('- v126 ')]; assert len(c)==1 and s.count('`jona_push_k` (chiave pubblica usata)')==1
