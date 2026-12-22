@@ -52,19 +52,19 @@ const phSuoiTel=async id=>{const io=S.db.status().uid;return(await fbTmo(fbInit(
   .map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg&&!x.dev&&x.id!==io).sort((a,b)=>(b.visto||0)-(a.visto||0))};
 async function phChiedi(u,l,via){let n=0;
   for(const x of l){const q=x.visto?', aperto l\\'ultima volta il '+new Date(x.visto).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'';
-    if(!await ask('Chiudere anche il telefono di '+u.nome+'?',(phDev(x.ua)==='telefono'?'Un telefono':phDev(x.ua))+q+'. Se lo usano anche altri, per esempio il tablet della cucina, lascialo collegato.','Chiudi il telefono',true,null,'Lascia collegato'))continue;
+    if(!await ask('Scollegare anche il telefono di '+u.nome+'?',(phDev(x.ua)==='telefono'?'Un telefono':phDev(x.ua))+q+'. Scollegato, non legge più i dati del ristorante. Se lo usano anche altri, come il tablet della cucina, lascialo collegato.','Scollega',true,null,'Lascia collegato'))continue;
     const m=fbInit().fs.doc('membri/'+x.id);
-    try{await fbTmo(via?m.delete():m.update({ok:false,fermo:true,sid:u.id}),12000);n++}catch(e){toast('Telefono non ancora chiuso: controlla la connessione e riprova.','err')}}
-  delete MPL[u.id];if(n)toast(n>1?'Telefoni chiusi':'Telefono chiuso');schedule()}
+    try{await fbTmo(via?m.delete():m.update({ok:false,fermo:true,sid:u.id}),12000);n++}catch(e){toast('Telefono non ancora scollegato: controlla la connessione e riprova.','err')}}
+  delete MPL[u.id];if(n)toast(n>1?'Telefoni scollegati':'Telefono scollegato');schedule()}
 const phTelDi=u=>S.db.kind!=='firebase'||DEMO?Promise.resolve([]):phSuoiTel(u.id);""")
 r("function ask(title,text,ok,danger,input){","function ask(title,text,ok,danger,input,no){")
 r('''<button type="button" class="btn ghost" data-a="closeSheet">Annulla</button><button type="button" class="btn ${danger?'dark':'primary'}" id="ask-ok">''','''<button type="button" class="btn ghost" data-a="closeSheet">${esc(no||'Annulla')}</button><button type="button" class="btn ${danger?'dark':'primary'}" id="ask-ok">''')
-r("phFermi(true);closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato')}","phFermi(true);closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato');\n    if(u.stato!=='disattivato')phTelDi(u).then(l=>phChiedi(u,l),()=>toast('Non riesco a leggere i suoi telefoni: quando torna la rete li chiudi dalla sua scheda.','warn'))}")
-r("'Le sue richieste restano nello storico.','Elimina',true))return;closeSheet();","'Le sue richieste restano nello storico.','Elimina',true))return;\n    let tel=[];try{tel=await phTelDi(u)}catch(e){return toast('Per eliminare un profilo serve la connessione: così si chiudono anche i suoi telefoni.','warn')}closeSheet();")
+r("phFermi(true);closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato')}","phFermi(true);closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato');\n    if(u.stato!=='disattivato')phTelDi(u).then(l=>phChiedi(u,l),()=>toast('Non riesco a leggere i suoi telefoni: quando torna la rete li scolleghi dalla sua scheda.','warn'))}")
+r("'Le sue richieste restano nello storico.','Elimina',true))return;closeSheet();","'Le sue richieste restano nello storico.','Elimina',true))return;\n    let tel=[];try{tel=await phTelDi(u)}catch(e){return toast('Per eliminare un profilo serve la connessione: così si scollegano anche i suoi telefoni.','warn')}closeSheet();")
 r("phVia(u);await del('staff',d.u);phFermi(true);toast('Profilo eliminato')}","phVia(u);await del('staff',d.u);phFermi(true);toast('Profilo eliminato');await phChiedi(u,tel,true)},\n  phChiudi:async d=>{const u=D().staff[d.u];if(!u)return;let l;try{l=await phSuoiTel(d.u)}catch(e){return toast('Serve la connessione: controlla la rete e riprova.','warn')}await phChiedi(u,l.filter(x=>x.id===d.id))}")
 r("MPL[id]={t:now(),l:q.docs.map(d=>d.data()).filter(x=>x.ok!==false&&!x.sv&&!x.gg)","MPL[id]={t:now(),l:q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg)")
 r("  const l=MPL[id].l;if(!l)return'';\n","  const l=MPL[id].l;if(!l)return'';const via=(D().staff[id]||{}).stato==='disattivato',io=S.db.status().uid;\n")
-r("· aperto il ${g(x.visto)}</p>`).join('')","· aperto il ${g(x.visto)}</p>${via&&x.id!==io?`<button type=\"button\" class=\"btn ghost danger sm\" style=\"margin:8px 0 4px\" data-a=\"phChiudi\" data-u=\"${id}\" data-id=\"${esc(x.id)}\">Chiudi questo telefono</button>`:''}`).join('')")
+r("· aperto il ${g(x.visto)}</p>`).join('')","· aperto il ${g(x.visto)}</p>${via&&x.id!==io?`<button type=\"button\" class=\"btn ghost danger sm\" style=\"margin:8px 0 4px\" data-a=\"phChiudi\" data-u=\"${id}\" data-id=\"${esc(x.id)}\">Scollega questo telefono</button>`:''}`).join('')")
 r("Nessun telefono aggiornato: si vede dopo la prossima apertura dell\\'app.","'+(via?'Nessun telefono collegato a suo nome.':'Nessun telefono aggiornato: si vede dopo la prossima apertura dell\\'app.')+'")
 r("await Promise.all(['sv','gg'].map(k=>","await Promise.all(['sv','gg','fermo'].map(k=>")
 open(p,'w',encoding='utf-8').write(s); print('ok D58 pezzo 2')
@@ -72,3 +72,8 @@ open(p,'w',encoding='utf-8').write(s); print('ok D58 pezzo 2')
 s=open(p,encoding='utf-8').read()
 r("    $('#ask-ok').onclick=()=>{done=true;const v=S.askVal;","    [...document.querySelectorAll('#ask-ok')].pop().onclick=()=>{done=true;const v=S.askVal;")
 open(p,'w',encoding='utf-8').write(s); print('ok D58 pezzo 3')
+# --- pezzo 4: nella scheda di chi è disattivato i rientri non sono più «pronti»
+s=open(p,encoding='utf-8').read()
+r("Rientro da solo con la password: <b>${svOk(D().staff[id])?","Rientro da solo con la password: <b>${via?'chiuso finché è disattivato':svOk(D().staff[id])?")
+r("Rientro con Google: <b>${(D().staff[id]||{}).gg?","Rientro con Google: <b>${via&&(D().staff[id]||{}).gg?'chiuso finché è disattivato':(D().staff[id]||{}).gg?")
+open(p,'w',encoding='utf-8').write(s); print('ok D58 pezzo 4')

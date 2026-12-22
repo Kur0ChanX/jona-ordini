@@ -38,8 +38,8 @@ const azione=async(nome,id,tel='lascia')=>{await A.evaluate(([n,id])=>{const b=d
   // legge e tocca nello stesso istante, così un foglio che si sta chiudendo non confonde; titoli = le domande viste
   const titoli=[];for(let i=0;i<(tel==='chiudi'?32:14);i++){await A.waitForTimeout(250);
     const v=await A.evaluate(tel=>{const k=[...document.querySelectorAll('#ask-ok')].pop();if(!k||k.dataset.fatto)return'';let e=k;while(e&&!e.querySelector('.sh-t'))e=e.parentElement;if(!e)return'';const t=e.innerText.replace(/\s+/g,' ');k.dataset.fatto=1;
-      if(/Chiudere anche/.test(t)&&tel!=='chiudi')k.parentElement.querySelector('[data-a="closeSheet"]').click();else k.click();return t},tel);
-    if(v){titoli.push(v);if(/Chiudere anche/.test(v))break}}
+      if(/Scollegare anche/.test(t)&&tel!=='chiudi')k.parentElement.querySelector('[data-a="closeSheet"]').click();else k.click();return t},tel);
+    if(v){titoli.push(v);if(/Scollegare anche/.test(v))break}}
   await A.waitForTimeout(800);return titoli.join(' // ')};
 let r;
 if(fai(1)){
@@ -92,11 +92,11 @@ const aMano=async(id,nome)=>{const c=await b.newContext({viewport:{width:390,hei
   for(let i=0;i<20&&await okDi2(uid)==='manca';i++)await A.waitForTimeout(250);
   await A.evaluate(([uid,id])=>fbInit().fs.doc('membri/'+uid).update({ok:true,sid:id,visto:Date.now()}),[uid,id]);await dentro(p,id);p.uid=uid;return p};
 await persona('c1','teo');const M1=await aMano('c1');ok(await legge(M1)==='legge','8: Teo è dentro con un telefono approvato a mano');
-let q=await azione('stoggle','c1','lascia');ok(/Chiudere anche il telefono/.test(q)&&/Android/.test(q)&&/Lascia collegato/.test(q),'8: disattivo Teo, l\'app chiede del suo telefono ('+q.slice(0,190)+')');
+let q=await azione('stoggle','c1','lascia');ok(/Scollegare anche il telefono/.test(q)&&/Android/.test(q)&&/Lascia collegato/.test(q),'8: disattivo Teo, l\'app chiede del suo telefono ('+q.slice(0,190)+')');
 ok(await legge(M1)==='legge','8: «Lascia collegato»: il telefono resta collegato');
-await A.evaluate(()=>{delete MPL.c1;mpRow('c1')});await A.waitForTimeout(900);ok(await A.evaluate(()=>/Chiudi questo telefono/.test(mpRow('c1'))),'8: nella scheda di Teo c\'è il tasto per chiuderlo dopo');
+await A.evaluate(()=>{delete MPL.c1;mpRow('c1')});await A.waitForTimeout(900);ok(await A.evaluate(()=>/Scollega questo telefono/.test(mpRow('c1'))),'8: nella scheda di Teo c\'è il tasto per chiuderlo dopo');
 await A.evaluate(uid=>{const b=document.createElement('button');b.dataset.a='phChiudi';b.dataset.u='c1';b.dataset.id=uid;document.querySelector('#app').append(b);b.click();b.remove()},M1.uid);await A.waitForTimeout(900);if(await A.$('#ask-ok'))await A.click('#ask-ok');await A.waitForTimeout(1200);
-r=await legge(M1);ok(r!=='legge','8: tocco «Chiudi questo telefono»: non legge più ('+r+')');await M1.reload();await M1.waitForTimeout(3500);console.log('schermata a mano chiuso: '+await txt(M1));
+r=await legge(M1);ok(r!=='legge','8: tocco «Scollega questo telefono»: non legge più ('+r+')');await M1.reload();await M1.waitForTimeout(3500);console.log('schermata a mano chiuso: '+await txt(M1));
 await azione('stoggle','c1');await A.waitForTimeout(1500);r=await legge(M1);ok(r==='legge','8: riattivo Teo, il telefono torna da solo ('+r+')');
 await persona('c2','pia');const M2=await aMano('c2');q=await azione('sdel','c2','chiudi');await A.waitForTimeout(1200);r=await legge(M2);ok(!(await staff('c2'))&&r!=='legge','8: elimino Pia e chiudo il suo telefono: non legge più ('+r+') '+(r==='legge'?q+' '+await toasts(A):''));
 await persona('c4','rea');const M3=await aMano('c4'),M4=await aMano('c4');
