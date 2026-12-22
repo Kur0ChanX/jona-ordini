@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 02:34 ora italiana)
+# Ultima risposta di Claude (22/12/2026 04:02 ora italiana)
 
-I tre video qui sopra sono quelli corretti e valgono per la domanda sull'aspetto: 1 sì (consigliato) · 2 cambia qualcosa. Fra un minuto riparto col lavoro che non dipende da te.
+Da GitHub niente di nuovo: sono solo gli avvisi dei miei salvataggi. Aspetto il tuo «1» o «2» sull'aspetto della v127.
