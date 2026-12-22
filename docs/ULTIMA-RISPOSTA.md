@@ -1,3 +1,5 @@
-# Ultima risposta di Claude (22/12/2026 02:34 ora italiana)
+# Ultima risposta di Claude (22/12/2026 03:55 ora italiana)
 
-I tre video qui sopra sono quelli corretti e valgono per la domanda sull'aspetto: 1 sì (consigliato) · 2 cambia qualcosa. Fra un minuto riparto col lavoro che non dipende da te.
+Da GitHub niente di nuovo. Le prove col database vanno avanti e riparto quando finiscono.
+
+⚠️ **ATTENZIONE:** in quel turno ho speso più del solito, circa 35.000 token scritti, quasi tutti per i due file della skill e le loro prove. Da ora leggo a pezzi e tengo i passi più corti.
