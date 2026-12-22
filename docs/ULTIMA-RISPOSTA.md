@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (22/12/2026 09:09 ora italiana)
+# Ultima risposta di Claude (22/12/2026 10:00 ora italiana)
 
-**Il Kit 105 è installato e la v127 è in prova su GitHub.** Il controllo finisce verso le 09:35 (stima). Se è verde pubblico subito e ti avviso; se è rosso correggo, e servono circa 2 ore.
+🔴 **Il buco c'è davvero: l'ho provato su dati finti.** Una persona disattivata può ancora leggere e scrivere i dati dal suo telefono. Una persona eliminata può ancora leggerli. Dall'app non vede niente: servono mezzi da programmatore.
 
-✅ **FATTO**
-- **Kit 105:** installato tutto, con le sue prove verdi. L'app non è stata toccata.
-- **GitHub:** accetta di nuovo i salvataggi, quindi la B36 è chiusa e non devi ricollegare niente. Non so perché si era bloccato.
-- **Numeri alle domande:** ho messo l'impostazione del kit per i progetti dove la pagina «Da fare» non si può scrivere. Le domande restano qui in chat, sempre col numero.
-- **Le tue …
+Non so se qualcuno l'abbia mai sfruttato. I telefoni e i dati veri non li ho toccati.
+
+Adesso scrivo la correzione su una copia, per la v128. C'è un punto delicato: un tablet della cucina può risultare «di Luca» solo perché Luca è stato l'ultimo a usarlo. Quindi non lo chiudo in automatico: quando disattivi una persona, l'app ti mostrerà quel dispositivo e …
