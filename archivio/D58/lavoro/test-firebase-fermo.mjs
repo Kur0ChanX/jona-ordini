@@ -34,12 +34,20 @@ const capo=await A.evaluate(()=>S.me);await A.evaluate(()=>svEnsure(S.me,'prova1
 const KO={status:400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({error:{code:400,message:'TOKEN_EXPIRED',status:'INVALID_ARGUMENT'}})};
 const legge=p=>p.evaluate(async()=>{try{await fbInit().fs.collection('ordini').limit(1).get({source:'server'});return'legge'}catch(e){return e.code||String(e)}});
 const scrive=p=>p.evaluate(async()=>{try{await fbInit().fs.doc('config/provaFermo').set({t:Date.now()});return'scrive'}catch(e){return e.code||String(e)}});
-const azione=async(nome,id)=>{await A.evaluate(([n,id])=>{const b=document.createElement('button');b.dataset.a=n;b.dataset.u=id;b.id='prova-az';document.querySelector('#app').append(b);b.click();b.remove()},[nome,id]);await A.waitForTimeout(700);if(await A.$('#ask-ok'))await A.click('#ask-ok').catch(()=>{});await A.waitForTimeout(1500)};
+const azione=async(nome,id,tel='lascia')=>{await A.evaluate(([n,id])=>{const b=document.createElement('button');b.dataset.a=n;b.dataset.u=id;b.id='prova-az';document.querySelector('#app').append(b);b.click();b.remove()},[nome,id]);
+  // legge e tocca nello stesso istante, così un foglio che si sta chiudendo non confonde; titoli = le domande viste
+  const titoli=[];for(let i=0;i<(tel==='chiudi'?32:14);i++){await A.waitForTimeout(250);
+    const v=await A.evaluate(tel=>{const k=document.querySelector('#ask-ok');if(!k||k.dataset.fatto)return'';let e=k;while(e&&!e.querySelector('.sh-t'))e=e.parentElement;if(!e)return'';const t=e.innerText.replace(/\s+/g,' ');k.dataset.fatto=1;
+      if(/Chiudere anche/.test(t)&&tel!=='chiudi')k.parentElement.querySelector('[data-a="closeSheet"]').click();else k.click();return t},tel);
+    if(v){titoli.push(v);if(/Chiudere anche/.test(v))break}}
+  await A.waitForTimeout(800);return titoli.join(' // ')};
+let r;
+if(fai(1)){
 // 1. telefono personale: disattivata → chiuso, riattivata → riaperto da solo
 await persona('b1','luca');const T=await mk();await rientra(T,'luca','prima1234');ok(await dentro(T,'b1'),'1: Luca è dentro col suo telefono');
 ok(await legge(T)==='legge','1: da attivo legge i dati');
 await azione('stoggle','b1');ok((await staff('b1')).stato==='disattivato','1: il gestore disattiva Luca');await T.waitForTimeout(2500);
-console.log('schermata: '+await txt(T));let r=await legge(T);ok(r!=='legge','1: disattivato, il telefono di Luca NON legge più i dati ('+r+')');
+console.log('schermata: '+await txt(T));r=await legge(T);ok(r!=='legge','1: disattivato, il telefono di Luca NON legge più i dati ('+r+')');
 r=await scrive(T);ok(r!=='scrive','1: e non può più scrivere ('+r+')');
 await azione('stoggle','b1');ok((await staff('b1')).stato==='attivo','1: il gestore riattiva Luca');await T.waitForTimeout(3000);
 ok(await legge(T)==='legge','1: riattivato, il telefono torna a leggere da solo');
@@ -73,5 +81,31 @@ await azione('stoggle','b8');await A.waitForTimeout(1500);ok(await okDi('gmia')=
 await azione('stoggle','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')===false,'7: disattivo Mia, il suo Google si chiude');
 await azione('stoggle','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')===true,'7: riattivo Mia, il suo Google si riapre');
 await azione('sdel','b9');await A.waitForTimeout(1500);ok(await okDi('gmia')==='manca','7: elimino Mia, il suo Google non c\'è più');
+}
+if(fai(2)){
+// 8. telefono approvato a mano, senza accesso personale: decide il gestore
+const link=await A.evaluate(()=>inviteLink());
+const okDi2=id=>A.evaluate(async id=>{const d=await fbInit().fs.doc('membri/'+id).get({source:'server'});return d.exists?d.data().ok:'manca'},id);
+const aMano=async(id,nome)=>{const c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36',serviceWorkers:'block'});await c.addInitScript(()=>localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1')));
+  await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'})); // mai la configurazione vera
+  const p=await c.newPage();p.ctx=c;p.on('pageerror',e=>er.push(e.message));await p.goto(link);await wait(p,()=>typeof S!=='undefined'&&S.db&&S.db.kind==='firebase'&&S.db.status().wait==='attesa');const uid=await p.evaluate(()=>fbInit().auth.currentUser.uid);
+  for(let i=0;i<20&&await okDi2(uid)==='manca';i++)await A.waitForTimeout(250);
+  await A.evaluate(([uid,id])=>fbInit().fs.doc('membri/'+uid).update({ok:true,sid:id,visto:Date.now()}),[uid,id]);await dentro(p,id);p.uid=uid;return p};
+await persona('c1','teo');const M1=await aMano('c1');ok(await legge(M1)==='legge','8: Teo è dentro con un telefono approvato a mano');
+let q=await azione('stoggle','c1','lascia');ok(/Chiudere anche il telefono/.test(q)&&/Android/.test(q)&&/Lascia collegato/.test(q),'8: disattivo Teo, l\'app chiede del suo telefono ('+q.slice(0,190)+')');
+ok(await legge(M1)==='legge','8: «Lascia collegato»: il telefono resta collegato');
+await A.evaluate(()=>{delete MPL.c1;mpRow('c1')});await A.waitForTimeout(900);ok(await A.evaluate(()=>/Chiudi questo telefono/.test(mpRow('c1'))),'8: nella scheda di Teo c\'è il tasto per chiuderlo dopo');
+await A.evaluate(uid=>{const b=document.createElement('button');b.dataset.a='phChiudi';b.dataset.u='c1';b.dataset.id=uid;document.querySelector('#app').append(b);b.click();b.remove()},M1.uid);await A.waitForTimeout(900);if(await A.$('#ask-ok'))await A.click('#ask-ok');await A.waitForTimeout(1200);
+r=await legge(M1);ok(r!=='legge','8: tocco «Chiudi questo telefono»: non legge più ('+r+')');await M1.reload();await M1.waitForTimeout(3500);console.log('schermata a mano chiuso: '+await txt(M1));
+await azione('stoggle','c1');await A.waitForTimeout(1500);r=await legge(M1);ok(r==='legge','8: riattivo Teo, il telefono torna da solo ('+r+')');
+await persona('c2','pia');const M2=await aMano('c2');q=await azione('sdel','c2','chiudi');await A.waitForTimeout(1200);r=await legge(M2);ok(!(await staff('c2'))&&r!=='legge','8: elimino Pia e chiudo il suo telefono: non legge più ('+r+') '+(r==='legge'?q+' '+await toasts(A):''));
+// 9. senza rete: eliminare si ferma e lo dice; disattivare si completa al ritorno della rete
+await persona('c3','noa');const N=await mk();await rientra(N,'noa','prima1234');await dentro(N,'c3');await A.ctx.setOffline(true);await A.waitForTimeout(500);await pulisci(A);
+const u3=await A.evaluate(()=>!!D().staff.c3);await azione('stoggle','c3');await A.waitForTimeout(500);await A.ctx.setOffline(false);for(let i=0;i<30&&await legge(N)==='legge';i++)await N.waitForTimeout(500);r=await legge(N);ok(u3&&r!=='legge','9: disattivata senza rete, al ritorno della rete il telefono si chiude ('+r+')');
+// 10. fine stagione: tutti chiusi in un colpo, il gestore no
+await persona('d1','uno');await persona('d2','due');const F1=await mk();await rientra(F1,'uno','prima1234');await dentro(F1,'d1');await azione('endSeason','');await A.waitForTimeout(4000);
+const att=await A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sv','==',true).get({source:'server'})).docs.map(d=>d.data()).filter(x=>x.ok!==false).map(x=>(D().staff[x.sid]||{}).username||x.sid));
+r=await legge(F1);ok(r!=='legge'&&att.every(x=>x==='capo'),'10: fine stagione, restano aperti solo i gestori ('+att.join()+', '+r+')');
+}
 ok(await legge(A)==='legge','il telefono del gestore continua a leggere');
 ok(!er.length,'nessun errore in pagina '+er.slice(0,2).join(' | '));await b.close();process.exit();
