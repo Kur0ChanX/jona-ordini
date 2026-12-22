@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 41,
-"peso": 11521375,
-"uscita": 416727,
+"turni": 43,
+"peso": 11871812,
+"uscita": 422312,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -33,14 +33,16 @@
 "Stop 6 · Foto e video (E240, E247;": 4,
 "Stop 16 · There are 9 unpushed commit(s)": 1,
 "Stop 10 · 📮 4 righe di oggi": 3,
-"Stop": 5,
+"Stop": 6,
 "Stop 6 · Scheda della pagina mancante (E53;": 1,
 "Stop 16 · There are commit(s) on branch": 1,
 "Stop 17 · There are uncommitted changes in": 1,
 "Stop 17 · There are 15 unpushed commit(s)": 1,
 "Stop 17 · There are 1 unpushed commit(s)": 1,
 "Stop 17 · There are 2 unpushed commit(s)": 1,
-"Stop 17 · There are 3 unpushed commit(s)": 1
+"Stop 17 · There are 3 unpushed commit(s)": 1,
+"Stop 17 · There are 37 unpushed commit(s)": 1,
+"Stop 17 · There are 38 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -102,9 +104,9 @@
 "01:51 · 📮 4 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · conflitti nell'unione · 📌 Di cosa parliamo») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop": [
-"09:47 · Modo «da solo» acceso fino alle 10:10 (Mario: «continua»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 21/12 · «crea una skill per",
 "10:24 · Modo «da solo» al tetto (ora di fine 10:10): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente",
-"17:20 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così"
+"17:20 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così",
+"17:46 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 2 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così"
 ],
 "Stop 6 · Scheda della pagina mancante (E53;": [
 "08:57 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B35 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» ("
@@ -126,25 +128,31 @@
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "17:23 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 37 unpushed commit(s)": [
+"17:42 · There are 37 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 38 unpushed commit(s)": [
+"17:46 · There are 38 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 463,
+"strumenti": 476,
 "bilancia": 2,
 "motori": {
-"opus": 11521375
+"opus": 11871812
 },
 "grezzi": {
 "opus": [
-628,
-73783061,
-1647042,
+646,
+76856950,
+1659126,
 0,
-416727
+422312
 ]
 },
-"costo": 36.2702,
+"costo": 37.0934,
 "costo_fredde": 5.666,
 "memoria_scaduta": 7,
 "ricreati": 708243,
