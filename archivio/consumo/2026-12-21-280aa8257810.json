@@ -2,31 +2,35 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-21",
-"turni": 12,
-"peso": 3346492,
-"uscita": 85686,
+"turni": 19,
+"peso": 5770812,
+"uscita": 186265,
 "contesto_max": 342057,
 "anomalie": [
 "1 uscite di strumento enormi (100 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"48k token scritti in un turno"
+"48k token scritti in un turno",
+"3 uscite di strumento enormi (545 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"1 uscite di strumento enormi (250 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"56k token scritti in un turno",
+"2 uscite di strumento enormi (487 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "remota": "01WTjqUu6yDp",
 "aiutanti": 1,
-"strumenti": 132,
+"strumenti": 228,
 "motori": {
-"opus": 3346492
+"opus": 5770812
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-255,
-25853738,
-265946,
+381,
+41271258,
+569584,
 0,
-85686
+186265
 ]
 },
-"costo": 9.0131,
+"costo": 16.5378,
 "avvio": {
 "peso": 1347948,
 "costo": 4.1963935999999995,
@@ -42,37 +46,40 @@
 },
 "blocchi": {
 "Stop 16 · There are untracked files in": 1,
-"Stop 4 · Notifica non letta (in coda": 5,
-"Stop 7 · Il turno finisce con una": 3,
-"Stop 10 · 📮 1 righe di oggi": 8,
+"Stop 4 · Notifica non letta (in coda": 7,
+"Stop 7 · Il turno finisce con una": 5,
+"Stop 10 · 📮 1 righe di oggi": 9,
 "Stop 9 · Promessa a Mario senza voce": 1,
 "Stop 6 · Posto da aprire senza collegamento": 1,
-"Stop 6 · Domanda a Mario poco chiara": 2,
-"Stop 7 · Segno delle domande nel titolo": 2,
+"Stop 6 · Domanda a Mario poco chiara": 3,
+"Stop 7 · Segno delle domande nel titolo": 3,
 "Stop 16 · There are 2 unpushed commit(s)": 3,
-"Stop 16 · There are 3 unpushed commit(s)": 1,
+"Stop 16 · There are 3 unpushed commit(s)": 2,
 "Stop 16 · There are 5 unpushed commit(s)": 1,
 "Stop 7 · Titolo giallo in questo turno": 1,
-"Stop 10 · 📮 2 righe di oggi": 1
+"Stop 10 · 📮 2 righe di oggi": 2,
+"Stop 10 · 📮 3 righe di oggi": 5,
+"Stop 16 · There are 6 unpushed commit(s)": 1,
+"Stop 6 · Domanda ripetuta (Mario 27/10: «non": 1
 },
 "esempi_blocchi": {
 "Stop 16 · There are untracked files in": [
 "20:15 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"20:36 · Notifica non letta (in coda dalle 20:36: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"20:59 · Notifica non letta (in coda dalle 20:56: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"21:14 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"21:14 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"22:16 · Notifica non letta (in coda dalle 22:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"23:01 · Notifica non letta (in coda dalle 23:01: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 7 · Il turno finisce con una": [
-"20:15 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Principale r1 ❓1 · ok foto v124»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «##",
-"20:27 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
-"20:55 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r1 · v124 in prova»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo quest"
+"20:55 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r1 · v124 in prova»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo quest",
+"22:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Principale r2 ❓2 · v125 in prova»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
+"23:14 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Principale r3 ❓3 · v126 aspetta o»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
 ],
 "Stop 10 · 📮 1 righe di oggi": [
-"20:50 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · sistemare il ponte con RVC prima del colle») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
 "20:53 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · sistemare il ponte con RVC prima del colle») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
-"20:55 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · per quanti giorni Jona tiene i nomi degli ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"20:55 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · per quanti giorni Jona tiene i nomi degli ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"22:16 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 9 · Promessa a Mario senza voce": [
 "20:15 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «1 | Ok alla v124, poi la pubblico | tu». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei "
@@ -82,11 +89,13 @@
 ],
 "Stop 6 · Domanda a Mario poco chiara": [
 "20:27 · Domanda a Mario poco chiara («❓ **DOMANDE** La chat di RVC mi chiede 14 risposte sul colle», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce",
-"20:55 · Domanda a Mario poco chiara («❓ **DOMANDE** 📌 Di cosa parliamo: ogni giorno l'hotel manda », C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l"
+"20:55 · Domanda a Mario poco chiara («❓ **DOMANDE** 📌 Di cosa parliamo: ogni giorno l'hotel manda », C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l",
+"22:20 · Domanda a Mario poco chiara («❓ **DOMANDE** È uscito il **Kit 93**, le regole con cui lavo», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ],
 "Stop 7 · Segno delle domande nel titolo": [
 "20:30 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova» (era «🟢 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
-"20:45 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova» (era «🟢 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand"
+"20:45 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova» (era «🟢 👨🏻‍🍳 Principale r1 ❓1 · v124 in prova»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
+"22:16 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r2 ❓1 · v125 in prova» (era «🟢 👨🏻‍🍳 Principale r2 ❓1 · v125 in prova»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand"
 ],
 "Stop 16 · There are 2 unpushed commit(s)": [
 "20:39 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
@@ -94,7 +103,8 @@
 "20:50 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 16 · There are 3 unpushed commit(s)": [
-"20:53 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+"20:53 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
+"22:20 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 16 · There are 5 unpushed commit(s)": [
 "20:55 · There are 5 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
@@ -103,7 +113,29 @@
 "21:02 · Titolo giallo in questo turno (titolo adesso «🟡 👨🏻‍🍳 Principale r1 ❓1 · prova Google»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 2"
 ],
 "Stop 10 · 📮 2 righe di oggi": [
-"21:14 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"21:14 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"22:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 10 · 📮 3 righe di oggi": [
+"23:13 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"23:14 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"23:18 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 16 · There are 6 unpushed commit(s)": [
+"22:32 · There are 6 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 6 · Domanda ripetuta (Mario 27/10: «non": [
+"23:14 · Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l'hai già fatta e Mario non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si"
 ]
-}
+},
+"costo_fredde": 0.4724,
+"memoria_scaduta": 1,
+"ricreati": 59047,
+"fredde": [
+[
+90,
+1,
+0
+]
+]
 }

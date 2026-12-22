@@ -1,0 +1,46 @@
+# D66 · Guida con i video per installare l'app (Android, iPhone, PC)
+
+Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei portare, mi sembra che l'avevo fatto sull'applicazione pronti in tavola, avevo fatto per delle guide per installare l'app in home sia su Android sia su iOS sia su PC. Avevo fatto proprio dei passaggi creando dei video proprio su cosa doveva fare il cliente per installarla ad home. Dovresti prendere quello che ho fatto su pronti in tavola e portarlo qua. Solo il modo per installarla l'app ad home.»
+
+1. Buchi di esecuzione della v126 (D65): revisione di un aiutante senza la mia opinione, poi correzioni con prova.
+2. Portare da Pronti in Tavola SOLO la guida per installare l'app (passaggi e video). Niente altro di quel progetto.
+- Il suo messaggio è l'ok scritto a leggere Pronti in Tavola (repo privato `Kur0ChanX/pronti-in-tavola`, ramo `claude/pronti-ramo-definitivo`); sola lettura.
+- L'«Ok» iniziale non lo conto come «1 · pubblica» delle schermate v126: lo chiedo.
+
+## Diario
+- 22/12 00:19 · Ricerca su GitHub vuota, sito pubblico di Pronti in Tavola non trovato, la sua chat non è fra le ultime 20. Strada: chat di servizio sul repo Jona che fa il ponte in sola lettura (add_repo qui spegnerebbe gli hook di questa chat) e copia solo la guida in archivio/D66/lavoro/da-pronti-in-tavola/. Revisione v126: un aiutante (analista) al lavoro.
+- 22/12 00:27 · Copia arrivata dalla chat di servizio (commit 712763c) in archivio/D66/lavoro/da-pronti-in-tavola/: i video sono disegni animati fatti dal codice, per iPhone Safari, iPhone Chrome e Android Chrome. PC e iPad: solo passi scritti, nessun video nemmeno là.
+- 22/12 00:28 · Nomi dei tasti ricontrollati (22/12, guide Apple, Google, Microsoft, Mozilla + prova su telefoni veri di addtohome.com 11-12/2026): Android Chrome «Installa e crea scorciatoia» → «Installa» → «Installa»; iPhone iOS 27/26 dopo Condividi può servire «Mostra altro» (⌄), sennò «Modifica azioni» in fondo; iPad Condividi → Mostra altro; PC Chrome «Trasmetti, salva e condividi» → «Installa questa pagina come app…» o icona a destra dell'indirizzo; Edge «…» → Altri strumenti → App → «Installa questo sito come app»; Mac Safari (macOS 14+) Condividi → «Aggiungi al Dock» (mancava in Pronti); Firefox Windows 143+ tasto nell'indirizzo; Samsung Internet menu → «Aggiungi pagina a» → Schermata Home. related_applications: webapp + url + id assoluto (Chrome Android 84+, PC 140+). iOS 17.2+ copia i cookie di Safari nell'app sulla Home: idea per portare il codice d'invito (da verificare).
+- 22/12 00:34 · Video di prova con icona e nome di Jona mandati a Mario (archivio/D66/video-prova-iphone.mp4 e -android.mp4). Chiesto alla chat Ponte il sistema notifiche di Pronti in Tavola.
+- 22/12 00:36 · Notifiche di Pronti in Tavola arrivate (notifiche.txt, commit 4cdd800): là NON bloccano mai l'app per scelta scritta di Mario (21/11 e 04/12): un tasto solo, niente «No», torna finché non sono accese; iPhone prima l'icona; permesso negato = passi per browser + «Riprova», riparte da sola. Jona ha già pushAsk/pushHelp/PUSH_DENY: si migliorano quelli.
+
+## Richiesta aggiunta di Mario, 22/12 ~00:33 (parole sue)
+«Fammi vedere qualcosa e poi quando hai fatto dei video da mettere con tutto il sistema di attivazione delle notifiche che avevo fatto pronti in tavola, cioè io voglio che un cliente che sia o un collega quando entra nella web app la deve installare ad home. E per i più stupidi, quindi voglio creare una cosa anche per i più stupidi, con i meno pratici, quindi con i video, e poi forzare come ho fatto su pronti in tavola per le notifiche, cioè devono attivare le notifiche.»
+- Vuol dire: 1) vedere subito i video; 2) chi apre Jona dal browser è spinto a installarla, col video; 3) dopo l'installazione è spinto ad attivare le notifiche, come in Pronti in Tavola. Il suo messaggio è l'ok a leggere là anche la parte notifiche.
+
+## Decisioni già prese (non ancora nel codice)
+- `moduli/guida.js` (nuovo, caricato solo quando serve) = `guida-video.js` adattato: lo costruisce `archivio/D66/lavoro/d66-mod.py` (manca `d66-foglio.js`: foglio con 4 schede, `tipoMio`, `passi`, `stile`). Icona vera di Jona al posto della sigla, colore #1F7F86.
+- In `index.html` solo il pezzo piccolo: `INST` (`beforeinstallprompt` con preventDefault, `appinstalled`, `getInstalledRelatedApps`), `instSu` (standalone o fullscreen), `instDev`, la carta «Vuoi salvare l'app?», azioni `inst*`. Solo sul sito vero o con `jona_inst_prova`, così le prove vecchie non cambiano. Mai su: demo, invito monouso (`jona_itk`), foglio aperto, chi scrive, carrello pieno, striscia «App da aggiornare».
+- `manifest.webmanifest`: `related_applications` webapp con `url` e `id` assoluto. `PUSH_INST` si toglie: `pushHelp` su iPhone nel browser apre la guida. Testi vecchi da aggiornare: `PUSH_HELP` (iPhone, altro), foglio invito, `oldUrl`.
+- iPhone: scena 3 con «Non c'è? Tocca Mostra altro, o in fondo Modifica azioni»; ultima scena: «Se chiede un codice, è nel messaggio d'invito» (nuovi) o «Entra una volta con nome utente e password» (già entrati).
+- Computer: con Chrome ed Edge basta il tasto a un clic, il video non serve; passi scritti per Firefox e per Mac (Condividi → Aggiungi al Dock). iPad: passi scritti.
+- «Non occupa spazio, meno di una foto» NON è vero in Jona (3,7 MB): non scriverlo.
+- `index.html` si tocca solo DOPO le correzioni di D65.
+
+## Richiesta di Mario, 22/12 ~00:40 (parole sue; risponde anche alla domanda «Pubblico la 126 appena i buchi sono chiusi e le prove verdi?»)
+«Sì, appena fatto tutto, e hai preso le cose giuste da pronti in tavola, fanne una skill generica che vada bene in modo accurato su tutti i miei futuri progetti, ecco. Quindi con i video per far capire come si installa la web app su Home, sia su Android, sia su iOS e sia su PC, e la questione delle notifiche, importantissimo, incentivare ad attivare le notifiche in qualche modo, geniale e strategico.»
+- «Sì» = v126 si pubblica a buchi chiusi e giro completo verde (non vale per D66: aspetto nuovo, foto e video prima).
+- Vuole il video ANCHE per il computer (là non c'era): si fa.
+- Skill generica del kit (come `accesso`, D64): si scrive a lavoro finito e provato in Jona, la proposta va alla Casa del Kit; non prima.
+- Notifiche: idea forte per invogliarle, senza bloccare l'app (sua scelta là, 21/11 e 04/12).
+
+- Deciso (22/12 00:58): notifiche = invogliare e insistere, MAI bloccare. Mario dice «incentivare»; in Pronti in Tavola l'aveva già scelto due volte.
+
+### Scritto il 22/12 ~01:05 (fuori dall'app, niente in `moduli/` finché la v126 non è pubblicata)
+- `archivio/D66/lavoro/guida.js` = modulo pronto da provare; si rifà con `python3 -I archivio/D66/lavoro/d66-mod.py [uscita]` da `guida-video.js` + `d66-pc.js` (video computer: `pc` Chrome, `pce` Edge, finestra 210×132) + `d66-foglio.js` (`tipoMio`, `passi`, `apri` con 4 schede, stile coi colori dell'app).
+- Foto dei fotogrammi: `scratchpad/guida/foto.mjs <tipo> <larghezza> <ms…>`; nessun errore di pagina sul video `pc`.
+- Da fare in `index.html` (v127): `INST` e carta «Vuoi salvare l'app?», azioni `instDev` (cambia `S.gvDev` e `refreshSheet`), `instOpen`, `instVideo`; `sw.js` `FILES`, `cloudflare-pages.yml`; prova `tools/test-guida.mjs`; manifest `related_applications`.
+- Pensato, non scritto altrove: carta dopo 2,5 s, riprova ogni 8 s; «Non ora» torna dopo 1, 3, 7, 30 giorni; app già installata = nessuna carta; riga fissa nel menù del profilo «Salva l'app»; se `pushAsk` su iPhone è già visibile niente carta; video chiuso col tasto indietro (`navCan`/`navBack`).
+- Notifiche, idea forte: chiederle nel momento in cui servono (subito dopo aver inviato una richiesta: «Vuoi sapere quando lo chef l'approva?», allo chef sull'arrivo di una richiesta), un tasto solo; dopo il sì una notifica di prova vera; il disegno del «Consenti»; permesso negato = passi e «Riprova», riparte da solo. Si migliora `pushAsk`, niente secondo sistema.
+
+PUNTO ESATTO (22/12 01:02): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.

@@ -1,0 +1,2 @@
+# Kit 93 · impronta a88353f7
+.claude/settings.json
