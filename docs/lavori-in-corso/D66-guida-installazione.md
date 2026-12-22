@@ -68,4 +68,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 ### Risposte di Mario
 - 22/12 02:00 «1» = i 9 file (D65). L'aspetto di guida e notifiche NON ha ancora una risposta.
 
-PUNTO ESATTO (22/12 02:29): prove della copia tutte verdi. La v127 esce solo col giro completo verde su GitHub. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-prove.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, primo istante bianco quando il video ricomincia. Poi D67.
+- 22/12 02:32: lampo bianco all'inizio e a ogni ripresa del video, in tutti e 5: corretto in `d66-mod.py`, prova in `test-guida.mjs` (rossa prima, 64 verdi dopo). I video mandati a Mario hanno ancora la partenza vecchia (primo terzo di secondo).
+
+PUNTO ESATTO (22/12 02:32): sulla copia è tutto verde. Tutto il resto della v127 aspetta l'ok di Mario sull'aspetto; esce solo col giro completo verde su GitHub. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-prove.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`. Poi D67.

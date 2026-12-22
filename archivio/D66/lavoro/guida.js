@@ -183,7 +183,8 @@
     while (r >= Q[i][3]) { r -= Q[i][3]; i++; }
     const [testo, , dito, , cosa] = Q[i];
     const strati = el.querySelectorAll('.gv-s');
-    strati.forEach((g, j) => g.setAttribute('opacity', j === i ? Math.min(1, r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));
+    const daCapo = i === 0 && t >= giro && r < ENTRA;
+    strati.forEach((g, j) => g.setAttribute('opacity', j === i ? (i ? Math.min(1, r / ENTRA).toFixed(3) : 1) : daCapo && j === Q.length - 1 ? (1 - r / ENTRA).toFixed(3) : j === i - 1 && r < ENTRA ? 1 : 0));
     if (el.dataset.i !== String(i)) {
       el.dataset.i = i;
       const fine = i === Q.length - 1;
@@ -200,7 +201,7 @@
     if (cg) { const on = cosa === 'cerca', ko = (r % 1100) / 1100; cg.style.transform = `scale(${on ? (1 + .07 * Math.sin(2 * Math.PI * ko)).toFixed(3) : 1})`;
       co.setAttribute('r', ((el.dataset.gv.startsWith('pc') ? 24 : 30) + 14 * ko).toFixed(2)); co.setAttribute('opacity', on ? (.8 * (1 - ko)).toFixed(2) : 0); }
     const ico = el.querySelector('.gv-icona'), nome = el.querySelector('.gv-nome');
-    if (ico) { const k = cosa === 'icona' ? lento((r - 400) / 700) : 0; ico.style.transform = `scale(${(k * (1 + .25 * Math.sin(Math.PI * k))).toFixed(3)})`; nome.setAttribute('opacity', k.toFixed(2)); }
+    if (ico) { const k = cosa === 'icona' ? lento((r - 400) / 700) : daCapo ? 1 : 0; ico.style.transform = `scale(${(k * (1 + .25 * Math.sin(Math.PI * k))).toFixed(3)})`; nome.setAttribute('opacity', k.toFixed(2)); }
     const d = el.querySelector('.gv-dito'), onda = el.querySelector('.gv-onda'), punta = el.querySelector('.gv-punta');
     if (!dito) { d.setAttribute('opacity', 0); return; }
     let x, y, vis, tocco; const pc = el.dataset.gv.startsWith('pc');
