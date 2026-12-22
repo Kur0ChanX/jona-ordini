@@ -35,7 +35,7 @@ function instAvvia(){if(DEMO||instSu())return;
   setTimeout(()=>{instCarta();const t=setInterval(()=>{if(instSu()||(ls('jona_inst')||{}).ok)return clearInterval(t);instCarta()},8000)},2500)}
 function pushAsk(){""")
 r("""data-a="${den||iw?'pushHelp':'pushOn'}">${den?'Come fare':'Attiva'}""","""data-a="${iw?'instOpen':den?'pushHelp':'pushOn'}">${iw?'Guarda il video':den?'Come fare':'Attiva'}""")
-r("""  <button type="button" class="imp-opt" data-a="logout">${ic('logout')}<div><b>Esci</b>""","""  ${DEMO?'':`<button type="button" class="imp-opt" data-a="instOpen">${ic('phone')}<div><b>Salva l'app sul telefono</b><span>Guida con i video: iPhone, Android, iPad e computer</span></div></button>`}
+r("""  <button type="button" class="imp-opt" data-a="logout">${ic('logout')}<div><b>Esci</b>""","""  ${DEMO?'':`<button type="button" class="imp-opt" data-a="instOpen">${ic('download')}<div><b>Salva l'app sul telefono</b><span>Guida con i video: iPhone, Android, iPad e computer</span></div></button>`}
   <button type="button" class="imp-opt" data-a="logout">${ic('logout')}<div><b>Esci</b>""")
 r("  closeSheet:()=>closeSheet(),\n","  closeSheet:()=>closeSheet(),instGo:()=>instGo(),instNo:()=>instNo(),instOpen:()=>{closeSheet();instGuida(()=>Guida.apri())},instDev:d=>{S.gvDev=d.v;refreshSheet()},\n")
 r("const navCan=()=>!!(CHAT.box||","const navCan=()=>!!(window.Guida&&Guida.aperto()||CHAT.box||")
