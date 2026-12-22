@@ -58,4 +58,13 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - `d66-testi.py <cartella>` (dopo `d66-app.py` e `d66-notifiche.py`): notifiche bloccate al COMPUTER con i passi del computer (oggi, v126, mostra quelli di Android: difetto già online), «Guarda il video» in cima ai passi per iPhone, nome nuovo del tasto di Chrome su Android, `related_applications` nel manifest. `PUSH_INST` resta (prima pensavo di toglierlo: serve a chi ha già l'icona).
 - Prove vecchie sulla copia `v127/`: 227 controlli verdi, 0 rossi; `test-coda`, `test-v34` e `test-v35` senza emulatore si fermano uguali anche sulla v126, rifatte con l'emulatore acceso (esiti in `scratchpad/fb-v127.txt` e `scratchpad/tb.txt`).
 
-PUNTO ESATTO (22/12 01:51): leggere i due esiti. Restano per la v127: ok di Mario sull'aspetto; scelta sui 9 file in conflitto (D65); proposta «domanda anche a chi riceve la richiesta» (aspetta Mario); poi i tre programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, primo istante bianco quando il video ricomincia. Poi D67.
+### Tre prove col database rosse sulla copia (22/12 02:00), causa da stabilire col confronto sulla v126
+- `test-firebase-push` «avviso Attiva le notifiche in alto»; `test-firebase-approva-arrivi` «B vede l'iscrizione di A»; `test-coda` «Gemini del telefono non risponde». Verdi: telefoni, google, rientro, salvagente, v34, v35.
+- IPOTESI per le prime due (non provata): le prove partono col permesso già dato, e ora `pushRiprendi` accende da sola le notifiche (voluto): la carta non c'è e le iscrizioni sono 2. Se sulla v126 sono verdi, si aggiornano le prove (permesso «da chiedere», oppure `jona_push_k` messo prima), non si toglie la funzione. Attenzione: la riga 41 di `test-firebase-push` vuole «Più tardi» = 3 giorni, ora è 1 (voluto).
+- IPOTESI per `test-coda`: forse già rossa sulla v126 in questo computer.
+- Confronto sulla v126 in corso: esito in `scratchpad/v126-conf.txt`; seconda copia `v127b/`: esito in `scratchpad/tb.txt`. Emulatore acceso da me (lavoro `bdg3743pp`), si spegne da solo.
+
+### Risposte di Mario
+- 22/12 02:00 «1» = i 9 file (D65). L'aspetto di guida e notifiche NON ha ancora una risposta.
+
+PUNTO ESATTO (22/12 02:00): leggere i due esiti, sistemare le prove sulla copia. Restano per la v127: ok di Mario sull'aspetto; proposta «domanda anche a chi riceve la richiesta»; poi i tre programmi sul ramo (`d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`), `d66-mod.py moduli/guida.js`, le due prove in `tools/` e `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, primo istante bianco quando il video ricomincia. Poi D67.

@@ -69,4 +69,7 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - 22/12 01:38: giro 50931968544 verde su `ddbfb80`, PR #134 unita (squash `4af6762`), sito vero = `index.html` di `main` (stessa impronta), `APP_VER=126`, cache v131.
 
-PUNTO ESATTO (22/12 01:40): `git merge origin/main` sul ramo dà conflitti in 9 file, unione annullata (`merge --abort`). `git diff ddbfb80 origin/main` = vuoto: nessun lavoro di altri, la copia del ramo è quella nuova. Aspetto la scelta di Mario (1 = tengo le copie del ramo). Causa: ho fatto commit sul ramo mentre il giro correva, e il ramo stesso era quello della PR (eccezione #143). Resta: prova su un iPhone vero.
+- 22/12 01:40: `git merge origin/main` in conflitto su 9 file (documenti, bozze, video, contatori), annullato; `git diff ddbfb80 origin/main` vuoto. Causa: commit sul ramo mentre il giro correva, e il ramo è quello della PR (eccezione #143).
+- 22/12 02:00: Mario «1» (alla domanda «Quali copie tengo di quei 9 file?») = copie nuove del ramo. Unione fatta, ramo identico a prima.
+
+PUNTO ESATTO (22/12 02:00): D65 finita, resta solo la prova su un iPhone vero.
