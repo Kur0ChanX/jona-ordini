@@ -39,8 +39,9 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E4** Si lavora solo in Claude Code, mai nella chat di claude.ai; ogni file ricevuto si salva subito nel progetto e si committa.
 - **E45** Un agente appena creato in `.claude/agents/` si carica solo dalla sessione dopo: nella stessa usare `general-purpose` con «Prima leggi .claude/agents/<nome>.md».
 
-- **E63** `lavoro.py firma` stampa il PERCORSO del file col messaggio: si usa `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' --coda '<righe>')"` (righe Co-Authored comprese nella `--coda`), mai l'uscita passata come testo a `-F -`.
-- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (`prove.yml` ha `cancel-in-progress`: annulla il giro). Si salva con commit locali e si fa il push dopo l'unione. Fra push e «pronta»: 25 secondi, poi controllo il giro sull'ultimo commit.
+- **E63** `lavoro.py firma` stampa il PERCORSO del file col messaggio: si usa `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' --coda '<righe>')"` (Co-Authored nella `--coda`), mai con `-F -`.
+- **E71** Domande a Mario senza numero: pagina «Da fare» bloccata ≠ niente numero. Il B<n> si prende sempre (`tools/domanda.py`).
+- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (`prove.yml` ha `cancel-in-progress`: annulla il giro). Commit locali, push dopo l'unione. Fra push e «pronta» 25 secondi, poi controllo il giro.
 
 ## Scorta automatica (`scorta.py`)
 - **E28** `scorta.py` salta come «ultimo messaggio di Mario» i testi di sistema (`<task-notification`, `<system-reminder`, `<wake `, `[SYSTEM NOTIFICATION`).
