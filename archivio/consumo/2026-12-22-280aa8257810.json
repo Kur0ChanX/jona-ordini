@@ -2,71 +2,126 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 4,
-"peso": 1107085,
-"uscita": 51430,
+"turni": 15,
+"peso": 3999866,
+"uscita": 174573,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"51k token scritti in un turno"
+"51k token scritti in un turno",
+"57k token scritti in un turno",
+"5 uscite di strumento enormi (190 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"29k token scritti in un turno"
 ],
 "blocchi": {
-"Stop 9 · Promessa a Mario senza voce": 1,
-"Stop 4 · Notifica non letta (in coda": 2,
-"Stop 7 · Il turno finisce con una": 1,
+"Stop 9 · Promessa a Mario senza voce": 4,
+"Stop 4 · Notifica non letta (in coda": 7,
+"Stop 7 · Il turno finisce con una": 4,
 "Stop 6 · «👉 DA FARE TU» senza": 1,
-"Stop 7 · Segno delle domande nel titolo": 1,
-"Stop 10 · 📮 2 righe di oggi": 2,
-"Stop 10 · 📮 1 righe di oggi": 1
+"Stop 7 · Segno delle domande nel titolo": 3,
+"Stop 10 · 📮 2 righe di oggi": 5,
+"Stop 10 · 📮 1 righe di oggi": 1,
+"Stop 6 · Domanda a Mario poco chiara": 1,
+"Stop 16 · There are uncommitted changes in": 1,
+"Stop 10 · 📮 3 righe di oggi": 4,
+"Stop 16 · There are 5 unpushed commit(s)": 1,
+"Stop 6 · Foto e video (E240, E247;": 3,
+"Stop 16 · There are 9 unpushed commit(s)": 1,
+"Stop 10 · 📮 4 righe di oggi": 3
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
-"00:20 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quello che trova, lo correggo prima di pubblicare.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o "
+"01:14 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La domanda «»** compare in basso dopo pochi secondi». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o",
+"01:31 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Appena accese**, arriva subito una notifica: così si vede che funzionano.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede M",
+"01:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Il codice nell'app lo metto dopo il tuo sì sull'aspetto.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <f"
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"00:20 · Notifica non letta (in coda dalle 00:19: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"00:34 · Notifica non letta (in coda dalle 00:33: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"01:09 · Notifica non letta (in coda dalle 01:08: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"01:41 · Notifica non letta (in coda dalle 01:40: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"02:00 · Notifica non letta (in coda dalle 02:00: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 7 · Il turno finisce con una": [
-"00:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installa»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per "
+"00:59 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r5 ❓2 · buchi del rien»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ",
+"01:31 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma",
+"01:43 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 👨🏻‍🍳 Principale r6 ❓4 · v126 online»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo ques"
 ],
 "Stop 6 · «👉 DA FARE TU» senza": [
 "00:20 · «👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del blocco «A cosa serve: …» (cosa ottiene Mario, l'app o il lavoro). Riscrivi solo quel blocco."
 ],
 "Stop 7 · Segno delle domande nel titolo": [
-"00:20 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r3 ❓4 · guida installazione» (era «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installazione»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA "
+"00:20 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r3 ❓4 · guida installazione» (era «🟢 👨🏻‍🍳 Principale r3 ❓3 · guida installazione»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA ",
+"01:51 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r6 ❓4 · v126 online» (era «🟢 👨🏻‍🍳 Principale r6 ❓4 · v126 online»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e ",
+"02:12 · Segno delle domande nel titolo «🟡 👨🏻‍🍳 Principale r6 ❓3 · prove v127» (era «🟢 👨🏻‍🍳 Principale r6 ❓3 · prove v127»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e co"
 ],
 "Stop 10 · 📮 2 righe di oggi": [
-"00:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
-"00:20 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"01:02 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"01:02 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"01:09 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r5 · prova «Esci» → «Entra con Google» sulla v1») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 10 · 📮 1 righe di oggi": [
 "00:34 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r3 · schermate della v126 (D65; foto in `archiv») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 6 · Domanda a Mario poco chiara": [
+"00:59 · Domanda a Mario poco chiara («❓ **DOMANDA · Kit 93** Il kit nuovo aggiunge due comandi aut», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
+],
+"Stop 16 · There are uncommitted changes in": [
+"01:09 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 10 · 📮 3 righe di oggi": [
+"01:31 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"02:00 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"02:12 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 16 · There are 5 unpushed commit(s)": [
+"01:14 · There are 5 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 6 · Foto e video (E240, E247;": [
+"01:31 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid",
+"01:41 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid",
+"01:43 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid"
+],
+"Stop 16 · There are 9 unpushed commit(s)": [
+"01:31 · There are 9 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 10 · 📮 4 righe di oggi": [
+"01:41 · 📮 4 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · conflitti nell'unione · 📌 Di cosa parliamo») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"01:43 · 📮 4 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · conflitti nell'unione · 📌 Di cosa parliamo») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"01:51 · 📮 4 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · conflitti nell'unione · 📌 Di cosa parliamo») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 36,
+"strumenti": 160,
 "bilancia": 2,
 "motori": {
-"opus": 1107085
+"opus": 3999866
 },
 "grezzi": {
 "opus": [
-39,
-5005291,
-279494,
+208,
+23119028,
+651911,
 0,
-51430
+174573
 ]
 },
-"costo": 4.2658,
-"costo_fredde": 0.5984,
-"memoria_scaduta": 1,
-"ricreati": 74805,
+"costo": 13.3315,
+"costo_fredde": 1.7999,
+"memoria_scaduta": 3,
+"ricreati": 224991,
 "fredde": [
 [
 114,
+0,
+0
+],
+[
+111,
+0,
+0
+],
+[
+117,
 0,
 0
 ]
