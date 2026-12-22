@@ -92,4 +92,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - 22/12 09:06: Mario «1 ora» (B35) = sì al Kit 105. Installato; la pagina «Da fare» dichiarata non raggiungibile in `.claude/progetto.json`.
 
-PUNTO ESATTO (22/12 08:57): v127 committata nel contenitore, NON su GitHub. Aspetta B36 (Mario ricollega GitHub). Poi, in quest'ordine: push → 25 secondi → testo della PR #135 → etichetta `giro-github` e PR pronta → NESSUN push durante il giro → verde sull'ultimo commit → squash, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), poi prova su telefoni veri e D67.
+- 22/12 09:06: il push è ripassato da solo (B36 chiusa senza Mario; causa del 403 non trovata). v127 e Kit 105 su GitHub.
+
+PUNTO ESATTO (22/12 09:06): PR #135 pronta con etichetta `giro-github`; giro completo in corso, NESSUN push finché non finisce. Verde sull'ultimo commit → squash con messaggio scritto a mano, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), nastro, poi D67 e prova su telefoni veri. Rosso → PR in bozza, correzione, giro nuovo.
