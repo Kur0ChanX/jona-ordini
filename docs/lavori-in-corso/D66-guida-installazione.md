@@ -90,4 +90,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - 22/12 08:54 Mario: «hai installato il kit? perché le donande non hanno numero esembio b359 ecc cerca di capire il perché» → risposta in E71; Kit 105 aspetta il suo sì (B35).
 - 22/12 08:57: commit della v127 fatto solo qui: GitHub rifiuta il push (403, «Claude doesn't have GitHub access»), 5 tentativi dalle 08:5x; lettura ok. 5 prove sul ramo vero: 339 verdi, 0 rossi.
 
+- 22/12 09:06: Mario «1 ora» (B35) = sì al Kit 105. Installato; la pagina «Da fare» dichiarata non raggiungibile in `.claude/progetto.json`.
+
 PUNTO ESATTO (22/12 08:57): v127 committata nel contenitore, NON su GitHub. Aspetta B36 (Mario ricollega GitHub). Poi, in quest'ordine: push → 25 secondi → testo della PR #135 → etichetta `giro-github` e PR pronta → NESSUN push durante il giro → verde sull'ultimo commit → squash, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), poi prova su telefoni veri e D67.
