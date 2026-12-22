@@ -1,0 +1,6 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bottega Prova</title>
+<style>:root{--lagoon:red;--surface:red;--ink:red}body{font-family:Georgia,serif;margin:0;padding:20px}button{font-size:16px}</style>
+<h1>Bottega Prova</h1><p>Pagina d'esempio per <code>installa-app.js</code>.</p><label>Cerca <input id="cerca"></label> <button type="button" id="guida">Salva l'app sul telefono</button><p id="msg"></p>
+<script>window.piena=false;window.INSTALLA_APP={nome:'Bottega Prova',sito:'bottega-prova.esempio.it',icona:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#8a3b12"/><circle cx="5" cy="5" r="3" fill="#fff"/></svg>'),colore:'#8a3b12',puo:()=>!window.piena,messaggio:t=>{document.querySelector('#msg').textContent=t}}</script>
+<script src="installa-app.js"></script>
+<script>document.querySelector('#guida').onclick=()=>InstallaApp.apri();InstallaApp.parti()</script></html>
