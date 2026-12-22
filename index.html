@@ -1955,9 +1955,11 @@ function ulWarn(){const U=unlockers();if(U.length<2)return`<p class="ph-warn">${
 const PF={t:0,run:false,poi:false};
 // accesso che non si riesce ad aprire: si riprova dopo 7 giorni o con una password nuova, non a ogni apertura (Firebase conta i tentativi)
 const phNoK=u=>u.id+':'+phPw(u)[0],phNo=u=>now()-((ls('jona_fermi_no')||{})[phNoK(u)]||0)<7*864e5,phNoSet=u=>ls('jona_fermi_no',Object.assign(ls('jona_fermi_no')||{},{[phNoK(u)]:now()}));
+// un accesso con password di chi è disattivato che l'app non è riuscita ad aprire: non si chiude da solo, lo vede il gestore come un telefono
+const phVede=(x,id)=>!x.sv||(u=>!!u&&u.stato==='disattivato'&&phNo(u))(D().staff[id]);
 // i telefoni senza accesso personale dove l'ultima a entrare è questa persona: suo, o un tablet di tutti. Non si sa → lo dice il gestore
 const phSuoiTel=async id=>{const io=S.db.status().uid;return(await fbTmo(fbInit().fs.collection('membri').where('sid','==',id).get({source:'server'}),12000)).docs
-  .map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg&&!x.dev&&x.id!==io).sort((a,b)=>(b.visto||0)-(a.visto||0))};
+  .map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&phVede(x,id)&&!x.gg&&!x.dev&&x.id!==io).sort((a,b)=>(b.visto||0)-(a.visto||0))};
 async function phChiedi(u,l,via){let n=0;
   for(const x of l){const q=x.visto?', aperto l\'ultima volta il '+new Date(x.visto).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'';
     if(!await ask('Scollegare anche il telefono di '+u.nome+'?',(phDev(x.ua)==='telefono'?'Un telefono':phDev(x.ua))+q+'. Scollegato, non legge più i dati del ristorante. Se lo usano anche altri, come il tablet della cucina, lascialo collegato.','Scollega',true,null,'Lascia collegato'))continue;
@@ -2030,7 +2032,7 @@ function mpSave(){if(DEMO||!S.me||S.mp===undefined||!S.db||S.db.kind!=='firebase
 /* per i gestori, nella scheda della persona: i suoi telefoni con memoria protetta e ultima apertura (letti al massimo ogni 5 minuti) */
 const MPL={};
 function mpRow(id){if(!S.db||S.db.kind!=='firebase'||!isMgr(meU()))return'';const c=MPL[id];
-  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
+  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&phVede(x,id)&&!x.gg).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
   const l=MPL[id].l;if(!l)return'';const via=(D().staff[id]||{}).stato==='disattivato',io=S.db.status().uid;
   const g=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
   return`<div class="panel mp-row" style="margin-top:14px;padding:12px 16px"><b>Telefono</b>${l.length?l.slice(0,3).map(x=>`<p class="muted small" style="margin:4px 0 0">${phDev(x.ua)} · memoria protetta: <b>${x.mp?'sì':'no'}</b> · aperto il ${g(x.visto)}</p>${via&&x.id!==io?`<button type="button" class="btn ghost danger sm" style="margin:8px 0 4px" data-a="phChiudi" data-u="${id}" data-id="${esc(x.id)}">Scollega questo telefono</button>`:''}`).join(''):'<p class="muted small" style="margin:4px 0 0">'+(via?'Nessun telefono collegato a suo nome.':'Nessun telefono aggiornato: si vede dopo la prossima apertura dell\'app.')+'</p>'}<p class="muted small" style="margin:6px 0 0">Rientro da solo con la password: <b>${via?'chiuso finché è disattivato':svOk(D().staff[id])?'pronto':'non ancora'}</b></p><p class="muted small" style="margin:2px 0 0">Rientro con Google: <b>${via&&(D().staff[id]||{}).gg?'chiuso finché è disattivato':(D().staff[id]||{}).gg?'collegato':'non ancora'}</b></p></div>`}

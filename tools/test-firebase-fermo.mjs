@@ -86,6 +86,9 @@ if(fai(2)){
 // 7b. accesso che non si apre (password sconosciuta): l'app ci prova una volta, non a ogni apertura
 await persona('e1','max');await A.evaluate(()=>upd('staff','e1',{svh:'sbagliata',svn:null,svo:null}));await A.waitForTimeout(500);let giri=0;const conta=q=>{if(/signInWithPassword/.test(q.url())&&/max/.test(q.postData()||''))giri++};A.on('request',conta);
 await azione('stoggle','e1');await A.waitForTimeout(1500);const primo=giri;for(let i=0;i<2;i++){await A.evaluate(()=>{PF.t=0;render()});await A.waitForTimeout(1500)}A.off('request',conta);ok(primo===1&&giri===1,'7b: accesso che non si apre: un tentativo, poi basta ('+primo+', '+giri+')');
+const tocca=async(u,id)=>{await A.evaluate(([u,id])=>{const b=document.createElement('button');b.dataset.a='phChiudi';b.dataset.u=u;b.dataset.id=id;document.querySelector('#app').append(b);b.click();b.remove()},[u,id]);await wait(A,()=>[...document.querySelectorAll('.sh-t')].some(e=>/Scollegare/.test(e.innerText)),null,5000);await A.evaluate(()=>[...document.querySelectorAll('#ask-ok')].pop().click());await A.waitForTimeout(1200)};
+await A.evaluate(()=>{delete MPL.e1;mpRow('e1')});await A.waitForTimeout(900);const eid=await A.evaluate(()=>(/data-id="([^"]+)"/.exec(mpRow('e1'))||[])[1]||'');if(eid)await tocca('e1',eid);
+ok(eid&&await A.evaluate(async id=>(await fbInit().fs.doc('membri/'+id).get({source:'server'})).data().ok,eid)===false,'7b: ma nella sua scheda c\'è il tasto, e il gestore lo scollega');
 // 8. telefono approvato a mano, senza accesso personale: decide il gestore
 const link=await A.evaluate(()=>inviteLink());
 const okDi2=id=>A.evaluate(async id=>{const d=await fbInit().fs.doc('membri/'+id).get({source:'server'});return d.exists?d.data().ok:'manca'},id);
