@@ -121,6 +121,9 @@ Come si tiene: un solo pezzo di schermata condiviso (come `phRieH`) usato da tut
 | Cambio password del gestore rimasto a metà | l'app dice «pronto» e la persona resta fuori | «pronto» solo dopo la prova vera; il lavoro si finisce da solo alla riapertura (v126) |
 | Tablet già dentro, Google con un Gmail non collegato | il tablet perde il profilo che aveva | l'accesso nuovo si prova a parte; quello vecchio resta finché il nuovo non riesce (v126) |
 | Meno di 2 che sbloccano | resta un solo «salvatore» | avviso e azione rifiutata, mai blocco di persone |
+| Profilo spento solo nell'app | chi non lavora più lì vede «Accedi», ma per il database il suo telefono vale ancora: legge e scrive (provato in emulatore, 22/12) | spegnere o eliminare un profilo chiude anche i suoi accessi sul server; riaccenderlo li riapre da solo |
+| Di chi è un accesso letto dal campo «chi usa ora il telefono» | si chiude fuori una persona attiva (provato, 22/12) | il padrone si ricava dal legame scritto nel profilo o dall'accesso stesso; il telefono usato da più persone lo decide chi gestisce |
+| Prove con la configurazione vera | leggono dal database del cliente (22/12) | un solo file caricato prima di ogni prova mette una configurazione vuota e ferma i server veri |
 
 ## 7. Prove obbligatorie prima di dire «fatto»
 «Telefono svuotato» = contesto nuovo del browser, senza memoria. In ogni prova: stesso id del profilo di prima, numero di profili invariato, dati di prima visibili. Esempi di Jona tra parentesi.
@@ -139,6 +142,7 @@ Come si tiene: un solo pezzo di schermata condiviso (come `phRieH`) usato da tut
 13. Tablet condiviso in due: Google apre il profilo giusto e un Gmail non collegato non butta fuori chi è dentro (`test-firebase-buchi`, 1, 8 e 9). App chiusa a metà o rete caduta durante un cambio password: nessun accesso orfano (`tools/test-firebase-orfano.mjs`).
 14. Le 2 prove fisse di ogni progetto: browser vuoto → stesso uid e un solo profilo (RVC `telefono-svuotato.spec.js`); chi gestisce perde l'accesso → rientra da gestore, mai come cliente.
 15. Sul telefono vero, prima di chiudere: Android con l'app dalla Home e iPhone (Safari e Home).
+16. Persona spenta o eliminata → il suo telefono non legge e non scrive più sul database (provato chiedendo al server, non guardando la schermata); riaccesa → rientra da sola; il telefono condiviso resta collegato (`tools/test-firebase-fermo.mjs`).
 
 ## 8. Fonti della ricerca web (lette il 21/12/2026)
 - Passkey in Firebase: responsabile prodotto di Firebase Auth, issue GitHub `firebase/firebase-ios-sdk#11548`, commento dell'8/12/2026: passkey native per Android, iOS e Web, anteprima pubblica prevista nel primo semestre 2027, non legata a Identity Platform. UserVoice di Firebase, risposta del 12/10/2026: anteprima nel primo trimestre 2027. Note di versione Firebase del 17/06/2026: CLI 15.21.0, passkey finte nell'emulatore.
