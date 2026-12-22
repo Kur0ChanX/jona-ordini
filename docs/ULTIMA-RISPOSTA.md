@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 00:34 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:00 ora italiana)
 
-Nessuna novità da GitHub: il messaggio qui sopra vale ancora.
+Kit 93 = i controlli automatici di Claude: 1 · sì, ora · 2 · dopo.
