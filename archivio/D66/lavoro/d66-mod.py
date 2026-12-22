@@ -1,5 +1,5 @@
 # costruisce moduli/guida.js dai pezzi copiati, adattati a Jona
-import re
+import re, sys
 src=open('archivio/D66/lavoro/da-pronti-in-tavola/guida-video.js',encoding='utf-8').read()
 L=src.split('\n')
 def riga(ini,n=1):
@@ -47,10 +47,15 @@ s=sost(s,"aggiungi(tipo !== '18', 0)","aggiungi(tipo !== '18')"); s=sost(s,"barr
 s=sost(s,"""S.push([`Fatto! Ora apri <b>${APP.nome}</b> dalla sua icona`, casa(), null, 0, 'icona']);""","""S.push([`Fatto! Ora apri <b>${APP.nome}</b> dalla sua icona` + riga2(typeof S0 === 'function' && S0() ? 'Entra una volta col tuo nome utente e la password.' : 'Se chiede un codice, è nel messaggio d\\'invito.'), casa(), null, 0, 'icona']);""")
 s=sost(s,"chiave = tipo + (scuro ? '-scuro' : '')","chiave = tipo + (scuro ? '-scuro' : '') + (tipo !== 'an' && S0() ? '-io' : '')")
 s=s.replace("typeof S0 === 'function' && S0()","S0()")
+P.append(open('archivio/D66/lavoro/d66-pc.js',encoding='utf-8').read().rstrip('\n'))
 P.append("  const S0=()=>!!S.me; /* chi è già entrato nel browser: su iPhone l'app sulla Home chiede di nuovo l'accesso */")
-P.append(s.replace("const C = '<b>Condividi</b>', S = [];","const C = '<b>Condividi</b>', Q = [];").replace('S.push(','Q.push(').replace('conDurate(S)','conDurate(Q)'))
+P.append(s.replace("const C = '<b>Condividi</b>', S = [];","const C = '<b>Condividi</b>', Q = [];\n    if (tipo.startsWith('pc')) return (SCENE[chiave] = conDurate(scenePC(tipo)));").replace('S.push(','Q.push(').replace('conDurate(S)','conDurate(Q)'))
 r=blocco('  const SEGNO_FERMO','  function avvia()')
 r=sost(r,'function videoIPhone(ua = navigator.userAgent, forzato) {\n    const tipo = forzato || tipoVideo(ua); if (!tipo) return \'\';','function video(tipo) {')
+r=sost(r,'${tel(strati + dito + SEGNO_FERMO,','${(tipo.startsWith(\'pc\')?finestra:tel)(strati + dito + (tipo.startsWith(\'pc\')?SEGNO_FERMO.replace(\'<g \',\'<g transform="translate(45 -46)" \'):SEGNO_FERMO),')
+r=sost(r,"let x, y, vis, tocco;","let x, y, vis, tocco; const pc = el.dataset.gv.startsWith('pc');")
+r=sost(r,"x = tra(60, dito[0], k); y = tra(dito[1] > 100 ? 140 : 90, dito[1], k); vis = r > 300; tocco = r - 1200; }","x = tra(pc ? 105 : 60, dito[0], k); y = tra(pc ? 100 : dito[1] > 100 ? 140 : 90, dito[1], k); vis = r > 300; tocco = r - 1200; }")
+r=sost(r,"(30 + 14 * ko)","((el.dataset.gv.startsWith('pc') ? 24 : 30) + 14 * ko)")
 r=r.replace('const S = scene(','const Q = scene(').replace('S.map(','Q.map(').replace('S[0][0]','Q[0][0]').replace('if (!S) return','if (!Q) return').replace('S.reduce(','Q.reduce(').replace('S[i]','Q[i]').replace('S.length','Q.length')
 P.append(r)
 P.append(blocco('  function pausa()','  }'))
@@ -65,11 +70,11 @@ P.append('''  let alChiudi=null;
   document.addEventListener('click',e=>{const t=e.target&&(e.target.closest?e.target:e.target.parentElement);if(!t)return;
     if(t.closest('.gv-chiudi')){chiudiVideo();return}
     if(t.closest('.gv-volante'))pausa()});''')
-P.append(open('/tmp/claude-0/s/308895995554/scratchpad/d66-foglio.js',encoding='utf-8').read().rstrip('\n'))
+P.append(open('archivio/D66/lavoro/d66-foglio.js',encoding='utf-8').read().rstrip('\n'))
 P.append('''  window.Guida={apri,apriVideo,chiudiVideo,tipoIPhone,tipoAndroid,tipoMio,video,fotogramma,scene,passi,stringi,aperto:()=>!!document.querySelector('.gv-volante'),
     prova(){gv.prova=true;cancelAnimationFrame(gv.raf);gv.raf=0},stato:()=>({fermo:gv.fermo!==null,raf:!!gv.raf})};
 })();''')
 out='\n'.join(P)+'\n'
 for x in ('APP.sigla','qui(','GUIDA_APP','NOME APP','tipoVideo','PUNTINI('):
     assert x not in out,x
-open('moduli/guida.js','w',encoding='utf-8').write(out); print(len(out.encode()))
+open(sys.argv[1] if len(sys.argv)>1 else 'archivio/D66/lavoro/guida.js','w',encoding='utf-8').write(out); print(len(out.encode()))

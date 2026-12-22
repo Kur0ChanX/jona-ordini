@@ -36,4 +36,11 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - Deciso (22/12 00:58): notifiche = invogliare e insistere, MAI bloccare. Mario dice «incentivare»; in Pronti in Tavola l'aveva già scelto due volte.
 
-PUNTO ESATTO (22/12 00:41): D65 prima: prove in `tools/test-firebase-buchi.mjs` (scritte, la n. 1 da sistemare), poi correzioni, versione, giro, pubblicazione; poi D66 (codice, video PC, notifiche), poi la skill.
+### Scritto il 22/12 ~01:05 (fuori dall'app, niente in `moduli/` finché la v126 non è pubblicata)
+- `archivio/D66/lavoro/guida.js` = modulo pronto da provare; si rifà con `python3 -I archivio/D66/lavoro/d66-mod.py [uscita]` da `guida-video.js` + `d66-pc.js` (video computer: `pc` Chrome, `pce` Edge, finestra 210×132) + `d66-foglio.js` (`tipoMio`, `passi`, `apri` con 4 schede, stile coi colori dell'app).
+- Foto dei fotogrammi: `scratchpad/guida/foto.mjs <tipo> <larghezza> <ms…>`; nessun errore di pagina sul video `pc`.
+- Da fare in `index.html` (v127): `INST` e carta «Vuoi salvare l'app?», azioni `instDev` (cambia `S.gvDev` e `refreshSheet`), `instOpen`, `instVideo`; `sw.js` `FILES`, `cloudflare-pages.yml`; prova `tools/test-guida.mjs`; manifest `related_applications`.
+- Pensato, non scritto altrove: carta dopo 2,5 s, riprova ogni 8 s; «Non ora» torna dopo 1, 3, 7, 30 giorni; app già installata = nessuna carta; riga fissa nel menù del profilo «Salva l'app»; se `pushAsk` su iPhone è già visibile niente carta; video chiuso col tasto indietro (`navCan`/`navBack`).
+- Notifiche, idea forte: chiederle nel momento in cui servono (subito dopo aver inviato una richiesta: «Vuoi sapere quando lo chef l'approva?», allo chef sull'arrivo di una richiesta), un tasto solo; dopo il sì una notifica di prova vera; il disegno del «Consenti»; permesso negato = passi e «Riprova», riparte da solo. Si migliora `pushAsk`, niente secondo sistema.
+
+PUNTO ESATTO (22/12 01:10): guardare i fotogrammi del video computer, poi iPhone e Android col modulo nuovo; poi aspettare la v126.

@@ -59,4 +59,8 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - Le prove di prima hanno trovato un difetto della correzione (profilo senza password salvata: accesso orfano), corretto: `segna` scrive `svn` con `s` vuoto. `test-firebase-buchi` aggiunta a `tools/prova-ci.sh`.
 
-PUNTO ESATTO (22/12 00:58): giro di tutte le prove firebase del rientro in sottofondo (uscita in scratchpad `fb-tutte.txt`). Verde → riga «Entra con Google apre sempre il tuo profilo» nelle Novità v126 e `dev`, etichetta `giro-github` sulla PR #134, PR pronta, un giro, unione col verde, controllo del sito. Rosso → causa vera, poi di nuovo.
+- Secondo difetto della correzione, corretto (7ef0732): due telefoni insieme, il segno `svn` dell'altro non si copre più (`scrivi`/`rifai` in `svEnsure1`). Provato 40 giri di fila con ritardi diversi: tutti giusti (`corsa40.mjs` nello scratchpad, copia di `test-firebase-orfano` coi giri a 40).
+- Aspettato: `test-firebase-telefoni` rosso nel mio primo giro solo perché il mio lanciatore non svuotava l'emulatore fra le prove (quello ufficiale sì).
+- In sottofondo (comando bnb3q3i9i, uscita nello scratchpad `fb-tutte.txt`): corsa40, telefoni, google, rientro, salvagente, buchi, orfano.
+
+PUNTO ESATTO (22/12 01:10): aspettare quel giro. Verde → Novità v126 (riga «Entra con Google apre sempre il tuo profilo, anche su un tablet usato da più persone», riga `dev` coi 9 buchi), etichetta `giro-github` sulla PR #134, PR pronta (UN giro, nessun push mentre corre), verde → squash col testo mio → sito `APP_VER=126` → merge di `main` → nastro. Rosso → causa vera, poi di nuovo. Finché il giro in sottofondo corre, `index.html` non si tocca.
