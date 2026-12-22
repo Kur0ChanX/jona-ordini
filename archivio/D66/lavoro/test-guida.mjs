@@ -1,5 +1,6 @@
 // D66 (v127): carta «Vuoi salvare l'app?», video disegnati e foglio con 4 schede. Va in tools/ con la v127. Senza emulatore.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { controllaAllineamenti } from './allineamenti.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),U='http://localhost:8765/index.html',er=[];
 const UA={an:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',
   sam:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36',
@@ -43,6 +44,11 @@ for(const [ua,v] of [['ios','26'],['cr','cr'],['an','an'],['sam',''],['ig',''],[
 const F=await mk('ios');await F.evaluate(()=>modLoad('guida').then(()=>Guida.apri()));for(const [k,n] of [['android','Android'],['ipad','iPad'],['pc','computer'],['iphone','']]){await F.click(`[data-a="instDev"][data-v="${k}"]`);
   ok(await F.getAttribute(`[data-v="${k}"]`,'aria-selected')==='true'&&(n?new RegExp('per un '+n).test(await F.innerText('.sheet')):!/Questi passi sono per/.test(await F.innerText('.sheet'))),'scheda '+k)}
 ok(await F.evaluate(()=>[...document.querySelectorAll('.gi-tab')].every(x=>x.scrollWidth<=x.clientWidth&&x.offsetHeight>=44)),'schede: scritte intere e tasti grandi');
+// allineamenti misurati: carta, video che vola, foglio
+for(const [ua,ws] of [['an',[360,390]],['ios',[390]],['pc',[1366]]])for(const w of ws){const p=await mk(ua);await p.setViewportSize({width:w,height:844});await carta(p);await p.waitForTimeout(700);
+  let g=await controllaAllineamenti(p,{zona:'.salva-carta'});ok(!g.length,ua+' '+w+' px: carta allineata '+JSON.stringify(g).slice(0,260));
+  await p.click('[data-a="instGo"]');await wait(p,()=>!!document.querySelector('.gv-volante'));await p.waitForTimeout(700);g=await controllaAllineamenti(p,{zona:'.gv-volante'});ok(!g.length,ua+' '+w+' px: video allineato '+JSON.stringify(g).slice(0,260));
+  await p.evaluate(()=>{document.querySelector('.gv-volante')?.remove();Guida.apri()});await p.waitForTimeout(900);g=await controllaAllineamenti(p,{zona:'.sheet'});ok(!g.length,ua+' '+w+' px: foglio allineato '+JSON.stringify(g).slice(0,260));await p.context().close()}
 // 6. mai dove non serve
 const V=await mk('an',{vero:1});ok(!await carta(V,4500),'altro indirizzo (prove, anteprima): niente carta');
 const D=await mk('an',{q:'#demo'});ok(!await carta(D,4500),'demo: niente carta');

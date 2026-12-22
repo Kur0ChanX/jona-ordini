@@ -1,11 +1,12 @@
 // D66 (v127): le notifiche si propongono nel momento giusto, insistono e non bloccano mai. Va in tools/ con la v127. Senza emulatore: database e servizio push finti.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { controllaAllineamenti } from './allineamenti.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),er=[],fuori=new Set();
 const AN='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
 const t0=Date.now(),ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m+(process.env.TEMPI?' · '+((Date.now()-t0)/1000).toFixed(1)+' s':''));if(!c)process.exitCode=1};
 const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},userAgent:o.ua||AN,serviceWorkers:'block'}),inv=[];
   // niente internet: tutto ciò che non è finto qui sotto si ferma (la prova non deve mai parlare coi server veri)
-  await c.route(u=>u.hostname!=='localhost',r=>{fuori.add(new URL(r.request().url()).hostname);return r.abort()});
+  await c.route(u=>u.hostname!=='localhost',r=>{if(process.env.FOTO&&/^fonts\./.test(new URL(r.request().url()).hostname))return r.continue();fuori.add(new URL(r.request().url()).hostname);return r.abort()});
   await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
   await c.route('https://jona-notifiche.jona-ristorante-by-ynoy-corp.workers.dev/**',r=>{const u=r.request().url(),h={'access-control-allow-origin':'*','access-control-allow-headers':'*'};if(o.giu)return r.abort();
     if(u.endsWith('/chiave'))return r.fulfill({headers:h,json:{chiave:'BElx'.repeat(21)+'AAA'}});if(r.request().method()==='POST')inv.push(r.request().postDataJSON());return r.fulfill({headers:h,json:{inviati:1}})});
@@ -45,19 +46,21 @@ const L=await mk();await L.click('[data-a="pushLater"]');ok(!await carta(L)&&awa
 // 5. avvisi persi
 const M=await mk();await M.evaluate(async()=>{for(let i=0;i<3;i++)await put('notifiche','np'+i,{a:S.me,titolo:'Prova '+i,testo:'',letta:false,creato:now()-i*36e5,da:'altro'});await put('notifiche','vecchia',{a:S.me,titolo:'Vecchia',testo:'',letta:false,creato:now()-9*864e5,da:'altro'});render()});
 ok(/3 avvisi da leggere/.test(await carta(M)),'dice quanti avvisi della settimana non ha letto ('+(await carta(M)).split('\n')[0]+')');
+if(process.env.FOTO)await M.screenshot({path:process.env.FOTO+'/n-carta.png'});
 await M.click('[data-a="notifs"]');ok(/non suonano/.test(await M.innerText('.sheet .push-riga'))&&await M.locator('.sheet .notif').count()===4,'elenco delle notifiche: riga «Attiva» e avvisi tutti leggibili');
 // 6. subito dopo aver mandato una richiesta
 let np=0;const invia=async p=>{await p.evaluate(n=>{const pr=Object.values(D().prodotti)[n];S.cart=[{pid:pr.id,qta:1}];window.sendAnim=async()=>{};return Promise.race([sendCart(),new Promise((_,no)=>setTimeout(()=>no(new Error('sendCart ferma')),6000))])},np++);await p.waitForSelector('.sheet .done',{timeout:8000});await fermo(p)};
 const R=await mk({dice:'granted'});await invia(R);ok(/Vuoi sapere quando lo chef risponde/.test(await R.innerText('.sheet'))&&!!await R.$('.sheet .push-fig')&&/Più tardi/.test(await R.innerText('.sheet')),'dopo l\'invio: domanda, disegno e «Più tardi»');
 if(process.env.FOTO)await R.screenshot({path:process.env.FOTO+'/n-invio.png'});
 ok(await R.evaluate(()=>{const a=document.querySelector('.sheet [data-a="pushOn"]').getBoundingClientRect(),z=document.querySelector('.sheet [data-a="closeSheet"].btn').getBoundingClientRect();return a.top>0&&z.bottom<=innerHeight&&a.height>=44&&z.height>=44}),'i due tasti si vedono senza scorrere');
-await R.click('.sheet [data-a="pushOn"]');ok(await attive(R)&&await wait(R,()=>!document.querySelector('.sheet')),'un tocco: accese e foglio chiuso');await invia(R);ok(!await R.$('.sheet .push-ora')&&/Ti suona il telefono/.test(await R.innerText('.sheet')),'già accese: non lo chiede più');
+ok(await R.evaluate(()=>document.querySelector('.push-fig').closest('[data-a]')?.dataset.a)==='pushOn','anche il «Consenti» disegnato funziona da tasto');
+for(const w of [360,390,1366]){await R.setViewportSize({width:w,height:844});await fermo(R);const g=await controllaAllineamenti(R,{zona:'.sheet'});ok(!g.length,'allineamenti a '+w+' px '+JSON.stringify(g).slice(0,300))}await R.setViewportSize({width:390,height:844});await fermo(R);
+await R.click('.sheet .push-figb');ok(await attive(R)&&await wait(R,()=>!document.querySelector('.sheet')),'un tocco: accese e foglio chiuso');await invia(R);ok(!await R.$('.sheet .push-ora')&&/Ti suona il telefono/.test(await R.innerText('.sheet')),'già accese: non lo chiede più');
 // 7. memoria svuotata col permesso già dato: da sole, in silenzio. Chi le aveva spente con una versione vecchia: no
 const V=await mk({per:'granted'});ok(await attive(V)&&!V.inv.length&&!await V.$('.sheet'),'permesso già dato, memoria vuota: si riaccendono da sole, in silenzio');
 const Z=await mk({per:'granted',mem:{jona_push_k:'vecchia'}});await Z.waitForTimeout(600);ok(!await Z.evaluate(()=>pushActive())&&!!await carta(Z),'spente a mano con una versione vecchia: chiede, non le riaccende');
 // 8. iPhone nel browser: prima il video
 const I=await mk({ua:IOS});ok(/Guarda il video/.test(await carta(I)),'iPhone nel browser: porta al video');await I.click('.push-ask [data-a="instOpen"]');ok(await wait(I,()=>!!document.querySelector('.sheet .gv'))&&await I.evaluate(()=>__chiesto)===0,'il video si apre, nessuna domanda a vuoto');
 await I.evaluate(()=>{while(sheets.length)closeSheet(true)});await invia(I);ok(/Guarda il video/.test(await I.innerText('.sheet .push-ora')),'anche dopo l\'invio');
-if(process.env.FOTO){await M.evaluate(()=>{while(sheets.length)closeSheet(true)});await M.waitForTimeout(500);await M.screenshot({path:process.env.FOTO+'/n-carta.png'})}
 ok(![...fuori].some(h=>/workers\.dev|pages\.dev/.test(h)),'nessuna richiesta ai server veri di Jona ('+[...fuori].join(', ')+')');
 ok(!er.length,'nessun errore '+er.join(' | '));await b.close();
