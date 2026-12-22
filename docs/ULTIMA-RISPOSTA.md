@@ -1,9 +1,10 @@
-# Ultima risposta di Claude (22/12/2026 09:09 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:53 ora italiana)
 
-**Il Kit 105 è installato e la v127 è in prova su GitHub.** Il controllo finisce verso le 09:35 (stima). Se è verde pubblico subito e ti avviso; se è rosso correggo, e servono circa 2 ore.
+**Nella lista di Jona non ci sono più voci rosse.** Le due rimaste sugli accessi erano vecchie:
+- **Rientro da soli con password o Google:** era già online dal 2 dicembre, con le prove verdi. L'ho chiusa.
+- **«Nessuno resta fuori»:** manca solo una comodità, cioè l'elenco dei telefoni fermi da 90 giorni, che i gestori potranno togliere con un tocco.
 
-✅ **FATTO**
-- **Kit 105:** installato tutto, con le sue prove verdi. L'app non è stata toccata.
-- **GitHub:** accetta di nuovo i salvataggi, quindi la B36 è chiusa e non devi ricollegare niente. Non so perché si era bloccato.
-- **Numeri alle domande:** ho messo l'impostazione del kit per i progetti dove la pagina «Da fare» non si può scrivere. Le domande restano qui in chat, sempre col numero.
-- **Le tue …
+💡 **PARERE**
+Il piano prevedeva anche un codice di 6 lettere per rientrare. Ho deciso di non farlo: si rientra già con Google, con la password o col tasto «Ricollega» di un gestore. Se lo vuoi lo stesso, dimmelo.
+
+Adesso preparo l'elenco dei …
