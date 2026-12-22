@@ -168,7 +168,6 @@ for rel in (".claude/hooks/spreco-token.py", "tools/gemello-token.py", "tools/re
     os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
     shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
 subprocess.run(["git", "init", "-q", COPIA], check=True)
-NEGOZIO = tempfile.mkdtemp()
 TURNO = os.path.join(CART, "turno.jsonl")
 with open(TURNO, "w", encoding="utf-8") as f:
     for v in (mario("ciao", "2026-11-03T09:00:00.000Z", "t1"), ass("h1", "claude-opus-5-5", (100000, 0, 0, 100), "2026-11-03T09:01:00.000Z"),
@@ -180,7 +179,7 @@ def tre(sess):
     reg = json.loads(misura(COPIA, FINTO, "--json", script=os.path.join(COPIA, "tools", "registro.py")).stdout)["voci"]["spesa_chat_usd"]
     gem = modulo(os.path.join(COPIA, "tools", "gemello-token.py"), "gemello_" + sess).costo("claude-opus-5-5", inp=1_000_000)
     amb = dict(os.environ, CLAUDE_PROJECT_DIR=COPIA, CLAUDE_CODE_ACCOUNT_UUID="conto-A", SPRECO_OGGI="2026-11-03",
-               SPRECO_NO_GIT="1", SPRECO_STORE=NEGOZIO)
+               SPRECO_NO_GIT="1")
     subprocess.run([sys.executable, "-I", os.path.join(COPIA, ".claude", "hooks", "spreco-token.py"), "fine"],
                    input=json.dumps({"session_id": sess, "transcript_path": TURNO}), capture_output=True, text=True, timeout=30, env=amb)
     with open(os.path.join(COPIA, ".git", "consumo", f"2026-11-03-{sess}.json"), encoding="utf-8") as f:
@@ -234,6 +233,21 @@ B3 = blocchi_json([mario("fai y", T(0), "b3"), ass("c5", "claude-opus-5-5", V(1)
                    ass("c7", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b3")])
 controlla(B3["strumenti"].get("guardia", {}).get("volte") == 1 and B3["totale"]["fine_turno_respinti"] == 0 and not B3["fine_turno"],
           "A2 caso 4: strumento negato dalla guardia → «guardia», a parte dai fine turno", B3)
+
+# E73 (22/12): un motore nuovo senza prezzo non ferma le misure: costo 0, contato a parte e detto
+IGNOTO = os.path.join(CART, "ignoto.jsonl")
+with open(IGNOTO, "w", encoding="utf-8") as f:
+    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in testa + [
+        ass("e1", "claude-ignoto-9", V(1), T(3), [("Bash", {"command": "ls"})]), esito_strumento(T(4), "e1"),
+        ass("e2", "claude-opus-5-5", V(2), T(5), testo="fatto"), stop(T(6), "e2")]) + "\n")
+for quale, altro in (("blocchi", []), ("bolletta", ["--giorno", "2026-12-14"])):
+    r = subprocess.run([sys.executable, "-I", REG, quale, *altro, "--registro", IGNOTO, "--progetto", PROJ], capture_output=True,
+                       text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+    controlla(r.returncode == 0 and "claude-ignoto-9" in r.stdout and "costo 0" in r.stdout and "PREZZI" in r.stdout,
+              f"E73: {quale} con un motore senza prezzo va avanti e lo dice", r.stdout + r.stderr[-300:])
+    r = subprocess.run([sys.executable, "-I", REG, quale, *altro, "--json", "--registro", IGNOTO, "--progetto", PROJ], capture_output=True,
+                       text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+    controlla(r.returncode == 0 and json.loads(r.stdout).get("senza_prezzo") == {"claude-ignoto-9": 1}, f"E73: {quale} --json lo conta", r.stdout[:300])
 
 # B5b · nomi dei fine turno respinti: la lista di QUEL momento (`hookCount`), il controllo della piattaforma, i senza numero
 PROJ16 = os.path.join(CART, "proj16")
