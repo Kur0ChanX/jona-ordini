@@ -94,4 +94,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - 22/12 09:06: il push è ripassato (B36 chiusa; non so se l'ha ricollegato Mario, causa del 403 non trovata). v127 e Kit 105 su GitHub.
 
-PUNTO ESATTO (22/12 09:06): PR #135 pronta con etichetta `giro-github`; giro completo 51007039202 sul commit `df234a0`, partito 09:07 (~26 min), NESSUN push finché non finisce. Verde sull'ultimo commit → squash con messaggio scritto a mano, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), nastro, poi D67 e prova su telefoni veri. Rosso → PR in bozza, correzione, giro nuovo.
+- 22/12 09:47: v127 ONLINE dalle 09:45 (PR #135, giro 51007039202 verde sul commit `df234a0`, squash `0fad2d3`). Sito vero uguale a `main` (`index.html`, `sw.js` v132, `guida.js`, `news.json`, manifest). Aperto dal vero con Android, iPhone e computer finti, database e server bloccati: carta e video giusti, 0 errori; foto `archivio/D66/foto-sito-vero-v127.png`. Conflitti dell'unione solo in 4 file di appunti: `main` identico al commit provato, tenuti quelli del ramo.
+
+PUNTO ESATTO (22/12 09:47): aspetta B37 (prova di Mario su telefoni veri). Differenze trovate → `d66-mod.py`, poi `d67-modulo.py`, poi le due prove, versione nuova. Tutto uguale → D66 chiusa e proposta di D67 alla Casa del Kit.
