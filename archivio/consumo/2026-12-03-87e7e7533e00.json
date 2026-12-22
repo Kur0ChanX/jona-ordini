@@ -1,0 +1,45 @@
+{
+"account": "108763",
+"sessione": "87e7e7533e00",
+"giorno": "2026-12-03",
+"turni": 1,
+"peso": 147959,
+"uscita": 629,
+"contesto_max": 107484,
+"anomalie": [],
+"remota": "01WTjqUx5spd",
+"aiutanti": 0,
+"strumenti": 1,
+"motori": {
+"opus": 147959
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+4,
+104577,
+107482,
+0,
+629
+]
+},
+"costo": 0.8934,
+"costo_fredde": 0.8366,
+"memoria_scaduta": 1,
+"ricreati": 104577,
+"fredde": [
+[
+104,
+144,
+0
+]
+],
+"blocchi": {
+"Stop 11 · 📌 BACHECA: B1: «Di cosa": 1
+},
+"esempi_blocchi": {
+"Stop 11 · 📌 BACHECA: B1: «Di cosa": [
+"02:21 · 📌 BACHECA: B1: «Di cosa si tratta» corto (0 caratteri su 200) · B1: «Perché» corto (0 caratteri su 60) · B1: storia vuota («🧩 Come ci siamo arrivati»: un passo per riga, con la data) · B1: manca «tua»"
+]
+}
+}
