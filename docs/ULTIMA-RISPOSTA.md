@@ -1,9 +1,6 @@
-# Ultima risposta di Claude (22/12/2026 09:09 ora italiana)
+# Ultima risposta di Claude (22/12/2026 17:19 ora italiana)
 
-**Il Kit 105 è installato e la v127 è in prova su GitHub.** Il controllo finisce verso le 09:35 (stima). Se è verde pubblico subito e ti avviso; se è rosso correggo, e servono circa 2 ore.
+**Il giro completo della v128 è partito alle 17:12 e finisce verso le 17:40** (stima). Prima di farlo partire, le prove legate a questa funzione erano tutte verdi. Se il giro è verde pubblico da solo e ti avviso. Se è rosso correggo e lo rifaccio.
 
-✅ **FATTO**
-- **Kit 105:** installato tutto, con le sue prove verdi. L'app non è stata toccata.
-- **GitHub:** accetta di nuovo i salvataggi, quindi la B36 è chiusa e non devi ricollegare niente. Non so perché si era bloccato.
-- **Numeri alle domande:** ho messo l'impostazione del kit per i progetti dove la pagina «Da fare» non si può scrivere. Le domande restano qui in chat, sempre col numero.
-- **Le tue …
+⚠️ **ATTENZIONE**
+**Alcune prove automatiche si collegavano al database vero del ristorante.** Erano fra le 16 che non nascondevano la configurazione vera. Quando la pagina si apriva, l'app provava a leggere dal database vero: nel controllo non ho visto scritture. Le vecchie prove possono quindi aver consumato qualche lettura del vostro limite …
