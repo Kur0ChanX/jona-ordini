@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 18,
-"peso": 4495443,
-"uscita": 187300,
+"turni": 19,
+"peso": 5140135,
+"uscita": 210240,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -95,24 +95,24 @@
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 178,
+"strumenti": 211,
 "bilancia": 2,
 "motori": {
-"opus": 4495443
+"opus": 5140135
 },
 "grezzi": {
 "opus": [
-233,
-27151186,
-674872,
+282,
+30791556,
+807597,
 0,
-187300
+210240
 ]
 },
-"costo": 14.5763,
-"costo_fredde": 1.7999,
-"memoria_scaduta": 3,
-"ricreati": 224991,
+"costo": 16.8252,
+"costo_fredde": 2.4086,
+"memoria_scaduta": 4,
+"ricreati": 301076,
 "fredde": [
 [
 114,
@@ -126,6 +126,11 @@
 ],
 [
 117,
+0,
+0
+],
+[
+115,
 0,
 0
 ]
