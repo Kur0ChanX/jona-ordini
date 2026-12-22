@@ -102,3 +102,6 @@ Sì, appena fatto tutto, e hai preso le cose giuste da pronti in tavola, fanne u
 
 ## 2026-12-22 01:59 · 01WTjqUu6yDp
 1
+
+## 2026-12-22 08:50 · 01WTjqUu6yDp
+domanda si mettile nella 127
