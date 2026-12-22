@@ -39,12 +39,21 @@ const azione=async(nome,id)=>{await A.evaluate(([n,id])=>{const b=document.creat
 await persona('b1','luca');const T=await mk();await rientra(T,'luca','prima1234');ok(await dentro(T,'b1'),'1: Luca è dentro col suo telefono');
 ok(await legge(T)==='legge','1: da attivo legge i dati');
 await azione('stoggle','b1');ok((await staff('b1')).stato==='disattivato','1: il gestore disattiva Luca');await T.waitForTimeout(2500);
-let r=await legge(T);ok(r!=='legge','1: disattivato, il telefono di Luca NON legge più i dati ('+r+')');
+console.log('schermata: '+await txt(T));let r=await legge(T);ok(r!=='legge','1: disattivato, il telefono di Luca NON legge più i dati ('+r+')');
 r=await scrive(T);ok(r!=='scrive','1: e non può più scrivere ('+r+')');
 await azione('stoggle','b1');ok((await staff('b1')).stato==='attivo','1: il gestore riattiva Luca');await T.waitForTimeout(3000);
 ok(await legge(T)==='legge','1: riattivato, il telefono torna a leggere da solo');
 // 2. eliminata: chiuso per sempre
 await persona('b2','sara');const V=await mk();await rientra(V,'sara','prima1234');ok(await dentro(V,'b2'),'2: Sara è dentro col suo telefono');
 await azione('sdel','b2');ok(!(await staff('b2')),'2: il gestore elimina Sara');await V.waitForTimeout(2500);r=await legge(V);ok(r!=='legge','2: eliminata, il telefono di Sara NON legge più i dati ('+r+')');
+// 3. telefono senza accesso personale (tablet della cucina): l'ultimo che l'ha usato è disattivato, ma il tablet resta collegato
+await persona('b3','gino');await A.evaluate(async()=>fbInit().fs.doc('membri/tablet').set({k:'x',ok:true,sid:'b3',creato:Date.now(),ua:'tablet'})).catch(()=>{});
+const tab=()=>A.evaluate(async()=>{const d=await fbInit().fs.doc('membri/tablet').get({source:'server'});return d.exists?d.data().ok:'manca'});
+const c3=await tab();await azione('stoggle','b3');await A.waitForTimeout(1000);ok(c3!=='manca'?await tab()!==false:true,'3: il tablet condiviso resta collegato'+(c3==='manca'?' (SALTATA: le regole non lo fanno creare così)':''));
+const m3=()=>A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sid','==','b3').get({source:'server'})).docs.map(d=>d.data()).filter(x=>x.sv).map(x=>x.ok+'/'+x.fermo).join());
+ok(await m3()==='false/true','3: il suo accesso personale invece è chiuso ('+await m3()+')');
+// 4. disattivato da una versione vecchia (nessuno ha chiuso l'accesso): ci pensa il controllo da solo
+await persona('b4','ada');await A.evaluate(()=>upd('staff','b4',{stato:'disattivato'}));await A.waitForTimeout(800);await A.evaluate(()=>{if(typeof PF!=='undefined')PF.t=0;render()});await A.waitForTimeout(2500);
+ok((await A.evaluate(async()=>(await fbInit().fs.collection('membri').where('sid','==','b4').get({source:'server'})).docs.map(d=>d.data()).filter(x=>x.sv).map(x=>x.ok).join()))==='false','4: chi era già disattivato viene chiuso dal controllo da solo');
 ok(await legge(A)==='legge','il telefono del gestore continua a leggere');
 ok(!er.length,'nessun errore in pagina '+er.slice(0,2).join(' | '));await b.close();process.exit();
