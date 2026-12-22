@@ -1244,8 +1244,11 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=127;
+const APP_VER=128;
 const NEWS=[
+  {v:128,data:'2026-12-22',titolo:'Chi non lavora più qui non entra più',
+    chef:['Disattivi una persona? Si chiudono anche i suoi accessi con password e Google. Quando la riattivi, rientra da sola nel suo profilo.','Se il suo telefono era stato approvato a mano, l\'app ti chiede se scollegarlo. Il tablet usato da più persone lascialo collegato.','Nella scheda di chi è già disattivato trovi il tasto «Scollega questo telefono».','Per eliminare un profilo ora serve la connessione: così si scollegano anche i suoi telefoni.'],
+    dev:['D58: `phFermi` (app di un gestore, dopo il cambio e al massimo ogni ora) mette `membri.ok:false, fermo:true` sugli accessi `sv` e `gg` di chi è disattivato, li riapre alla riattivazione, li cancella per chi è eliminato (`jona_fermi` = eliminati ancora da chiudere, `jona_fermi_no` = accessi che non si aprono, si riprova dopo 7 giorni). Il padrone si ricava da `staff.ggu` o entrando con l\'accesso, mai da `membri.sid`. `phChiedi` / `phChiudi` per i telefoni anonimi. Corretto `ask`: con due domande di fila il tasto della seconda non rispondeva. Prova `tools/test-firebase-fermo.mjs`.']},
   {v:127,data:'2026-12-22',titolo:'Jona sulla schermata Home',
     tutti:['Se apri Jona dal browser, ti chiede se vuoi salvare l\'app. Un video corto ti mostra dove toccare, su Android, iPhone e computer.','Lo ritrovi quando vuoi nel menù del tuo profilo: «Salva l\'app sul telefono».','Dopo aver mandato una richiesta puoi farti avvisare quando lo chef risponde: basta un tocco.','La carta delle notifiche dice quanti avvisi non hai ancora letto. Con «Più tardi» torna il giorno dopo.','Notifiche bloccate al computer? Ora i passi per sbloccarle sono quelli del computer.'],
     dev:['D66: `INST` (`beforeinstallprompt`, `appinstalled`), carta `instCarta` dopo 2,5 s, «Non ora» torna dopo 1, 3, 7, 30 giorni (`jona_inst`); modulo `moduli/guida.js` (video disegnati dal codice, 5 tipi: Android, iPhone, iPhone con iOS 26, Chrome ed Edge al computer). Notifiche: `pushOra` nel foglio dopo l\'invio, `pushAsk` con `pushPersi`, `pushRiprendi` riaccende da sola se il permesso c\'è già e nessuno le ha spente. Prove `tools/test-guida.mjs` e `tools/test-notifiche.mjs`.']},
@@ -1308,10 +1311,7 @@ const NEWS=[
     dev:['Ricerca con lettori `f25`/`l25` (Gemini 2.5 Flash e Flash-Lite: grounding gratis 500 RPD; con Gemini 3 solo a pagamento), poi Gemini 3 senza ricerca. Worker `LETTORI` con `f25`/`l25`, `GEM_DIR` e `gemNome`. Prove in `test-cantina` e `test-gemini-server`.']},
   {v:109,data:'2026-10-13',titolo:'Vini: cerca nel mondo anche senza Google',
     chef:['Se Google non fa la ricerca (troppe ricerche), «Cerca nel mondo» ti mostra lo stesso i vini che l\'IA conosce, con un avviso giallo: controlla bene nomi e annate. Se l\'IA ha finito le richieste gratis del giorno, te lo dice chiaro: riprova domani mattina.'],
-    dev:['`vnMondo`: dopo 429 su flash e lite rifà la domanda senza `google_search` (`vnMondoPrompt(q,true)`, `S.vnM.mem`, avviso `.vn-al`); scatola nera con il messaggio vero di Google. `gemCall`: 429 «per day» → messaggio «richieste gratis di oggi». Prova in `test-cantina`.']},
-  {v:108,data:'2026-10-13',titolo:'Vini: cerca nel mondo',
-    chef:['Nella Cantina Vini scrivi un nome nel campo di ricerca. Se il vino non è in cantina, tocca «Cerca nel mondo con l\'IA»: l\'IA cerca su Google e ti mostra fino a 6 vini con le annate. Tocchi quello giusto (o la sua annata) e l\'IA scrive la scheda. Le foto della bottiglia funzionano come prima.'],
-    dev:['`vnMondo`/`vnMondoH`/`vnMondoSel`/`vnMondoLeggi` in `moduli/cantina.js` (lettori flash → lite con `tools:[{google_search:{}}]`, `S.vnM`). Worker `/gemini`: passa `tools` solo se è esattamente la ricerca Google. Prove in `test-cantina` e `test-gemini-server`.']}
+    dev:['`vnMondo`: dopo 429 su flash e lite rifà la domanda senza `google_search` (`vnMondoPrompt(q,true)`, `S.vnM.mem`, avviso `.vn-al`); scatola nera con il messaggio vero di Google. `gemCall`: 429 «per day» → messaggio «richieste gratis di oggi». Prova in `test-cantina`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
@@ -1762,7 +1762,7 @@ function paint(el,html){
   if(id){const n=document.getElementById(id);if(n){n.focus({preventScroll:true});try{if(s1!=null)n.setSelectionRange(s1,s2)}catch(e){}}}
 }
 function render(){
-  obxTick();waitCheck();mpSave();svTick();svResta();const html=view();
+  obxTick();waitCheck();mpSave();svTick();svResta();phFermi();const html=view();
   document.documentElement.classList.toggle('on-wall',S.wallMode);document.documentElement.classList.toggle('on-splash',!!S.splash);
   document.documentElement.classList.toggle('staff-ui',!S.wallMode&&!isMgr(meU()));
   if(html!==lastHtml){paint($('#app'),html);lastHtml=html}
@@ -1947,6 +1947,48 @@ function ulPronti(){const U=unlockers();if(!S.db||S.db.kind!=='firebase'||!isMgr
 function ulWarn(){const U=unlockers();if(U.length<2)return`<p class="ph-warn">${U.length?'Solo una persona può':'Nessuno può'} ricollegare i telefoni di chi resta fuori. Scegline un'altra: apri il suo profilo → «Può ricollegare i telefoni».</p>`;
   const P=ulPronti();if(!P||P.length>1)return'';const no=U.filter(u=>!P.includes(u)).slice(0,3).map(u=>esc(u.nome||fullName(u)));
   return`<p class="ph-warn">Tra chi può ricollegare i telefoni, ${P.length?'solo <b>'+esc(P[0].nome||fullName(P[0]))+'</b> ha l\'app pronta':'nessuno ha l\'app pronta'}. Chiedi a <b>${no.join('</b> o <b>')}</b> di aprire Jona sul suo telefono: così, se uno resta fuori, l'altro lo fa rientrare.</p>`}
+/* v128 (D58) chi non lavora più qui: gli accessi personali (password `sv`, Google `gg`) di chi è disattivato si chiudono anche sul database
+   (`membri.ok:false, fermo:true`) e tornano da soli alla riattivazione; di chi è eliminato si cancellano. Lo fa l'app di un gestore: subito dopo
+   il cambio e al massimo ogni ora, così vale anche senza rete e per chi era già disattivato. Di chi è un accesso NON si legge da `membri.sid`:
+   dalla v122 alla v125 poteva portare il nome di chi usava il tablet (E69). Vale `staff.ggu` per Google e l'accesso stesso per la password.
+   I telefoni senza accesso personale (`sid` = chi li usa ora, può essere il tablet della cucina) non si toccano. */
+const PF={t:0,run:false,poi:false};
+// accesso che non si riesce ad aprire: si riprova dopo 7 giorni o con una password nuova, non a ogni apertura (Firebase conta i tentativi)
+const phNoK=u=>u.id+':'+phPw(u)[0],phNo=u=>now()-((ls('jona_fermi_no')||{})[phNoK(u)]||0)<7*864e5,phNoSet=u=>ls('jona_fermi_no',Object.assign(ls('jona_fermi_no')||{},{[phNoK(u)]:now()}));
+// i telefoni senza accesso personale dove l'ultima a entrare è questa persona: suo, o un tablet di tutti. Non si sa → lo dice il gestore
+const phSuoiTel=async id=>{const io=S.db.status().uid;return(await fbTmo(fbInit().fs.collection('membri').where('sid','==',id).get({source:'server'}),12000)).docs
+  .map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg&&!x.dev&&x.id!==io).sort((a,b)=>(b.visto||0)-(a.visto||0))};
+async function phChiedi(u,l,via){let n=0;
+  for(const x of l){const q=x.visto?', aperto l\'ultima volta il '+new Date(x.visto).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'';
+    if(!await ask('Scollegare anche il telefono di '+u.nome+'?',(phDev(x.ua)==='telefono'?'Un telefono':phDev(x.ua))+q+'. Scollegato, non legge più i dati del ristorante. Se lo usano anche altri, come il tablet della cucina, lascialo collegato.','Scollega',true,null,'Lascia collegato'))continue;
+    const m=fbInit().fs.doc('membri/'+x.id);
+    try{await fbTmo(via?m.delete():m.update({ok:false,fermo:true,sid:u.id}),12000);n++}catch(e){toast('Telefono non ancora scollegato: controlla la connessione e riprova.','err')}}
+  delete MPL[u.id];if(n)toast(n>1?'Telefoni scollegati':'Telefono scollegato');schedule()}
+const phTelDi=u=>S.db.kind!=='firebase'||DEMO?Promise.resolve([]):phSuoiTel(u.id);
+const phPw=u=>[...new Set([u.svh,u.svn&&u.svn.p,u.svo].filter(Boolean))].slice(0,3);
+const phUid=(nome,pw)=>svFila(async()=>{const X=svAux();await X.auth.setPersistence('none');
+  for(const v of pw){const c=await svIn(X.auth,svMail(nome),v);if(c){const id=c.user.uid;await X.auth.signOut().catch(()=>{});return id}}return''});
+function phVia(u){ls('jona_fermi',[...(ls('jona_fermi')||[]).filter(x=>x.id!==u.id),{id:u.id,gg:u.ggu||'',n:u.svu||u.username||'',p:phPw(u)}])}
+async function phFermi(subito){
+  const me=realU();if(DEMO||!me||me.stato!=='attivo'||!isMgr(me)||!S.db||S.db.kind!=='firebase'||!allLoaded())return;
+  if(PF.run){if(subito)PF.poi=true;return}
+  const s=S.db.status();if(!s.ready||!s.net){if(subito)PF.t=0;return}if(!subito&&now()-PF.t<36e5)return;PF.run=true;PF.t=now();
+  try{const fs=fbInit().fs,c=fs.collection('membri'),M=new Map(),vero=async id=>{const d=await fbTmo(fs.doc('staff/'+id).get({source:'server'}),12000);return d.exists?d.data():null};
+    for(const q of await Promise.all(['sv','gg','fermo'].map(k=>fbTmo(c.where(k,'==',true).get({source:'server'}),15000))))q.docs.forEach(d=>M.set(d.id,d.data()));
+    const tocca=id=>{const m=M.get(id);return!!m&&id!==s.uid&&!m.dev};
+    for(const x of ls('jona_fermi')||[]){
+      if(!await vero(x.id))for(const id of new Set([x.gg,x.n&&x.p.length?await phUid(x.n,x.p):'']))if(id&&tocca(id)){await fbTmo(fs.doc('membri/'+id).delete(),12000);M.delete(id)}
+      ls('jona_fermi',(ls('jona_fermi')||[]).filter(y=>y.id!==x.id))}
+    for(const u of Object.values(D().staff)){if(u.stato!=='disattivato'||u.id===me.id)continue;
+      const L=[];if(u.ggu&&tocca(u.ggu)&&M.get(u.ggu).ok!==false)L.push(u.ggu);
+      if(phPw(u).length&&!phNo(u)&&![...M.values()].some(m=>m.sv&&m.sid===u.id&&m.fermo&&m.ok===false)){
+        const id=await phUid(u.svu||u.username,phPw(u));if(id&&tocca(id))L.push(id);else phNoSet(u)}
+      if(!L.length)continue;const d=await vero(u.id);if(!d||d.stato!=='disattivato')continue;
+      for(const id of L){await fbTmo(fs.doc('membri/'+id).update({ok:false,fermo:true,sid:u.id}),12000);M.set(id,Object.assign(M.get(id),{ok:false,fermo:true,sid:u.id}))}}
+    for(const [id,m] of M){const u=m.ok===false&&m.fermo&&D().staff[m.sid];if(!u||u.stato==='disattivato')continue;
+      const d=await vero(u.id);if(!d||d.stato==='disattivato')continue;await fbTmo(fs.doc('membri/'+id).update({ok:true,fermo:false}),12000)}
+  }catch(e){console.warn('accessi fermi',e);PF.t=now()-36e5+3e5}finally{PF.run=false;if(PF.poi){PF.poi=false;phFermi(true)}}
+}
 /* «sempre almeno 2»: rifiuta un cambio che porta sotto 2 le persone che possono ricollegare i telefoni (patch null = tolto) */
 function ulKeep(ch){const st=Object.assign({},D().staff);for(const[id,p]of Object.entries(ch)){if(p===null)delete st[id];else st[id]=Object.assign({},st[id],p)}
   const a=unlockers().length,b=unlockers(st).length;if(b<2&&b<a){toast('Resterebbe '+(b?'una sola persona':'nessuno')+' che può ricollegare i telefoni: prima scegline un\'altra (profilo → «Può ricollegare i telefoni»).','warn');return false}return true}
@@ -1988,10 +2030,10 @@ function mpSave(){if(DEMO||!S.me||S.mp===undefined||!S.db||S.db.kind!=='firebase
 /* per i gestori, nella scheda della persona: i suoi telefoni con memoria protetta e ultima apertura (letti al massimo ogni 5 minuti) */
 const MPL={};
 function mpRow(id){if(!S.db||S.db.kind!=='firebase'||!isMgr(meU()))return'';const c=MPL[id];
-  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>d.data()).filter(x=>x.ok!==false&&!x.sv&&!x.gg).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
-  const l=MPL[id].l;if(!l)return'';
+  if(!c||now()-c.t>3e5){MPL[id]={t:now(),l:c?c.l:null};fbInit().fs.collection('membri').where('sid','==',id).get().then(q=>{MPL[id]={t:now(),l:q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.ok!==false&&!x.sv&&!x.gg).sort((a,b)=>(b.visto||0)-(a.visto||0))};refreshSheet()},()=>{})}
+  const l=MPL[id].l;if(!l)return'';const via=(D().staff[id]||{}).stato==='disattivato',io=S.db.status().uid;
   const g=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
-  return`<div class="panel mp-row" style="margin-top:14px;padding:12px 16px"><b>Telefono</b>${l.length?l.slice(0,3).map(x=>`<p class="muted small" style="margin:4px 0 0">${phDev(x.ua)} · memoria protetta: <b>${x.mp?'sì':'no'}</b> · aperto il ${g(x.visto)}</p>`).join(''):'<p class="muted small" style="margin:4px 0 0">Nessun telefono aggiornato: si vede dopo la prossima apertura dell\'app.</p>'}<p class="muted small" style="margin:6px 0 0">Rientro da solo con la password: <b>${svOk(D().staff[id])?'pronto':'non ancora'}</b></p><p class="muted small" style="margin:2px 0 0">Rientro con Google: <b>${(D().staff[id]||{}).gg?'collegato':'non ancora'}</b></p></div>`}
+  return`<div class="panel mp-row" style="margin-top:14px;padding:12px 16px"><b>Telefono</b>${l.length?l.slice(0,3).map(x=>`<p class="muted small" style="margin:4px 0 0">${phDev(x.ua)} · memoria protetta: <b>${x.mp?'sì':'no'}</b> · aperto il ${g(x.visto)}</p>${via&&x.id!==io?`<button type="button" class="btn ghost danger sm" style="margin:8px 0 4px" data-a="phChiudi" data-u="${id}" data-id="${esc(x.id)}">Scollega questo telefono</button>`:''}`).join(''):'<p class="muted small" style="margin:4px 0 0">'+(via?'Nessun telefono collegato a suo nome.':'Nessun telefono aggiornato: si vede dopo la prossima apertura dell\'app.')+'</p>'}<p class="muted small" style="margin:6px 0 0">Rientro da solo con la password: <b>${via?'chiuso finché è disattivato':svOk(D().staff[id])?'pronto':'non ancora'}</b></p><p class="muted small" style="margin:2px 0 0">Rientro con Google: <b>${via&&(D().staff[id]||{}).gg?'chiuso finché è disattivato':(D().staff[id]||{}).gg?'collegato':'non ancora'}</b></p></div>`}
 /* salvagente (D59, v122): ogni persona ha un accesso Firebase di riserva, indipendente dai telefoni: email finta dal nome utente
    (svMail), password = sha di nome utente e password (svPw), copiata in staff.svh come staff.pass. Telefono svuotato → «Avevi già
    l'app?» → stesso accesso → membri/<uid> (sv:true) → chiave → profilo controllato con staff.pass → dentro. Lo crea e lo ripara
@@ -2116,6 +2158,7 @@ async function svEnter(){const u=normUser(S.sv.u),p=S.sv.p;if(!u||!p)return toas
       if(/too-many-requests|TOO_MANY/.test(s))return toast('Troppi tentativi: aspetta qualche minuto e riprova.','warn');
       return toast('Serve la connessione: controlla la rete e riprova.','warn')}
     const m=await fbTmo(A.fs.doc('membri/'+c.user.uid).get({source:'server'}),12000),d=m.exists?m.data():null;
+    if(d&&d.fermo&&d.ok===false)return out('Questo profilo è disattivato. Chiedi a Maurizio di riattivarlo.');
     if(!d||d.ok===false||!d.k)return out('Il tuo accesso di riserva non vale più: usa il QR code qui sotto e scegli «Ho già un profilo».');
     // `svu`: nome utente cambiato da chi gestisce, l'accesso di riserva ha ancora quello di prima
     const cerca=async k=>(await fbTmo(A.fs.collection('staff').where(k,'==',u).get({source:'server'}),12000)).docs.map(s=>Object.assign({},s.data(),{id:s.id}));
@@ -2210,6 +2253,7 @@ async function ggEnter(){if(S.ggBusy)return;if(navigator.onLine===false)return t
     // il profilo è quello che ha QUESTO accesso Google (`ggu`), mai `membri.sid`: le versioni prima ci scrivevano chi usava il tablet (D65)
     const suo=async()=>vivo((await fbTmo(staff.where('ggu','==',uid).get({source:'server'}),25000)).docs);
     const m=await fbTmo(me.get({source:'server'}),25000);let d=m.exists?m.data():null,x=null;
+    if(d&&d.fermo&&d.ok===false)return out('Questo profilo è disattivato. Chiedi a Maurizio di riattivarlo.');
     if(!d||d.ok===false||!d.k){
       // porta dello sviluppatore: solo il Gmail scritto nella console può leggere la chiave
       let k=null;try{const ch=await fbTmo(A.fs.doc('chiave/ristorante').get({source:'server'}),25000);k=ch.exists?ch.data().v:null}catch(e){}
@@ -2680,12 +2724,12 @@ function paintSheet(o){const h=o.render();if(h!==o.last){paint(o.el.querySelecto
 function refreshSheet(){const o=sheets[sheets.length-1];if(o)paintSheet(o)}
 function closeSheet(instant){const o=sheets.pop();if(!o)return;if(o.onClose)o.onClose();o.el.classList.remove('open');if(instant)o.el.remove();else setTimeout(()=>o.el.remove(),260);if(!sheets.length)document.body.classList.remove('noscroll');navSync()}
 function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('in')));setTimeout(()=>{t.classList.remove('in');setTimeout(()=>t.remove(),300)},kind==='err'?5200:3400)}
-function ask(title,text,ok,danger,input){
+function ask(title,text,ok,danger,input,no){
   return new Promise(res=>{let done=false;S.askVal=input&&input.value||'';
     openSheet({onClose:()=>{if(!done)res(false)},render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">${esc(title)}</div></div>${text?`<p class="muted" style="margin-top:0;white-space:pre-line">${esc(text)}</p>`:''}
     ${input?`<label class="lbl" for="ask-in">${esc(input.label)}</label><input class="inp" id="ask-in" value="${esc(S.askVal)}" data-in="askv" placeholder="${esc(input.ph||'')}">`:''}
-    <div class="btns" style="margin-top:20px"><button type="button" class="btn ghost" data-a="closeSheet">Annulla</button><button type="button" class="btn ${danger?'dark':'primary'}" id="ask-ok">${esc(ok)}</button></div>`});
-    $('#ask-ok').onclick=()=>{done=true;const v=S.askVal;closeSheet();res(input?{v}:true)};
+    <div class="btns" style="margin-top:20px"><button type="button" class="btn ghost" data-a="closeSheet">${esc(no||'Annulla')}</button><button type="button" class="btn ${danger?'dark':'primary'}" id="ask-ok">${esc(ok)}</button></div>`});
+    [...document.querySelectorAll('#ask-ok')].pop().onclick=()=>{done=true;const v=S.askVal;closeSheet();res(input?{v}:true)};
   });
 }
 
@@ -6264,9 +6308,12 @@ rbest:d=>rswapTo(d.r,d.i,d.p),
   sno:async d=>{const u=D().staff[d.u];if(!await ask('Rifiutare il profilo di '+u.nome+'?','Il profilo viene eliminato.','Rifiuta',true))return;await del('staff',d.u)},
   sedit:d=>profileSheet(d.u),
   psaveProfile:d=>saveProfile(d.u),
-  stoggle:async d=>{const u=D().staff[d.u];if(u.stato!=='disattivato'&&!ulKeep({[d.u]:{stato:'disattivato'}}))return;await upd('staff',d.u,{stato:u.stato==='disattivato'?'attivo':'disattivato'});closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato')},
-  sdel:async d=>{const u=D().staff[d.u];if(!ulKeep({[d.u]:null}))return;if(!await ask('Eliminare il profilo di '+u.nome+'?','Le sue richieste restano nello storico.','Elimina',true))return;closeSheet();if(u.stato==='invitato'&&S.db.kind==='firebase')await S.db.phone.invDel(d.u).catch(()=>{});await del('staff',d.u);toast('Profilo eliminato')},
-  endSeason:async()=>{const us=Object.values(D().staff).filter(u=>u.ruolo==='staff'&&u.stato==='attivo');if(!ulKeep(Object.fromEntries(us.map(u=>[u.id,{stato:'disattivato'}]))))return;if(!await ask('Disattivare '+us.length+' profili dello staff?','Restano salvati con il loro storico. A inizio stagione li riattivi uno per uno.','Disattiva',true))return;await runPool(us.map(u=>()=>upd('staff',u.id,{stato:'disattivato'})),4);toast('Staff disattivato per fine stagione')},
+  stoggle:async d=>{const u=D().staff[d.u];if(u.stato!=='disattivato'&&!ulKeep({[d.u]:{stato:'disattivato'}}))return;await upd('staff',d.u,{stato:u.stato==='disattivato'?'attivo':'disattivato'});phFermi(true);closeSheet();toast(u.stato==='disattivato'?'Profilo riattivato':'Profilo disattivato');
+    if(u.stato!=='disattivato')phTelDi(u).then(l=>phChiedi(u,l),()=>toast('Non riesco a leggere i suoi telefoni: quando torna la rete li scolleghi dalla sua scheda.','warn'))},
+  sdel:async d=>{const u=D().staff[d.u];if(!ulKeep({[d.u]:null}))return;if(!await ask('Eliminare il profilo di '+u.nome+'?','Le sue richieste restano nello storico.','Elimina',true))return;
+    let tel=[];try{tel=await phTelDi(u)}catch(e){return toast('Per eliminare un profilo serve la connessione: così si scollegano anche i suoi telefoni.','warn')}closeSheet();if(u.stato==='invitato'&&S.db.kind==='firebase')await S.db.phone.invDel(d.u).catch(()=>{});phVia(u);await del('staff',d.u);phFermi(true);toast('Profilo eliminato');await phChiedi(u,tel,true)},
+  phChiudi:async d=>{const u=D().staff[d.u];if(!u)return;let l;try{l=await phSuoiTel(d.u)}catch(e){return toast('Serve la connessione: controlla la rete e riprova.','warn')}await phChiedi(u,l.filter(x=>x.id===d.id))},
+  endSeason:async()=>{const us=Object.values(D().staff).filter(u=>u.ruolo==='staff'&&u.stato==='attivo');if(!ulKeep(Object.fromEntries(us.map(u=>[u.id,{stato:'disattivato'}]))))return;if(!await ask('Disattivare '+us.length+' profili dello staff?','Restano salvati con il loro storico. A inizio stagione li riattivi uno per uno.','Disattiva',true))return;await runPool(us.map(u=>()=>upd('staff',u.id,{stato:'disattivato'})),4);phFermi(true);toast('Staff disattivato per fine stagione')},
   hf:d=>{S.hf.stato=d.v;render()},
   wk:d=>{S.wk=+d.v;render()},
   testMake:()=>makeTestData(),
