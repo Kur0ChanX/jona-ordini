@@ -93,7 +93,7 @@ Se c'è la richiesta del browser vale sempre quella: un tocco batte qualunque vi
 - **Piccolo e sempre caricato:** ascolto della richiesta del browser (`preventDefault`, tenuta da parte), controllo «già installata», carta, azioni, riga nel menù.
 - **Modulo caricato solo quando serve:** video, passi, foglio con 4 schede (Android, iPhone, iPad, computer).
 - **`manifest.webmanifest`:** `related_applications` di tipo `webapp` con `url` e `id` assoluti, per sapere se l'app è già installata (Chrome). Non ancora provato in Jona.
-- **Server delle notifiche:** controlla chi chiede l'invio, toglie le iscrizioni scadute.
+- **Server delle notifiche:** accetta solo gli indirizzi dei veri servizi push, con un tetto per invio; toglie le iscrizioni scadute. Controllare anche chi chiede l'invio è più sicuro, ma va pensato per gli avvisi che partono dal service worker con l'app chiusa (in Jona è la voce D3).
 - **Service worker:** il modulo nuovo va nell'elenco dei file salvati per l'uso senza rete.
 
 ## 9. Prove da portare in ogni progetto
