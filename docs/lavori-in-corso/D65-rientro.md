@@ -67,4 +67,6 @@ Regola: per ognuno prima la prova rossa in `tools/`, poi la correzione. Righe di
 
 - 22/12 01:06: PR segnata pronta 2 secondi dopo il push → il giro è partito sul commit vecchio e quello del push (ancora «bozza») l'ha annullato. Rimedio: bozza, 25 secondi, pronta. D'ora in poi: push, pausa di 20-30 secondi, poi «pronta», e controllo che il giro sia «in_progress» sull'ultimo commit.
 
-PUNTO ESATTO (22/12 01:09): giro 50931968544 in corso su GitHub, commit ddbfb80. NESSUN push sul ramo finché non finisce (un push lo annulla). Verde → squash con testo mio, sito `APP_VER=126`, merge di `main`, nastro. Rosso → PR in bozza, causa vera, correzione. Promemoria di riserva fra 60 minuti. Intanto D66 solo in locale: una copia della cartella nello scratchpad, `index.html` del ramo non si tocca.
+- 22/12 01:38: giro 50931968544 verde su `ddbfb80`, PR #134 unita (squash `4af6762`), sito vero = `index.html` di `main` (stessa impronta), `APP_VER=126`, cache v131.
+
+PUNTO ESATTO (22/12 01:40): `git merge origin/main` sul ramo dà conflitti in 9 file, unione annullata (`merge --abort`). `git diff ddbfb80 origin/main` = vuoto: nessun lavoro di altri, la copia del ramo è quella nuova. Aspetto la scelta di Mario (1 = tengo le copie del ramo). Causa: ho fatto commit sul ramo mentre il giro correva, e il ramo stesso era quello della PR (eccezione #143). Resta: prova su un iPhone vero.
