@@ -44,6 +44,9 @@ for(const [ua,v] of [['ios','26'],['cr','cr'],['an','an'],['sam',''],['ig',''],[
 const F=await mk('ios');await F.evaluate(()=>modLoad('guida').then(()=>Guida.apri()));for(const [k,n] of [['android','Android'],['ipad','iPad'],['pc','computer'],['iphone','']]){await F.click(`[data-a="instDev"][data-v="${k}"]`);
   ok(await F.getAttribute(`[data-v="${k}"]`,'aria-selected')==='true'&&(n?new RegExp('per un '+n).test(await F.innerText('.sheet')):!/Questi passi sono per/.test(await F.innerText('.sheet'))),'scheda '+k)}
 ok(await F.evaluate(()=>[...document.querySelectorAll('.gi-tab')].every(x=>x.scrollWidth<=x.clientWidth&&x.offsetHeight>=44)),'schede: scritte intere e tasti grandi');
+// niente lampo bianco: a ogni istante c'è una scena piena, anche al primo fotogramma e quando ricomincia
+{const p=await mk('an');await p.evaluate(()=>modLoad('guida'));for(const v of ['an','26','cr','pc','pce']){const r=await p.evaluate(v=>{Guida.prova();document.querySelectorAll('.gv-volante').forEach(x=>x.remove());Guida.apriVideo(v);const e=document.querySelector('.gv'),G=Guida.scene(v).reduce((a,s)=>a+s[3],0),op=t=>{Guida.fotogramma(e,t);return[...e.querySelectorAll('.gv-s')].map(g=>+g.getAttribute('opacity'))};
+    let male=[];for(let t=0;t<2*G;t+=50)if(!op(t).some(x=>x===1))male.push(t);const a=op(G+1),b=op(G+175);return{male,ultima:a[a.length-1],meta:b[b.length-1]}},v);ok(!r.male.length&&r.ultima>.98&&r.meta>.4&&r.meta<.6,'video '+v+': nessun lampo bianco, l\'ultima scena sfuma sulla prima '+JSON.stringify(r).slice(0,120))}await p.context().close()}
 // allineamenti misurati: carta, video che vola, foglio
 for(const [ua,ws] of [['an',[360,390]],['ios',[390]],['pc',[1366]]])for(const w of ws){const p=await mk(ua);await p.setViewportSize({width:w,height:844});await carta(p);await p.waitForTimeout(700);
   let g=await controllaAllineamenti(p,{zona:'.salva-carta'});ok(!g.length,ua+' '+w+' px: carta allineata '+JSON.stringify(g).slice(0,260));
