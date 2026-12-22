@@ -45,7 +45,7 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 ### Provato il 22/12 01:13 su una copia separata (scratchpad `v127/`), niente ancora nel ramo dell'app
 - `archivio/D66/lavoro/d66-app.py <cartella>` mette nell'app la carta, il tasto nel menù del profilo, le azioni `inst*`, il tasto indietro e la voce in `sw.js`; `d66-mod.py` costruisce `guida.js`; `test-guida.mjs` 46 controlli verdi (Chromium, coi nomi di 9 browser finti: non telefoni veri).
-- Mostrati a Mario: `archivio/D66/foto-domanda.png`, `foto-video-android.png`, `video-prova-computer.mp4`. Aspetto il suo ok sull'aspetto.
+- Mostrati a Mario: `archivio/D66/foto-guida-android.png`, `video-prova-computer.mp4`. Aspetto il suo ok sull'aspetto.
 - Per la v127: dopo l'unione della v126, `d66-app.py .`, `d66-mod.py moduli/guida.js`, `test-guida.mjs` in `tools/` e in `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, manifest `related_applications`, testi vecchi (`PUSH_INST`, `PUSH_HELP` altro, foglio invito, `oldUrl`).
 
 PUNTO ESATTO (22/12 01:13): notifiche insistenti senza blocco (`pushAsk` migliorato: disegno del «Consenti», richiesta nel momento giusto, notifica di prova dopo il sì, permesso negato con «Riprova»), sempre sulla copia; `d66-app.py` è il posto dove aggiungerle.
