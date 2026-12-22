@@ -82,7 +82,7 @@ Scelta tecnica cambiata (decisa da Claude, detta a Mario): niente robot nel Work
 - `checkForm`: rifiuta le password nuove troppo facili (uguali a nome o nome utente, `123456`, `000000`, `password`, `qwerty`…): «Scegli una password meno facile da indovinare».
 
 ### Pezzo 4 · Controllo e pulizia
-Primo punto fatto con la v126 (`ulWarn`, `ulPronti`: 60 giorni). Manca il secondo (voce D58).
+Primo punto fatto con la v126 (`ulWarn`, `ulPronti`: 60 giorni). Il secondo (telefoni fermi da 90 giorni) è scartato il 22/12/2026: d'inverno il ristorante è chiuso, risulterebbero fermi quasi tutti e toglierli lascerebbe fuori lo staff ad aprile. Al suo posto: D58 nuova.
 - Striscia ai gestori se meno di 2 persone che possono sbloccare hanno un telefono aperto negli ultimi 30 giorni (`membri` con `sid` e `visto`): «Tra chi può ricollegare i telefoni solo <nome> ha l'app attiva».
 - Telefoni non aperti da 90 giorni e robot vecchi (`robot:true` con uid diverso da quello in uso): elenco ai gestori con «Togli». Mai cancellazioni da sole.
 
