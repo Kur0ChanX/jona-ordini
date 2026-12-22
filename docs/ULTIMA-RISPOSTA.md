@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 04:02 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:04 ora italiana)
 
-Schede: strumento ancora bloccato.
+Le prove del kit girano ancora. Appena finiscono riparto da sola con l'impostazione e il resoconto.

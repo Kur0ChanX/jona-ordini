@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 26,
-"peso": 6713109,
-"uscita": 267014,
+"turni": 28,
+"peso": 7048201,
+"uscita": 280537,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -25,12 +25,15 @@
 "Stop 10 · 📮 1 righe di oggi": 1,
 "Stop 6 · Domanda a Mario poco chiara": 1,
 "Stop 16 · There are uncommitted changes in": 1,
-"Stop 10 · 📮 3 righe di oggi": 15,
+"Stop 10 · 📮 3 righe di oggi": 16,
 "Stop 16 · There are 5 unpushed commit(s)": 1,
 "Stop 6 · Foto e video (E240, E247;": 4,
 "Stop 16 · There are 9 unpushed commit(s)": 1,
 "Stop 10 · 📮 4 righe di oggi": 3,
-"Stop": 2
+"Stop": 2,
+"Stop 6 · Scheda della pagina mancante (E53;": 1,
+"Stop 16 · There are commit(s) on branch": 1,
+"Stop 17 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -71,9 +74,9 @@
 "01:09 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 10 · 📮 3 righe di oggi": [
-"04:01 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
 "04:02 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
-"04:02 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"04:02 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · aspetto della guida «Salva l'app» e delle ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"08:57 · 📮 3 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r8 · B36 · 👉 Ricollega GitHub a Claude (dalle 0») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 16 · There are 5 unpushed commit(s)": [
 "01:14 · There are 5 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
@@ -94,28 +97,37 @@
 "Stop": [
 "02:32 · Modo «da solo» acceso fino alle 10:10 (Mario: «continua»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto del lavo",
 "03:52 · Modo «da solo»: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci d"
+],
+"Stop 6 · Scheda della pagina mancante (E53;": [
+"08:57 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B35 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» ("
+],
+"Stop 16 · There are commit(s) on branch": [
+"08:57 · There are commit(s) on branch 'claude/jona-ramo-definitivo' that GitHub will show as Unverified (missing signature, or committer email is not noreply@anthropic.com):"
+],
+"Stop 17 · There are uncommitted changes in": [
+"09:04 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 266,
+"strumenti": 284,
 "bilancia": 2,
 "motori": {
-"opus": 6713109
+"opus": 7048201
 },
 "grezzi": {
 "opus": [
-370,
-42094196,
-934598,
+384,
+43009191,
+1075369,
 0,
-267014
+280537
 ]
 },
-"costo": 21.2376,
-"costo_fredde": 2.4086,
-"memoria_scaduta": 4,
-"ricreati": 301076,
+"costo": 22.8173,
+"costo_fredde": 3.3394,
+"memoria_scaduta": 5,
+"ricreati": 417425,
 "fredde": [
 [
 114,
@@ -134,6 +146,11 @@
 ],
 [
 115,
+0,
+0
+],
+[
+116,
 0,
 0
 ]

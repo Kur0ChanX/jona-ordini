@@ -67,6 +67,9 @@ def git(d, *a):
     return (r.stdout + r.stderr).rstrip("\n")
 
 
+SEGNO = "<{}>"  # un segnaposto dei modelli: scritto intero qui, il controllo del manifesto lo darebbe per dimenticato
+
+
 def k81():
     return {"a.txt": ("uguale", "a1\n"), "b.txt": ("uguale", "b1\n"), "tools/test-ok.py": ("uguale", OK),
             "tools/test-vecchia.py": ("uguale", VECCHIA)}
@@ -284,6 +287,15 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
               "caso 5: dopo 3 ore quel kit non si reinstalla", (n, detto(d)))
 
+    # 5c · la chat corregge e toglie la riga, ma è rossa ancora → anche il secondo annullo si dice (B379, 21/12: era muto)
+    os.remove(os.path.join(d, *ESITO_KIT.split("/")))
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "riprovo")
+    open(os.path.join(d, ".git", "kit-aggiorna", "da-dire.txt"), "w").close()
+    lavora(d, "rossa", T0 + 6 * ORA)
+    controlla(leggi(d, "a.txt") == "a1\n" and detto(d).count("KIT 82 NON installato: prove del kit rosse (test-rossa.py)") == 1,
+              "caso 5c: secondo annullo dello stesso kit → la chat lo sa", detto(d))
+
     # 5b · rossa anche col kit di prima → la riga lo dice (non è colpa del kit)
     d = progetto("c5b")
     scrivi(d, "rompi", "")
@@ -308,6 +320,25 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(leggi(d, "b.txt") == "b2\n" and leggi(d, VERSIONE) != V81 and leggi(d, "a.txt") == "a1\nriga del progetto\n"
               and "b.txt" in nel_commit(d) and detto(d).count("pronto, NON installato") == 1 and "installato da solo" in detto(d),
               "caso 6: tolto DA-UNIRE.txt → si installa senza aspettare le 2 ore", (n, detto(d)))
+
+    # 6b · unito un file preso da un modello ma coi segnaposto → non installa e dice quali; riempiti → installa al turno dopo
+    d = progetto("c6b", cambi={"a.txt": "a1\nriga del progetto\n"})
+    lavora(d, "due", T0)
+    controlla(SEGNO.format("OWNER") in detto(d), "caso 6b: la domanda dice di riempire i segnaposto", detto(d))
+    scrivi(d, "a.txt", f"a2\nrepo {SEGNO.format('OWNER')}/{SEGNO.format('NOME-REPO')}\n")
+    os.remove(os.path.join(d, *DA_UNIRE.split("/")))
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "unito")
+    capo = testa(d)
+    lavora(d, "due", T0 + 120)
+    controlla(leggi(d, "b.txt") == "b1\n" and testa(d) == capo and f"a.txt ({SEGNO.format('NOME-REPO')}, {SEGNO.format('OWNER')})" in detto(d) and not segni(d)
+              and tentativi(d, "82:" + versione(82, k82({"b.txt": ("uguale", "b2\n")}))[1]) == 0,
+              "caso 6b: segnaposto rimasti → niente installazione, nessun tentativo speso, la chat sa quali", (detto(d), stato(d)))
+    scrivi(d, "a.txt", "a2\nrepo mario/prova\n")
+    git(d, "commit", "-q", "-am", "riempito")
+    lavora(d, "due", T0 + 180)
+    controlla(leggi(d, "b.txt") == "b2\n" and "installato da solo" in detto(d), "caso 6b: riempiti → si installa senza aspettare 2 ore",
+              (detto(d), stato(d)))
 
     # 7 · KIT-FERMO.txt → nessuna lettura
     d = progetto("c7", cambi={FERMO: "fermo: lo ha chiesto Mario\n"})
@@ -451,15 +482,21 @@ with tempfile.TemporaryDirectory() as BASE:
               and not os.path.exists(os.path.join(d, ".git", "FETCH_HEAD")),
               "caso 19: index.lock nato durante l'attesa → ora tolta, riprove 1, nessun fetch", (stato(d), segni(d)))
 
-    # 20 · una prova più lunga del suo tetto → annullo col motivo «tempo», file uguali a prima, un tentativo in più
+    # 20 · una prova più lunga del suo tetto = non provato, non rosso (idea di RVC, 22/12): file uguali a prima, nessuna riga
+    # che ferma quel kit, nessun tentativo contato, si riprova dopo 2 ore; alla terza volta si ferma e lo dice
     _, IL = pubblica("lenta", 82, k82({"tools/test-lenta.py": ("uguale", LENTA)}))
     d = progetto("c20")
     prima, t = foto(d), time.monotonic()
-    lavora(d, "lenta", T0, tetti="una=1")
+    for volta in (1, 2):
+        lavora(d, "lenta", T0 + (volta - 1) * 7300, tetti="una=1")
+        controlla(foto(d) == prima and tentativi(d, f"82:{IL}") == 0 and not segni(d) and f"({volta} di 3)" in detto(d)
+                  and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
+                  f"caso 20: tempo finito, volta {volta} → file di prima, nessun blocco, si riprova", (detto(d), stato(d)))
+    lavora(d, "lenta", T0 + 2 * 7300, tetti="una=1")
     riga = f"Kit 82 · impronta {IL} · annullato: prove rosse (tempo: test-lenta.py)\n"
     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
-              and "KIT 82 NON installato: prove del kit rosse (tempo: test-lenta.py)" in detto(d) and time.monotonic() - t < 20,
-              "caso 20: prova oltre il tetto → annullo col motivo «tempo»", (detto(d), stato(d), time.monotonic() - t))
+              and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
+              "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
 
     # 21 · tempo che non basta per rilanciare le rosse → la riga dell'ANNULLO lo dice
     d = progetto("c21")

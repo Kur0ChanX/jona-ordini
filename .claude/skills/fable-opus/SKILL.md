@@ -9,7 +9,7 @@ Perché: Fable ragiona meglio ma costa di più; Opus esegue bene un piano chiaro
 
 ## Quando scatta
 - La chat lavora con Fable (lo dice l'hook del motore) all'inizio di un lavoro grande o vago, o Mario scrive «pensa con Fable» / «ultracode».
-- Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e la riga «⬇️ basta Opus», skill `nuova-funzione` «Motore giusto»).
+- Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e in ultima riga «⚙️ Motore: torna a Opus · <impegno>», skill `nuova-funzione` «Motore giusto»). Lavoro da manovale con Fable in chat (modifiche, prove, ricerche nei file: più di 5 chiamate): aiutante Opus o `cercatore` con direttive precise, Fable pensa e controlla (Mario 21/12 «Fable ragiona in modo da architetto, Opus lavora da manovale»); sotto le 5 lo faccio io, l'aiutante costerebbe di più.
 - Un lavoro, un solo pensatore: il tempo 1 lo fa UNA chat. Prima di pensare guardo `docs/CHI-FA-COSA.md`; un'altra chat con lo stesso lavoro legge il piano e non rianalizza (E311).
 
 ## Chi esegue ogni passo
@@ -40,7 +40,7 @@ Tre esiti, scelti caso per caso e detti a Mario col perché:
 4. Letture, `grep`, prove e comandi in sola lettura per verificare le ipotesi: sì. Codice dell'app: solo nei passi 💎 (punto 7).
 5. **Aiutanti Fable** (SOLO nel tempo 1: il caso «Fable solo col piano» della skill `chat-parallela` «Aiutanti»): agente `pensatore` (progetto senza: `Agent` tipo `Plan` con `model: fable`, e il rapporto lo salvo io subito), UNO per argomento indipendente, al massimo 6 per turno con Fable (tetto dell'hook `spreco-token.py`; altri argomenti nel turno dopo). Ognuno scrive SUBITO il suo rapporto in `archivio/<C>/rapporti/NN-<tema>.md` (cartella scritta nel brief; il commit lo faccio io: skill `chat-parallela` «Aiutanti») e mi risponde in 3 righe. I giudizi li dà solo Fable: un aiutante con un altro motore cerca e legge, non decide.
 6. **Salvo a ogni sezione finita** (commit e push, non alla fine) e aggiorno «Stato» in testa al piano. Turni brevi (≤ 20 minuti): Mario può fermarmi quando vuole.
-7. **Eseguo io i passi 💎**, a piano scritto: cambio, prova, commit e push, spunta e riga nel Diario, come nel tempo 2. Se un 💎 dipende da pochi passi piccoli di Opus, eseguo anche quelli. Resta aperto solo un 💎 che dipende da un passo lasciato a Opus (la «coda di Fable»).
+7. **Eseguo io i passi 💎**, a piano scritto: cambio, prova, commit e push, spunta e riga nel Diario, come nel tempo 2. Se un 💎 dipende da pochi passi piccoli di Opus, eseguo anche quelli. Resta aperto solo un 💎 che dipende da un passo lasciato a Opus (la «coda di Fable»). Un 💎 lo esegue la chat su Fable, non un aiutante Fable lanciato da una chat su Opus: `piano.py` guarda il motore della chat e nega quel push. Serve Fable per un 💎 e la chat è su Opus: a Mario «1 · rimetti Fable · 2 · scrivimi «tutto con Opus»».
 8. **Cancello «piano pronto»** (tutto vero, sennò non lo dico):
    - pensieri difficili tutti chiusi; domande per Mario fatte (le 🛑 scritte sui passi che fermano);
    - ogni passo ha il segno (🧠, 🔧 o 💎), file, cambio, prova, «fatto quando», «dipende da»; i 💎 sono fatti, salvo la coda di Fable;
@@ -84,7 +84,7 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
 9. Prove, foto e PR come sempre. **Le regole del kit vincono sul piano**: un piano non decide quando si pubblica (vale solo «Via di mezzo» della skill `pr`) e un passo che aspetta Fable non ferma il lavoro che non ne dipende.
 
 ## Cambio di motore
-- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo (il motore della chat; non è un cambio il passo singolo con Haiku per un saluto della mod Sforzo, scelta di Mario 12/12: la memoria di Opus resta intatta).
+- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo.
 - Copioni (Workflow): caso per caso, mai ereditati da una chat di prima (C483, skill `compattazione` «Avvio»); partono solo se Mario lo scrive in questa chat.
 - Stessa chat: **prima scrivi /compact, poi cambia motore**. Perché: il motore nuovo rilegge tutta la chat senza memoria veloce (Opus→Fable a 171k: 2,74 $ in una chiamata, C575 D13); dopo il riassunto rilegge poco. Vicino alla soglia: prima il riassunto (arriva da solo), poi il motore.
 - Soglia nel tempo 1 (piano senza sigillo): la chat si riassume e continua (Compattazione Ynoy); il file del lavoro nomina il piano col «Primo passo aperto». Chat nuova della catena (cambio account) con un altro motore: lo dice nella riga «🧠» e fa solo il lavoro che non aspetta Fable (skill `compattazione` «Avvio»).

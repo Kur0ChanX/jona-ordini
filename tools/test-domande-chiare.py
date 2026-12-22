@@ -3,6 +3,8 @@
 # Uso: python3 -I tools/test-domande-chiare.py
 import json, os, subprocess, sys, tempfile, time
 
+os.environ["FORMA_FERMA"] = "1"  # C17: qui il difetto si deve vedere; allo Stop vero è una nota (tools/test-nota-turno.py)
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "domande-chiare.py")
 ok_n = 0
@@ -198,7 +200,7 @@ controlla(c == 0 and not err, "blocco «⚠️ Aspettano te» con le righe «- �
 c, err = stop_media(BLOCCO + "\n\nPoi: colori del logo (Scorte 71) da rifare.", [("mario", "[AVVIO]")])
 controlla(c == 2 and "archivio/c1/logo.png" in err, "il blocco finisce alla riga vuota: la catena nominata DOPO chiede ancora la foto", f"{c} {err}")
 
-# kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
+# kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
 SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina https://esempio.test/\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
 CON = SENZA.replace("👉 DA FARE TU\n", "👉 DA FARE TU\nA cosa serve: così l'app vede la chiave.\n")
 c, err = stop(SENZA)
@@ -291,6 +293,15 @@ c, err = stop_media(SCHEDA.replace("DOMANDA B358 ·", "DOMANDA B358 · 🔁 te l
 controlla(c == 0, "C16 t5: domanda riproposta («🔁») senza scheda nel registro: passa (decisa quando è nata)", f"{c} {err}")
 c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
 controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
+# B386 (Mario 22/12): il progetto dichiara che la pagina è di un altro account → nessuna scheda da chiedere
+IMPOSTAZIONI = os.path.join(TMP, ".claude", "progetto.json")
+os.makedirs(os.path.dirname(IMPOSTAZIONI), exist_ok=True)
+for valore, atteso in (('{"pagina_da_fare": "altro account"}', 0), ('{"pagina_da_fare": true}', 2), ('{rotto', 2)):
+    with open(IMPOSTAZIONI, "w", encoding="utf-8") as f:
+        f.write(valore)
+    c, err = stop_media(SCHEDA, [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+    controlla(c == atteso, f"B386: progetto.json {valore}: esce {atteso}", f"{c} {err}")
+os.remove(IMPOSTAZIONI)
 # C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
 # Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
 c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
@@ -325,8 +336,8 @@ controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err
 c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
 controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue righe non sono mie", f"{c} {err}")
 c, err = stop_rip(FATTO)
-controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" in err,
-          "C16: righe mie aperte: in fondo al messaggio, coi CONTROLLO", f"{c} {err}")
+controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" not in err,
+          "C16: righe mie aperte: in fondo al messaggio; la più recente, di oggi, senza CONTROLLO (Mario 21/12)", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
 mario_scrive()
@@ -349,13 +360,35 @@ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
 controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
-# C16 trappola 7 (21/12, B369 alle 11:05): messaggio con una domanda NUOVA (blocco ❓ senza «🔁»): niente riproposta (si
-# aspetta Mario), ma il messaggio di Mario conta come servito: alla sveglia dopo (Mario non ha scritto) non torna niente
+# 22/12 (da leggi-video, visto anche qui con B383): una cosa da fare NUOVA, intera nel messaggio, tornava «rimasta indietro»
+DAFARE = os.path.join(TMP, "docs", "DA-FARE.md")
+con_b90 = open(DAFARE).read()
+COSA = "👉 C17: creare la cartella del progetto · A cosa serve: ci va il kit"
+open(DAFARE, "w").write(f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B91 · {COSA}\n")
+MOSTRATA = FATTO + "\n───\n👉 DA FARE TU\n**B91** · crea la cartella: https://esempio.test/nuova\nA cosa serve: ci va il kit."
+mario_scrive()
+c, err = stop_rip(MOSTRATA)
+controlla(c == 0 and not err, "cosa da fare nuova, già intera nel messaggio: non torna «rimasta indietro»", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO + "\n⚠️ Aspettano te: 1\n- Prova r3 · B91 · creare la cartella")
+controlla(c == 2 and "B91" in err, "nominata solo nell'elenco «Aspettano te»: torna", f"{c} {err}")
+open(DAFARE, "a").write(f"- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+mario_scrive()
+c, err = stop_rip(MOSTRATA)
+controlla(c == 2 and "B90" in err and "B91" not in err, "cosa mostrata e una domanda aperta: torna solo la domanda", f"{c} {err}")
+open(DAFARE, "w").write(con_b90)
+# C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
+# una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
 mario_scrive()
 c, err = stop_rip(BUONA)
-controlla(c == 0 and not err, "C16 t7: domanda nuova: passa senza riproposta", f"{c} {err}")
+controlla(c == 2 and "🔁 DOMANDA B90" in err and "21 · Verde" in err and "CONTROLLO B90" in err,
+          "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
+c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre\n📌 Che colore?\n21 · Verde\n22 · Blu", attivo=True)
+controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
-controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta della domanda appena fatta", f"{c} {err}")
+controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
 mario_scrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
@@ -364,4 +397,7 @@ c, err = stop_rip(BUONA, attivo=True)
 controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» della trappola 6)", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
+controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")
