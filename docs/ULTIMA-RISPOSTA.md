@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (22/12/2026 18:57 ora italiana)
+# Ultima risposta di Claude (22/12/2026 19:00 ora italiana)
 
-⚠️ **ATTENZIONE: sulla B40 c'è un fatto nuovo.** La chat Casa del Kit dice che l'ultimo kit è il 117 e che arriva da un indirizzo nuovo (`kit-ynoy`). Qui l'aggiornamento legge ancora il vecchio indirizzo, e lì l'ultimo è il 111.
+**Ora puoi rispondere alla B40: la strada è chiara.** Non serve più aspettare, ma il tuo sì vale per una cosa in più.
 
-Le tue preferenze ammettono solo il vecchio indirizzo, quindi non lo cambio senza il tuo sì. Ho chiesto a quella chat se il cambio l'hai già approvato.
+Il Kit 111 cambia anche da dove arrivano gli aggiornamenti. Passano al repo `kit-ynoy`, sempre sul tuo GitHub, al posto di `Skill-Pannello-Claude`. L'ho controllato scaricando il 111 senza installarlo.
 
-💡 **PARERE:** aspetta a rispondere alla B40 finché non lo so. Se l'indirizzo nuovo è giusto, conviene installare direttamente il 117 e farlo una volta sola. Intanto il Kit 105 funziona e l'app non c'entra.
+La Casa del Kit scrive che il cambio l'hai approvato da loro oggi alle 10:51. Le tue preferenze qui dicono ancora «solo dal vecchio», per questo te lo chiedo.
 
-⚙️ …
+💡 **PARERE:** ti consiglio il sì. Dal 111 il kit dovrebbe poi passare da solo all'ultimo, il 117. L'app non cambia. …
