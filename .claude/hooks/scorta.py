@@ -256,7 +256,7 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
             if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
 # "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
-# "<cross-session-message" = messaggio di un'altra sessione (es. Jona, #62): non è un messaggio di Mario
+# "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
 # "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
 AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
                      "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE")
@@ -662,7 +662,7 @@ def messaggi_nuovi(scorta, head="HEAD"):
             continue
         ramo = leggi_voci(git("show", f"{head}:{f}"))
         # PT E155: già nell'archivio intero del ramo = arrivata (uscita dal registro per il tetto o per un buco), non
-        # nuova: prima ogni scorta vecchia con quella voce risultava «1 nuovi» all'avvio (5 scorte, Pronti in Tavola 21/11)
+        # nuova: prima ogni scorta vecchia con quella voce risultava «1 nuovi» all'avvio (5 scorte, altro progetto, 21/11)
         piu_vecchia, gia = min((ora_voce(v[0]) for v in ramo), default=""), {chiave(v) for v in ramo} | archiviate
         nuove += [v for v in leggi_voci(suo) if chiave(v) not in gia and ora_voce(v[0]) >= piu_vecchia]
     # C469 fase 1: l'archivio non ha tetto, il confronto è esatto (anche i messaggi più vecchi della prima voce del ramo);
@@ -1095,6 +1095,10 @@ if __name__ == "__main__":  # C352: avvio-check.py importa lavoro_della_scorta, 
         sys.exit(driver_scorta_file(*sys.argv[2:5]))
     try:
         main()
-    except Exception:
-        pass
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
     sys.exit(0)
