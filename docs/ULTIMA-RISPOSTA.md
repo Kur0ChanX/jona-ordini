@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 17:23 ora italiana)
+# Ultima risposta di Claude (22/12/2026 17:43 ora italiana)
 
-I 3 salvataggi restano fermi apposta: inviarli adesso annullerebbe il giro della v128. Li mando appena la versione è unita.
+L'invio resta fermo apposta finché il giro non finisce. I commit in attesa sono diventati 37 perché ho unito la mia scorta: sono quasi tutti salvataggi automatici, già su GitHub nel ramo di scorta.
