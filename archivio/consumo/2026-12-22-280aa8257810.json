@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 28,
-"peso": 7048201,
-"uscita": 280537,
+"turni": 33,
+"peso": 8627711,
+"uscita": 318997,
 "contesto_max": 338951,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -13,7 +13,8 @@
 "5 uscite di strumento enormi (190 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "29k token scritti in un turno",
 "2 uscite di strumento enormi (286 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"35k token scritti in un turno"
+"35k token scritti in un turno",
+"1 uscite di strumento enormi (170 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 5,
@@ -30,10 +31,11 @@
 "Stop 6 · Foto e video (E240, E247;": 4,
 "Stop 16 · There are 9 unpushed commit(s)": 1,
 "Stop 10 · 📮 4 righe di oggi": 3,
-"Stop": 2,
+"Stop": 3,
 "Stop 6 · Scheda della pagina mancante (E53;": 1,
 "Stop 16 · There are commit(s) on branch": 1,
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 1,
+"Stop 17 · There are 15 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -96,7 +98,8 @@
 ],
 "Stop": [
 "02:32 · Modo «da solo» acceso fino alle 10:10 (Mario: «continua»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto del lavo",
-"03:52 · Modo «da solo»: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci d"
+"03:52 · Modo «da solo»: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci d",
+"09:47 · Modo «da solo» acceso fino alle 10:10 (Mario: «continua»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 21/12 · «crea una skill per"
 ],
 "Stop 6 · Scheda della pagina mancante (E53;": [
 "08:57 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B35 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» ("
@@ -106,25 +109,28 @@
 ],
 "Stop 17 · There are uncommitted changes in": [
 "09:04 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 17 · There are 15 unpushed commit(s)": [
+"09:20 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 284,
+"strumenti": 355,
 "bilancia": 2,
 "motori": {
-"opus": 7048201
+"opus": 8627711
 },
 "grezzi": {
 "opus": [
-384,
-43009191,
-1075369,
+473,
+55731236,
+1167301,
 0,
-280537
+318997
 ]
 },
-"costo": 22.8173,
+"costo": 26.8668,
 "costo_fredde": 3.3394,
 "memoria_scaduta": 5,
 "ricreati": 417425,
