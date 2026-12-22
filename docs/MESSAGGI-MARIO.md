@@ -114,3 +114,6 @@ hai installato il kit? perché le donande non hanno numero esembio b359 ecc cerc
 
 ## 2026-12-22 09:20 · 01WTjqUu6yDp
 fatto, entrato con Google
+
+## 2026-12-22 17:00 · 01WTjqUu6yDp
+sì, va bene così, prepara la v128
