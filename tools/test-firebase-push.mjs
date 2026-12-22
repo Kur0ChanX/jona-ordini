@@ -8,7 +8,7 @@ const KEY='B'+'A'.repeat(86);
 const sent=[];
 const mk=async(cfg,name)=>{const c=await b.newContext({viewport:{width:400,height:800},serviceWorkers:'block'});
   await c.grantPermissions(['notifications'],{origin:'http://localhost:8765'});
-  await c.addInitScript(([cfg,name])=>{localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(cfg&&!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg));
+  await c.addInitScript(([cfg,name])=>{if(window.Notification){Object.defineProperty(Notification,'permission',{configurable:true,get:()=>localStorage.getItem('__per')||'default'});Notification.requestPermission=async()=>{localStorage.setItem('__per','granted');return'granted'}}localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(cfg&&!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg));
     const sub={endpoint:'https://fcm.googleapis.com/fcm/send/'+name,keys:{p256dh:'BX',auth:'Y'},toJSON(){return{endpoint:this.endpoint,keys:this.keys}},unsubscribe:async()=>{window.__sub=null;return true}};
     Object.defineProperty(navigator,'serviceWorker',{value:{register:async()=>({}),ready:Promise.resolve({pushManager:{getSubscription:async()=>window.__sub||null,subscribe:async()=>{window.__tries=(window.__tries||0)+1;if(typeof window.__fail==='number'&&window.__fail>0){window.__fail--;throw new DOMException('push service error','AbortError')}if(window.__fail===true)throw new DOMException('rifiutato','AbortError');return window.__sub=sub}}})}});
   },[cfg,name]);
@@ -35,12 +35,12 @@ await A.evaluate(async()=>{for(const d of (await fbInit().fs.collection('membri'
 await A.evaluate(()=>makeTestData());await A.waitForTimeout(3000);
 await B.fill('input[data-k="u"]','test1');await B.fill('input[data-k="p"]','prova123');await B.click('[data-a="doLogin"], .login .btn.primary');await B.waitForTimeout(1500);
 ok(await B.evaluate(()=>meU()&&meU().id==='test_u1'),'B entra come Luca (staff)');
-// v40: avviso «Attiva le notifiche» in alto finché non sono attive; «Più tardi» lo nasconde per 3 giorni
+// v40: avviso «Attiva le notifiche» in alto finché non sono attive; «Più tardi» lo nasconde fino a domani
 ok(await B.isVisible('.push-ask [data-a="pushOn"]'),'avviso Attiva le notifiche in alto');
 await B.click('.push-ask [data-a="pushLater"]');await wait(300);
-ok(!await B.isVisible('.push-ask')&&await B.evaluate(()=>ls('jona_push_ask')>Date.now()+2.9*864e5),'Più tardi: avviso nascosto per 3 giorni');
+ok(!await B.isVisible('.push-ask')&&await B.evaluate(()=>Math.abs(ls('jona_push_ask')-Date.now()-864e5)<6e4),'Più tardi: avviso nascosto fino a domani');
 await B.evaluate(()=>{ls('jona_push_ask',null);render()});await wait(300);
-ok(await B.isVisible('.push-ask'),'avviso di nuovo visibile dopo i 3 giorni');
+ok(await B.isVisible('.push-ask'),'avviso di nuovo visibile il giorno dopo');
 // B attiva dal menu del profilo
 await B.evaluate(()=>meMenu());await B.waitForTimeout(400);
 ok(await B.isVisible('[data-a="pushOn"]'),'menu profilo: pulsante Attiva le notifiche');

@@ -85,4 +85,6 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - 22/12 04:00: 10 prove col database sulla copia `v127h/`: 217 verdi, 0 rossi; domande `/salute` a vuoto da 253 a 19 nelle stesse 4 prove. Emulatore spento. `docs/DA-FARE.md`: 10 voci chiuse, con la prova, in `docs/DA-FARE-FATTE.md`.
 
-PUNTO ESATTO (22/12 03:55): tutto pronto, manca l'ok di Mario sull'aspetto. Col sì, dalla cartella principale, IN QUEST'ORDINE: `d66-app.py .`, `d66-notifiche.py .`, `d66-testi.py .`, `d66-server.py .`, `d66-prove.py .`, `d66-mod.py moduli/guida.js`, `d66-versione.py .` (tutti in `archivio/D66/lavoro/`), poi push, 25 secondi, PR #135 pronta con etichetta `giro-github`, verde, squash. WebKit (iPhone, Mac, iPad) gira solo su GitHub. Senza Mario non resta altro su D66.
+- 22/12 08:51: Mario «domanda si mettile nella 127» = sì all'aspetto di guida e notifiche. I 7 programmi applicati al ramo: 14 file identici alla copia provata `v127h/`.
+
+PUNTO ESATTO (22/12 08:51): v127 nel ramo. Prossimo passo: PR #135 pronta con etichetta `giro-github`, NESSUN push durante il giro, verde sull'ultimo commit → squash, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), poi prova su telefoni veri e D67.
