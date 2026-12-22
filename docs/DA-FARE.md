@@ -13,6 +13,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+- 22/12 · ❗ · 🟡 Main r9 · 📮 B38 · ❓ D58, va bene questa domanda quando disattivi una persona? 1 · Sì, va bene così ← consiglio · 2 · Scollega sempre, senza chiedere (rischio: si può scollegare anche il tablet della cucina) (consiglio) · 3 · Cambia qualcosa (dimmi cosa)
 - 22/12 · 🟡 Main r8 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
 
 ## Riassunto: cosa manca, in ordine
