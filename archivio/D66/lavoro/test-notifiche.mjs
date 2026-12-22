@@ -2,9 +2,9 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { controllaAllineamenti } from './allineamenti.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),er=[],fuori=new Set();
-const AN='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
+const PC='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36',AN='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
 const t0=Date.now(),ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m+(process.env.TEMPI?' · '+((Date.now()-t0)/1000).toFixed(1)+' s':''));if(!c)process.exitCode=1};
-const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:process.env.FOTO?2:1,userAgent:o.ua||AN,serviceWorkers:'block'}),inv=[];
+const mk=async(o={})=>{const c=await b.newContext({viewport:o.ua===PC?{width:1366,height:844}:{width:390,height:844},deviceScaleFactor:process.env.FOTO?2:1,userAgent:o.ua||AN,serviceWorkers:'block'}),inv=[];
   // niente internet: tutto ciò che non è finto qui sotto si ferma (la prova non deve mai parlare coi server veri)
   await c.route(u=>u.hostname!=='localhost',r=>{if(process.env.FOTO&&/^fonts\./.test(new URL(r.request().url()).hostname))return r.continue();fuori.add(new URL(r.request().url()).hostname);return r.abort()});
   await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
@@ -59,6 +59,11 @@ await R.click('.sheet .push-figb');ok(await attive(R)&&await wait(R,()=>!documen
 // 7. memoria svuotata col permesso già dato: da sole, in silenzio. Chi le aveva spente con una versione vecchia: no
 const V=await mk({per:'granted'});ok(await attive(V)&&!V.inv.length&&!await V.$('.sheet'),'permesso già dato, memoria vuota: si riaccendono da sole, in silenzio');
 const Z=await mk({per:'granted',mem:{jona_push_k:'vecchia'}});await Z.waitForTimeout(600);ok(!await Z.evaluate(()=>pushActive())&&!!await carta(Z),'spente a mano con una versione vecchia: chiede, non le riaccende');
+// 7 bis. bloccate al computer: passi del computer, non quelli di Android
+const W=await mk({per:'denied',ua:PC});await W.click('.push-ask [data-a="pushHelp"]');await W.waitForSelector('.sheet .ph-ol');const wt=await W.innerText('.sheet');ok(/Su questo computer/.test(wt)&&/a sinistra dell'indirizzo/.test(wt)&&/Non disturbare/.test(wt)&&!/Android/.test(wt),'bloccate al computer: passi del computer');
+await W.click('.sheet [data-a="pushAll"]');ok(/Computer/.test(await W.innerText('.sheet .ph-brands [aria-pressed="true"]')),'«Ho un altro problema»: già sul computer');
+const X=await mk({per:'denied'});await X.click('.push-ask [data-a="pushHelp"]');await X.waitForSelector('.sheet .ph-ol');ok(/Su questo telefono/.test(await X.innerText('.sheet'))&&/Android/.test(await X.innerText('.sheet')),'bloccate su Android: i passi di prima');
+const mf=await X.evaluate(()=>fetch('manifest.webmanifest').then(r=>r.json()));ok(mf.related_applications?.[0]?.platform==='webapp'&&mf.related_applications[0].id==='https://jona-ristorante-by-ynoy-corp.pages.dev/'&&mf.id==='./','manifest: Chrome può dire se è già installata');
 // 8. iPhone nel browser: prima il video
 const I=await mk({ua:IOS});ok(/Guarda il video/.test(await carta(I)),'iPhone nel browser: porta al video');await I.click('.push-ask [data-a="instOpen"]');ok(await wait(I,()=>!!document.querySelector('.sheet .gv'))&&await I.evaluate(()=>__chiesto)===0,'il video si apre, nessuna domanda a vuoto');
 await I.evaluate(()=>{while(sheets.length)closeSheet(true)});await invia(I);ok(/Guarda il video/.test(await I.innerText('.sheet .push-ora')),'anche dopo l\'invio');
