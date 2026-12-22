@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (22/12/2026 17:23 ora italiana)
+# Ultima risposta di Claude (22/12/2026 17:46 ora italiana)
 
-I 3 salvataggi restano fermi apposta: inviarli adesso annullerebbe il giro della v128. Li mando appena la versione è unita.
+Il giro completo della v128 è verde e la PR 136 è pronta, ma la versione non è ancora online. Resta da unire la PR 136, così la v128 va online e chi non lavora più da voi non può più leggere i dati del ristorante.
