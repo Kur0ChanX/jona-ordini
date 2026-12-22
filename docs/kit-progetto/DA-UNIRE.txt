@@ -1,0 +1,3 @@
+# Kit 105 · impronta 3e7a77b8
+CLAUDE.md
+tools/scegli-giro.py

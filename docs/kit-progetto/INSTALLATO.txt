@@ -57,7 +57,7 @@ e7fca552ee3290cb  e7fca552ee3290cb  .claude/skills/unione-pr/SKILL.md
 2ab3665a715d610e  2ab3665a715d610e  .claude/skills/versioni/SKILL.md
 b55d245fde118e91  -  .github/workflows/pulisci-scorte.yml
 fce4dbd6f3476e6b  fce4dbd6f3476e6b  .mcp.json
-673625781e5b3d49  -  CLAUDE.md
+90bfa45658966176  -  CLAUDE.md
 cc55ed4e3fd4d9c2  cc55ed4e3fd4d9c2  docs/PREFERENZE-CLAUDE.md
 b5f707183958026f  b5f707183958026f  docs/kit-progetto/CAMBIO-ACCOUNT.md
 d07e87887b36dfd7  d07e87887b36dfd7  docs/kit-progetto/LEGGIMI-AGGIORNA.md
@@ -88,7 +88,7 @@ b892b926faeb962e  b892b926faeb962e  tools/pulizia-kit.py
 ac2752fe78cfe49f  ac2752fe78cfe49f  tools/registro.py
 2d7aac12a7214681  2d7aac12a7214681  tools/riproponi.py
 a761631345532f6d  a761631345532f6d  tools/scarica-kit.py
-5ebc5faea5325115  -  tools/scegli-giro.py
+35be295e6d20c4cc  -  tools/scegli-giro.py
 dfa9eb92b01ff889  dfa9eb92b01ff889  tools/taglia-foto.py
 1ba717a672fd7c1c  1ba717a672fd7c1c  tools/test-aiutanti.py
 7d885625e637dfb2  7d885625e637dfb2  tools/test-allineamenti.py
