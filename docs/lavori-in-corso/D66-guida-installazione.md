@@ -94,4 +94,4 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 
 - 22/12 09:06: il push è ripassato da solo (B36 chiusa senza Mario; causa del 403 non trovata). v127 e Kit 105 su GitHub.
 
-PUNTO ESATTO (22/12 09:06): PR #135 pronta con etichetta `giro-github`; giro completo in corso, NESSUN push finché non finisce. Verde sull'ultimo commit → squash con messaggio scritto a mano, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), nastro, poi D67 e prova su telefoni veri. Rosso → PR in bozza, correzione, giro nuovo.
+PUNTO ESATTO (22/12 09:06): PR #135 pronta con etichetta `giro-github`; giro completo 51007039202 sul commit `df234a0`, partito 09:07 (~26 min), NESSUN push finché non finisce. Verde sull'ultimo commit → squash con messaggio scritto a mano, `git merge origin/main`, controllo del sito vero (`APP_VER` 127, cache v132), nastro, poi D67 e prova su telefoni veri. Rosso → PR in bozza, correzione, giro nuovo.
