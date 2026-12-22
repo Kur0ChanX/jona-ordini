@@ -18,19 +18,18 @@ r("""  if(await Notification.requestPermission()!=='granted')return fail('Notifi
   let chiave='';try{chiave=(await(await fetch(PUSH_URL+'/chiave')).json()).chiave}catch(e){}
   if(!chiave){toast('Serve la connessione: controlla la rete e riprova.','err');return false}
 """)
-r("async function pushOff(){const id=ls('jona_push');ls('jona_push',null);","""/* permesso già dato ma questo telefono non è iscritto (memoria svuotata, «Consenti» toccato più tardi dal menù del browser): si iscrive da solo.
-   Mai se la persona le ha spente dal suo profilo (jona_push_via). */
-function pushRiprendi(){if(!pushOk()||Notification.permission!=='granted'||ls('jona_push')||ls('jona_push_via')||!pushFb()||!realU()||now()<(pushRiprendi.n||0))return;
+r("async function pushOff(){const id=ls('jona_push');ls('jona_push',null);","""/* permesso già dato ma qui mai accese (memoria svuotata, «Consenti» toccato più tardi dal menù del browser): si accendono da sole.
+   jona_push_k resta dopo «Spegni»: chi le ha spente apposta non se le ritrova accese. */
+function pushRiprendi(){if(!pushOk()||Notification.permission!=='granted'||ls('jona_push')||ls('jona_push_k')||!pushFb()||!realU()||now()<(pushRiprendi.n||0))return;
   pushRiprendi.n=now()+6e5;pushOn(true).then(r=>{if(r)schedule()},()=>{})}
 if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'notifications'}).then(p=>{p.onchange=()=>{pushRiprendi.n=0;pushRiprendi();schedule()}},()=>{});
 // dopo il «sì»: una notifica vera, così si vede subito come avvisa
 async function pushEcco(){for(let i=0;i<20&&!PUSH.subs[ls('jona_push')];i++)await new Promise(r=>setTimeout(r,300));const id=ls('jona_push'),p=PUSH.subs[id];
   if(p)pushPost([[id,p]],'Notifiche accese','Così ti avvisa Jona, anche con l\\'app chiusa.').catch(()=>{})}
-async function pushOff(){const id=ls('jona_push');ls('jona_push',null);ls('jona_push_via',1);""")
-r("  ls('jona_push_k',chiave);try{await pushSave(sub)}","  ls('jona_push_k',chiave);ls('jona_push_via',null);try{await pushSave(sub)}")
+async function pushOff(){const id=ls('jona_push');ls('jona_push',null);ls('jona_push_ask',now()+7*864e5);""")
 r("pushWatch();toast('Notifiche attive su questo telefono');schedule();return true}","pushWatch();toast('Notifiche attive su questo telefono');if(!zitto)pushEcco();schedule();return true}")
 r("ls('jona_push_ask',now()+3*864e5)","ls('jona_push_ask',now()+864e5)")
-r("pushCol().onSnapshot(q=>{","pushRiprendi();pushCol().onSnapshot(q=>{")
+r("function pushWatch(){if(PUSH.on","function pushWatch(){pushRiprendi();if(PUSH.on")
 # 2. il motivo vero: quanti avvisi sta leggendo in ritardo
 r("const den=pushDenied(),iw=iosWeb();\n  return`<div class=\"obx push-ask\"","const den=pushDenied(),iw=iosWeb(),k=pushPersi();\n  return`<div class=\"obx push-ask\"")
 r(":den?'Notifiche bloccate':'Attiva le notifiche'}</b>",":den?'Notifiche bloccate':k>1?k+' avvisi da leggere':'Attiva le notifiche'}</b>")

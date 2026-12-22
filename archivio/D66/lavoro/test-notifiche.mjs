@@ -1,0 +1,59 @@
+// D66 (v127): le notifiche si propongono nel momento giusto, insistono e non bloccano mai. Va in tools/ con la v127. Senza emulatore: database e servizio push finti.
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),er=[];
+const AN='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
+const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},userAgent:o.ua||AN,serviceWorkers:'block'}),inv=[];
+  await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
+  await c.route('https://jona-notifiche.**',r=>{const u=r.request().url(),h={'access-control-allow-origin':'*','access-control-allow-headers':'*'};if(o.giu)return r.abort();
+    if(u.endsWith('/chiave'))return r.fulfill({headers:h,json:{chiave:'BElx'.repeat(21)+'AAA'}});if(r.request().method()==='POST')inv.push(r.request().postDataJSON());return r.fulfill({headers:h,json:{inviati:1}})});
+  await c.addInitScript(o=>{window.__chiesto=0;window.__per=o.per||'default';if(!('Notification' in window))window.Notification=function(){};if(!('PushManager' in window))window.PushManager=function(){};
+    Object.defineProperty(Notification,'permission',{configurable:true,get:()=>window.__per});
+    Notification.requestPermission=async()=>{window.__chiesto++;await new Promise(r=>setTimeout(r,150));if(window.__per==='default'&&o.dice&&o.dice!=='default')window.__per=o.dice;return window.__per};
+    let sub=null;const pm={getSubscription:async()=>sub,subscribe:async()=>sub={endpoint:'https://push.finto/'+Math.random(),unsubscribe:async()=>{sub=null;return true},toJSON(){return{endpoint:this.endpoint,keys:{}}}}};
+    Object.defineProperty(navigator,'serviceWorker',{configurable:true,get:()=>({ready:Promise.resolve({pushManager:pm}),register:async()=>({}),addEventListener(){},controller:null,getRegistrations:async()=>[]})});
+    localStorage.setItem('jona_inst',JSON.stringify({poi:Date.now()+1e10}));for(const [k,v] of Object.entries(o.mem||{}))if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(v))},{per:o.per,dice:o.dice,mem:o.mem});
+  const p=await c.newPage();p.inv=inv;p.on('pageerror',e=>er.push(e.message));await p.goto('http://localhost:8765/index.html');
+  await p.click('[data-a="formset"][data-v="dev"]');for(const [k,v] of Object.entries({nome:'Luca',cognome:'Prova',username:'luca',pw:'prova1234',pw2:'prova1234'}))await p.fill('input[data-k="'+k+'"]',v);
+  await p.click('[data-a="setupGo"]');await p.waitForSelector('.testbar');
+  await p.evaluate(()=>{const doc={};let cb=null;const giro=()=>cb&&cb({docs:Object.entries(doc).map(([id,d])=>({id,data:()=>d}))});window.__doc=doc;
+    const vuota=()=>{const q={where:()=>q,orderBy:()=>q,limit:()=>q,get:async()=>({docs:[],empty:true,size:0,exists:false,data:()=>null}),onSnapshot:()=>()=>{},doc:()=>({...q,set:async()=>{},update:async()=>{},delete:async()=>{}}),add:async()=>({})};return q};
+    const push={doc:id=>({set:async d=>{doc[id]=d;giro()},delete:async()=>{delete doc[id];giro()}}),onSnapshot:f=>{cb=f;setTimeout(giro,50);return()=>{}}};
+    window.fbInit=()=>({auth:{currentUser:{uid:'finto',isAnonymous:true,providerData:[],getIdToken:async()=>''}},fs:{collection:n=>n==='push'?push:vuota(),doc:()=>vuota()}});
+    const st=S.db.status?S.db.status():{};S.db.status=()=>({...st,ready:true,pend:0});S.db.kind='firebase';pushWatch();render()});
+  await p.waitForTimeout(300);return p};
+const wait=(p,f,a,ms=5000)=>p.waitForFunction(f,a,{timeout:ms}).then(()=>true,()=>false);
+const attive=p=>wait(p,()=>pushActive()&&!!__doc[JSON.parse(localStorage.getItem('jona_push'))]);
+const carta=p=>p.evaluate(()=>document.querySelector('.push-ask')?.innerText||'');
+// 1. il tocco giusto: attive, salvate, notifica vera subito
+const A=await mk({dice:'granted'});ok(/Tocca «Attiva», poi «Consenti»/.test(await carta(A)),'la carta dice cosa toccare');
+await A.dblclick('.push-ask [data-a="pushOn"]');ok(await attive(A),'«Attiva»: iscritto e salvato');ok(await A.evaluate(()=>__chiesto)===1,'due tocchi veloci: una domanda sola');
+ok(await wait(A,()=>!document.querySelector('.push-ask')),'accese: la carta sparisce');for(let i=0;i<30&&!A.inv.length;i++)await A.waitForTimeout(200);ok(A.inv.length===1&&A.inv[0].titolo==='Notifiche accese','arriva subito una notifica vera, una sola');
+// 2. spente apposta: non si riaccendono da sole
+await A.evaluate(()=>pushOff());await A.waitForTimeout(400);await A.evaluate(()=>{pushRiprendi.n=0;pushWatch();render()});await A.waitForTimeout(700);
+ok(await A.evaluate(()=>!localStorage.getItem('jona_push')||localStorage.getItem('jona_push')==='null'),'spente dal profilo: restano spente');ok(!await carta(A),'e per 7 giorni non insiste');
+// 3. domanda chiusa, no, senza rete
+const C=await mk({dice:'default'});await C.click('.push-ask [data-a="pushOn"]');ok(await wait(C,()=>/Non ancora attive/.test(document.querySelector('#toasts').innerText))&&!await C.$('.sheet'),'domanda chiusa senza scegliere: lo dice, niente «bloccate»');ok(!!await carta(C),'e si può riprovare');
+const D=await mk({dice:'denied'});await D.click('.push-ask [data-a="pushOn"]');ok(await wait(D,()=>!!document.querySelector('.sheet')),'«Non consentire»: si apre la guida');await D.evaluate(()=>{while(sheets.length)closeSheet(true);render()});ok(/bloccate/.test(await carta(D)),'poi la carta spiega come sbloccarle');
+await D.click('.tabbar button:nth-child(2), nav button:nth-child(2)').catch(()=>{});ok(!await D.$('.wall'),'l\'app resta tutta usabile');
+const G=await mk({dice:'granted',giu:true});await G.click('.push-ask [data-a="pushOn"]');ok(await wait(G,()=>/Serve la connessione/.test(document.querySelector('#toasts').innerText)),'senza rete: lo dice');ok(!await G.evaluate(()=>pushActive()),'e non finge che siano accese');
+// 4. «Più tardi»: domani
+const L=await mk();await L.click('[data-a="pushLater"]');ok(!await carta(L)&&await L.evaluate(()=>Math.round((JSON.parse(localStorage.getItem('jona_push_ask'))-Date.now())/36e5))===24,'«Più tardi»: torna domani');
+// 5. avvisi persi
+const M=await mk();await M.evaluate(async()=>{for(let i=0;i<3;i++)await put('notifiche','np'+i,{a:S.me,titolo:'Prova '+i,testo:'',letta:false,creato:now()-i*36e5,da:'altro'});await put('notifiche','vecchia',{a:S.me,titolo:'Vecchia',testo:'',letta:false,creato:now()-9*864e5,da:'altro'});render()});
+ok(/3 avvisi da leggere/.test(await carta(M)),'dice quanti avvisi della settimana non ha letto ('+(await carta(M)).split('\n')[0]+')');
+await M.click('[data-a="notifs"]');ok(/non suonano/.test(await M.innerText('.sheet .push-riga'))&&await M.locator('.sheet .notif').count()===4,'elenco delle notifiche: riga «Attiva» e avvisi tutti leggibili');
+// 6. subito dopo aver mandato una richiesta
+const invia=async p=>{await p.evaluate(()=>{const pr=Object.values(D().prodotti)[0];S.cart=[{pid:pr.id,qta:1}];window.sendAnim=async()=>{};return sendCart()});await p.waitForSelector('.sheet .done')};
+const R=await mk({dice:'granted'});await invia(R);ok(/Vuoi sapere quando lo chef risponde/.test(await R.innerText('.sheet'))&&!!await R.$('.sheet .push-fig')&&/Più tardi/.test(await R.innerText('.sheet')),'dopo l\'invio: domanda, disegno e «Più tardi»');
+if(process.env.FOTO)await R.screenshot({path:process.env.FOTO+'/n-invio.png'});
+ok(await R.evaluate(()=>{const a=document.querySelector('.sheet [data-a="pushOn"]').getBoundingClientRect(),z=document.querySelector('.sheet [data-a="closeSheet"].btn').getBoundingClientRect();return a.top>0&&z.bottom<=innerHeight&&a.height>=44&&z.height>=44}),'i due tasti si vedono senza scorrere');
+await R.click('.sheet [data-a="pushOn"]');ok(await attive(R)&&await wait(R,()=>!document.querySelector('.sheet')),'un tocco: accese e foglio chiuso');await invia(R);ok(!await R.$('.sheet .push-ora')&&/Ti suona il telefono/.test(await R.innerText('.sheet')),'già accese: non lo chiede più');
+// 7. memoria svuotata col permesso già dato: da sole, in silenzio. Chi le aveva spente con una versione vecchia: no
+const V=await mk({per:'granted'});ok(await attive(V)&&!V.inv.length&&!await V.$('.sheet'),'permesso già dato, memoria vuota: si riaccendono da sole, in silenzio');
+const Z=await mk({per:'granted',mem:{jona_push_k:'vecchia'}});await Z.waitForTimeout(600);ok(!await Z.evaluate(()=>pushActive())&&!!await carta(Z),'spente a mano con una versione vecchia: chiede, non le riaccende');
+// 8. iPhone nel browser: prima il video
+const I=await mk({ua:IOS});ok(/Guarda il video/.test(await carta(I)),'iPhone nel browser: porta al video');await I.click('.push-ask [data-a="instOpen"]');ok(await wait(I,()=>!!document.querySelector('.sheet .gv'))&&await I.evaluate(()=>__chiesto)===0,'il video si apre, nessuna domanda a vuoto');
+await I.evaluate(()=>{while(sheets.length)closeSheet(true)});await invia(I);ok(/Guarda il video/.test(await I.innerText('.sheet .push-ora')),'anche dopo l\'invio');
+if(process.env.FOTO){await M.evaluate(()=>{while(sheets.length)closeSheet(true)});await M.waitForTimeout(500);await M.screenshot({path:process.env.FOTO+'/n-carta.png'})}
+ok(!er.length,'nessun errore '+er.join(' | '));await b.close();
