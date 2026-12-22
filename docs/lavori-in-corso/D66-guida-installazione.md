@@ -48,10 +48,10 @@ Mario, 21/12/2026: «Ok, guarda se ci sono buchi. Di esecuzione, e poi vorrei po
 - Mostrati a Mario: `archivio/D66/foto-guida-android.png`, `video-prova-computer.mp4`. Aspetto il suo ok sull'aspetto.
 - Per la v127: dopo l'unione della v126, `d66-app.py .`, `d66-mod.py moduli/guida.js`, `test-guida.mjs` in `tools/` e in `prova-ci.sh`, `APP_VER` 127, `CACHE` v132, Novità, `struttura.md`, manifest `related_applications`, testi vecchi (`PUSH_INST`, `PUSH_HELP` altro, foglio invito, `oldUrl`).
 
-### Notifiche, provate il 22/12 01:40 sulla stessa copia (non ancora nel ramo dell'app)
+### Notifiche, provate il 22/12 01:31 sulla stessa copia (non ancora nel ramo dell'app)
 - `d66-notifiche.py <cartella>` (dopo `d66-app.py`): domanda subito dopo l'invio della richiesta, col disegno di «Consenti» (che funziona da tasto); carta con lo stesso numero della campanella; riga «Attiva» nell'elenco degli avvisi; «Più tardi» = domani; notifica vera appena accese; domanda chiusa ≠ «bloccate»; senza rete lo dice; memoria svuotata col permesso già dato = si riaccendono da sole; chi le ha spente apposta non se le ritrova accese (`jona_push_k` resta) e per 7 giorni non insiste. L'app non si blocca mai.
 - `test-notifiche.mjs` 32 verdi, `test-guida.mjs` 59 verdi, allineamenti compresi (360, 390, 1366). Database e servizio push finti: su telefoni veri NON provato.
 - Errore mio: le prime corse di `test-notifiche` parlavano col server vero (l'indirizzo finto scritto con `jona-notifiche.**` non prende niente). Nessun dato scritto (403) e un invio a un indirizzo inventato. Difesa: nella prova tutto ciò che non è `localhost` è fermato e un controllo lo verifica.
 - Da guardare (non fatto): `POST /invia` del Worker non chiede chi chiama, le altre strade sì (`membro`). Serve conoscere le iscrizioni per farci qualcosa; valutare il controllo.
 
-PUNTO ESATTO (22/12 01:40): foto delle notifiche mandata a Mario, aspetto l'ok sull'aspetto (stessa domanda della guida). Prossimo: unione della v126 appena verde (D65), poi `d66-app.py .`, `d66-notifiche.py .`, `d66-mod.py moduli/guida.js`, le due prove in `tools/` e in `prova-ci.sh`, e la lista «Per la v127» qui sopra. Poi la skill (D67).
+PUNTO ESATTO (22/12 01:31): foto delle notifiche mandata a Mario, aspetto l'ok sull'aspetto (stessa domanda della guida). Prossimo: unione della v126 appena verde (D65), poi `d66-app.py .`, `d66-notifiche.py .`, `d66-mod.py moduli/guida.js`, le due prove in `tools/` e in `prova-ci.sh`, e la lista «Per la v127» qui sopra. Poi la skill (D67).
