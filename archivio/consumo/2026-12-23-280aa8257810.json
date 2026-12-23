@@ -2,31 +2,33 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-23",
-"turni": 4,
-"peso": 951989,
-"uscita": 28831,
-"contesto_max": 191865,
-"anomalie": [],
+"turni": 9,
+"peso": 4531469,
+"uscita": 160491,
+"contesto_max": 340673,
+"anomalie": [
+"2 uscite di strumento enormi (374 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+],
 "remota": "01WTjqUu6yDp",
-"aiutanti": 0,
-"strumenti": 37,
+"aiutanti": 1,
+"strumenti": 174,
 "motori": {
-"opus": 951989
+"opus": 4531469
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-49,
-3991156,
-326935,
+238,
+27850683,
+754965,
 0,
-28831
+160491
 ]
 },
-"costo": 3.9905,
-"costo_fredde": 2.1405,
-"memoria_scaduta": 2,
-"ricreati": 267560,
+"costo": 14.8207,
+"costo_fredde": 2.7934,
+"memoria_scaduta": 3,
+"ricreati": 349177,
 "fredde": [
 [
 125,
@@ -37,18 +39,55 @@
 142,
 538,
 0
+],
+[
+113,
+0,
+0
 ]
 ],
 "blocchi": {
-"Stop 7 · Il turno finisce con una": 1,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 1
+"Stop 7 · Il turno finisce con una": 2,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2,
+"Stop": 4,
+"Stop 17 · There are 1 unpushed commit(s)": 1,
+"Stop 17 · There are 2 unpushed commit(s)": 1,
+"Stop 17 · There are 3 unpushed commit(s)": 1,
+"Stop 17 · There are 37 unpushed commit(s)": 1,
+"Stop 17 · There are 38 unpushed commit(s)": 1,
+"Stop 17 · There are 39 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Il turno finisce con una": [
+"00:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Main r10 ❓2 · domanda B40»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me",
 "00:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Main r10 ❓2 · domanda B40»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
+"09:11 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
 "09:11 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop": [
+"17:20 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così",
+"17:46 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 2 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così",
+"18:05 · Modo «da solo»: nel piano di lavoro non c'è più una voce da fare senza Mario, il modo si ferma. Aggiungi UNA riga per lui: «Piano finito» se `python3 -I tools/richieste.py piano` è vuoto, sennò «Nel p"
+],
+"Stop 17 · There are 1 unpushed commit(s)": [
+"17:19 · There are 1 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 2 unpushed commit(s)": [
+"17:20 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 3 unpushed commit(s)": [
+"17:23 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 37 unpushed commit(s)": [
+"17:42 · There are 37 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 38 unpushed commit(s)": [
+"17:46 · There are 38 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 39 unpushed commit(s)": [
+"18:05 · There are 39 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 }
 }
