@@ -36,6 +36,7 @@ Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.
 ## 3. I file
 - `riaggancio.js`: il modulo, senza dipendenze (in testa: cosa fa e cosa gli serve). Si copia nel server del progetto così com'è.
 - `test-riaggancio.mjs`: la prova, senza rete né chiave. Si copia fra le prove; si corregge solo la riga di `import`.
+- `controlla-chiavi.mjs` e `test-controlla-chiavi.mjs`: il controllo settimanale delle chiavi (§6), lanciato da un workflow a parte (`schedule` + `workflow_dispatch`, un minuto): in quello delle prove salterebbe quando le prove sono rosse. La parte `SERVER` (cosa deve rispondere `/salute`) si adatta al progetto o si lascia vuota.
 
 ## 4. Come si collega
 Il progetto dà quattro cose: la chiave, dove salvare lo stato, come avvisare, le riserve.
@@ -65,6 +66,10 @@ exports.motori = onSchedule({ schedule: "every day 03:17", timeZone: "Europe/Rom
 
 **Più lavori diversi** (foto, ricerca, traduzione): un riaggancio per lavoro, con il suo `id` di stato e il suo `esame`, fatto come la domanda vera (stessi parametri). Un motore può leggere bene le foto e non saper cercare.
 
+**App che passa già da sola a un altro lettore**: `chiama(corpo, { riserve: false })` prova solo i motori di Google e lascia la riserva all'app (sennò la riserva risponde due volte).
+
+**Stato perso o database guasto**: il modulo risponde lo stesso, ma rifà gli esami a ogni richiesta: più lento e più richieste consumate. Lo stato va sempre salvato.
+
 ## 5. Progetto che usa già Gemini
 1. `grep -rnE "gemini-[0-9a-z]|generativelanguage" --include=*.js --include=*.html .`: ogni nome scritto a mano è un punto che si fermerà.
 2. Si collega il modulo sul server, tenendo la strada vecchia finché la prova vera è verde.
@@ -78,8 +83,11 @@ exports.motori = onSchedule({ schedule: "every day 03:17", timeZone: "Europe/Rom
 - Una chiave nuova può rispondere 401 per circa un minuto. La vecchia si toglie solo quando la nuova risponde.
 - Ogni progetto la sua chiave, sul suo account. Mai in chat, nei file o su GitHub.
 - `aggiorna()` prova la chiave di Gemini ogni giorno. Le altre chiavi del progetto si controllano una volta a settimana: Cloudflare con `GET https://api.cloudflare.com/client/v4/user/tokens/verify` (`status` ed `expires_on`), avviso 30 giorni prima della scadenza. Un token Cloudflare senza data di fine non scade.
+- **Repo pubblico fermo da 60 giorni = GitHub spegne i workflow a orario** (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows, letto il 23/12/2026). Il controllo di Gemini sta quindi sul server (cron del Worker), mai solo su GitHub.
+- L'email di un giro a orario rosso va a chi ha creato il workflow o ne ha cambiato l'orario, non per forza a Mario: ciò che è urgente lo avvisa il server.
 
-## 7. Avvisi a chi gestisce
+## 7. Avvisi
+Tutti nel registro degli errori del progetto. Quelli urgenti anche come notifica, solo a chi cura l'app (utente sviluppatore), mai ai gestori del locale: non possono farci niente. Prima si scrive la riga, poi si manda la notifica: se la notifica non parte, la riga resta.
 | Tipo | Cosa scrivere | Urgente |
 |---|---|---|
 | `motore` | «Gemini ha cambiato motore, tutto funziona» | no |
@@ -104,4 +112,5 @@ exports.motori = onSchedule({ schedule: "every day 03:17", timeZone: "Europe/Rom
 
 ## Cosa è provato
 - 23/12/2026: 43 controlli con un Google finto; 12 guasti messi apposta nel modulo, tutti visti dalla prova.
+- 23/12/2026: collegato al Worker di Jona Ordini, 21 controlli con Google, Cloudflare, database e telefoni finti (`tools/test-gemini-motori.mjs` di quel progetto): chiave rifiutata, motore spento, riserva spenta, database guasto.
 - Coi motori veri: NON ancora.
