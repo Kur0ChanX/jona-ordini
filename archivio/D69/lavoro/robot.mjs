@@ -16,10 +16,10 @@ const w=ms=>pg.waitForTimeout(ms);
 await pg.goto(URL0);await pg.click('[data-a="formset"][data-v="dev"]');
 for(const [k,v] of [['nome','Mario'],['cognome','Rossi'],['username','mario'],['pw','password123'],['pw2','password123']])await pg.fill(`input[data-k="${k}"]`,v);
 await pg.click('[data-a="setupGo"]');await pg.waitForSelector('.testbar');await w(300);
-await pg.evaluate(()=>makeTestData());await w(900);
+const VUOTO=!!process.env.VUOTO;if(!VUOTO){await pg.evaluate(()=>makeTestData());await w(900);}
 await pg.evaluate(async()=>{await funzSet('agenda',true);await funzSet('hotel',true);await funzSet('proponi',true);await put('config','agenda_'+today().slice(0,7),{tipo:'agenda',e:{giro:{t:'Gruppo di prova',g:today(),h:'20:00',da:S.me.id,ts:now()}}})});await w(400);
 // dati in più: ordini aperti, spediti, ricevuti con differenze, chat, vino, bar (forme prese da test-report, test-bolla, test-v27)
-await pg.evaluate(async()=>{const ago=(d,h=10)=>{const x=new Date();x.setHours(h,0,0,0);x.setDate(x.getDate()-d);return x.getTime()};
+if(!VUOTO)await pg.evaluate(async()=>{const ago=(d,h=10)=>{const x=new Date();x.setHours(h,0,0,0);x.setDate(x.getDate()-d);return x.getTime()};
  const L=(pid,nome,unita,prezzo,qta,da)=>({key:pid,pid,nome,codice:'',unita,prezzo,qta,da:da.map(([n,r,q])=>({n,r,q}))});
  const O=(id,d,items,x={})=>put('ordini',id,Object.assign({fornitoreId:'mariano',fornitoreNome:'F.lli Mariano',stato:'inviato',items,richieste:[],creato:ago(d,9),inviato:ago(d),inviatoDa:S.me,metodo:''},x));
  await O('gr_1',1,[L('mar17','Zucchine','kg',2.5,6,[['Luca Bianchi','cucina',6]]),L('mar12','Basilico','pz',0.8,5,[['Anna Verdi','sala',5]])]);
