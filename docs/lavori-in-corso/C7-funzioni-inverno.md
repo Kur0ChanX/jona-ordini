@@ -57,4 +57,23 @@ Codice: può stare sul ramo dietro l'interruttore; prima di pubblicare la v130 s
 Decisioni di J (23/12, io): niente euro nel titolo né nel testo dell'avviso (si legge sul telefono bloccato, come per il riepilogo), solo la percentuale; segno `config/app.tetU` oltre all'id fisso, così un avviso cancellato non torna; scesi dal 100 % (merce non arrivata) non si riavvisa; «5.000» si legge cinquemila (`tetNum`); tetto = numero intero, 0 = nessuno.
 Come esce: v131 = ricerca unica + tetto di spesa insieme, tutte e due spente di partenza, DOPO la v130 e dopo i sì a B49 e B50. In quella versione: APP_VER 131, NEWS, CACHE in `sw.js`, righe in `struttura.md`.
 
-PUNTO ESATTO (23/12 17:36): U ricerca unica (067a884) e J tetto di spesa (5c5a591) fatte, provate (53 e 36 verdi; report 63, giro, moduli, demo, riepilogo, ritardi verdi) e spinte, spente dietro gli interruttori, non online. Aspettano Mario: B48 v130, B49 aspetto ricerca, B50 aspetto tetto. Nessun aiutante né comando aperto. PROSSIMO PASSO: R «Il mio giorno» per chi gestisce: prima occhio critico e piano qui (cosa c'è già: strisce agStrip, rsStrip, ritBox, conH, promInfo), poi il codice dietro un interruttore.
+## R · «Il mio giorno» (dopo la v131)
+Parole di Mario: scelta R del 07/10 «una schermata con ordini da fare, consegne attese, eventi, chi è in turno»; 11/10 15:25 «con tutte le funzioni prima».
+Cosa c'è già: eventi (`agDay`, `agStrip`), responsabili in servizio (`rsStrip`), turni di oggi (`orOggi`), consegne (`conGg`, `ritDue`), fornitori da ordinare oggi (`promInfo`, `dlInfo`), richieste da approvare. Mancano solo l'insieme e l'ordine. Nessun conto nuovo.
+Come funziona:
+- Funzione `giorno` in `FUNZ`, spenta di partenza, solo `isMgr(meU())`.
+- NON una scheda nuova (quelle di chi gestisce sono già 6) né un'icona in alto (E35): una carta in cima alla PRIMA scheda, «Il mio giorno · 2 ordini da fare · 3 consegne · 1 evento». Tocco → foglio alto `giSheet`.
+- Foglio, in ordine di urgenza: 1 «Da fare adesso» (richieste da approvare, ordini pronti da mandare, fornitori da ordinare oggi con l'ora limite, consegne in ritardo) · 2 «Consegne di oggi» · 3 «Eventi di oggi» coi coperti · 4 «Chi c'è» (chi è in servizio adesso, chi arriva dopo). Ogni riga si tocca e porta al punto giusto (A.tab, agOpenG, rsChat). In fondo «Domani»: consegne ed eventi, una riga ognuno.
+- Accesa, per chi gestisce la carta prende il posto di `agStrip` («Oggi in hotel») e `rsStrip` nella prima scheda: meno strisce in cima, non una in più.
+Buchi pensati prima:
+- Restano SEMPRE fuori dalla carta: `agNuovi` («Per te in agenda», ha «Ok, visto»), telefoni da approvare, messaggi dell'hotel, app da aggiornare. Sono cose che aspettano una risposta.
+- «Appunto» veloce (`agNtQuick`) sta nella striscia dell'agenda: va messo nel foglio, altrimenti sparisce.
+- `conGg` risponde solo con la funzione `ritardi` accesa: per la carta serve la lista anche da spenta (funzione a parte, senza toccare l'agenda).
+- Funzioni spente (agenda, orari non pubblicati): la sezione non c'è, mai «0 eventi» se l'agenda è spenta.
+- Niente da fare: la carta resta con «Tutto a posto per oggi», così si capisce che funziona.
+- Mezzanotte e app lasciata aperta: «oggi» si ricalcola a ogni disegno (E73), il giro di `deadlineTick` ridisegna.
+- «Vedi come» dello sviluppatore: come le strisce di oggi. Staff: non vede niente.
+- Zero letture in più: tutto già nel telefono, va senza rete.
+Fatto quando: `tools/test-giorno.mjs` verde (spenta = strisce di prima; conti giusti; ogni riga porta al posto giusto; ordine mandato → sparisce; ritardo in cima; «Per te in agenda» resta fuori; «Appunto» raggiungibile; agenda spenta; giorno vuoto; mezzanotte; staff; 320 px) + `test-agenda`, `test-orari-resp`, `test-giro`; foto a Mario.
+
+PUNTO ESATTO (23/12 17:40): U ricerca (067a884) e J tetto (5c5a591) fatte e provate, spente, non online: aspettano B48, B49, B50. Piano di R «Il mio giorno» scritto qui sopra. Nessun aiutante né comando aperto. PROSSIMO PASSO: codice di R in index.html dietro l'interruttore «giorno» (carta nella prima scheda + foglio giSheet), poi tools/test-giorno.mjs, aggiungere il commit al VINCOLO (revert prima della v130), foto e domanda a Mario. Per ultima H più lingue.
