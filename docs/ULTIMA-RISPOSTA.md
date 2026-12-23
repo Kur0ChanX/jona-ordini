@@ -1,7 +1,13 @@
-# Ultima risposta di Claude (23/12/2026 09:15 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:09 ora italiana)
 
-✅ **FATTO: passo 6, la prova del fermo è riuscita.** Con il file di blocco presente l'aggiornamento non è partito. Ora l'ho tolto.
+✅ **FATTO: le prime due voci del piano sono pronte, ma non ancora online.** Usciranno insieme nella versione 129.
 
-Chiudo il turno e il Kit 123 si installa da solo in sottofondo, in qualche minuto. Riparto da solo alle 09:26, controllo l'esito e ti mando il rapporto.
+**1. Excel, Word e PDF**
+- Ora usano versioni più sicure e funzionano anche senza rete.
+- I PDF degli ordini sono identici a prima.
+- Si scaricano da soli dopo l'apertura, solo sui telefoni di chi gestisce. Lo staff non scarica niente in più.
 
-⚙️ Motore: resta com'è (Opus · Extra)
+**2. Consegne in ritardo**
+- Se la merce non risulta controllata entro le 13 (mattina) o le 19 (pomeriggio), chi gestisce riceve un avviso.
+- In Arrivi compare il segno rosso «in ritardo».
+- Da «Controlla» puoi chiamare il fornitore o …
