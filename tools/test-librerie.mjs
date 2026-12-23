@@ -45,7 +45,7 @@ for(const[t,buf]of Object.entries(casi)){
 const V=await p.evaluate(()=>({x:XLSX.version,p:(window.jspdf.jsPDF.version||''),z:JSZip.version}));
 ok(alm(V.x,'0.20.2'),'Excel in versione sicura: '+V.x);ok(alm(V.p,'4.2.1'),'PDF in versione sicura: '+V.p);ok(alm(V.z,'3.10.1'),'Word: '+V.z);
 const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');ok(await p.evaluate(()=>Object.values(LIB).every(l=>l.src.every(s=>s.startsWith('lib/')))),'tutte le librerie stanno in lib/');
-ok(!/cdnjs|<script[^>]+src="https?:/.test(src)&&!fuori.length,'nessuna libreria chiesta a siti esterni'+(fuori[0]?' ('+fuori[0].slice(0,80)+')':''));
+ok(!/https?:\/\/(cdnjs|cdn\.|unpkg)|<script[^>]+src="https?:/.test(src)&&!fuori.length,'nessuna libreria chiesta a siti esterni'+(fuori[0]?' ('+fuori[0].slice(0,80)+')':''));
 // chi non gestisce non le scarica
 await X.setOffline(false);await p.evaluate(async()=>{while(sheets.length)closeSheet(true);for(const k of await caches.keys()){const c=await caches.open(k);for(const l of['xlsx','jspdf','jszip'])await c.delete(LIB[l].src[0])}
   await put('staff','st1',{id:'st1',nome:'Luca',cognome:'Prova',username:'luca',ruolo:'staff',reparto:'cucina',stato:'attivo',pass:'x',creato:Date.now()});login('st1');await libScorta()});await p.waitForTimeout(500);
