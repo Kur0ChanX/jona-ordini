@@ -1,3 +1,5 @@
-# Ultima risposta di Claude (23/12/2026 10:32 ora italiana)
+# Ultima risposta di Claude (23/12/2026 17:03 ora italiana)
 
-Nessuna novità: era solo un avviso automatico di GitHub sulla PR in bozza, e la v129 resta ferma in attesa della tua risposta alla B44.
+Nessuna novità da fare per te: la PR della v130 è pulita, senza errori né conflitti, e resta in bozza finché rispondi alla B48 (31 = sì, 32 = aspetta).
+
+⚙️ Motore: resta com'è (Opus · Extra)
