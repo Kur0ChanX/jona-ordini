@@ -6123,13 +6123,14 @@ const lgOn=me=>funzOn('lingue')&&!!realU()&&!isMgr(me)&&!S.wallMode;
 const lgVuole=()=>{if(!S.db||!lgOn(meU()))return'';const l=realU().lingua;return l!=='it'&&LINGUE[l]?l:''};
 function lgFrase(k){if(LG.memo.has(k))return LG.memo.get(k);let r=lgCerca(k);if(LG.memo.size>4000)LG.memo.clear();LG.memo.set(k,r);return r}
 function lgCerca(k){const D=LG.d,N=k.match(LG_NUM)||[];let i=0;const t=D[k.replace(LG_NUM,'#')];if(t!=null)return t.replace(/#/g,()=>N[i++]??'#');
-  for(const[re,v]of LG.pz){const m=re.exec(k);if(m){i=1;return v.replace(/#|\{\}/g,()=>m[i++])}}
+  for(const[re,v]of LG.pz){const m=re.exec(k);if(m){i=1;return v.replace(/#|\{\}/g,()=>{const x=m[i++];return lgData(x)||x})}}
   // «Pomeriggio · in arrivo»: ogni pezzo per conto suo; «Cuoco, Cucina»: solo se li conosco tutti
   if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>lgFrase(x.trim()));return q.some(x=>x!=null)?p.map((x,j)=>q[j]??x).join(' · '):null}
   if(k.includes(', ')){const q=k.split(', ').map(lgFrase);if(q.every(x=>x!=null))return q.join(', ')}
   const c=/^([^\p{L}\p{N}«(]+)(.+)$/u.exec(k);if(c){const q=lgFrase(c[2]);if(q!=null)return c[1]+q}
-  // date: solo se ogni parola è di una data («Giovedì 10 giugno»)
-  const g=D['@date']||{},w=k.match(/\p{L}+/gu)||[];if(w.length&&w.length<6&&w.every(x=>g[x.toLowerCase()]!=null)&&w.some(x=>g[x.toLowerCase()]!==x))return k.replace(/\p{L}+/gu,x=>{const y=g[x.toLowerCase()];return/^\p{Lu}/u.test(x)?y[0].toUpperCase()+y.slice(1):y});
+  return lgData(k)}
+// date: solo se ogni parola è di una data («Giovedì 10 giugno»)
+function lgData(k){const g=LG.d['@date']||{},w=k.match(/\p{L}+/gu)||[];if(w.length&&w.length<6&&w.every(x=>g[x.toLowerCase()]!=null)&&w.some(x=>g[x.toLowerCase()]!==x))return k.replace(/\p{L}+/gu,(x,o)=>{const z=x.toLowerCase(),y=/\d\s*$/.test(k.slice(0,o))&&g[z+'#']||g[z];return/^\p{Lu}/u.test(x)?y[0].toUpperCase()+y.slice(1):y});
   return null}
 const lgPiu=t=>/\p{L}{2}/u.test(t);
 function lgNodo(n){const o=n.nodeValue;if(LG.fatti.get(n)===o||!lgPiu(o))return;const e=n.parentElement;if(!e||e.closest(LG_NO))return;const k=o.replace(/\s+/g,' ').trim(),t=lgFrase(k);
