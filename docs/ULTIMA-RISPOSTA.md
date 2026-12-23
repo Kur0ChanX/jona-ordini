@@ -1,7 +1,21 @@
-# Ultima risposta di Claude (23/12/2026 09:15 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:28 ora italiana)
 
-✅ **FATTO: passo 6, la prova del fermo è riuscita.** Con il file di blocco presente l'aggiornamento non è partito. Ora l'ho tolto.
+✅ **FATTO: il Kit 123 è installato e l'aggiornamento da solo è acceso.**
 
-Chiudo il turno e il Kit 123 si installa da solo in sottofondo, in qualche minuto. Riparto da solo alle 09:26, controllo l'esito e ti mando il rapporto.
+| Cosa | Esito |
+|---|---|
+| Kit | dal 105 al 123 |
+| Rete | sì, legge `kit-ynoy` |
+| File | 72 scritti da solo, 4 uniti a mano |
+| Prove del kit | verdi |
+| Durata | circa 4 minuti |
+| Prova del fermo | riuscita |
+| Giri di GitHub partiti | nessuno |
+| Repo | pubblico, ramo di lavoro giusto |
+| Hook solo di Jona | 1, rimasto |
+| Titoli | quadrati e JONA, già attivi |
 
-⚙️ Motore: resta com'è (Opus · Extra)
+Quale dei tuoi account Claude usa questa chat, da qui non lo vedo con certezza.
+
+💡 **PARERE**
+Adesso comincio il passo 8, il **giro del passato**: cerco …
