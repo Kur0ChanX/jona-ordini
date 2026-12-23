@@ -3262,7 +3262,7 @@ const ritAsp=o=>o.stato==='inviato'&&!o.ricevuto&&ritAt(o)>0;
 const ritDue=o=>funzOn('ritardi')&&ritAsp(o)&&now()>=ritAt(o);
 const ritGg=o=>Math.round((agD(today())-agD(o.consegna))/864e5);
 const ritTxt=o=>{const g=ritGg(o);return g<=0?'in ritardo':g===1?'in ritardo da ieri':'in ritardo da '+g+' giorni'};
-const ritMsg=o=>['Consegna in ritardo: '+forn(o.fornitoreId).nome,'Prevista '+consegnaTxt(o.consegna)+(o.fascia?', '+o.fascia:'')+'. La merce non risulta ancora controllata.'];
+const ritMsg=o=>['Consegna in ritardo: '+forn(o.fornitoreId).nome,'Prevista '+consegnaTxt(o.consegna)+(o.fascia?', '+o.fascia:'')+'. Non risulta ancora controllata.'];
 async function ritTick(me){if(!funzOn('ritardi')||!isMgr(me))return;let srv=null;
   for(const o of Object.values(D().ordini)){if(!ritDue(o)||o.rit===o.consegna||now()-ritAt(o)>3*864e5)continue;
     if(srv===null)srv=await agSrv().catch(()=>false);const nid='rit_'+o.id+'_'+o.consegna,[t,x]=ritMsg(o),nuova=!D().notifiche[nid];
