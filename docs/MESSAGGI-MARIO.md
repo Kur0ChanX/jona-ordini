@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-02 11:40 · 01WTjqUy2As5
-Sblocca subito questa cosa, fammi entrare con come abbiamo fatto con altri progetti, fammi entrare con Google Gmail, così se cambio telefono, si cancella la memoria, mi fa rientrare con lo stesso profilo mio. Magari permettimi di entrare con Gmail, così mi ritrova il mio account. E mi sembra assurdo che devo chiedere allo chef, visto che sono io che ho creato io il programma e sono io il dev.
-
 ## 2026-12-02 11:42 · 01WTjqUy2As5
 fatto
 
@@ -121,3 +118,6 @@ Mi raccomando, verifica sempre e troviamo una soluzione definitiva che può esse
 
 ## 2026-12-23 16:16 · 01WTjqUu6yDp
 b44 va bene e la soluzione per non bloccare gemini crea una skill che vada bene su tutti i progetti quando uso gemini in un progetto così non si interrompe mai gemini e non ha disservizi
+
+## 2026-12-23 21:15 · 01WTjqUu6yDp
+B53 si 1 B48 1
