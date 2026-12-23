@@ -5,7 +5,7 @@ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:[
 const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'en-GB',timezoneId:'Europe/Rome',deviceScaleFactor:process.env.FOTO?2:1,...o});
   await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>er.push(e.message));return p};
 const p=await mk(),att=(t=250)=>p.waitForTimeout(t),schermo=()=>p.evaluate(()=>document.querySelector('#app').innerText.replace(/\s+/g,' '));
-const foto=async n=>{if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/accesso-'+n+'.png'})};
+const foto=async n=>{if(process.env.FOTO){await p.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||a.effect.getTiming().iterations===Infinity));await p.screenshot({path:process.env.FOTO+'/accesso-'+n+'.png'})}};
 await p.goto(U);await p.waitForSelector('[data-a="setupGo"]');
 for(const[k,v]of Object.entries({nome:'Capo',cognome:'Prova',username:'capo',pw:'prova1234',pw2:'prova1234'}))await p.fill('input[data-k="'+k+'"]',v);
 await p.click('[data-a="setupGo"]');await p.waitForFunction(()=>realU());
@@ -15,8 +15,12 @@ const esci=async()=>{await p.evaluate(()=>logout());await p.waitForSelector('.lo
 await esci();ok(/Accedi/.test(await schermo())&&!await p.$('.lg-m')&&await p.evaluate(()=>localStorage.getItem('jona_lg')===null&&!MOD.lingua),'spenta: accesso come prima, niente segnato né scaricato');
 // 2 · accesa: proposta, scelta, ritorno
 await p.evaluate(()=>upd('config','app',{funz:{lingue:true}}));await att();ok(/Do you want to read the app in English/.test(await schermo())&&/Accedi/.test(await schermo()),'accesa: la propone sopra l\'accesso, che resta in italiano');await foto('domanda');
+const g0=await p.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),m=q('.lg-m'),c=q('.wall-card');return{su:m.top-q('.wall-sub').bottom,giu:c.top-m.bottom,sx:m.left-c.left,dx:m.right-c.right}});
+ok(g0.su>=12&&g0.giu>=12&&Math.abs(g0.sx)<1&&Math.abs(g0.dx)<1,'proposta staccata e larga come il riquadro: '+JSON.stringify(g0));
 await p.click('.lg-m [data-v="en"]');await p.waitForFunction(()=>LG.ob);await att();let t=await schermo();
 ok(/Sign in/.test(t)&&/Username/.test(t)&&/Create your profile/.test(t)&&!/Accedi|Nome utente/.test(t)&&!!await p.$('.lg-b.lg-m'),'accesso in inglese, coi due pulsanti per tornare');await foto('inglese');
+const g=await p.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),l=c=>{const m=c.match(/[\d.]+/g).map(Number);return m[3]===0?null:(m[0]+m[1]+m[2])/3},c=[...document.querySelectorAll('.lg-m .chip')].map(e=>[e.getAttribute('aria-pressed'),l(getComputedStyle(e).backgroundColor)]);return{su:q('.lg-m').top-q('.wall-sub').bottom,giu:q('.wall-card').top-q('.lg-m').bottom,c}});
+ok(g.su>=12&&g.giu>=12&&g.c.every(([s,x])=>s==='true'?x>200:x===null),'pulsanti staccati da scritta e riquadro, la lingua scelta è quella piena: '+JSON.stringify(g));
 await p.click('.lg-m [data-v="it"]');await att();ok(/Accedi/.test(await schermo())&&await p.evaluate(()=>!LG.ob),'un tocco e torna in italiano');await p.click('.lg-m [data-v="en"]');await p.waitForFunction(()=>LG.ob);
 // 3 · entrando, la scelta passa nel profilo; chi ne ha già una tiene la sua; chi gestisce resta in italiano
 await entra('ana');ok(await p.evaluate(()=>realU().lingua)==='en'&&/Catalogue/.test(await schermo()),'chi entra senza lingua: la scelta passa nel suo profilo');
