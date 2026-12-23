@@ -409,6 +409,18 @@ def di_forma(testo, dati):
         return True
 
 
+def da_solo(dati):
+    """Il modo «da solo» è acceso in questa chat? (da-solo.py); nel dubbio no."""
+    try:
+        s = importlib.util.spec_from_file_location('da_solo', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.acceso_ora(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -456,8 +468,12 @@ def main():
     # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
     # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
     nuova = b is not None and '🔁' not in finale
-    if nuova and dati.get('stop_hook_active'):
+    if os.environ.get('DOMANDA_SOLA') == '1':
+        pass  # tools/domanda.py prova la forma di una domanda sola: non è il messaggio finale
+    elif nuova and dati.get('stop_hook_active'):
         segna_vista(cartella_git())
+    elif not nuova and '🔁' not in finale and da_solo(dati):
+        pass  # C19 (22/12): da solo il messaggio non aspetta risposte: le vecchie tornano con la prima domanda nuova o a modo spento
     elif not dati.get('stop_hook_active') or '🔁' in finale:
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:
@@ -489,8 +505,8 @@ def main():
             prima = {}
         if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
-                  'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si '
-                  'rifà solo se Mario scrive d\'altro.', dati):
+                  'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
+                  'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):
                 return 2
         d = difetti(finale)
         if d:

@@ -18,7 +18,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
    pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
    ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
-   riga in più; se la riga è di un altro giorno la riporta a oggi (skill: «Domanda rifatta: data di oggi»).
+   riga in più; la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
 pagina «Da fare per Mario» (strumento della chat): lo ricorda in una riga.
 Esce 0 = pronto (o forma giusta con --guarda) · 1 = forma sbagliata o qualcosa manca (il perché in poche righe).
@@ -39,7 +39,7 @@ SEZIONE_0 = '## 0. Aspetta Mario'
 CONTROLLI = ('domande-chiare', 'lingua-check')  # gli hook dello Stop che guardano il testo della domanda da sola
 PAROLA = re.compile(r'DOMANDA(?:\s+B(\d+))?(?![A-Za-z])')
 PUNTINA = re.compile(r'📌\s*\**\s*Di cosa parliamo\s*\**\s*:\s*\**\s*(.*)', re.I)
-CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)', re.I)
+CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)|[←⬅]\s*(?:il\s+mio\s+)?consiglio\b', re.I)
 CONSIGLIO = re.compile(r'consiglio\W{0,6}(?:è\s+)?(?:la\s+|il\s+|scelta\s+)?(\d)\b', re.I)
 RIGA_NUMERO = re.compile(r'📮\s*B(\d+)\s*·\s*(.*)$')
 
@@ -80,7 +80,7 @@ def consiglio(blocco, elenco):
     for n, testo in elenco:
         if CONSIGLIO_TRA.search(testo):
             return n
-    m = CONSIGLIO.search(blocco.replace('*', ''))
+    m = CONSIGLIO.search(CONSIGLIO_TRA.sub('', blocco.replace('*', '')))  # «← consiglio» seguito dalla scelta dopo non è «consiglio 2»
     return int(m.group(1)) if m else None
 
 
@@ -133,8 +133,8 @@ def titolo_di_adesso(arg, registro, tg, ti, progetto):
     adesso = ' '.join(adesso.split())
     m = tg.CATENA.match(adesso)
     if not m:
-        raise ValueError(f'«{adesso}» non ha la forma «<segno> <icona> <Nome> <numero> · <cosa fa>»: passa --titolo')
-    segno, nome, numero = adesso.split(' ', 1)[0], m.group(1), m.group(2)
+        raise ValueError(f'«{adesso}» non ha la forma «<icona> <colore> <Nome> <numero> · <cosa fa>»: passa --titolo')
+    segno, nome, numero = tg.forma_titoli.segno(adesso), m.group(1), m.group(2)
     giallo = dict(zip(tg.VERDI, tg.GIALLI)).get(segno, segno if segno in tg.GIALLI else '')
     if not giallo:
         raise ValueError(f'il titolo «{adesso}» non è verde né giallo (chat chiusa o bloccata): passa --titolo')
@@ -182,6 +182,7 @@ def main():
     dato = int(dato.group(1)) if dato and dato.group(1) else None
     prova = con_numero(blocco, dato, arg.decisiva, dc)
     # la scheda della pagina si scrive dopo il numero: qui non può esserci ancora
+    os.environ['DOMANDA_SOLA'] = '1'  # domande-chiare guarda solo questa: le altre aperte le aggiunge fine-turno.py (G2-12)
     fermate, mancati, _ = pv.controlla(prova + '\n(non è nella pagina: controllo della forma)\n', progetto, registro or '', solo=CONTROLLI)
     elenco = scelte(dc.blocco(prova) or prova, dc)
     problemi = fermate + mancati
@@ -243,13 +244,14 @@ def main():
         except RuntimeError as e:
             print(f'domanda.py: {e}')
             return 1
-    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
+    nata = re.match(r'- (\d\d/\d\d(?: \d\d:\d\d)?) · ', righe[trovata[0]]) if trovata else None
+    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
     if trovata and righe[trovata[0]] == riga:
         scritto = 'riga già scritta, niente di nuovo'
     else:
         if trovata:
             righe[trovata[0]] = riga
-            scritto = 'riga aggiornata (data di oggi)'
+            scritto = 'riga aggiornata'
         else:
             dove = inizio + 1
             while dove < fine and righe[dove].strip() and not righe[dove].startswith('- '):

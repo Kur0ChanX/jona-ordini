@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/installa-kit.py (C17 K12): progetti finti (git init) e fonte finta (server locale, casa a due piani come
-# in test-scarica-kit.py: <fonte>/<ramo>/casa/pubblicata.json, poi <fonte>/<commit>/…). I 35 casi del piano (1-28 e
-# 31-37) più i casi delle funzioni copiate da tools/estrai-kit.py (sha, impronte_storiche, installato, intatto,
+# in test-scarica-kit.py: <fonte>/<ramo>/casa/pubblicata.json, poi <fonte>/<commit>/…). I casi del piano (1-28, 31-33 e
+# 35-37; il 34 è uscito con `estrai-kit.py`) più i casi delle funzioni del giudizio (sha, impronte_storiche, installato, intatto,
 # con_ereditate). Uso: python3 -I tools/test-installa-kit.py
 # Controprova: `--programma <file>` (uno sbagliato deve dare FALLITA; accanto deve esserci scarica-kit.py).
 import functools, hashlib, http.server, importlib.util, json, os, socket, subprocess, sys, tempfile, threading
@@ -10,7 +10,6 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(QUI, "installa-kit.py")
 if len(sys.argv) == 3 and sys.argv[1] == "--programma":
     SCRIPT = os.path.abspath(sys.argv[2])
-ESTRAI = os.path.join(QUI, "estrai-kit.py")
 RAMO = "claude/kit-ramo-definitivo"
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (KP + "/VERSIONE", KP + "/INSTALLATO.txt", KP + "/DA-UNIRE.txt",
@@ -172,7 +171,7 @@ class Fonte(http.server.SimpleHTTPRequestHandler):
 
 
 def funzioni():
-    """I casi delle funzioni copiate (presi dai casi di test-estrai-kit.py) e il caso 34 «gemelle»."""
+    """I casi delle funzioni del giudizio."""
     spec = importlib.util.spec_from_file_location("installa_kit", SCRIPT)
     ik = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ik)
@@ -196,24 +195,14 @@ def funzioni():
               and ik.con_ereditate("# P\n\n## Mie\n- M\n", kit) == "# P\n\n## Lezioni ereditate\n- L1\n- L2\n\n## Mie\n- M\n"
               and ik.con_ereditate("# P\n- M\n", kit) == "# P\n- M\n\n## Lezioni ereditate\n- L1\n- L2\n\n"
               and ik.con_ereditate(ERR_PROG, "# K senza sezione\n") == ERR_PROG, "funzione con_ereditate: 4 forme")
-    # 34 gemelle: gli stessi ingressi alle funzioni di qui e a quelle di estrai-kit.py → stesso risultato
-    if not os.path.exists(ESTRAI):
-        print("caso 34 saltato: tools/estrai-kit.py non c'è")
-        return
-    spec = importlib.util.spec_from_file_location("estrai_kit", ESTRAI)
-    ek = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ek)
-    testi = ["", "a1\n", "è\r\n", ERR_PROG, kit, "# P\n- M\n", "## Lezioni ereditate\n- solo\n"]
-    uguali = all(ik.sha(t) == ek.sha(t) for t in testi)
-    for f in ([("altro", "x")], [(IMP, righe)], [(IMP, "")]):
-        uguali &= ik.impronte_storiche(f) == ek.impronte_storiche(f)
-    uguali &= ik.installato(p) == ek.installato(p) and ik.installato(vuoto) == ek.installato(vuoto)
-    for args in (("x.txt", "vecchio", {s16("vecchio")}, {}), ("a.txt", "mio", set(), inst), ("b.txt", "mio", set(), inst)):
-        uguali &= ik.intatto(*args) == ek.intatto(*args)
-    for a in testi:
-        for b in testi:
-            uguali &= ik.con_ereditate(a, b) == ek.con_ereditate(a, b)
-    controlla(uguali, "caso 34: gemelle (le 5 funzioni uguali a quelle di estrai-kit.py)")
+    nate = ERR_KIT.replace("ereditate", "ereditate da Finto (numeri «Finto E..»)")
+    for origine, atteso in (("https://github.com/Uno/finto.git", True), ("http://proxy@127.0.0.1:4000/git/Uno/Finto", True),
+                            ("https://github.com/Uno/finto-due", False), ("https://github.com/Finto/altro", False), (None, False)):
+        q = tempfile.mkdtemp(dir=BASE)
+        subprocess.run(["git", "init", "-q"], cwd=q, check=True)
+        if origine:
+            subprocess.run(["git", "remote", "add", "origin", origine], cwd=q, check=True)
+        controlla(ik.nate_qui(q, nate) is atteso and ik.nate_qui(q, ERR_KIT) is False, f"funzione nate_qui: origin {origine}")
 
 
 with tempfile.TemporaryDirectory() as BASE:
@@ -368,6 +357,13 @@ with tempfile.TemporaryDirectory() as BASE:
     rc, out = lancia(d, "f16")
     controlla(rc == 0 and leggi(d, "docs/ERRORI.md") == ERR_PROG.replace("- L1\n", "- L1\n- L2\n")
               and leggi(d, DA_UNIRE) is None and "S docs/ERRORI.md" in scritti(d), "caso 16: lezioni ereditate rinnovate", out)
+    # 16 bis · nel progetto dove quelle lezioni sono nate la sezione non si aggiunge: sarebbero doppie (RVC, 22/12/2026)
+    pubblica("f16b", 82, k82({"docs/ERRORI.md": ("solo-se-manca", ERR2.replace("ereditate", "ereditate da Finto")), "a.txt": A2}))
+    MIO = "# Errori\n\n## Mie\n- **E1** la L1, nata qui\n"
+    d = progetto("16b", {"docs/ERRORI.md": MIO})
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/Uno/Finto.git"], cwd=d, check=True)
+    rc, out = lancia(d, "f16b")
+    controlla(rc == 0 and leggi(d, "docs/ERRORI.md") == MIO and leggi(d, "a.txt") == A2[1], "caso 16 bis: nate qui, niente righe doppie", out)
 
     # 17 · la stessa sezione già uguale → ERRORI.md non toccato
     pubblica("f17", 82, k82({"docs/ERRORI.md": ("solo-se-manca", "# Altro titolo\n\n## Lezioni ereditate\n- L1\n"),

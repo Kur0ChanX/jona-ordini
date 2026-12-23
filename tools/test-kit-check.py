@@ -82,8 +82,12 @@ try:
     controlla(u.startswith("Kit 23.0 (23/10/2026), Preferenze v23.") and "ATTENZIONE" not in u, "kit allineato: una riga sola", u)
     controlla(u.endswith("anche di altre persone).") and "AMBIENTE (Kit 58)" in u and "condiviso con l'organizzazione" in u,
               "Kit 58: al primo avvio la riga dell'ambiente, in fondo", u)
-    controlla("PREFERENZE-CHAT.txt" in u and "più nuove" in u, "dice cosa fare in tutti e due i casi", u)
-    controlla("fine giornata" in u and "NON adesso" in u, "Preferenze vecchie: a Mario solo a fine giornata", u)
+    controlla("più vecchie" in u and "più nuove" in u, "dice cosa fare in tutti e due i casi", u)
+    controlla("fine giornata" not in u and "solo la casa del kit" in u, "C19: progetto normale: il testo delle Preferenze non lo dà lui", u)
+    scrivi(cartella, "casa/elenco.txt", "x\n")
+    casa_ = riga(cartella)
+    controlla("fine giornata" in casa_ and "NON adesso" in casa_ and "PREFERENZE-CHAT.txt" in casa_, "casa del kit: a Mario, solo a fine giornata", casa_)
+    shutil.rmtree(os.path.join(cartella, "casa"))
 
     codice, uscita = esegui(cartella)
     d = json.loads(uscita)
@@ -350,8 +354,12 @@ try:
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 500000}))
     controlla(riga(cartella) == base_c, "C570: finestra 500000 nel file, sul PC (~467k) → silenzio", riga(cartella))
     g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70")
-    controlla("ATTENZIONE compattazione" in g and "336k" in g and "percentuale del cloud: 70 %" in g and "600000" in g,
-              "Kit 72: 500000 nel cloud al 70 % (336k) → avviso col rimedio 600000", g)
+    controlla("ATTENZIONE compattazione" in g and "336k" in g and "percentuale del cloud: 70 %" in g and "600000" not in g and "riassunto_a" in g,
+              "C19: 500000 nel cloud al 70 % (336k) → avviso; il rimedio non è più 600000 (464k), contro i 300k decisi", g)
+    scrivi(cartella, ".claude/settings.local.json", json.dumps({"autoCompactWindow": 600000}))
+    controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70") == base_c, "C19: il file locale (lo scrive soglia-riassunto.py) vince su settings.json",
+              riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70"))
+    os.remove(os.path.join(cartella, ".claude/settings.local.json"))
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 600000}))
     controlla(riga(cartella) == base_c, "Kit 72: finestra 600000 sul PC (~567k) → silenzio", riga(cartella))
     controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "Kit 72: 600000 nel cloud (464k) → silenzio",
