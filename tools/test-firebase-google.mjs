@@ -3,7 +3,7 @@
 // D: porta dello sviluppatore (Gmail non collegato → fuori; scritto nel campo «dev» della chiave → dentro nel profilo dev, senza approvazioni).
 // L: Luca collega il suo Gmail dalla striscia → telefono svuotato → «Entra con Google» → di nuovo Luca. X: Gmail sconosciuto → fuori, chiave non leggibile.
 // G: Luca cambia Gmail → il vecchio non apre più il profilo. I: iPhone con l'app sulla Home → niente pulsante Google.
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';import { attesa } from './attesa.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 const _nc=b.newContext.bind(b);b.newContext=async o=>{const c=await _nc(o);await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));return c};
 const CFG={apiKey:'fake-key',authDomain:'demo-jona.firebaseapp.com',projectId:'demo-jona',appId:'1:1:web:1'};
@@ -12,7 +12,7 @@ const mk=async(cfg,o)=>{const c=await b.newContext(Object.assign({viewport:{widt
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.cons=[];p.on('console',m=>{if(!/warn|error/.test(m.type()))return;Promise.all(m.args().map(h=>h.evaluate(x=>x instanceof Error?(x.code||'')+' '+x.message:String(x)).catch(()=>'?'))).then(v=>p.cons.push((v.join(' ').trim()||m.text()).slice(0,240)))});p.ctx=c;return p};
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const txt=async(p,sel='#app')=>(await p.locator(sel).innerText()).replace(/\s+/g,' ');
-const wait=(p,f,a,ms=8000)=>p.waitForFunction(f,a,{timeout:ms}).then(()=>true,()=>false);
+const wait=attesa(8000);
 const toasts=p=>p.evaluate(()=>$('#toasts').innerText);
 const FS='http://127.0.0.1:8080/v1/projects/demo-jona/databases/(default)/documents';
 await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-jona/databases/(default)/documents',{method:'DELETE'}).catch(()=>{});
