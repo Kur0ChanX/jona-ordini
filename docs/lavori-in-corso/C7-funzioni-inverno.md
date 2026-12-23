@@ -31,7 +31,7 @@ Difetto vecchio trovato con la stessa prova e corretto: Agenda e Hotel accesi in
 Interruttore `ricerca` in `FUNZ`, spento di partenza (regola del piano).
 Da mostrare a Mario prima di pubblicare: foto della testata a 390 px e del foglio coi risultati. Proposte da chiedere, non da fare: cercare anche fornitori e ordini.
 Fatto quando: `tools/test-ricerca.mjs` verde (gestore, staff di cucina, sviluppatore «Vedi come», chat diretta di altri mai trovata, evento «Solo io» di un altro mai trovato, funzione spenta) + `test-giro`, `test-moduli`; foto approvate.
-VINCOLO (cambiato il 23/12 17:23, era «solo in locale»): il codice della v131 è spinto sul ramo, commit 067a884, quindi sta anche nella PR 138 (v130), che resta in BOZZA. Al sì di Mario sulla B48 la v130 deve uscire com'era quando l'ha letta: prima `git revert 067a884` e push, poi PR pronta e giro; dopo l'unione e il merge di `main` si rimette con il revert del revert. Mai segnare pronta la PR 138 con dentro la ricerca unica, salvo che Mario dica sì a tutte e due insieme.
+VINCOLO (cambiato il 23/12 17:23, era «solo in locale»): il codice della v131 è spinto sul ramo, commit 067a884 (ricerca) e 5c5a591 (tetto), quindi stanno anche nella PR 138 (v130), che resta in BOZZA. Al sì di Mario sulla B48 la v130 deve uscire com'era quando l'ha letta: prima `git revert 5c5a591 067a884` (in quest'ordine; provato il 23/12 in una copia: il codice torna uguale alla v130) e push, poi PR pronta e giro; dopo l'unione e il merge di `main` si rimette con il revert dei due revert. Mai segnare pronta la PR 138 con dentro la ricerca unica, salvo che Mario dica sì a tutte e due insieme.
 
 ## J · Tetto di spesa per reparto (dopo la v131)
 Parole di Mario: scelta J del 07/10 «Budget per reparto: tetto mensile con avviso (riusa «Consumi e costi»)»; 11/10 15:25 «con tutte le funzioni prima».
@@ -39,8 +39,8 @@ Cosa c'è già: `rpCalc(R)` divide già la spesa per reparto (`R.rep`, quote `l.
 Come funziona:
 - Funzione `tetti` in `FUNZ`, spenta di partenza. Accesa: in Impostazioni, sotto l'interruttore (come `avOre`), una casella in euro al mese per ogni reparto di `REPARTI`; vuota = nessun tetto. Soglia del primo avviso 80 % (`config/app.tetAv`, scelta fra 50 e 95, passo 5).
 - Dati: `config/app.tetti` {<reparto>: euro}. Li mette chi gestisce, senza programmare.
-- In «Consumi e costi», in cima e sempre sul mese in corso: una riga per reparto col tetto: «Cucina · 3.240 € di 5.000 €», barra, quanto resta. Dal giorno 8 anche «di questo passo finisci a circa 6.100 €» (stima dichiarata).
-- In Invii, prima di mandare un ordine: «Con questo ordine la Cucina arriva a 4.900 € di 5.000 €» solo se supera la soglia. È il momento in cui serve.
+- In «Consumi e costi», in cima e sempre sul mese in corso: una riga per reparto col tetto: «Cucina · 3.240 € di 5.000 €», barra, quanto resta. Con almeno 3 ordini e 7 giorni dal primo ordine del mese, anche «di questo passo circa 6.100 € a fine mese (stima)»: con un ordine solo la stima spaventava per niente.
+- In Invii, sopra gli ordini: «Cucina: con gli ordini pronti arriva a 4.900 €, su un tetto di 5.000 €», solo se supera la soglia (somma di tutti gli ordini pronti, non uno per uno: con tanti ordini piccoli ognuno sembrava a posto). È il momento in cui serve.
 - Avviso ai gestori alla soglia e al 100 %, una volta per mese, reparto, soglia e valore del tetto: id `tet_<AAAA-MM>_<reparto>_<80|100>_<tetto>`; se il tetto cambia, l'avviso può tornare.
 Buchi pensati prima:
 - MAI bloccare un ordine: solo avvisi (regola di Mario).
@@ -54,4 +54,7 @@ Buchi pensati prima:
 Fatto quando: `tools/test-tetti.mjs` verde (spenta = niente; reparti divisi; 79 % / 80 % / 100 %; un avviso solo con due gestori; tetto cambiato; mese nuovo; senza prezzo; senza reparto; staff non vede niente; 320 px) + `test-giro`, `test-moduli`, `test-riepilogo`; foto a Mario.
 Codice: può stare sul ramo dietro l'interruttore; prima di pubblicare la v130 si toglie come la v131 (VINCOLO sopra: annotare qui il commit).
 
-PUNTO ESATTO (23/12 17:24): U ricerca unica (v131) fatta, provata e spinta (067a884), spenta, non online; aspetta B49 (aspetto) e B48 (v130). Piano di J «tetto di spesa per reparto» scritto qui sopra il 23/12. PROSSIMO PASSO: codice di J in index.html dietro l'interruttore «tetti» (rpCalc con R.rep, avviso come rieTick, caselle sotto avOre), poi tools/test-tetti.mjs. Prima di pubblicare la v130: togliere 067a884 e i commit di J con git revert (VINCOLO).
+Decisioni di J (23/12, io): niente euro nel titolo né nel testo dell'avviso (si legge sul telefono bloccato, come per il riepilogo), solo la percentuale; segno `config/app.tetU` oltre all'id fisso, così un avviso cancellato non torna; scesi dal 100 % (merce non arrivata) non si riavvisa; «5.000» si legge cinquemila (`tetNum`); tetto = numero intero, 0 = nessuno.
+Come esce: v131 = ricerca unica + tetto di spesa insieme, tutte e due spente di partenza, DOPO la v130 e dopo i sì a B49 e B50. In quella versione: APP_VER 131, NEWS, CACHE in `sw.js`, righe in `struttura.md`.
+
+PUNTO ESATTO (23/12 17:36): U ricerca unica (067a884) e J tetto di spesa (5c5a591) fatte, provate (53 e 36 verdi; report 63, giro, moduli, demo, riepilogo, ritardi verdi) e spinte, spente dietro gli interruttori, non online. Aspettano Mario: B48 v130, B49 aspetto ricerca, B50 aspetto tetto. Nessun aiutante né comando aperto. PROSSIMO PASSO: R «Il mio giorno» per chi gestisce: prima occhio critico e piano qui (cosa c'è già: strisce agStrip, rsStrip, ritBox, conH, promInfo), poi il codice dietro un interruttore.
