@@ -2,17 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-11-20 20:45 · 01WTjqUuMXap
-Domanda 2, va bene, mettila online. Domanda 3, vai di tuo consiglio, basta che funziona da tutte le parti, sia iPhone che Android, in modo molto semplice e intuitivo, senza che uno... cioè molto plug and play, ecco, un salvagente plug and play.
-
-## 2026-11-20 20:49 · 01WTjqUuMXap
-Questo messaggio va bene, comunicalo in tutto l'account. Mi sono ricordato che la memoria del telefono che mi si è cancellata, se tu stai provando a indagare il motivo, te lo dico io. Probabilmente la colpa è la mia, però non è proprio una colpa, nel senso che io sono entrato, volevo cancellare la cronologia. Mi diceva un giorno, io ho messo tutto quello che c'era e ho cancellato anche dati. Mi ricordo che c'è su Chrome, c'era scritto dati, cronologia, tranne forse accessi non ho toccato, e probabilmente sono stato io, però nel senso non me ne do una colpa, io l'ho toccato su Chrome, quindi diciamo che le colpe sono 50-50, 50 mie e 50 tue. Tu dovevi salvarlo in modo in sicurezza e io non sapevo che cancellando la cronologia e dati da Chrome, io volevo cancellare solo la cronologia ma ho lasciato flaggato anche il resto, mi andasse a cancellare queste cose. Anche immaginati se un cliente, un collega cancella la cronologia, non li si deve cancellare tutto, memoria e quant'altro. Cioè, le app devono avere una base stabile, non pendente a una cronologia, dati volatili così. Mi confermi che in tutto l'account state ragionando per risolvere questo problema definitivamente?
-
-## 2026-11-20 20:55 · 01WTjqUuMXap
-Ok, mi confermi che per i prossimi progetti non succederà mai più questo problema? Anche per i prossimi progetti si salva in quel modo, salvagente, per evitare che cancellando la cronologia e i dati dal telefono posso loggare tranquillamente?
-
-firebase ovviamente che figura ci faccio se no il creatore che rimane chiuso fuori dall'app che chiede aiuto agli utenti... dai cerca di capirmi, per questo non deve ricapitare mai più
-
 ## 2026-11-20 21:40 · 01WTjqUx33up
 domanda 4 va bene come consiglio guarda se c'è nel kit una soluzione simile per tutti per evitare problemi
 
@@ -123,3 +112,12 @@ Leggi questa pagina e fai i passi in ordine: https://raw.githubusercontent.com/K
 
 ## 2026-12-23 09:10 · 01WTjqUu6yDp
 sì, installa il kit 123, compresa la riga della guardia
+
+## 2026-12-23 10:16 · 01WTjqUu6yDp
+Aggiorna
+
+## 2026-12-23 10:22 · 01WTjqUu6yDp
+sì, prepara la v129 e mandami le foto
+
+## 2026-12-23 10:24 · 01WTjqUu6yDp
+Mi raccomando, verifica sempre e troviamo una soluzione definitiva che può essere valida per tutti i progetti, che quando ti faccio magari scansionare con una chiave, ad esempio una chiave Gemini che dovresti avere caricata, se Gemini fa degli aggiornamenti e cambia motore, ovviamente tu non ti interrompi, nel senso cerchi la soluzione automatica di riagganciare il nuovo motore, perché non voglio interruzioni di servizio, ecco. Se ogni settimana, ad esempio, un esempio stupido, ogni settimana Gemini rilascia un aggiornamento con un motore diverso, che mi sembra ne ha già cambiato 3 o 4 di nomi, tu ti interrompi e quindi devo aprire Claude, devo riscrivere il codice, cioè è un problema. Bisogna trovare una soluzione sia per questo progetto sia per tutti i progetti, ecco. Non voglio interruzioni di servizio, e anche le chiavi non voglio che scadano dopo un anno, perché sennò si ripresentano questo problema. Cioè non voglio interruzioni di servizi, ecco. Questo è quanto.
