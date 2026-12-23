@@ -8,7 +8,6 @@ VELOCI="test-coda-vino test-gemini-sost test-letture-sicure test-foto-pulizia te
 (python3 -m http.server 8765 >/dev/null 2>&1 &)
 (npx --yes firebase-tools@13 emulators:start --only firestore,auth --project demo-jona > $S/emu.log 2>&1 &)
 for i in $(seq 1 120); do curl -s http://127.0.0.1:8080 >/dev/null && curl -s http://127.0.0.1:9099 >/dev/null && curl -s http://127.0.0.1:8765 >/dev/null && break; sleep 2; done
-[ -f /tmp/xlsx.full.min.js ] || curl -s -o /tmp/xlsx.full.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js
 if [ "$M" = tutto ]; then L=$(ls tools/test-*.mjs | xargs -n1 basename | sed 's/\.mjs$//'); else L=$VELOCI; fi
 : > $S/risultati.txt
 for t in $L; do

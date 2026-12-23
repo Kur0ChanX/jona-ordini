@@ -1328,14 +1328,17 @@ const LIB={
   firebase:{src:['lib/firebase-10.14.1.js'],ok:()=>window.firebase&&firebase.firestore&&firebase.auth},
   qr:{src:['lib/qrcode-1.4.4.js'],ok:()=>window.qrcode},
   jsqr:{src:['lib/jsqr-1.4.0.js'],ok:()=>window.jsQR},
-  xlsx:{src:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],ok:()=>window.XLSX},
-  jszip:{src:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],ok:()=>window.JSZip},
-  jspdf:{src:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],ok:()=>window.jspdf},
-  pdfjs:{src:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],ok:()=>window.pdfjsLib&&window.pdfjsWorker}
+  xlsx:{src:['lib/xlsx-0.20.3.full.min.js'],ok:()=>window.XLSX},
+  jszip:{src:['lib/jszip-3.10.2.min.js'],ok:()=>window.JSZip},
+  jspdf:{src:['lib/jspdf-4.2.1.umd.min.js'],ok:()=>window.jspdf}
 };
 const libP={};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
-function need(k){if(!libP[k])libP[k]=(async()=>{if(LIB[k].ok())return;for(const s of LIB[k].src)await loadScript(s);if(!LIB[k].ok())throw new Error('lib');if(k==='pdfjs')window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfjs.src[1]})().catch(e=>{delete libP[k];throw{code:'lib'}});return libP[k]}
+function need(k){if(!libP[k])libP[k]=(async()=>{if(LIB[k].ok())return;for(const s of LIB[k].src)await loadScript(s);if(!LIB[k].ok())throw new Error('lib')})().catch(e=>{delete libP[k];throw{code:'lib'}});return libP[k]}
+/* v129 (D70): Excel, Word e PDF dentro l'app. A chi gestisce si scaricano piano piano nella copia del telefono (sw.js), così funzionano anche senza rete;
+   agli altri no: non li usano e l'app resta leggera. */
+async function libScorta(){const u=realU(),n=navigator;if(DEMO||!u||u.stato!=='attivo'||!isMgr(u)||!n.onLine||!n.serviceWorker||!n.serviceWorker.controller||(n.connection&&n.connection.saveData))return;
+  for(const k of ['xlsx','jspdf','jszip'])for(const f of LIB[k].src)try{if(!await caches.match(f))await(await fetch(f)).blob()}catch(e){return}}
 
 /* ================= state ================= */
 const COLS={staff:null,fornitori:null,prodotti:null,config:null,
@@ -6557,7 +6560,7 @@ async function boot(){
   if(S.db.kind==='locale'&&fbCfg())fbPublic().then(a=>{S.fbActive=a;schedule()});
   Object.keys(COLS).forEach(subscribe);
   regRestore();vnRestore();codaAvvio();mpAsk();
-  setTimeout(()=>{if(!allLoaded()){S.loadTimeout=true;render()}},5000);
+  setTimeout(()=>{if(!allLoaded()){S.loadTimeout=true;render()}},5000);setTimeout(libScorta,15000);
 }
 boot();instAvvia();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
