@@ -1,7 +1,14 @@
-# Ultima risposta di Claude (23/12/2026 09:15 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:21 ora italiana)
 
-✅ **FATTO: passo 6, la prova del fermo è riuscita.** Con il file di blocco presente l'aggiornamento non è partito. Ora l'ho tolto.
+Ho capito: nel quadro dei progetti Jona è «senza numeri» e vuoi che li aggiorni.
 
-Chiudo il turno e il Kit 123 si installa da solo in sottofondo, in qualche minuto. Riparto da solo alle 09:26, controllo l'esito e ti mando il rapporto.
+🟡 **A metà: i numeri sono pronti, ma nel quadro non li vedi ancora.** Il quadro lo tiene un'altra chat e da qui non posso modificarlo. Ho mandato i numeri alla Casa del Kit e aspetto la risposta. Ho anche chiesto come tenerli aggiornati io, a ogni versione.
 
-⚙️ Motore: resta com'è (Opus · Extra)
+| Funzioni di Jona | Quante |
+|---|---|
+| Scelte da te per l'inverno | 22 |
+| Fatte e online | 16 |
+| Pronte, non ancora online | 2 |
+| Da fare | 4 |
+
+- **Online:** è circa il 73%. Agenda, bolla letta con l'IA e food cost aspettano ancora la tua prova dal …
