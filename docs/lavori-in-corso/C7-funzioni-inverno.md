@@ -80,4 +80,27 @@ Com'è venuta, cosa cambia dal piano: in più i cambi turno da approvare; un for
 Trovato e corretto: in ogni foglio lungo, scorrendo, il testo spuntava 6 px sopra il titolo (`.sh-h`). Visto e lasciato: nella testata di tutti i fogli con sottotitolo la ✕ sta 2 px più giù del titolo.
 Prove: `test-giorno` 41 verdi; agenda 61, agenda-v81 39, orari-resp 20, ritardi 28, ricerca 53, riepilogo 26, testbar 13, demo 30, campi-16 4, report 63, tetti 36, giro verde. Non provata: telefoni veri, dati del ristorante, Safari (lo fa GitHub).
 
-PUNTO ESATTO (23/12 17:57): U ricerca (067a884), J tetto (5c5a591) e R «Il mio giorno» (7239b4c) fatte e provate, spente, non online: aspettano B48 (v130), B49, B50, B51. Nessun aiutante né comando aperto. PROSSIMO PASSO: H più lingue, prima occhio critico e piano scritto qui (quante scritte ci sono in index.html e nei moduli, come tradurle senza appesantire l'app, quali lingue serve davvero allo staff: domanda a Mario prima del codice).
+## H · Più lingue (dopo la v131)
+Parole di Mario: ottobre «aggiungi piú lingue» (`docs/RICHIESTE-MARIO.md`); scelta H del 07/10 «Inglese e altre per lo staff stagionale»; 11/10 15:25 «con tutte le funzioni prima».
+Misure del 23/12 (demo, vista Staff, 5 schede e i loro fogli): 339 scritte diverse (6.455 lettere) senza le Novità; Novità 220 scritte (19.237 lettere). Mancano dal conto avvisi a comparsa, errori, accesso e registrazione, notifiche: stima 450-600 in tutto. Con la CPU rallentata 6 volte: tradurre una schermata 1,2 ms, disegnarla 3,1 ms.
+Strade guardate: (a) `t('…')` attorno a ogni scritta: riscrivere mezza app, rischio alto, scartata; (b) traduttore del browser: nell'app sulla Home non c'è una strada sicura uguale per tutti (non provato), scartata; (c) SCELTA: dizionario applicato dopo il disegno. `paint()` riscrive sempre tutto il pezzo e `render` salta se non è cambiato niente, quindi basta passare i testi appena disegnati. Il codice delle schermate non cambia, l'italiano non paga niente, una frase che manca resta in italiano (mai una schermata rotta).
+Come funziona:
+- `lingue/<l>.json`: {frase italiana: traduzione}, numeri come `#` («# ordini»), pezzi variabili come `{}`. Si scarica solo a chi sceglie quella lingua, poi resta nella copia del telefono (senza rete va). File in `FILES` di `sw.js` solo se piccoli, sennò copia al primo uso; cartella nel `cp -r` del deploy.
+- `lgPasso(el)` in `paint()`, `toast`, `ask` e negli altri punti con `innerHTML` diretto (13): testi, `placeholder`, `aria-label`, `title`.
+- Funzione `lingue` in `FUNZ`, spenta di partenza. Scelta della lingua nel menù del profilo e nella prima schermata (chi arriva non sa ancora l'italiano); proposta da sola la lingua del telefono, mai cambiata senza un tocco. Salvata in `staff.lingua` (server) e nel telefono.
+- Date e giorni: `toLocale…('it-IT')` (52 punti) con una costante; giorni e mesi scritti a mano dal dizionario.
+Buchi pensati prima:
+- MAI tradotti: nomi dei prodotti (gli ordini vanno ai fornitori italiani), nomi delle persone, messaggi, note, eventi scritti a mano. Si segnano con `translate="no"` e il passo li salta.
+- Chi gestisce resta in italiano (schermate di gestione fuori dalla prima versione); «Vedi come: Staff» mostra la lingua del profilo vero.
+- Notifiche: il testo lo scrive il telefono di un altro in italiano. Nella campanella si traduce quando si legge; sul telefono bloccato lo traduce `sw.js` con lo stesso dizionario (lingua in IndexedDB `jona-kv`: `sw.js` non legge localStorage).
+- Fuori dalla prima versione, e detto a Mario: 212 cocktail, schede dei vini, Novità vecchie.
+- Parole con due significati («Prima»): chiave più precisa `Prima@<foglio>`.
+- Traduzioni lunghe che sfondano i pulsanti: giro a 320 px in ogni lingua.
+- Chi fa le traduzioni: io; prima di accenderla una persona che parla quella lingua la rilegge. Frase sbagliata: correzione dalle Impostazioni dello sviluppatore (`config/lingue_<l>`), senza programmare.
+- Scritta nuova senza traduzione: la prova elenca le frasi rimaste in italiano e diventa rossa.
+- Lettere: il carattere dell'app dichiara latino esteso e cirillico; bengalese, hindi e arabo userebbero quello del telefono (da provare); l'arabo si legge da destra, è un lavoro a parte.
+Idee per dopo: «Traduci» sotto un messaggio della chat o una nota (con Gemini); cercare un prodotto nella propria lingua («lemon» trova «Limoni»).
+Fatto quando: `tools/test-lingue.mjs` verde (spenta = identica; inglese in ogni scheda dello staff e nell'accesso; prodotti e messaggi intatti; numeri e plurali; campanella e `sw.js`; senza rete; 320 px; nessuna frase dimenticata) + `test-giro`; foto a Mario.
+Cosa non aspetta Mario: il meccanismo e l'inglese (già scelti). Aspetta B52: quali altre lingue.
+
+PUNTO ESATTO (23/12 18:02): U (067a884), J (5c5a591), R (7239b4c) fatte e provate, spente, non online: aspettano B48 (v130), B49, B50, B51. Piano di H «Più lingue» scritto qui sopra; B52 chiede quali lingue oltre all'inglese. Nessun aiutante né comando aperto. PROSSIMO PASSO: codice di H, primo pezzo = meccanismo (lgPasso in paint, toast, ask; funzione «lingue» spenta; scelta nel menù del profilo e nella prima schermata) + lingue/en.json; elenco di partenza delle frasi: rifarlo con un giro della demo in vista Staff (testi, placeholder, aria-label, numeri = #). Poi tools/test-lingue.mjs. Annotare il commit nel VINCOLO.
