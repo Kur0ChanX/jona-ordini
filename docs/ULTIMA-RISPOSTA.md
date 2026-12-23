@@ -1,20 +1,19 @@
-# Ultima risposta di Claude (23/12/2026 21:18 ora italiana)
+# Ultima risposta di Claude (23/12/2026 21:53 ora italiana)
 
-**Le ultime modifiche sono salvate con un commit, ma non le mando ancora su GitHub, apposta.** Sono solo documenti: le tue risposte e i testi delle domande. Un invio adesso annullerebbe il giro delle prove della v130, che è ancora in corso. Le mando appena finisce.
+🚀 **La v130 è online dalle 21:50.** Il giro completo delle prove era verde. Ho letto la versione 130 sul sito vero e il server risponde.
 
-**La v130 non è ancora online.** Il giro dovrebbe finire verso le 21:50 (stima). Se è verde la pubblico, controllo il sito vero e te lo scrivo. Se è rosso cerco la causa e non pubblico.
+✅ **FATTO**
+- **Se Google spegne o blocca un motore**, il server passa da solo a un altro. Se il problema è urgente, avvisa te.
+- **Non ho provato** una foto letta dentro l'app vera, perché non uso gli account del ristorante. Prima della pubblicazione i motori veri avevano letto bene una fattura: 6 righe su 6.
+- **Le funzioni nuove sono tornate sul ramo di lavoro**, spente, senza perdere niente. Ho aperto la bozza della v131 e la seguo: [PR …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**B49 · Ti va bene la barra «Cerca in tutta l'app»?**
-📌 Di cosa parliamo: è una barra sotto i tasti in alto. Trova prodotti, persone, messaggi ed eventi da un posto solo. È nelle 2 foto qui sopra e uscirebbe con la v131.
-- 1 · Sì, va bene così (consiglio)
-- 2 · Sì, ma cambia: scrivimi cosa
-- 3 · No, non la voglio
+**B54 · Quando Gemini Flash non risponde, chi legge le foto?**
+📌 Di cosa parliamo: due tue scelte sono in contrasto. A ottobre hai scelto l'ordine Flash, poi Lite (il modello leggero di Google), poi la riserva Cloudflare. Il 21/12 hai detto mai il Lite sulle foto, perché le legge male. La v130 segue ancora l'ordine di ottobre.
+- 41 · Salto il Lite: legge subito la riserva Cloudflare (consiglio). È la tua scelta più recente. Prima confronto le due letture su fatture vere.
+- 42 · Resta com'è
 
-**🔁 B51 · Ti piace «Il mio giorno» fatto così?**
-📌 Di cosa parliamo: è una carta in cima alla prima scheda di chi gestisce. Apre un foglio con cose da fare, consegne, agenda e chi c'è. Ti ho mandato le 3 foto oggi alle 17:57.
-- 21 · Sì, va bene così (consiglio)
-- 22 …
+🔁 **Per la v131** mancano tre sì: ricerca (B49), tetto di spesa (B50) e «Il mio giorno» …
