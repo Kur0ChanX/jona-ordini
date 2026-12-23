@@ -1,7 +1,7 @@
 // Jona Ordini: service worker minimo per installare l'app e aprirla anche senza rete.
 // Strategia "prima la rete": prende sempre la versione più recente, usa la copia salvata solo se offline.
 const CACHE = 'jona-ordini-v135';
-const FILES = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './lib/firebase-10.14.1.js', './lib/qrcode-1.4.4.js', './jona-icon-192.png', './jona-icon-512.png', './media/invio-chef.mp4', './media/invio-fornitore.mp4', './lib/jsqr-1.4.0.js', './media/invito.jpg', './media/ynoy.png', './data/cocktail.json', './data/bar-disegni.json', './moduli/bar.js', './moduli/cantina.js', './moduli/ricette.js', './moduli/guida.js', './data/news.json'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './lib/firebase-10.14.1.js', './lib/qrcode-1.4.4.js', './jona-icon-192.png', './jona-icon-512.png', './media/invio-chef.mp4', './media/invio-fornitore.mp4', './lib/jsqr-1.4.0.js', './media/invito.jpg', './media/ynoy.png', './data/cocktail.json', './data/bar-disegni.json', './moduli/bar.js', './moduli/cantina.js', './moduli/ricette.js', './moduli/guida.js', './moduli/lingua.js', './data/news.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -29,16 +29,38 @@ self.addEventListener('fetch', e => {
   );
 });
 
+// Avvisi nella lingua scelta su questo telefono (l'app la scrive in IndexedDB «jona-kv», chiave «lingua»). Niente lingua, file che manca o oltre 1,5 secondi: l'avviso esce in italiano.
+try { importScripts('./moduli/lingua.js'); } catch (err) {}
+const kvLingua = () => new Promise(res => {
+  const r = indexedDB.open('jona-kv', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onerror = () => res('');
+  r.onsuccess = () => {
+    const db = r.result, q = db.transaction('kv').objectStore('kv').get('lingua');
+    q.onsuccess = () => { db.close(); res(q.result || ''); }; q.onerror = () => { db.close(); res(''); };
+  };
+});
+async function traduci(d) {
+  const l = await kvLingua();
+  if (!/^[a-z]{2}$/.test(l) || !self.lgAvviso) return d;
+  const u = './lingue/' + l + '.json';
+  let r = await caches.match(u);
+  if (!r) { r = await fetch(u); if (!r.ok) return d; await (await caches.open(CACHE)).put(u, r.clone()); }
+  self.lgDiz(await r.json());
+  return self.lgAvviso(d);
+}
+const entro = (p, ms, x) => Promise.race([p.catch(() => x), new Promise(res => setTimeout(() => res(x), ms))]);
+
 // Notifiche push dal server (worker/): mostra il messaggio anche con l'app chiusa.
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { testo: e.data ? e.data.text() : '' }; }
   // «URGENTE» (prodotto urgente dello staff): resta sullo schermo finché non la tocchi e vibra più a lungo.
   const urg = /^URGENTE\b/.test(d.titolo || '');
-  e.waitUntil(Promise.all([self.registration.showNotification(d.titolo || 'Jona Ordini', {
-    body: d.testo || '', tag: d.tag || undefined, renotify: !!d.tag, requireInteraction: urg,
+  e.waitUntil(entro(traduci(d), 1500, d).then(x => Promise.all([self.registration.showNotification(x.titolo || 'Jona Ordini', {
+    body: x.testo || '', tag: d.tag || undefined, renotify: !!d.tag, requireInteraction: urg,
     icon: './jona-icon-192.png', badge: './jona-icon-192.png', vibrate: urg ? [300, 100, 300, 100, 300] : [80, 40, 80]
-  }), badgeBump()]));
+  }), badgeBump()])));
 });
 
 // Pallino sull'icona: l'app scrive il numero giusto in «jona-badge», qui si aggiunge 1 per ogni push arrivata con l'app non in vista.
