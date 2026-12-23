@@ -1,0 +1,9 @@
+❓ **DOMANDE**
+🛑 **DOMANDA B44** · Le foto vanno bene e pubblico la versione 129?
+📌 Di cosa parliamo: la 129 porta l'avviso per le consegne in ritardo, il riepilogo del lunedì e i file Excel e PDF più sicuri. Le due funzioni nuove partono spente: nessuno vede niente finché non le accendi in Impostazioni.
+1 · Sì, vanno bene: pubblica (consiglio)
+2 · Prima cambia qualcosa: scrivimi cosa
+3 · Aspetta, la guardo con calma
+💡 Consiglio: la 1, perché le funzioni nuove restano spente e l'errore sulla scelta mattina o pomeriggio si corregge subito per tutti.
+
+Vuoi che faccia partire le prove complete su GitHub e, se sono tutte verdi, unisca la PR 137 e pubblichi la versione 129 sul sito di Jona Ordini?
