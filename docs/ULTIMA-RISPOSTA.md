@@ -1,7 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 09:15 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:28 ora italiana)
 
-✅ **FATTO: passo 6, la prova del fermo è riuscita.** Con il file di blocco presente l'aggiornamento non è partito. Ora l'ho tolto.
+✅ **La v129 è pronta e le foto sono qui sopra. Non è ancora online: aspetta il tuo sì.**
 
-Chiudo il turno e il Kit 123 si installa da solo in sottofondo, in qualche minuto. Riparto da solo alle 09:26, controllo l'esito e ti mando il rapporto.
+**Gemini:** oggi l'app sa già passare a un altro motore quando legge le foto, ma i nomi dei motori sono scritti a mano nel codice. Costruisco un riaggancio automatico:
+- Il server cerca da solo i motori nuovi e li prova prima di usarli.
+- Se Google si ferma del tutto, legge la riserva fuori da Google.
+- Ti avvisa quando cambia motore.
 
-⚙️ Motore: resta com'è (Opus · Extra)
+**Chiavi:** quelle di Gemini non scadono da sole, ma Google può bloccarle. La tua non l'ho ancora controllata. Aggiungo un controllo ogni settimana su tutte le chiavi, …
