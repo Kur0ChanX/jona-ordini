@@ -42,7 +42,10 @@ await cron('*/5 * * * *');
 ok(pushes.length === 1 && pushes[0].endsWith('/mauro'), 'ora 10:00: parte solo E2 (E1 è fra 10 minuti, E3 troppo vecchio): ' + pushes.join(' '));
 pushes.length = 0; await cron('*/5 * * * *'); ok(pushes.length === 0, 'secondo giro: niente doppioni');
 T += 11 * 60000; await cron('*/5 * * * *'); ok(pushes.length === 2, 'dopo 11 minuti parte E1 a mauro e chef: ' + pushes.join(' '));
-pushes.length = 0; T += 3 * 864e5; await cron('*/5 * * * *'); ok(pushes.length === 0 && !Object.keys(JSON.parse(A0.raw.prepare("SELECT v FROM prom WHERE id='agfatto'").get().v)).length, 'dopo 3 giorni la memoria degli invii si svuota');
+const fatti = () => Object.keys(JSON.parse(A0.raw.prepare("SELECT v FROM prom WHERE id='agfatto'").get().v));
+r = await req('/agenda', { ev: [] }); j = await r.json(); ok(j.fatti && j.fatti.length === fatti().length && j.fatti.length > 0, 'la risposta dice al telefono gli avvisi già mandati (v129)');
+pushes.length = 0; T += 3 * 864e5; await cron('*/5 * * * *'); ok(pushes.length === 0 && fatti().length > 0, 'dopo 3 giorni li ricorda ancora (i telefoni avvisano fino a 3 giorni dopo)');
+T += 2 * 864e5; await cron('*/5 * * * *'); ok(pushes.length === 0 && !fatti().length, 'dopo 5 giorni la memoria degli invii si svuota');
 
 // --- parte 2: app ---
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
