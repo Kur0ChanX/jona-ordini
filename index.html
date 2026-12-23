@@ -2930,10 +2930,10 @@ function promPlan(){const st=D().staff,forn=[];
     forn.push({id:f.id,nome:f.nome||'',g:gs,at,lim,s})}
   forn.sort((a,b)=>a.id<b.id?-1:1);
   const ps=Object.entries(PUSH.subs).sort((a,b)=>a[0]<b[0]?-1:1).map(([,p])=>p),dst=promDest(),sub=ok=>ps.filter(p=>ok(st[p.u])).map(p=>p.sub);
-  const subs=sub(u=>promTo(dst,u)),gest=sub(u=>!!u&&u.stato==='attivo'&&isMgr(u));
+  const subs=sub(u=>promTo(dst,u)),gest=sub(u=>!!u&&u.stato==='attivo'&&isMgr(u)),dev=sub(u=>!!u&&u.stato==='attivo'&&isDev(u));
   const scad=scadL().map(s=>({id:s.id,nome:scadNome(s),g:s.g,avv:scadAvv(s),entro:orMin(s.entro),subs:sub(u=>scadPer(s,u))})).sort((a,b)=>a.id<b.id?-1:1);
   let tz='Europe/Rome';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
-  return JSON.stringify({tz,forn,subs,gest,scad})}
+  return JSON.stringify({tz,forn,subs,gest,dev,scad})}
 async function promSrv(){if(!pushFb())return false;pushWatch();if(!PUSH.ld)return false;
   const body=promPlan(),h=await sha(body),last=ls('jona_prom')||{};
   if(last.h===h&&now()-(last.t||0)<6*36e5)return true;

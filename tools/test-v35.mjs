@@ -106,6 +106,9 @@ await A.evaluate(() => { S.viewAs = 'gm'; render(); }); await A.click('[data-a="
 ok(await A.isVisible('text=«Oggi si ordina» arriva a') && await A.isVisible('text=Scadenze per lo staff') && await A.isVisible('text=QR da cucina'), 'Impostazioni: righe nuove visibili');
 await A.click('[data-a="promA"][data-v="mau"]'); await A.waitForTimeout(800);
 ok(await A.evaluate(() => JSON.stringify(cfg().promA) === '["mau"]'), 'scelto Maurizio');
+// v130: gli avvisi urgenti dei motori vanno solo ai telefoni dello sviluppatore (telefono finto messo e tolto subito)
+ok(await A.evaluate(() => { PUSH.subs.p_dev = { u: realU().id, sub: { endpoint: 'telefono-dev' } }; const p = JSON.parse(promPlan()); delete PUSH.subs.p_dev;
+  return isDev(realU()) && p.dev.map(x => x.endpoint).join() === 'telefono-dev' && p.gest.length === 3 && !p.subs.some(x => x.endpoint === 'telefono-dev'); }), 'piano: la lista «dev» ha solo lo sviluppatore');
 // scadenza per la sala, avviso a mezzanotte, entro le 23:59, tutti i giorni
 await A.click('[data-a="scEdit"][data-v=""]'); await A.waitForTimeout(400);
 for (const g of ['6']) await A.click('[data-a="scDay"][data-v="' + g + '"]');
