@@ -1,0 +1,24 @@
+# D72: ogni lunedì controlla che le chiavi rispondano e che non stiano per scadere (30 giorni prima). Un minuto a settimana.
+# Rosso = una chiave da rinnovare: cosa fare è scritto nel riepilogo del giro. Le chiavi non si stampano mai.
+name: Controllo chiavi
+on:
+  schedule:
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chiavi
+jobs:
+  chiavi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le chiavi rispondono?
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SERVER: https://jona-notifiche.jona-ristorante-by-ynoy-corp.workers.dev
+        run: node tools/controlla-chiavi.mjs "$GITHUB_STEP_SUMMARY"
