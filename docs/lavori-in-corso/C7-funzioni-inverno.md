@@ -31,7 +31,7 @@ Difetto vecchio trovato con la stessa prova e corretto: Agenda e Hotel accesi in
 Interruttore `ricerca` in `FUNZ`, spento di partenza (regola del piano).
 Da mostrare a Mario prima di pubblicare: foto della testata a 390 px e del foglio coi risultati. Proposte da chiedere, non da fare: cercare anche fornitori e ordini.
 Fatto quando: `tools/test-ricerca.mjs` verde (gestore, staff di cucina, sviluppatore «Vedi come», chat diretta di altri mai trovata, evento «Solo io» di un altro mai trovato, funzione spenta) + `test-giro`, `test-moduli`; foto approvate.
-VINCOLO (cambiato il 23/12 17:23, era «solo in locale»): il codice della v131 è spinto sul ramo, commit 067a884 (ricerca) e 5c5a591 (tetto), quindi stanno anche nella PR 138 (v130), che resta in BOZZA. Al sì di Mario sulla B48 la v130 deve uscire com'era quando l'ha letta: prima `git revert 5c5a591 067a884` (in quest'ordine; provato il 23/12 in una copia: il codice torna uguale alla v130) e push, poi PR pronta e giro; dopo l'unione e il merge di `main` si rimette con il revert dei due revert. Mai segnare pronta la PR 138 con dentro la ricerca unica, salvo che Mario dica sì a tutte e due insieme.
+VINCOLO (cambiato il 23/12 17:23, era «solo in locale»): il codice della v131 è spinto sul ramo, commit 067a884 (ricerca), 5c5a591 (tetto) e 7239b4c («Il mio giorno»), quindi stanno anche nella PR 138 (v130), che resta in BOZZA. Al sì di Mario sulla B48 la v130 deve uscire com'era quando l'ha letta: prima `git revert 7239b4c 5c5a591 067a884` (in quest'ordine; provato il 23/12 in una copia, zero conflitti: `index.html`, moduli, Worker e prove tornano uguali alla v130) e push, poi PR pronta e giro; dopo l'unione e il merge di `main` si rimette con il revert dei tre revert. Mai segnare pronta la PR 138 con dentro la ricerca unica, salvo che Mario dica sì a tutte e due insieme.
 
 ## J · Tetto di spesa per reparto (dopo la v131)
 Parole di Mario: scelta J del 07/10 «Budget per reparto: tetto mensile con avviso (riusa «Consumi e costi»)»; 11/10 15:25 «con tutte le funzioni prima».
@@ -55,9 +55,9 @@ Fatto quando: `tools/test-tetti.mjs` verde (spenta = niente; reparti divisi; 79 
 Codice: può stare sul ramo dietro l'interruttore; prima di pubblicare la v130 si toglie come la v131 (VINCOLO sopra: annotare qui il commit).
 
 Decisioni di J (23/12, io): niente euro nel titolo né nel testo dell'avviso (si legge sul telefono bloccato, come per il riepilogo), solo la percentuale; segno `config/app.tetU` oltre all'id fisso, così un avviso cancellato non torna; scesi dal 100 % (merce non arrivata) non si riavvisa; «5.000» si legge cinquemila (`tetNum`); tetto = numero intero, 0 = nessuno.
-Come esce: v131 = ricerca unica + tetto di spesa insieme, tutte e due spente di partenza, DOPO la v130 e dopo i sì a B49 e B50. In quella versione: APP_VER 131, NEWS, CACHE in `sw.js`, righe in `struttura.md`.
+Come esce: v131 = ricerca unica + tetto di spesa + «Il mio giorno» insieme, spente di partenza, DOPO la v130 e dopo i sì a B49, B50 e B51 (chi non ha il sì resta fuori e aspetta). In quella versione: APP_VER 131, NEWS, CACHE in `sw.js`, righe in `struttura.md`.
 
-## R · «Il mio giorno» (dopo la v131)
+## R · «Il mio giorno» (FATTA e provata il 23/12, 7239b4c; aspetta B51)
 Parole di Mario: scelta R del 07/10 «una schermata con ordini da fare, consegne attese, eventi, chi è in turno»; 11/10 15:25 «con tutte le funzioni prima».
 Cosa c'è già: eventi (`agDay`, `agStrip`), responsabili in servizio (`rsStrip`), turni di oggi (`orOggi`), consegne (`conGg`, `ritDue`), fornitori da ordinare oggi (`promInfo`, `dlInfo`), richieste da approvare. Mancano solo l'insieme e l'ordine. Nessun conto nuovo.
 Come funziona:
@@ -76,4 +76,8 @@ Buchi pensati prima:
 - Zero letture in più: tutto già nel telefono, va senza rete.
 Fatto quando: `tools/test-giorno.mjs` verde (spenta = strisce di prima; conti giusti; ogni riga porta al posto giusto; ordine mandato → sparisce; ritardo in cima; «Per te in agenda» resta fuori; «Appunto» raggiungibile; agenda spenta; giorno vuoto; mezzanotte; staff; 320 px) + `test-agenda`, `test-orari-resp`, `test-giro`; foto a Mario.
 
-PUNTO ESATTO (23/12 17:40): U ricerca (067a884) e J tetto (5c5a591) fatte e provate, spente, non online: aspettano B48, B49, B50. Piano di R «Il mio giorno» scritto qui sopra. Nessun aiutante né comando aperto. PROSSIMO PASSO: codice di R in index.html dietro l'interruttore «giorno» (carta nella prima scheda + foglio giSheet), poi tools/test-giorno.mjs, aggiungere il commit al VINCOLO (revert prima della v130), foto e domanda a Mario. Per ultima H più lingue.
+Com'è venuta, cosa cambia dal piano: in più i cambi turno da approvare; un fornitore con l'ordine già pronto non compare due volte; passata l'ora limite un «oggi si ordina» sparisce (come il promemoria); ritardi solo con la funzione `ritardi` accesa e fino a 3 giorni (come la notifica); chi c'è raggruppato per reparto, i responsabili con «Scrivi»; lo sviluppatore senza «Vedi come» non vede le righe delle schede che non ha.
+Trovato e corretto: in ogni foglio lungo, scorrendo, il testo spuntava 6 px sopra il titolo (`.sh-h`). Visto e lasciato: nella testata di tutti i fogli con sottotitolo la ✕ sta 2 px più giù del titolo.
+Prove: `test-giorno` 41 verdi; agenda 61, agenda-v81 39, orari-resp 20, ritardi 28, ricerca 53, riepilogo 26, testbar 13, demo 30, campi-16 4, report 63, tetti 36, giro verde. Non provata: telefoni veri, dati del ristorante, Safari (lo fa GitHub).
+
+PUNTO ESATTO (23/12 17:57): U ricerca (067a884), J tetto (5c5a591) e R «Il mio giorno» (7239b4c) fatte e provate, spente, non online: aspettano B48 (v130), B49, B50, B51. Nessun aiutante né comando aperto. PROSSIMO PASSO: H più lingue, prima occhio critico e piano scritto qui (quante scritte ci sono in index.html e nei moduli, come tradurle senza appesantire l'app, quali lingue serve davvero allo staff: domanda a Mario prima del codice).
