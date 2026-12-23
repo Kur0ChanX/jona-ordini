@@ -3,6 +3,9 @@
 Mario, 23/12 (mentre preparavo la v129), parole intere:
 > Mi raccomando, verifica sempre e troviamo una soluzione definitiva che può essere valida per tutti i progetti, che quando ti faccio magari scansionare con una chiave, ad esempio una chiave Gemini che dovresti avere caricata, se Gemini fa degli aggiornamenti e cambia motore, ovviamente tu non ti interrompi, nel senso cerchi la soluzione automatica di riagganciare il nuovo motore, perché non voglio interruzioni di servizio, ecco. Se ogni settimana, ad esempio, un esempio stupido, ogni settimana Gemini rilascia un aggiornamento con un motore diverso, che mi sembra ne ha già cambiato 3 o 4 di nomi, tu ti interrompi e quindi devo aprire Claude, devo riscrivere il codice, cioè è un problema. Bisogna trovare una soluzione sia per questo progetto sia per tutti i progetti, ecco. Non voglio interruzioni di servizio, e anche le chiavi non voglio che scadano dopo un anno, perché sennò si ripresentano questo problema. Cioè non voglio interruzioni di servizi, ecco. Questo è quanto.
 
+Mario, 23/12 16:16, parole intere (D73):
+> b44 va bene e la soluzione per non bloccare gemini crea una skill che vada bene su tutti i progetti quando uso gemini in un progetto così non si interrompe mai gemini e non ha disservizi
+
 ## Cosa c'è già (letto nel codice il 23/12)
 - Foto (bolle, listini, vini): tre lettori in fila, Gemini 2.5 Flash → Flash-Lite → Cloudflare Llama (fuori da Google). Se Google risponde 404 «modello spento», il telefono passa da solo a `gemini-flash-latest` e se lo ricorda 7 giorni (v118, `tools/test-gemini-sost.mjs`).
 - Buchi: i nomi dei motori sono scritti a mano nel Worker (`LETTORI`, `GEM_MODELS`) e in `GEM_DIR`; nessuno avvisa quando un motore cambia o la chiave viene rifiutata; «Chiedi a Jona» e la foto dell'agenda non hanno la riserva Cloudflare (chiamano `gemCall` senza lettore).
