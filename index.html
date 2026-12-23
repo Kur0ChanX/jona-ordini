@@ -331,7 +331,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .search .ic{color:var(--muted)}
 .search input:placeholder-shown~.icon-btn{display:none}
 .gi-c{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:2px 0 14px;padding:10px 14px;border:0;border-radius:16px;background:var(--lagoon-soft);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.gi-c span{flex:1;min-width:0}.gi-c b{display:block;font-weight:500}.gi-c small{display:block;font-size:14px;margin-top:2px;overflow-wrap:anywhere}.gi-c .ic{flex:none;color:var(--lagoon)}
-.lg-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lg-c{flex-wrap:wrap}.lg-c .ag-st-t{flex:1 1 180px}
+.lg-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lg-c{flex-wrap:wrap}.lg-c .ag-st-t{flex:1 1 calc(100% - 40px)}.lg-c .btn{flex:1}
 .gi-r.ko .ic,.gi-r.ko small,.gi-c.ko .ic:first-child{color:var(--corallo)}.gi-a{margin-top:10px}.gi-r span{flex:1}.gi-s{flex:none;font-style:normal;font-size:14px;color:var(--lagoon)}
 .ru-bar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:2px 0 14px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--muted);font:400 16px var(--font);text-align:left}.ru-bar .ic{flex:none}.ru-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ru-bar.anche{margin:14px 0 0;color:var(--ink)}
 .ru-h{font:500 13px var(--font);color:var(--muted);margin:18px 0 4px}.ru-h span{font-weight:400}.ru-v{margin:14px 2px}.ru-t{width:100%;margin-top:6px}
@@ -6123,7 +6123,7 @@ const lgOn=me=>funzOn('lingue')&&!!realU()&&!isMgr(me)&&!S.wallMode;
 const lgVuole=()=>{if(!S.db||!lgOn(meU()))return'';const l=realU().lingua;return l!=='it'&&LINGUE[l]?l:''};
 function lgFrase(k){if(LG.memo.has(k))return LG.memo.get(k);let r=lgCerca(k);if(LG.memo.size>4000)LG.memo.clear();LG.memo.set(k,r);return r}
 function lgCerca(k){const D=LG.d,N=k.match(LG_NUM)||[];let i=0;const t=D[k.replace(LG_NUM,'#')];if(t!=null)return t.replace(/#/g,()=>N[i++]??'#');
-  for(const[re,v]of LG.pz){const m=re.exec(k);if(m){i=1;return v.replace(/#|\{\}/g,()=>{const x=m[i++];return lgData(x)||x})}}
+  for(const[re,v]of LG.pz){const m=re.exec(k);if(m){i=1;return v.replace(/#|\{\}/g,()=>{const x=m[i++];return lgData(x)||(/\d /.test(x)&&lgFrase(x))||x})}}
   // «Pomeriggio · in arrivo»: ogni pezzo per conto suo; «Cuoco, Cucina»: solo se li conosco tutti
   if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>lgFrase(x.trim()));return q.some(x=>x!=null)?p.map((x,j)=>q[j]??x).join(' · '):null}
   if(k.includes(', ')){const q=k.split(', ').map(lgFrase);if(q.every(x=>x!=null))return q.join(', ')}
