@@ -16,16 +16,18 @@ Fatto quando: `tools/test-ritardi.mjs` verde (oggi prima e dopo l'ora, ieri, ric
 Parole di Mario: «con tutte le funzioni prima» (11/10 15:25); scelta U del 07/10: «una barra che trova prodotti, persone, messaggi ed eventi».
 Cosa c'è già: ricerca prodotti in Catalogo (`S.q`, `norm`), nei listini e nell'inventario. Nessuna ricerca in chat, agenda, persone. Si riusa `norm` e il confronto a parole del Catalogo.
 Come funziona:
-- Lente nella testata → foglio con una casella; risultati mentre si scrive (da 2 lettere), a gruppi: Prodotti, Persone, Messaggi, Agenda. Al massimo 5 per gruppo, poi «Vedi tutti».
-- Tocco: prodotto → Catalogo già filtrato; persona → scheda Staff per chi gestisce, chat diretta per lo staff; messaggio → la sua chat (`chGo`); evento → il suo giorno in agenda.
+- Barra larga «Cerca in tutta l'app» sotto la riga in alto (in ogni scheda; nel Catalogo dello staff c'è già un campo: lì, sotto i risultati, «Cerca «parola» in tutta l'app») → foglio con una casella; risultati mentre si scrive (da 2 lettere), a gruppi: Prodotti, Persone, Messaggi, Agenda. Al massimo 5 per gruppo, poi «Vedi tutti».
+- Tocco: prodotto → la sua scheda per chi gestisce, Catalogo già filtrato per lo staff; persona → scheda Staff per chi gestisce, chat diretta per lo staff; messaggio → la sua chat (`chGo`); evento → il suo giorno in agenda.
 - Solo dati già nel telefono: zero letture in più, va senza rete.
 Chi vede cosa (il rischio vero: far trovare ciò che non si può vedere):
 - messaggi solo con `chCan(m.c, realU())`, mai quelli eliminati; eventi solo con `agSee(e, realU())`; appunti dell'agenda («nt») mai, sono personali;
-- «Vedi come» dello sviluppatore: messaggi ed eventi restano i suoi (`realU`), prodotti e prezzi come la persona vista (`meU`, `showPrices`);
-- persone: solo `stato==='attivo'` allo staff; telefono ed email mai nei risultati; tablet a parete (`S.wallMode`): lente nascosta;
+- «Vedi come» dello sviluppatore: messaggi restano i suoi (`realU`, come la chat); eventi, prodotti e prezzi come la persona vista (`meU`, come l'agenda e il Catalogo);
+- persone: solo `stato==='attivo'` allo staff; telefono ed email mai nei risultati; `S.wallMode` sono le schermate senza profilo (accesso, attesa), non un tablet: lì la barra non c'è;
 - funzione `agenda` spenta → niente gruppo Agenda; sviluppatore senza Catalogo → il prodotto apre il listino del fornitore.
 Limiti da dire nell'app: i messaggi sono gli ultimi 500 caricati (`chWatch`), quindi in fondo al gruppo «Cerco negli ultimi 500 messaggi».
-Casi da provare: accenti e maiuscole, due parole in ordine diverso, niente trovato, caratteri HTML in un messaggio, 320 px (testata già piena: fino a 6 tasti, si misura con `tools/allineamenti.mjs`), 2.000 prodotti senza scatti, tasto indietro, lettore di schermo.
+Casi da provare: accenti e maiuscole, due parole in ordine diverso, niente trovato, caratteri HTML in un messaggio, 320 px (misurato con `tools/allineamenti.mjs`), 2.000 prodotti senza scatti, tasto indietro, lettore di schermo.
+Cambiato in corsa (23/12, io): prima il piano metteva una lente in alto, ma E35 lo vietava già (riga piena) e la prova l'ha visto: tasti fuori schermo. Mario il 07/10 aveva scritto «una barra»: quindi barra.
+Difetto vecchio trovato con la stessa prova e corretto: Agenda e Hotel accesi insieme → a 361-430 px il tasto del profilo usciva (6 px chi gestisce, 42 px F&B Manager). Classe `pieno` sulla testata: forma corta fino a 460 px. Serve anche alla D63 (hotel).
 Interruttore `ricerca` in `FUNZ`, spento di partenza (regola del piano).
 Da mostrare a Mario prima di pubblicare: foto della testata a 390 px e del foglio coi risultati. Proposte da chiedere, non da fare: cercare anche fornitori e ordini.
 Fatto quando: `tools/test-ricerca.mjs` verde (gestore, staff di cucina, sviluppatore «Vedi come», chat diretta di altri mai trovata, evento «Solo io» di un altro mai trovato, funzione spenta) + `test-giro`, `test-moduli`; foto approvate.
