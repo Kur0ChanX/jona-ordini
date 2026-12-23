@@ -2,36 +2,37 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-23",
-"turni": 14,
-"peso": 6678162,
-"uscita": 250246,
+"turni": 23,
+"peso": 9880025,
+"uscita": 385416,
 "contesto_max": 340994,
 "anomalie": [
 "2 uscite di strumento enormi (374 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "1 uscite di strumento enormi (328 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "2 uscite di strumento enormi (439 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"avvio pesante: 282k token dopo le letture d'avvio (tetto 130k)"
+"avvio pesante: 282k token dopo le letture d'avvio (tetto 130k)",
+"54k token scritti in un turno"
 ],
 "remota": "01WTjqUu6yDp",
 "aiutanti": 1,
-"strumenti": 266,
+"strumenti": 413,
 "motori": {
-"opus": 6678162
+"opus": 9880025
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-348,
-41192790,
-1045843,
+537,
+60371333,
+1532219,
 0,
-250246
+385416
 ]
 },
-"costo": 21.6118,
-"costo_fredde": 3.4285,
-"memoria_scaduta": 4,
-"ricreati": 428563,
+"costo": 32.0428,
+"costo_fredde": 4.6379,
+"memoria_scaduta": 6,
+"ricreati": 579737,
 "fredde": [
 [
 125,
@@ -52,6 +53,16 @@
 118,
 0,
 0
+],
+[
+111,
+344,
+0
+],
+[
+110,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -59,11 +70,15 @@
 "Stop 6 · Cose rimaste indietro (C16; Mario": 3,
 "Stop": 5,
 "Stop 17 · There are 1 unpushed commit(s)": 1,
-"Stop 17 · There are 2 unpushed commit(s)": 1,
+"Stop 17 · There are 2 unpushed commit(s)": 2,
 "Stop 17 · There are 3 unpushed commit(s)": 1,
 "Stop 17 · There are 37 unpushed commit(s)": 1,
 "Stop 17 · There are 38 unpushed commit(s)": 1,
-"Stop 17 · There are 39 unpushed commit(s)": 1
+"Stop 17 · There are 39 unpushed commit(s)": 1,
+"Stop 17 · There are 4 unpushed commit(s)": 1,
+"Stop 17 · There are 6 unpushed commit(s)": 1,
+"Stop 17 · There are 7 unpushed commit(s)": 1,
+"Stop 17 · There are 9 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Il turno finisce con una": [
@@ -84,7 +99,8 @@
 "17:19 · There are 1 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 17 · There are 2 unpushed commit(s)": [
-"17:20 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+"17:20 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository.",
+"16:25 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "17:23 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
@@ -97,6 +113,18 @@
 ],
 "Stop 17 · There are 39 unpushed commit(s)": [
 "18:05 · There are 39 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 4 unpushed commit(s)": [
+"16:32 · There are 4 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 6 unpushed commit(s)": [
+"16:36 · There are 6 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 7 unpushed commit(s)": [
+"16:41 · There are 7 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 9 unpushed commit(s)": [
+"16:48 · There are 9 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
