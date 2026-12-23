@@ -173,9 +173,9 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
     return s;
   }
 
-  // la richiesta vera: motore in uso → altri buoni → elenco nuovo → riserve.
+  // la richiesta vera: motore in uso → altri buoni → elenco nuovo → riserve (`riserve: false` = le prova chi chiama).
   // Risponde { ok, j, motore, riserva } (j nel formato di Gemini) o { ok: false, st, msg }
-  async function chiama(corpo, { ms = 60000, totale = 85000 } = {}) {
+  async function chiama(corpo, { ms = 60000, totale = 85000, riserve: conRiserve = true } = {}) {
     const fine = Date.now() + totale, s = await carica(), prima = JSON.stringify(s), provati = new Set();
     let ultimo = { st: 503, msg: "nessun motore disponibile" }, sbagliata = 0;
     const giro = async () => {
@@ -201,11 +201,11 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
     let esito = await giro();
     // nessun motore vivo: elenco nuovo ed esami adesso (al massimo ogni 10 minuti). Vivi ma occupati: si passa alle riserve
     if (!esito && !vivi(s).length) { await aggiorna(true, s, fine); esito = await giro(); }
-    for (const x of esito ? [] : riserve) {
+    for (const x of esito || !conRiserve ? [] : riserve) {
       const j = await Promise.resolve().then(() => x.usa(corpo)).catch(() => null);
       if (j) { esito = { ok: true, j, motore: x.nome, riserva: true }; await dillo(s, "ris|" + giorno(ora()), { tipo: "riserva", nome: x.nome, perche: ultimo.msg }); break; }
     }
-    if (!esito) await dillo(s, "fermo|" + giorno(ora()), { tipo: "fermo", st: ultimo.st, msg: String(ultimo.msg).slice(0, 160) });
+    if (!esito && conRiserve) await dillo(s, "fermo|" + giorno(ora()), { tipo: "fermo", st: ultimo.st, msg: String(ultimo.msg).slice(0, 160) });
     if (JSON.stringify(s) !== prima) await salva(s);
     return esito || Object.assign({ ok: false }, ultimo);
   }

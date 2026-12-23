@@ -20,6 +20,7 @@
 // /inviti con {fisso:true}: codice del «QR da cucina» che non scade (il vecchio, se indicato, viene cancellato).
 // /invito/<codice>: al massimo INV_ERR codici sbagliati all'ora per indirizzo IP.
 
+import { riaggancio } from "./riaggancio.js";
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, OPTIONS",
@@ -451,6 +452,31 @@ async function leggiCf(req, env, ms) {
   return json({ candidates: [{ content: { parts: [{ text: String(txt) }] } }], lettore: "cf" });
 }
 
+/* ---- motori di Gemini che si riagganciano da soli (v130, D72): riaggancio.js, stato nella riga «gemini» di «prom» ---- */
+const MOT_DICE = {
+  motore: x => "Gemini: " + x.da + " non va più, ora uso " + x.a + ". Tutto funziona.",
+  spostato: x => "Google ha spostato " + x.id + " da " + x.da + " a " + x.a + ": lo ricontrollo da solo.",
+  pensione: x => "Google spegnerà " + x.id + " (" + x.quando + "): passo prima a un altro motore.",
+  nuovo: x => "Motore Gemini nuovo: " + x.id + ". Non lo uso: potrebbe costare.",
+  riserva: x => "Google non risponde (" + x.perche + "): leggo con la riserva.",
+  chiave: x => "URGENTE · Google rifiuta la chiave Gemini (" + x.st + "): serve una chiave nuova. Intanto risponde la riserva.",
+  "legge-male": x => "URGENTE · " + x.id + " ha sbagliato la foto di prova: controllare le letture.",
+  "riserva-rotta": () => "URGENTE · La riserva di Cloudflare non risponde bene: va cambiata.",
+  fermo: x => "URGENTE · Nessun motore risponde, né Google né la riserva (" + x.msg + ").",
+};
+// l'avviso finisce nella scatola nera (la vede lo sviluppatore); se non si scrive, riaggancio.js lo riprova
+async function motAvvisa(env, x) {
+  const db = await errDb(env), m = (MOT_DICE[x.tipo] || (y => JSON.stringify(y)))(x);
+  await db.prepare("INSERT INTO err (t, uid, u, v, m, s, p, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(Date.now(), "server", "server", "", errTxt(m, 500), "", "motori", 1).run();
+}
+async function motori(env) {
+  const db = env.GEMINI_KEY ? await promDb(env).catch(() => null) : null;
+  if (!db) return null;
+  // la riserva vuole un messaggio solo: le istruzioni vanno in testa alla domanda
+  const cf = async c => { const r = await leggiCf({ contents: [...(c.system_instruction ? [c.system_instruction] : []), ...c.contents] }, env, Number(env.CF_MS) || CF_MS); return r.ok ? await r.json() : null; };
+  return riaggancio({ chiave: env.GEMINI_KEY, leggi: () => promGet(db, "gemini"), scrivi: s => promPut(db, "gemini", s), avvisa: x => motAvvisa(env, x), riserve: env.AI ? [{ nome: "cloudflare", usa: cf }] : [], carta: env.GEMINI_CARTA === "no" ? false : null });
+}
+
 async function gemini(request, env) {
   if (!env.GEMINI_KEY) return geminiErr("Gemini non è configurato sul server", 503);
   if (!(await membro(request, env))) return geminiErr("Telefono non collegato al ristorante", 403);
@@ -462,6 +488,13 @@ async function gemini(request, env) {
   // v108 (D52 «Cerca nel mondo»): passa a Google solo la ricerca Google (grounding), nessun altro strumento
   const tools = JSON.stringify(req.tools) === '[{"google_search":{}}]' ? [{ google_search: {} }] : undefined;
   const body = JSON.stringify({ contents: req.contents, system_instruction: req.system_instruction, generationConfig: req.generationConfig, tools });
+  // v130: senza ricerca Google risponde il motore buono di oggi, scelto dal server. Alle foto col lettore «flash» niente riserva: i lettori dopo li prova l'app
+  const mot = !tools && (req.lettore === undefined || req.lettore === "flash" || req.lettore === "f25") ? await motori(env) : null;
+  if (mot) {
+    const r = await mot.chiama(JSON.parse(body), { riserve: req.lettore === undefined });
+    if (r.ok) return json(Object.assign(r.j, { lettore: r.riserva ? "cf" : req.lettore, motore: r.motore }));
+    return req.lettore === undefined ? geminiErr(r.msg, r.st === 400 ? 400 : r.st === 504 ? 504 : 429) : lettoreErr(req.lettore, r.msg, r.st, motivoDi(r.st));
+  }
   const start = Date.now();
   const budget = Number(env.GEM_BUDGET) || GEM_BUDGET, tryMs = Number(env.GEM_TRY_MS) || GEM_TRY_MS;
   if (req.lettore !== undefined) {
@@ -805,6 +838,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event && event.cron === PROM_CRON) return ctx.waitUntil(promTick(env).catch(() => {}).then(() => agTickSrv(env)).catch(() => {}).then(() => turTickSrv(env)));
     ctx.waitUntil(algPulizia(env));
+    ctx.waitUntil(motori(env).then(m => m && m.aggiorna()).catch(() => {})); // motori di Gemini: elenco, esami, chiave e riserva
     ctx.waitUntil(invDb(env).then(db => db && db.prepare("DELETE FROM inviti WHERE scade < ?").bind(Date.now()).run()));
     ctx.waitUntil(errDb(env).then(db => db && db.prepare("DELETE FROM err WHERE t < ?").bind(Date.now() - ERR_GIORNI * 864e5).run()));
     ctx.waitUntil(ponteNotte(env));
