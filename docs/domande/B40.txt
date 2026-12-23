@@ -1,6 +1,5 @@
 ❓ DOMANDE
-DOMANDA B40: installo il Kit 111, che da lì in poi si aggiorna dall'indirizzo nuovo?
-📌 Di cosa parliamo: il kit è l'insieme di regole e strumenti con cui lavoro in tutti i tuoi progetti. Qui siamo al 105. Per installare il 111 devo unire 3 file che hanno il nome di Jona scritto a mano: di nostro non si perde niente e l'app non cambia. Il 111 cambia anche da dove arrivano gli aggiornamenti: dal repo `kit-ynoy`, sempre sul tuo GitHub, al posto di `Skill-Pannello-Claude`. Dopo dovrebbe passare da solo all'ultimo (stanotte è il 122). Le tue preferenze qui dicono ancora «solo dal vecchio». La Casa del Kit scrive che il cambio l'hai approvato lì oggi alle 10:51.
-1 · Sì, unisci i 3 file, installa il 111 e passa all'indirizzo nuovo ← consiglio
-2 · Dopo (resto col Kit 105, che funziona)
-3 · Non serve più
+DOMANDA B40: installo qui il Kit 123 e lascio che il kit si aggiorni da solo dal repo nuovo?
+📌 Di cosa parliamo: il kit è l'insieme di regole e strumenti con cui lavoro in tutti i tuoi progetti. Qui siamo al 105. Da ora un programma del kit aggiorna da solo i controlli di questo progetto (la cartella `.claude/`), senza la finestra del permesso. Non tocca i divieti e la guardia senza chiedertelo, non fa push, si ferma con un file. Qui è già acceso, ma legge il repo vecchio: col sì legge `kit-ynoy`. Questa volta il kit cambia anche una riga della guardia (il controllo che blocca i comandi pericolosi): toglie un falso allarme e blocca le stesse cose di prima.
+1 · Sì, installa il Kit 123, compresa la riga della guardia ← consiglio
+2 · No, resto col Kit 105
