@@ -280,7 +280,9 @@ async function promSalva(request, env) {
     entro: promMin(x && x.entro) ? x.entro : null,
     subs: lista(x && x.subs),
   })).filter(x => x.id && x.g.length && x.avv != null && x.entro != null && x.avv < x.entro);
-  await promPut(db, "piano", { tz, forn, subs, gest, scad, agg: Date.now() });
+  // telefoni dello sviluppatore per gli avvisi urgenti dei motori (v130); un'app vecchia non li manda: restano quelli di prima
+  const dev = Array.isArray(b.dev) ? lista(b.dev) : lista(((await promGet(db, "piano")) || {}).dev);
+  await promPut(db, "piano", { tz, forn, subs, gest, dev, scad, agg: Date.now() });
   return json({ ok: true, fornitori: forn.length, telefoni: subs.length, scadenze: scad.length });
 }
 // agenda (v58): il telefono di chi scrive in agenda manda gli avvisi dei prossimi 2 giorni {k, at (ms), t, x, subs}; il cron li manda una volta sola
@@ -383,7 +385,7 @@ async function promTick(env, t = Date.now()) {
   if (cambiato) await promPut(db, "fatto", fatto);
   if (morti.size) {
     const vivi = l => (l || []).filter(s => !morti.has(s.endpoint));
-    p.subs = vivi(p.subs); p.gest = vivi(p.gest); for (const x of p.scad) x.subs = vivi(x.subs);
+    p.subs = vivi(p.subs); p.gest = vivi(p.gest); p.dev = vivi(p.dev); for (const x of p.scad) x.subs = vivi(x.subs);
     await promPut(db, "piano", p);
   }
 }
@@ -464,10 +466,15 @@ const MOT_DICE = {
   "riserva-rotta": () => "URGENTE · La riserva di Cloudflare non risponde bene: va cambiata.",
   fermo: x => "URGENTE · Nessun motore risponde, né Google né la riserva (" + x.msg + ").",
 };
-// l'avviso finisce nella scatola nera (la vede lo sviluppatore); se non si scrive, riaggancio.js lo riprova
+// l'avviso finisce nella scatola nera (la vede lo sviluppatore); se non si scrive lì, riaggancio.js lo riprova
 async function motAvvisa(env, x) {
   const db = await errDb(env), m = (MOT_DICE[x.tipo] || (y => JSON.stringify(y)))(x);
   await db.prepare("INSERT INTO err (t, uid, u, v, m, s, p, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(Date.now(), "server", "server", "", errTxt(m, 500), "", "motori", 1).run();
+  // urgente = anche una notifica allo sviluppatore (mai ai gestori: è un problema tecnico); se non parte, la riga sopra resta
+  if (m.startsWith("URGENTE")) try {
+    const p = await promGet(await promDb(env), "piano");
+    if (p && p.dev && p.dev.length) await send(env, { titolo: "Jona · Gemini da controllare", testo: m.replace(/^URGENTE · /, ""), tag: "motori_" + x.tipo, subs: p.dev });
+  } catch (e) {}
 }
 async function motori(env) {
   const db = env.GEMINI_KEY ? await promDb(env).catch(() => null) : null;
