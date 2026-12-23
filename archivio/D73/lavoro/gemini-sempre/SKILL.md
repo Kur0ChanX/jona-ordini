@@ -18,10 +18,11 @@ Parole usate: **motore** = il modello di Gemini che risponde (`gemini-…`). **R
 | Google sposta le richieste su un altro, in silenzio | dal 1/12 `gemini-2.5-flash` è servito da un Lite; dal 15/12 `gemini-4-argon` da Carbon, al prezzo di Carbon |
 | I nomi cambiano forma | `gemini-helium`, `gemini-4-hydrogen`: «flash» non c'è più |
 | La chiave viene fermata | senza restrizioni, finita in giro, progetto da verificare, conto da pagare |
+| Il credito prepagato finisce | chiave con una carta: a 0 $ Google ferma tutto, non torna al piano gratis |
 | La riserva si spegne | Cloudflare, 20/11/2026: 24 motori spenti insieme, errore 410 |
 | Finiscono le richieste del giorno | il conto è per motore: gli altri rispondono ancora |
 
-Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.dev/gemini-api/docs/api-key · https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
+Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.dev/gemini-api/docs/billing · https://ai.google.dev/gemini-api/docs/api-key · https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
 
 ## 2. Regole d'oro
 1. **Nessun nome di motore nel codice del progetto.** Stanno solo in `AMMESSI` di `riaggancio.js`; il resto lo trova il server dall'elenco di Google.
@@ -73,6 +74,7 @@ exports.motori = onSchedule({ schedule: "every day 03:17", timeZone: "Europe/Rom
 ## 6. Le chiavi
 - Una chiave di Gemini non ha una scadenza, ma Google la può fermare. Le chiavi create in AI Studio dal 28/05/2026 sono «auth key», legate solo a Gemini: sono quelle giuste. Una «Standard» senza restrizioni viene rifiutata.
 - Tipo e restrizioni: https://aistudio.google.com/api-keys, colonna «Key Type». Lo guarda Mario: prima dei passi rileggo la pagina ufficiale (→ skill `domande` «Passi a mano»).
+- Carta sì o no: https://aistudio.google.com/projects, colonna «Billing Tier». «Set up billing» = nessuna carta → `carta: false`, riaggancio del tutto automatico. Solo da guardare: premere quel pulsante collega una carta.
 - Una chiave nuova può rispondere 401 per circa un minuto. La vecchia si toglie solo quando la nuova risponde.
 - Ogni progetto la sua chiave, sul suo account. Mai in chat, nei file o su GitHub.
 - `aggiorna()` prova la chiave di Gemini ogni giorno. Le altre chiavi del progetto si controllano una volta a settimana: Cloudflare con `GET https://api.cloudflare.com/client/v4/user/tokens/verify` (`status` ed `expires_on`), avviso 30 giorni prima della scadenza. Un token Cloudflare senza data di fine non scade.

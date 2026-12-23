@@ -1,0 +1,8 @@
+❓ **DOMANDE**
+**DOMANDA B46** · La chiave Gemini di Jona ha una carta di pagamento collegata?
+📌 A cosa serve: senza carta il server può passare da solo anche a un motore appena uscito, perché non può spendere. Con la carta usa solo quelli che ho già controllato, e degli altri ti avvisa.
+👉 Apri https://aistudio.google.com/projects con l'account Google di Jona e guarda la colonna «Billing Tier». Guarda soltanto: non premere «Set up billing», collegherebbe una carta.
+1 · C'è scritto «Set up billing»: nessuna carta
+2 · C'è scritto altro: scrivimi cosa, o mandami la foto
+3 · Non lo so, lascia la strada prudente
+💡 Consiglio: la 2, perché con la foto controllo io la riga giusta. Se leggi chiaro «Set up billing», basta 1.

@@ -38,6 +38,7 @@ export function diagnosi(st, msg = "") {
   if (st >= 200 && st < 300) return "ok";
   const m = String(msg).toLowerCase();
   if (st === 401 || /api key|api_key|reported as leaked|unauthenticated|consumer .*suspended|billing|location is not supported/.test(m) && st !== 429) return "chiave"; // chiave o progetto fermato da Google
+  if (/credits? (is|are|has been|have been)? ?(depleted|exhausted)|no credits/.test(m)) return "chiave"; // credito prepagato finito: Google ferma tutto
   if (st === 404 || st === 410 || /no longer available|is not found|not supported for generatecontent|has been (shut|retired)/.test(m)) return "spento";
   if (st === 403) return /model/.test(m) ? "spento" : "chiave";
   if (st === 400 && /thinking/.test(m)) return "pensiero";

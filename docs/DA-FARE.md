@@ -13,6 +13,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+- 23/12 · ❗ · 🟨 Main r13 · 📮 B46 · ❓ D72, La chiave Gemini di Jona ha una carta di pagamento collegata? 1 · C'è scritto «Set up billing»: nessuna carta · 2 · C'è scritto altro: scrivimi cosa, o mandami la foto (consiglio) · 3 · Non lo so, lascia la strada prudente
 - 23/12 · 🟨 Main r12 · 📮 B45 · ❓ D71, In quale chat è nato il quadro dei progetti? 1 · Una chat di RVC · 2 · Una chat Skill · 3 · Un'altra: scrivimi il nome (consiglio)
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
 - 23/12 · 🟨 Main r11 · 📮 B42 · ❓ D69, Quali righe vecchie tolgo dalla lista delle cose da fare? 1 · Tutte tranne la g (consiglio) · 2 · Tutte e 8 · 3 · Nessuna
