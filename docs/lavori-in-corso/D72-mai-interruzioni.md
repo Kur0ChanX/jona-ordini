@@ -22,3 +22,5 @@ Mario, 23/12 (mentre preparavo la v129), parole intere:
 6. Prova nuova `tools/test-riaggancio.mjs`: motore spento, nome mai visto, motore nuovo che legge male, chiave rifiutata, Google tutto fermo.
 7. **Per tutti i progetti**: modulo generico (senza nomi di Jona) consegnato alla Casa del Kit, come per D67.
 Vincoli: prima si pubblica la v129 (PR 137), poi questo codice sul ramo, sennò il giro della PR si annulla (E64).
+
+PUNTO ESATTO (23/12 10:28): 23/12: nessun codice ancora. Prossimo passo, mentre la 129 aspetta il sì (B44): il modulo del riaggancio in un file nuovo del Worker (worker/src/riaggancio.js) e tools/test-riaggancio.mjs con Google finto, SENZA collegarlo a worker/src/index.js né all'app, così la PR 137 non cambia comportamento. Appena la PR è segnata pronta: niente push. Collegamento, avvisi e controllo settimanale delle chiavi: v130.
