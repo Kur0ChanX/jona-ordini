@@ -14,7 +14,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 
 ## 0. Aspetta Mario
 - 23/12 · 🛑 · 🟨 Main r14 · 📮 B48 · ❓ D72, Pubblico la v130 «Letture e risposte senza interruzioni»? 1 · Sì, pubblica la v130 (consiglio) · 2 · No, aspetta: scrivimi cosa vuoi vedere prima
-- 23/12 · ❗ · 🟨 Main r15 · 📮 B49 · ❓ C7, Ti va bene l'aspetto della barra «Cerca in tutta l'app» (foto `archivio/C7/ricerca-*.jpg`)? 1 · Sì, va bene così (consiglio) · 2 · Sì, ma cambia: scrivimi cosa · 3 · No, non la voglio
+- 23/12 · ❗ · 🟨 Main r15 · 📮 B49 · ❓ C7, 📌 Di cosa parliamo: la ricerca unica, una barra sotto i tasti in alto che trova prodotti, persone, messaggi ed eventi; serve deciderne l'aspetto prima di pubblicarla con la v131. Ti va bene l'aspetto della barra «Cerca in tutta l'app» (foto `archivio/C7/ricerca-*.jpg`)? 1 · Sì, va bene così (consiglio) · 2 · Sì, ma cambia: scrivimi cosa · 3 · No, non la voglio
 - 23/12 · ❗ · 🟨 Main r13 · 📮 B46 · ❓ D72, La chiave Gemini di Jona ha una carta di pagamento collegata? 1 · C'è scritto «Set up billing»: nessuna carta · 2 · C'è scritto altro: scrivimi cosa, o mandami la foto (consiglio) · 3 · Non lo so, lascia la strada prudente
 - 23/12 · 🟨 Main r12 · 📮 B45 · ❓ D71, In quale chat è nato il quadro dei progetti? 1 · Una chat di RVC · 2 · Una chat Skill · 3 · Un'altra: scrivimi il nome (consiglio)
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
