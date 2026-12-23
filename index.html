@@ -177,6 +177,8 @@ html.staff-ui .news-btn .ic{width:18px;height:18px}
 @media (max-width:520px){.top:has(.sync-pill) .news-btn{width:34px;padding:0;justify-content:center}.top:has(.sync-pill) .news-l{display:none}}
 .top .sync-pill{min-width:0;white-space:normal;line-height:1.15}
 @media (max-width:360px){.top{gap:6px}.top .mark{display:none}.news-btn,html.staff-ui .news-btn{width:34px;padding:0;justify-content:center}.news-l{display:none}}
+/* Agenda e Hotel accesi insieme: 6 tasti, la riga usa la forma corta anche sui telefoni più larghi (prima il profilo usciva di 6-42 px) */
+@media (max-width:460px){.top.pieno{gap:6px}.top.pieno .mark,.top.pieno .news-l{display:none}.top.pieno .news-btn,html.staff-ui .top.pieno .news-btn{width:34px;padding:0;justify-content:center}}
 .news-v{padding:16px 2px 18px;border-top:1px solid var(--line)}
 .ph-t{font:500 16px/1.3 var(--font);margin:18px 0 6px}
 .push-ora{margin:16px 0 4px;padding:16px;border-radius:18px;background:var(--lagoon-soft);text-align:center}.push-ora b{font-size:18px;line-height:1.3}.push-ora p{margin:8px 0 12px;font-size:16px;line-height:1.4;color:var(--ink)}.push-figb{display:block;width:min(100%,280px);margin:0 auto 14px;padding:0;border:0;background:none}.push-fig{display:block;width:100%}
@@ -328,6 +330,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .search:focus-within{border-color:var(--lagoon)}
 .search .ic{color:var(--muted)}
 .search input:placeholder-shown~.icon-btn{display:none}
+.ru-bar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:2px 0 14px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--muted);font:400 16px var(--font);text-align:left}.ru-bar .ic{flex:none}.ru-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ru-bar.anche{margin:14px 0 0;color:var(--ink)}
+.ru-h{font:500 13px var(--font);color:var(--muted);margin:18px 0 4px}.ru-h span{font-weight:400}.ru-v{margin:14px 2px}.ru-t{width:100%;margin-top:6px}
+.ru-r{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}.ru-r svg{flex:none;color:var(--muted)}.ru-r span{min-width:0}.ru-r b,.ru-r small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.ru-r b{font-weight:500}.ru-r small{color:var(--muted);font-size:13px;margin-top:2px}
 .search input::-webkit-search-cancel-button{display:none}
 .search input{flex:1;border:0;background:none;min-height:54px;font:400 17px var(--font);outline:none;min-width:0}
 .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--sunk);flex:none}
@@ -2495,10 +2500,10 @@ function shell(me){
   const V={catalogo:vCatalogo,carrello:vCarrello,miei:vMiei,arrivi:vArrivi,richieste:vRichieste,invii:vInvii,fornitori:vFornitori,staff:vStaff,storico:vStorico,orari:vMieiOrari};
   const nc=!isMgr(me)&&S.tab!=='carrello'?cartLines().length:0;
   return`<nav class="nav n${tabs.length}" aria-label="Sezioni"><div class="nav-brand"><div class="logo-full" role="img" aria-label="Jona Ristorante"></div></div>${tabs.map(t=>{const b=t.b?t.b():0;return`<button type="button" data-a="tab" data-v="${t.id}" ${S.tab===t.id?'aria-current="page"':''}>${ic(t.i)}<span>${t.l}</span>${b?`<span class="badge">${b>99?'99+':b}</span>`:''}</button>`}).join('')}</nav>
-  <main class="main${nc?' has-bar':''}"><header class="top"><div class="mark" aria-hidden="true"></div><div class="top-t">${esc(cfg().nomeLocale)}</div>${syncPill()}${newsBtn(me)}${agBtn(me)}${htBtn(me)}
+  <main class="main${nc?' has-bar':''}"><header class="top${agBtn(me)&&htBtn(me)?' pieno':''}"><div class="mark" aria-hidden="true"></div><div class="top-t">${esc(cfg().nomeLocale)}</div>${syncPill()}${newsBtn(me)}${agBtn(me)}${htBtn(me)}
   ${(()=>{const c=chUnread(realU());return`<button type="button" class="icon-btn bell" data-a="chatOpen" aria-label="Chat${c?', '+c+' messaggi nuovi':''}">${ic('msg')}${c?`<span class="dot">${c>9?'9+':c}</span>`:''}</button>`})()}
   <button type="button" class="icon-btn bell" data-a="notifs" aria-label="Notifiche${n?', '+n+' nuove':''}">${ic('bell')}${n?`<span class="dot">${n>9?'9+':n}</span>`:''}</button>
-  <button type="button" class="me-btn" data-a="meMenu" aria-label="Il tuo profilo">${avatar(me,36)}</button></header>${obxBar()}${banner()}${oldUrl()}${pushAsk()}${ggAsk()||svAsk()}${errStrip()}${phStrip(me)}${agStrip(me)}${rsStrip(me)}${rcStrip(me)}${htStrip(me)}${testBar()}${V[S.tab](me)}</main>${nc?cartBar(nc):''}${isMgr(me)?`<button type="button" class="mic-fab ask-fab" data-a="jonaOpen" aria-label="Chiedi a Jona" title="Chiedi a Jona">${ic('sparkle')}</button>`:micBtn()}`;
+  <button type="button" class="me-btn" data-a="meMenu" aria-label="Il tuo profilo">${avatar(me,36)}</button></header>${ruBar()}${obxBar()}${banner()}${oldUrl()}${pushAsk()}${ggAsk()||svAsk()}${errStrip()}${phStrip(me)}${agStrip(me)}${rsStrip(me)}${rcStrip(me)}${htStrip(me)}${testBar()}${V[S.tab](me)}</main>${nc?cartBar(nc):''}${isMgr(me)?`<button type="button" class="mic-fab ask-fab" data-a="jonaOpen" aria-label="Chiedi a Jona" title="Chiedi a Jona">${ic('sparkle')}</button>`:micBtn()}`;
 }
 // Staff: barra fissa sopra il menu in basso, porta al carrello per inviare allo chef.
 // Staff: microfono sempre visibile in basso a destra (ordine a voce).
@@ -2546,7 +2551,7 @@ function catResults(){
   if(title)html+=`<h2 class="sec">${title}</h2>`;
   if(arr.length)html+=`<div class="panel">${arr.map(g=>isMgr(me)?groupHTML(g,sp):staffGroup(g,U,hit)).join('')}${toks.length?freeRow():''}</div>`;
   else if(toks.length)html+=`<div class="panel">${freeRow(true)}</div>`;
-  return html;
+  return html+ruAnche();
 }
 // Staff: l'opzione che aggiunge il "+": quella già nel carrello, altrimenti (tra quelle che corrispondono alla ricerca)
 // la più economica se ci sono i prezzi, poi quella che l'utente ha chiesto più spesso, poi la prima.
@@ -5681,7 +5686,7 @@ function voiceSheet(){
    config/app.funz {agenda:true}: le funzioni nuove partono spente. Conta d'uso in config/uso_<AAAA-MM> {agenda:{<persona>:giorni}}, al massimo una scrittura al giorno per telefono (jona_uso).
    Agenda: config/agenda_<AAAA-MM> {tipo:'agenda',e:{<id>:ev}}, ricorrenti in config/agenda_ric. ev={t,g:'AAAA-MM-GG',h:'HH:MM'|'',cop,note,vis:'io'|'tutti'|'rep',rep:[],da,cr,mod,r:''|'s'|'m'}.
    Cancellare = e.<id>: null. Per reparto: lo staff vede i suoi, i gestori tutti. «Solo io» è nascosto solo nell'interfaccia (tutti i membri leggono config). */
-const FUNZ=[{id:'ricette',l:'Ricette e costo dei piatti',d:'Ricette con gli ingredienti presi dai listini: l\'app calcola quanto costa ogni piatto e il food cost, e avvisa quando un prezzo lo fa salire. Solo per i gestori.',on:true},{id:'cantina',l:'Cantina Vini',d:'Schede dei vini scritte con l\'IA da una foto dell\'etichetta, cosa consigliare al tavolo in base al piatto e inventario delle bottiglie (vendute e in casa).',on:true},{id:'bar',l:'Bar: cocktail e alcolici',d:'Oltre 200 cocktail con dosi, bicchiere e passaggi, e l\'inventario delle bottiglie del bar (intere e quanto resta di quella aperta). Per gestori, responsabili e bartender.',on:true},{id:'agenda',l:'Agenda',d:'Eventi, gruppi e cose da ricordare. Chi ha un evento oggi vede la striscia «Oggi in hotel».'},{id:'ritardi',l:'Consegne in ritardo',d:'Se una consegna non è stata controllata entro l\'ora stabilita del giorno previsto (di partenza le 13 per la mattina, le 19 per il pomeriggio), chi gestisce riceve un avviso e in Arrivi compare «in ritardo». Le consegne attese si vedono anche nell\'agenda.'},{id:'riepilogo',l:'Riepilogo del lunedì',d:'Ogni lunedì chi gestisce riceve un avviso: il riepilogo della settimana passata è pronto in Storico, con ordini, spesa stimata e consegne con differenze. Se nella settimana non è successo niente, l\'avviso non parte.'},{id:'turni',l:'Promemoria del turno',d:'Chi lavora riceve una notifica 1 ora prima di ogni turno pubblicato negli Orari (anche con l\'app chiusa). Per i turni spezzati arriva prima di ogni parte.',on:true},{id:'proponi',l:'Proponi la settimana',d:'Negli Orari compare il pulsante «Proponi la settimana»: copia i turni della settimana prima, lascia vuoti ferie, malattia e permessi vecchi e tiene quelli già segnati. Poi correggi e pubblichi. Spenta: i turni si fanno solo a mano.'},{id:'hotel',l:'Hotel',d:'Collegamento con l\'app dell\'hotel: camere e ospiti di oggi, vassoi da ritirare, guasti, richieste ed eventi. Accendila quando l\'app dell\'hotel è in uso.'}];
+const FUNZ=[{id:'ricette',l:'Ricette e costo dei piatti',d:'Ricette con gli ingredienti presi dai listini: l\'app calcola quanto costa ogni piatto e il food cost, e avvisa quando un prezzo lo fa salire. Solo per i gestori.',on:true},{id:'cantina',l:'Cantina Vini',d:'Schede dei vini scritte con l\'IA da una foto dell\'etichetta, cosa consigliare al tavolo in base al piatto e inventario delle bottiglie (vendute e in casa).',on:true},{id:'bar',l:'Bar: cocktail e alcolici',d:'Oltre 200 cocktail con dosi, bicchiere e passaggi, e l\'inventario delle bottiglie del bar (intere e quanto resta di quella aperta). Per gestori, responsabili e bartender.',on:true},{id:'agenda',l:'Agenda',d:'Eventi, gruppi e cose da ricordare. Chi ha un evento oggi vede la striscia «Oggi in hotel».'},{id:'ritardi',l:'Consegne in ritardo',d:'Se una consegna non è stata controllata entro l\'ora stabilita del giorno previsto (di partenza le 13 per la mattina, le 19 per il pomeriggio), chi gestisce riceve un avviso e in Arrivi compare «in ritardo». Le consegne attese si vedono anche nell\'agenda.'},{id:'ricerca',l:'Ricerca unica',d:'Una barra «Cerca» in cima alle schede: trova prodotti, persone, messaggi ed eventi dell\'agenda. Ognuno trova solo quello che può già vedere.'},{id:'riepilogo',l:'Riepilogo del lunedì',d:'Ogni lunedì chi gestisce riceve un avviso: il riepilogo della settimana passata è pronto in Storico, con ordini, spesa stimata e consegne con differenze. Se nella settimana non è successo niente, l\'avviso non parte.'},{id:'turni',l:'Promemoria del turno',d:'Chi lavora riceve una notifica 1 ora prima di ogni turno pubblicato negli Orari (anche con l\'app chiusa). Per i turni spezzati arriva prima di ogni parte.',on:true},{id:'proponi',l:'Proponi la settimana',d:'Negli Orari compare il pulsante «Proponi la settimana»: copia i turni della settimana prima, lascia vuoti ferie, malattia e permessi vecchi e tiene quelli già segnati. Poi correggi e pubblichi. Spenta: i turni si fanno solo a mano.'},{id:'hotel',l:'Hotel',d:'Collegamento con l\'app dell\'hotel: camere e ospiti di oggi, vassoi da ritirare, guasti, richieste ed eventi. Accendila quando l\'app dell\'hotel è in uso.'}];
 const funzOn=k=>{const f=cfg().funz||{};return k in f?!!f[k]:!!(FUNZ.find(x=>x.id===k)||{}).on};
 async function funzSet(k,on){const f=FUNZ.find(x=>x.id===k);if(!f)return;
   await put('config','app',Object.assign({},cfg(),{funz:Object.assign({},cfg().funz||{},{[k]:!!on})}));toast(f.l+(on?' accesa':' spenta'))}
@@ -6063,6 +6068,48 @@ function htGiorno(g){htLoad();const n=v=>typeof v==='number'?v:Array.isArray(v)?
 const htVisK=()=>HT.k+'_vis';
 function htNuovi(){htLoad();const v=Number(ls(htVisK())||0);return Object.values(HT.m).filter(m=>m.da==='rvc'&&m.tipo!=='oggi'&&(m.agg||0)>v&&(HT_R[m.stato]||0)<2).length}
 function htVisto(){htLoad();ls(htVisK(),Math.max(0,...Object.values(HT.m).map(m=>m.agg||0)))}
+/* ---- ricerca unica (v131, C7 U): solo dati già nel telefono, nessuna lettura in più. Messaggi con chCan, eventi con agSee: si trova solo ciò che si vede già ---- */
+const RU_N=5,RU_MAX=60;
+const ruOn=()=>funzOn('ricerca')&&!!realU();
+// barra sotto la testata (mai un'icona in alto: è piena, E35); nel Catalogo c'è già un campo, lì basta ruAnche sotto i risultati
+const ruBar=()=>ruOn()&&S.tab!=='catalogo'?`<button type="button" class="ru-bar" data-a="ruOpen">${ic('search')}<span>Cerca in tutta l'app</span></button>`:'';
+const ruAnche=()=>ruOn()&&norm(S.q).length>1?`<button type="button" class="ru-bar anche" data-a="ruOpen" data-q="${esc(S.q.trim())}">${ic('search')}<span>Cerca «${esc(S.q.trim())}» in tutta l'app</span></button>`:'';
+// indice fatto una volta all'apertura: [gruppo, id, testo per il confronto, ordine (più alto = prima)]
+function ruIdx(){const me=meU(),io=realU(),out=[],nome=id=>D().staff[id]?fullName(D().staff[id]):'';
+  for(const p of Object.values(D().prodotti))out.push(['p',p.id,norm(p.nome+' '+(p.codice||'')+' '+forn(p.fornitoreId).nome+' '+(p.categoria||'')),0,p.nome||'']);
+  for(const u of Object.values(D().staff))if(u.id!==io.id&&(isMgr(me)||u.stato==='attivo'))out.push(['u',u.id,norm(fullName(u)+' '+(u.mansione||'')+' '+(isMgr(u)?RUOLI[u.ruolo]:REPARTI[u.reparto]||'')),0,fullName(u)]);
+  for(const m of chAll())if(m.t&&m.c&&chCan(m.c,io))out.push(['m',m.id,norm(m.t+' '+nome(m.da)),m.creato||0,'']);
+  if(funzOn('agenda')){const t=today(),d=g=>g>=t?1e6-agGiorni(t,g):-agGiorni(g,t);for(const e of agAll())if(agSee(e,me))out.push(['e',e.id,norm(e.t+' '+(e.note||'')),e.r?1e6:d(e.g),''])}
+  return out}
+const agGiorni=(a,b)=>Math.round((agD(b)-agD(a))/864e5);
+function ruTrova(q){const w=norm(q).split(' ').filter(Boolean),R={p:[],u:[],m:[],e:[]};if(norm(q).length<2)return R;
+  for(const x of S.ru.idx)if(w.every(k=>x[2].includes(k)))R[x[0]].push(x);
+  const ini=x=>norm(x[4]).startsWith(w[0])?0:1;for(const g of ['p','u'])R[g].sort((a,b)=>ini(a)-ini(b)||a[4].localeCompare(b[4],'it'));
+  for(const g of ['m','e'])R[g].sort((a,b)=>b[3]-a[3]);return R}
+// pezzo del messaggio attorno alla prima parola trovata
+function ruPezzo(t,q){t=String(t).replace(/\s+/g,' ');const i=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').indexOf(norm(q).split(' ')[0]);return i>50?'…'+t.slice(i-30,i+110):t.slice(0,140)}
+function ruRiga(x,q){const io=realU();let a='',b='',i='';
+  if(x[0]==='p'){const p=D().prodotti[x[1]];if(!p)return'';i='cart';a=p.nome;b=[forn(p.fornitoreId).nome,p.categoria,showPrices()?eur(p.prezzo):''].filter(Boolean).join(' · ')}
+  else if(x[0]==='u'){const u=D().staff[x[1]];if(!u)return'';i='users';a=fullName(u);b=(isMgr(u)?RUOLI[u.ruolo]:[u.mansione,REPARTI[u.reparto]].filter(Boolean).join(', '))+(u.stato==='attivo'?'':u.stato==='in_attesa'?' · da approvare':' · non attivo')}
+  else if(x[0]==='m'){const m=chAll().find(m=>m.id===x[1]);if(!m)return'';const u=D().staff[m.da];i='msg';a=ruPezzo(m.t,q);b=[m.da===io.id?'Tu':u?u.nome:'Profilo eliminato',chInfo(m.c,io).n,dayLbl(m.creato)].join(' · ')}
+  else{const e=agGet(x[1]);if(!e)return'';i='calendar';a=e.t;b=[e.r?'Si ripete':agCap(agLbl(e.g)),e.h].filter(Boolean).join(' · ')}
+  return`<button type="button" class="ru-r" data-a="ruGo" data-g="${x[0]}" data-v="${esc(x[1])}">${ic(i)}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`}
+function ruRis(){const q=S.ru.q,R=ruTrova(q),G=[['p','Prodotti'],['u','Persone'],['m','Messaggi'],['e','Agenda']].filter(([g])=>g!=='e'||funzOn('agenda'));
+  if(norm(q).length<2)return`<p class="muted ru-v">Scrivi almeno 2 lettere: cerco in ${G.map(x=>x[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' e $1')}.</p>`;
+  const n=G.reduce((s,[g])=>s+R[g].length,0),old=chAll().length>=500?'<p class="muted small ru-v">Nei messaggi cerco solo fra gli ultimi 500.</p>':'';
+  if(!n)return`<p class="muted ru-v">Non trovo «${esc(q.trim())}». Prova con una parola sola o con meno lettere.</p>${old}`;
+  return G.filter(([g])=>R[g].length).map(([g,l])=>{const t=S.ru.tutti===g,v=R[g].slice(0,t?RU_MAX:RU_N);
+    return`<h3 class="ru-h">${l} <span>${R[g].length}</span></h3>${v.map(x=>ruRiga(x,q)).join('')}${!t&&R[g].length>RU_N?`<button type="button" class="btn ghost ru-t" data-a="ruTutti" data-v="${g}">Vedi ${R[g].length>RU_MAX?'i primi '+RU_MAX:'tutti e '+R[g].length}</button>`:t&&R[g].length>RU_MAX?`<p class="muted small ru-v">Ecco i primi ${RU_MAX}: aggiungi una parola per trovare meglio.</p>`:''}`}).join('')+old}
+function ruPaint(){const b=$('#ru-ris');if(b)b.innerHTML=ruRis()}
+function ruOpen(q){if(!ruOn())return;S.ru={q:q||'',tutti:'',idx:ruIdx()};usoSegna('ricerca');
+  openSheet({cls:'tall',onClose:()=>{S.ru=null},render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Cerca</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  <div class="search">${ic('search')}<input id="ru-q" type="search" autofocus placeholder="Prodotto, persona, messaggio, evento" aria-label="Cerca in tutta l'app" value="${esc(S.ru?S.ru.q:'')}" data-in="ruQ" autocomplete="off" enterkeyhint="search"></div><div id="ru-ris" aria-live="polite">${S.ru?ruRis():''}</div>`})}
+function ruGo(g,id){const io=realU(),me=meU();
+  if(g==='m'){const m=chAll().find(m=>m.id===id);while(sheets.length)closeSheet(true);if(m&&chCan(m.c,io))chOpen(m.c);return}
+  if(g==='u'){if(isMgr(me)){profileSheet(id);return}while(sheets.length)closeSheet(true);chOpen(chDm(io.id,id));return}
+  if(g==='p'){const p=D().prodotti[id];if(!p)return;if(isMgr(me)){prodSheet(id);return}S.q=p.nome;S.cat='';A.tab({v:'catalogo'});return}
+  const e=agGet(id);if(!e||!agSee(e,me))return;let d=e.g;if(e.r){const t=today();for(let i=0;i<370;i++){const x=agAdd(t,i);if(agDay(x,me).some(y=>y.id===id)){d=x;break}}}
+  while(sheets.length)closeSheet(true);agOpen();if(S.ag){S.ag.g=d;refreshSheet()}}
 const htBtn=me=>{if(!funzOn('hotel')||!realU()||S.wallMode)return'';const n=htNuovi();return`<button type="button" class="icon-btn bell" data-a="htOpen" aria-label="Hotel${n?', '+n+' messaggi nuovi':''}">${ic('hotel')}${n?`<span class="dot">${n>9?'9+':n}</span>`:''}</button>`};
 /* vassoio da ritirare: striscia in cima a ogni scheda, per tutti, con «Fatto» */
 function htStrip(me){if(!funzOn('hotel')||!realU()||S.wallMode)return'';htLoad();
@@ -6400,6 +6447,7 @@ rbest:d=>rswapTo(d.r,d.i,d.p),
   notifDel:async()=>{const ns=Object.values(D().notifiche).filter(n=>n.letta);await runPool(ns.map(n=>()=>del('notifiche',n.id)));toast('Notifiche pulite')}
 };
 const IN={
+  ruQ:t=>{if(S.ru){S.ru.q=t.value;S.ru.tutti='';ruPaint()}},
   agQ:t=>{S.ag.q=t.value},agNt:t=>{S.ag.nt=t.value},sugCn:t=>{if(S.sug)S.sug.cn=t.value},orCn:t=>{S.orCn=t.value},agf:t=>{S.agf[t.dataset.k]=t.value},
   sc:t=>{S.sc[t.dataset.k]=t.value},
   q:t=>{S.q=t.value;const r=$('#results');if(r)r.innerHTML=catResults();else render()},
@@ -6455,6 +6503,7 @@ const CH={avOra:t=>avOraSet(t.dataset.k,t.value),phSel:t=>{S.phSel=t.value;refre
 };
 /* chat e «Chiedi a Jona» */
 Object.assign(A,{
+  ruOpen:d=>ruOpen(d.q),ruGo:d=>ruGo(d.g,d.v),ruTutti:d=>{if(S.ru){S.ru.tutti=d.v;ruPaint()}},
   chatOpen:()=>{while(sheets.length)closeSheet(true);chOpen()},
   chClose:()=>chClose(),
   chGo:d=>{Object.assign(S.chat,{c:d.c,pick:false,stick:true,re:null});chPaint(true)},
