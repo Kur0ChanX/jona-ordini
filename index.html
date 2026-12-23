@@ -462,6 +462,8 @@ button.rp-pn{all:unset;display:block;font:400 15px/1.3 var(--font);overflow-wrap
 .rp-note{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px;color:var(--ink2)}
 .rp-note .ic{width:17px;height:17px;color:var(--ocra);margin-top:1px}
 .rp-note.mu{color:var(--muted)}
+.tet{background:var(--sunk);border-radius:16px;padding:12px 14px 8px;margin:4px 0 14px}.tet>b{font-weight:500}.tet-r{margin:10px 0 12px}.tet-t{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.tet-t span{flex:1;min-width:0}.tet-t b{font-weight:500}.tet-t i{font-style:normal;color:var(--muted);font-size:14px}
+.tet-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.tet-b i{display:block;height:100%;border-radius:4px;background:var(--lagoon)}.tet-r.av .tet-b i{background:var(--ocra)}.tet-r.ko .tet-b i{background:var(--corallo)}.tet-r small{color:var(--ink2);font-size:13px}.tet-s{margin:4px 0 14px}.tet-i{margin:0 0 12px}
 .rp-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px}
 .rp-sec b{font:400 18px var(--font)}
 .rp-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
@@ -2867,7 +2869,7 @@ function vInvii(){
   const sent=all.filter(o=>o.stato==='inviato').sort((a,b)=>(b.inviato||0)-(a.inviato||0)).slice(0,25);
   return`<div class="vhead"><div><h1 class="vt">Invii</h1><p class="vsub">${open.length?`${open.length} ${open.length===1?'ordine pronto':'ordini pronti'} da mandare ai fornitori`:'Niente da inviare'}</p></div><button type="button" class="btn ghost" data-a="newOrder">${ic('plus')} Ordine diretto</button></div>
   ${(()=>{const due=Object.values(D().fornitori).filter(f=>sugStats(f.id).due).sort(byNome);return`<button type="button" class="sug-cta" data-a="sugOpen">${ic('sparkle')}<div><b>Ordine suggerito</b><span>${due.length?'Da riordinare: '+due.slice(0,3).map(f=>esc(f.nome)).join(', ')+(due.length>3?'…':''):'Quantità proposte dallo storico degli ordini e dal meteo'}</span></div>${ic('chev')}</button>`})()}
-  ${open.length?open.map(orderCard).join(''):empty('truck','Nessun ordine da inviare','Quando approvi una richiesta gli articoli arrivano qui, già divisi per fornitore.')}
+  ${tetInvii()}${open.length?open.map(orderCard).join(''):empty('truck','Nessun ordine da inviare','Quando approvi una richiesta gli articoli arrivano qui, già divisi per fornitore.')}
   ${sent.length?`<h2 class="sec">Inviati di recente</h2><div class="panel">${sent.map(o=>`<button type="button" class="row link" data-a="sentView" data-o="${o.id}">${fDot(o.fornitoreId)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome||o.fornitoreNome)}</div><div class="row-m">${ago(o.inviato)}, ${o.items.length} ${o.items.length===1?'articolo':'articoli'}</div></div>${o.ricevuto?(o.differenze?pill('wait','differenze'):pill('ok','arrivato')):pill('sent','in arrivo')}</button>`).join('')}</div>`:''}`;
 }
 function primaryActions(o){
@@ -2950,7 +2952,7 @@ async function deadlineTick(){
   if(!S.db||!allLoaded())return;const me=meU();if(!me||me.stato!=='attivo')return;
   provaVia().catch(e=>console.warn(e));
   await agTick(me).catch(e=>console.warn(e));if(agCan(me)||isMgr(me))agSrv().catch(()=>{});if(orPlanner(me))turSrv().catch(()=>{});
-  const sp=await scadTick(me);await ritTick(me).catch(e=>console.warn(e));await rieTick(me).catch(e=>console.warn(e));if(!isGM(me))return;
+  const sp=await scadTick(me);await ritTick(me).catch(e=>console.warn(e));await rieTick(me).catch(e=>console.warn(e));await tetTick(me).catch(e=>console.warn(e));if(!isGM(me))return;
   if(S.tab==='invii'&&!document.hidden)render();
   const td=today(),t0=new Date();t0.setHours(0,0,0,0);const rem=ls('jona_rem')||{};for(const k in rem)if(rem[k]!==td)delete rem[k];
   for(const o of Object.values(D().ordini)){
@@ -4257,9 +4259,46 @@ function rpView(){
     </tbody><tfoot><tr><td>Totale</td><td class="rp-qc"></td><td class="n"><b>${eur(X.tot)}</b></td></tr></tfoot></table></div>
     ${X.ps.length>lim?`<button type="button" class="btn ghost block" data-a="rpAll">Mostra tutti (${X.ps.length})</button>`:''}`}
   return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Consumi e costi<div class="sh-s">${esc(rpRangeLabel(X.a,X.b))}${R.fid?' · '+nf(R.fid):''}${R.rep?' · '+esc(REPARTI[R.rep]||R.rep):''}</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-  ${filters}${(R.back||[]).length?`<button type="button" class="btn ghost sm rp-back" data-a="rpBack">${ic('chevl')} Indietro</button>`:''}<div class="rp-res">${body}</div>
+  ${tetBox()}${filters}${(R.back||[]).length?`<button type="button" class="btn ghost sm rp-back" data-a="rpBack">${ic('chevl')} Indietro</button>`:''}<div class="rp-res">${body}</div>
   <div class="sheet-foot"><button type="button" class="btn ghost" data-a="closeSheet">Chiudi</button><button type="button" class="btn primary" data-a="rpXls" ${X.rows.length?'':'disabled'}>${ic('download')} Scarica Excel</button></div>`;
 }
+/* ---- tetto di spesa per reparto (C7 J): stesso conto di «Consumi e costi» (rpCalc), sempre sul mese in corso. Solo avvisi, mai un blocco ---- */
+const TET_AV=80,tetAv=()=>{const n=Number(cfg().tetAv);return n>=50&&n<=95?n:TET_AV},tetDi=k=>Math.max(0,Number((cfg().tetti||{})[k])||0);
+const tetOn=()=>funzOn('tetti')&&isMgr(meU()),tetReps=()=>Object.keys(REPARTI).filter(k=>tetDi(k)>0),tetMese=()=>today().slice(0,7);
+const tetEur=n=>eur(Math.round(n)).replace(/,00(?=\D*$)/,'');
+// «5.000», «5000», «5.000,50», «5000 €»: il punto seguito da 3 cifre è quello delle migliaia
+const tetNum=v=>{const t=String(v).replace(/[^\d.,]/g,'');return Math.round(num(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)?t.replace(/\./g,''):t)||0)};
+function tetCalc(){const [a,b]=rpRange({per:'mese'}),X=rpCalc({fid:'',rep:'',q:''},[a,b]),c={},primo={};
+  for(const x of X.rows)if(x.pr!=null){c[x.rep]=(c[x.rep]||0)+x.pr*x.q;primo[x.rep]=Math.min(primo[x.rep]||Infinity,x.t)}
+  return{a,b,c,primo,miss:X.miss}}
+// spesa degli ordini pronti e non ancora mandati, per reparto (stessa divisione di rpCalc)
+function tetPronti(){const c={};for(const o of Object.values(D().ordini))if(o.stato==='aperto')for(const l of o.items||[]){const v=l.prezzo==null||isNaN(l.prezzo)?0:l.prezzo*(Number(l.qta)||0);if(!v)continue;
+  const da=Array.isArray(l.da)?l.da:[],sq=da.reduce((s,x)=>s+(Number(x.q)||0),0);if(!da.length)continue;for(const x of da)c[x.r||'']=(c[x.r||'']||0)+v*(sq>0?(Number(x.q)||0)/sq:1/da.length)}return c}
+// a fine mese di questo passo: solo con almeno 7 giorni dal primo ordine del mese
+function tetPasso(T,k){const g=Math.ceil((now()-T.primo[k])/864e5),resta=(T.b-now())/864e5;return g>=7&&resta>=1?T.c[k]+T.c[k]/g*resta:0}
+function tetBox(){if(!tetOn())return'';const ks=tetReps();if(!ks.length)return`<p class="rp-note mu">${ic('chart')} Tetto di spesa acceso, ma senza importi: scrivili in Impostazioni → Funzioni.</p>`;
+  const T=tetCalc(),old=rpOld(T.a),nome=AG_MESI[new Date(T.a).getMonth()];if(old)return`<div class="tet"><b>Tetto di ${nome}</b><p class="rp-note mu">${old==='load'?'Scarico gli ordini più vecchi del mese…':'Senza rete non riesco a leggere tutti gli ordini del mese: il conto arriva quando torna.'}</p></div>`;
+  const zero=T.c['']||0;return`<div class="tet"><b>Tetto di ${nome}</b>${ks.map(k=>{const t=tetDi(k),c=T.c[k]||0,p=Math.floor(c/t*100),st=p>=100?' ko':p>=tetAv()?' av':'',f=c?tetPasso(T,k):0;
+    return`<div class="tet-r${st}"><div class="tet-t"><span>${esc(REPARTI[k])}</span><b>${tetEur(c)}</b><i>di ${tetEur(t)}</i></div><div class="tet-b" role="img" aria-label="${p} per cento del tetto"><i style="width:${Math.min(100,p)}%"></i></div><small>${p}% · ${c>t?'superato di '+tetEur(c-t):'restano '+tetEur(t-c)}${f>t&&c<=t?'. Di questo passo circa '+tetEur(Math.round(f/10)*10)+' a fine mese (stima)':''}</small></div>`}).join('')}
+  <p class="rp-note mu">Prezzi dei listini, ordini inviati nel mese.${T.miss?' '+T.miss+(T.miss===1?' riga senza prezzo non è contata':' righe senza prezzo non sono contate')+': la spesa vera è più alta.':''}${zero>=1?' '+tetEur(zero)+' di ordini senza reparto non entrano in nessun tetto.':''}</p></div>`}
+// in «Invii», prima di mandare: solo i reparti che con gli ordini pronti passano la soglia
+function tetInvii(){if(!tetOn()||!tetReps().length)return'';const P=tetPronti();if(!tetReps().some(k=>P[k]>0))return'';const T=tetCalc();if(rpOld(T.a))return'';
+  return tetReps().filter(k=>P[k]>0).map(k=>{const t=tetDi(k),c=(T.c[k]||0)+P[k];if(c/t*100<tetAv())return'';
+    return`<p class="rp-note tet-i">${ic(c>t?'warn':'chart')}<span><b>${esc(REPARTI[k])}</b>: con gli ordini pronti arriva a ${tetEur(c)}, ${c>t?'oltre il tetto di '+tetEur(t):'su un tetto di '+tetEur(t)}.</span></p>`}).join('')}
+/* avviso ai gestori: uno per mese, reparto, soglia e valore del tetto (config/app.tetU + id fisso: due telefoni non lo doppiano). Niente euro: si legge sul telefono bloccato */
+async function tetTick(me){if(tetTick.run||!funzOn('tetti')||!isMgr(me)||!tetReps().length||!avPronto())return;
+  const [a]=rpRange({per:'mese'}),os=Object.values(D().ordini);
+  if(os.length>=300&&Math.min(...os.map(o=>o.creato||0))>a&&!(S.rpOldFrom!=null&&S.rpOldFrom<=a&&!S.rpOldErr)){if(now()-(tetTick.t||0)>432e5){tetTick.t=now();rpOld(a)}return}
+  tetTick.run=true;try{const T=tetCalc(),m=tetMese();
+    for(const k of tetReps()){const t=tetDi(k),p=(T.c[k]||0)/t*100,liv=p>=100?100:p>=tetAv()?tetAv():0;if(!liv)continue;
+      const [um,ul,ut]=String((cfg().tetU||{})[k]||'').split('|');if(um===m&&Number(ut)===t&&Number(ul)>=liv)continue;
+      const nid=['tet',m,k,liv,t].join('_'),nuova=!D().notifiche[nid];await upd('config','app',{['tetU.'+k]:[m,liv,t].join('|')});if(!nuova)continue;
+      const mese=AG_MESI[Number(m.slice(5))-1],ti=REPARTI[k]+(liv===100?': tetto di '+mese+' raggiunto':': '+Math.floor(p)+'% del tetto di '+mese),x='Vedi quanto resta in «Consumi e costi».';
+      await put('notifiche',nid,{a:'gestori',titolo:ti,testo:x,tipo:'tetto',rif:m,letta:false,creato:now(),da:me.id});pushSend('gestori',ti,x);toast(ti,'warn')}
+  }finally{tetTick.run=false}}
+function tetSet(){return funzOn('tetti')?`<div class="two tet-s">${Object.entries(REPARTI).map(([k,l])=>`<div><label class="lbl" for="tet-${k}">${esc(l)}, euro al mese</label><input class="inp" id="tet-${k}" inputmode="decimal" autocomplete="off" placeholder="Nessun tetto" value="${tetDi(k)?new Intl.NumberFormat('it-IT',{useGrouping:'always'}).format(tetDi(k)):''}" data-ch="tet" data-k="${k}"></div>`).join('')}<div><label class="lbl" for="tet-av">Primo avviso al</label><select class="inp" id="tet-av" data-ch="tetAv">${[50,55,60,65,70,75,80,85,90,95].map(n=>`<option value="${n}" ${n===tetAv()?'selected':''}>${n}% del tetto</option>`).join('')}</select></div></div>`:''}
+async function tetSalva(k,v){if(!REPARTI[k])return;const n=tetNum(v);if(String(v).trim()&&!(n>0&&n<1e7)){toast('Scrivi un importo, es. 5.000. Vuoto = nessun tetto.','warn');return}
+  await upd('config','app',{['tetti.'+k]:n});toast(REPARTI[k]+(n?': tetto di '+tetEur(n)+' al mese':': nessun tetto'))}
 function rpEntry(){return`<div class="panel"><button type="button" class="row link rp-open" data-a="rpOpen"><span class="fdot" style="--c:var(--lagoon)">${ic('chart')}</span><div class="row-i"><div class="row-t">Consumi e costi</div><div class="row-m">Quanto spendi per fornitore e prodotto, con file Excel</div></div>${ic('chev')}</button></div>`}
 function openReport(){rpState();S.rpOldFrom=null;S.rpOldList=null;S.rpOldErr=false;openSheet({cls:'tall rp',rp:true,live:()=>true,render:rpView})}
 async function rpXlsx(){
@@ -5218,10 +5257,10 @@ function newsSheet(){
 // tasto «vai» sotto le notifiche che portano a una schermata precisa; il riepilogo solo finché è «Settimana scorsa»
 const ntBtn=n=>{const b=(a,l)=>`<div style="margin-top:8px"><button type="button" class="btn ghost sm" ${a}>${l}</button></div>`;
   if(n.tipo==='ritardo'&&(D().ordini[n.rif]||{}).stato==='inviato'&&!D().ordini[n.rif].ricevuto)return b('data-a="tab" data-v="arrivi"','Apri Arrivi');
-  if(n.tipo==='riepilogo'&&n.rif===agAdd(agLun(today()),-7))return b('data-a="rieOpen"','Apri il riepilogo');return''};
+  if(n.tipo==='riepilogo'&&n.rif===agAdd(agLun(today()),-7))return b('data-a="rieOpen"','Apri il riepilogo');if(n.tipo==='tetto'&&isMgr(meU()))return b('data-a="rpOpen"','Apri Consumi e costi');return''};
 function notifSheet(){
   const me=meU();const unread=myNotifs(me).filter(n=>!n.letta);
-  const NI={ritardo:'clock',riepilogo:'chart',bolla:'box',listino:'sheet',agenda:'calendar',richiesta:'inbox',approvata:'check',rifiutata:'x',ordinato:'truck',staff:'user',arrivo:'box',scadenza:'clock',promemoria:'bell',prezzi:'warn',urgente:'warn',orari:'calendar',cambio:'users'};
+  const NI={ritardo:'clock',riepilogo:'chart',tetto:'chart',bolla:'box',listino:'sheet',agenda:'calendar',richiesta:'inbox',approvata:'check',rifiutata:'x',ordinato:'truck',staff:'user',arrivo:'box',scadenza:'clock',promemoria:'bell',prezzi:'warn',urgente:'warn',orari:'calendar',cambio:'users'};
   openSheet({live:()=>true,render:()=>{const ns=myNotifs(me).slice(0,80);return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Notifiche</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   ${!pushActive()&&pushFb()&&(pushOk()||iosWeb())?`<div class="push-riga">${ic('bell')}<span>Su questo telefono non suonano: le vedi solo aprendo l'app.</span><button type="button" class="btn primary sm" data-a="${iosWeb()?'instOpen':pushDenied()?'pushHelp':'pushOn'}">${iosWeb()?'Guarda il video':pushDenied()?'Come fare':'Attiva'}</button></div>`:''}
   ${ns.length?ns.map(n=>`<div class="notif ${unread.some(x=>x.id===n.id)?'unread':''}">${ic(NI[n.tipo]||'bell')}<div><div class="nt">${esc(n.titolo)}</div>${n.testo?`<div class="nx">${esc(n.testo)}</div>`:''}<div class="nx small">${ago(n.creato)}</div>${ntBtn(n)}</div></div>`).join(''):'<p class="muted">Nessuna notifica.</p>'}`}});
@@ -5686,7 +5725,7 @@ function voiceSheet(){
    config/app.funz {agenda:true}: le funzioni nuove partono spente. Conta d'uso in config/uso_<AAAA-MM> {agenda:{<persona>:giorni}}, al massimo una scrittura al giorno per telefono (jona_uso).
    Agenda: config/agenda_<AAAA-MM> {tipo:'agenda',e:{<id>:ev}}, ricorrenti in config/agenda_ric. ev={t,g:'AAAA-MM-GG',h:'HH:MM'|'',cop,note,vis:'io'|'tutti'|'rep',rep:[],da,cr,mod,r:''|'s'|'m'}.
    Cancellare = e.<id>: null. Per reparto: lo staff vede i suoi, i gestori tutti. «Solo io» è nascosto solo nell'interfaccia (tutti i membri leggono config). */
-const FUNZ=[{id:'ricette',l:'Ricette e costo dei piatti',d:'Ricette con gli ingredienti presi dai listini: l\'app calcola quanto costa ogni piatto e il food cost, e avvisa quando un prezzo lo fa salire. Solo per i gestori.',on:true},{id:'cantina',l:'Cantina Vini',d:'Schede dei vini scritte con l\'IA da una foto dell\'etichetta, cosa consigliare al tavolo in base al piatto e inventario delle bottiglie (vendute e in casa).',on:true},{id:'bar',l:'Bar: cocktail e alcolici',d:'Oltre 200 cocktail con dosi, bicchiere e passaggi, e l\'inventario delle bottiglie del bar (intere e quanto resta di quella aperta). Per gestori, responsabili e bartender.',on:true},{id:'agenda',l:'Agenda',d:'Eventi, gruppi e cose da ricordare. Chi ha un evento oggi vede la striscia «Oggi in hotel».'},{id:'ritardi',l:'Consegne in ritardo',d:'Se una consegna non è stata controllata entro l\'ora stabilita del giorno previsto (di partenza le 13 per la mattina, le 19 per il pomeriggio), chi gestisce riceve un avviso e in Arrivi compare «in ritardo». Le consegne attese si vedono anche nell\'agenda.'},{id:'ricerca',l:'Ricerca unica',d:'Una barra «Cerca» in cima alle schede: trova prodotti, persone, messaggi ed eventi dell\'agenda. Ognuno trova solo quello che può già vedere.'},{id:'riepilogo',l:'Riepilogo del lunedì',d:'Ogni lunedì chi gestisce riceve un avviso: il riepilogo della settimana passata è pronto in Storico, con ordini, spesa stimata e consegne con differenze. Se nella settimana non è successo niente, l\'avviso non parte.'},{id:'turni',l:'Promemoria del turno',d:'Chi lavora riceve una notifica 1 ora prima di ogni turno pubblicato negli Orari (anche con l\'app chiusa). Per i turni spezzati arriva prima di ogni parte.',on:true},{id:'proponi',l:'Proponi la settimana',d:'Negli Orari compare il pulsante «Proponi la settimana»: copia i turni della settimana prima, lascia vuoti ferie, malattia e permessi vecchi e tiene quelli già segnati. Poi correggi e pubblichi. Spenta: i turni si fanno solo a mano.'},{id:'hotel',l:'Hotel',d:'Collegamento con l\'app dell\'hotel: camere e ospiti di oggi, vassoi da ritirare, guasti, richieste ed eventi. Accendila quando l\'app dell\'hotel è in uso.'}];
+const FUNZ=[{id:'ricette',l:'Ricette e costo dei piatti',d:'Ricette con gli ingredienti presi dai listini: l\'app calcola quanto costa ogni piatto e il food cost, e avvisa quando un prezzo lo fa salire. Solo per i gestori.',on:true},{id:'cantina',l:'Cantina Vini',d:'Schede dei vini scritte con l\'IA da una foto dell\'etichetta, cosa consigliare al tavolo in base al piatto e inventario delle bottiglie (vendute e in casa).',on:true},{id:'bar',l:'Bar: cocktail e alcolici',d:'Oltre 200 cocktail con dosi, bicchiere e passaggi, e l\'inventario delle bottiglie del bar (intere e quanto resta di quella aperta). Per gestori, responsabili e bartender.',on:true},{id:'agenda',l:'Agenda',d:'Eventi, gruppi e cose da ricordare. Chi ha un evento oggi vede la striscia «Oggi in hotel».'},{id:'ritardi',l:'Consegne in ritardo',d:'Se una consegna non è stata controllata entro l\'ora stabilita del giorno previsto (di partenza le 13 per la mattina, le 19 per il pomeriggio), chi gestisce riceve un avviso e in Arrivi compare «in ritardo». Le consegne attese si vedono anche nell\'agenda.'},{id:'tetti',l:'Tetto di spesa',d:'Quanto può spendere al mese ogni reparto. Chi gestisce vede quanto resta in «Consumi e costi» e riceve un avviso quando ci si avvicina. Avvisa e basta: non blocca mai un ordine.'},{id:'ricerca',l:'Ricerca unica',d:'Una barra «Cerca» in cima alle schede: trova prodotti, persone, messaggi ed eventi dell\'agenda. Ognuno trova solo quello che può già vedere.'},{id:'riepilogo',l:'Riepilogo del lunedì',d:'Ogni lunedì chi gestisce riceve un avviso: il riepilogo della settimana passata è pronto in Storico, con ordini, spesa stimata e consegne con differenze. Se nella settimana non è successo niente, l\'avviso non parte.'},{id:'turni',l:'Promemoria del turno',d:'Chi lavora riceve una notifica 1 ora prima di ogni turno pubblicato negli Orari (anche con l\'app chiusa). Per i turni spezzati arriva prima di ogni parte.',on:true},{id:'proponi',l:'Proponi la settimana',d:'Negli Orari compare il pulsante «Proponi la settimana»: copia i turni della settimana prima, lascia vuoti ferie, malattia e permessi vecchi e tiene quelli già segnati. Poi correggi e pubblichi. Spenta: i turni si fanno solo a mano.'},{id:'hotel',l:'Hotel',d:'Collegamento con l\'app dell\'hotel: camere e ospiti di oggi, vassoi da ritirare, guasti, richieste ed eventi. Accendila quando l\'app dell\'hotel è in uso.'}];
 const funzOn=k=>{const f=cfg().funz||{};return k in f?!!f[k]:!!(FUNZ.find(x=>x.id===k)||{}).on};
 async function funzSet(k,on){const f=FUNZ.find(x=>x.id===k);if(!f)return;
   await put('config','app',Object.assign({},cfg(),{funz:Object.assign({},cfg().funz||{},{[k]:!!on})}));toast(f.l+(on?' accesa':' spenta'))}
@@ -5696,7 +5735,7 @@ async function usoSegna(k){const me=realU();if(!me||!S.db)return;const g=today()
   const id='uso_'+usoMese(),d=D().config[id],n=Number(((d||{})[k]||{})[me.id]||0)+1;
   try{if(d)await upd('config',id,{[k+'.'+me.id]:n});else await put('config',id,{tipo:'uso',[k]:{[me.id]:n}})}catch(e){}}
 function funzRows(){return`<div class="setrow"><div><b>Funzioni</b><span>Accendi solo quelle che servono: spente non compaiono a nessuno</span></div></div>`+FUNZ.map(f=>{const u=usoInfo(f.id);
-  return`<div class="setrow"><div><b>${esc(f.l)}</b><span>${esc(f.d)}${funzOn(f.id)?`<br>Usata da ${u.p} ${u.p===1?'persona':'persone'}, ${u.n} ${u.n===1?'volta':'volte'} questo mese`:''}</span></div><div class="seg">${[[1,'Accesa'],[0,'Spenta']].map(([v,l])=>`<button type="button" aria-pressed="${funzOn(f.id)===!!v}" data-a="funzSet" data-k="${f.id}" data-v="${v}">${l}</button>`).join('')}</div></div>${avOre(f.id)}`}).join('')}
+  return`<div class="setrow"><div><b>${esc(f.l)}</b><span>${esc(f.d)}${funzOn(f.id)?`<br>Usata da ${u.p} ${u.p===1?'persona':'persone'}, ${u.n} ${u.n===1?'volta':'volte'} questo mese`:''}</span></div><div class="seg">${[[1,'Accesa'],[0,'Spenta']].map(([v,l])=>`<button type="button" aria-pressed="${funzOn(f.id)===!!v}" data-a="funzSet" data-k="${f.id}" data-v="${v}">${l}</button>`).join('')}</div></div>${avOre(f.id)}${f.id==='tetti'?tetSet():''}`}).join('')}
 /* ore degli avvisi, sotto la funzione accesa: vuoto o sbagliato = ora di partenza */
 const AV_ORE={ritardi:[['m','Consegna del mattino: in ritardo dalle','13:00'],['p','Consegna del pomeriggio: in ritardo dalle','19:00']],riepilogo:[['rie','Avviso del lunedì alle','09:00']]};
 const avOraDi=k=>{const v=k==='rie'?cfg().rie:(cfg().rit||{})[k];return orMin(v)==null?Object.values(AV_ORE).flat().find(x=>x[0]===k)[2]:v};
@@ -6377,7 +6416,7 @@ rbest:d=>rswapTo(d.r,d.i,d.p),
   rcvAll:d=>confirmReceipt(d.o,true),
   rcvGo:d=>confirmReceipt(d.o,false),
   agCon:()=>{while(sheets.length)closeSheet(true);S.tab='arrivi';render();window.scrollTo(0,0)},
-  rpOpen:()=>{if(isMgr(meU()))openReport()},
+  rpOpen:()=>{if(isMgr(meU())){if(tetOn()&&tetReps().length)usoSegna('tetti');openReport()}},
   rpPer:d=>{rpState().per=d.v;refreshSheet()},
   rpAll:()=>{rpState().all=true;refreshSheet()},
   rpBack:()=>{const R=rpState(),b=(R.back||[]).pop();if(b){Object.assign(R,b);R.all=false;refreshSheet()}},
@@ -6472,7 +6511,7 @@ const IN={
   cfgName:t=>{S.cfgName=t.value},
   cfgLuogo:t=>{S.cfgLuogo=t.value}
 };
-const CH={avOra:t=>avOraSet(t.dataset.k,t.value),phSel:t=>{S.phSel=t.value;refreshSheet()},
+const CH={avOra:t=>avOraSet(t.dataset.k,t.value),tet:t=>tetSalva(t.dataset.k,t.value),tetAv:t=>upd('config','app',{tetAv:Number(t.value)}).then(()=>toast('Primo avviso al '+tetAv()+'% del tetto')),phSel:t=>{S.phSel=t.value;refreshSheet()},
   rcu:t=>{const g=S.rcf&&S.rcf.ing[+t.dataset.i];if(g){g.u=t.value;refreshSheet()}},
   formsel:t=>{S.form[t.dataset.k]=t.value},brfcat:t=>{if(S.brf)S.brf.cat=t.value},
   cv:t=>{const v=num(t.value);setCart(t.dataset.p,v==null?0:v)},
