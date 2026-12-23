@@ -18,6 +18,17 @@ for(const [k,v] of [['nome','Mario'],['cognome','Rossi'],['username','mario'],['
 await pg.click('[data-a="setupGo"]');await pg.waitForSelector('.testbar');await w(300);
 await pg.evaluate(()=>makeTestData());await w(900);
 await pg.evaluate(async()=>{await funzSet('agenda',true);await funzSet('hotel',true);await funzSet('proponi',true);await put('config','agenda_'+today().slice(0,7),{tipo:'agenda',e:{giro:{t:'Gruppo di prova',g:today(),h:'20:00',da:S.me.id,ts:now()}}})});await w(400);
+// dati in più: ordini aperti, spediti, ricevuti con differenze, chat, vino, bar (forme prese da test-report, test-bolla, test-v27)
+await pg.evaluate(async()=>{const ago=(d,h=10)=>{const x=new Date();x.setHours(h,0,0,0);x.setDate(x.getDate()-d);return x.getTime()};
+ const L=(pid,nome,unita,prezzo,qta,da)=>({key:pid,pid,nome,codice:'',unita,prezzo,qta,da:da.map(([n,r,q])=>({n,r,q}))});
+ const O=(id,d,items,x={})=>put('ordini',id,Object.assign({fornitoreId:'mariano',fornitoreNome:'F.lli Mariano',stato:'inviato',items,richieste:[],creato:ago(d,9),inviato:ago(d),inviatoDa:S.me,metodo:''},x));
+ await O('gr_1',1,[L('mar17','Zucchine','kg',2.5,6,[['Luca Bianchi','cucina',6]]),L('mar12','Basilico','pz',0.8,5,[['Anna Verdi','sala',5]])]);
+ await O('gr_2',5,[L('mar17','Zucchine','kg',2.5,6,[['Luca Bianchi','cucina',6]])],{ricevuto:ago(4),ricevutoDa:S.me,ricevutoNome:'Mario Rossi',differenze:1,ricezione:{righe:[{nome:'Zucchine',codice:'',unita:'kg',qta:6,arr:5,motivo:'quantita'}],note:'',foto:''}});
+ await O('gr_3',9,[L('mar03','Melone retato','pz',3,2,[['Anna Verdi','sala',2]])]);
+ await O('gr_4',0,[L('mar17','Zucchine','kg',2.5,50,[['Luca Bianchi','cucina',50]])],{stato:'aperto'});
+ const io=S.me.id;await put('messaggi','m1',{c:'tutti',da:io,t:'Stasera 80 coperti',creato:now()-6e5}).catch(()=>{});await put('messaggi','m2',{c:'tutti',da:'u_prova',t:'Va bene',creato:now()-3e5}).catch(()=>{});
+ await put('config','cantina',{v:{v1:{n:'Vermentino di prova',cant:'Cantina finta',ann:'2024',tipo:'bianco',q:5,min:2,pv:30,pc:12}}}).catch(()=>{});
+});await w(400);
 const SNAP=await pg.evaluate(()=>JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage[k]]))));
 const impr=()=>pg.evaluate(()=>{let h=0;const s=document.body.innerHTML.replace(/<div class="toast[\s\S]*?<\/div>/g,'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;let l=0;const t=JSON.stringify(localStorage);for(let i=0;i<t.length;i++)l=(l*31+t.charCodeAt(i))|0;return{h,l,n:sheets.length,f:__f.length,sy:scrollY,ae:document.activeElement?.tagName+(document.activeElement?.dataset?.k||'')}}).catch(()=>null);
 const base=async tab=>{await pg.evaluate(s=>{localStorage.clear();for(const [k,v] of Object.entries(JSON.parse(s)))localStorage[k]=v},SNAP).catch(()=>{});await pg.goto(URL0);await pg.waitForFunction(()=>typeof S!=='undefined'&&S.me&&!S.splash&&document.querySelector('.testbar'),null,{timeout:9000});
