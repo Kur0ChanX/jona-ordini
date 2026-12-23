@@ -119,4 +119,7 @@ Secondo pezzo di H (io, 23/12): la lingua prima di entrare vive nel telefono (`j
 Prove: `test-lingue` 19, `test-lingue-accesso` 17, `test-firebase-lingue` 18, più demo, moduli, librerie, apertura, notifiche, push-iphone, campi-16, news, v40, telefoni, rientro, salvagente, google, push, fermo, buchi verdi; `test-giro` verde. Non provato: iPhone, iPad, Mac, un telefono vero. Restano in italiano: guida delle notifiche, cocktail, vini, Novità.
 Errori trovati dalle prove: giro infinito sui cambi turno (corretto); pulsante scelto illeggibile sul fondo scuro (corretto, ora misurato).
 
-PUNTO ESATTO (23/12 18:44): U, J, R, H fatte e provate, spente, non online. Tutto il piano aspetta Mario: B48 (v130), poi B49, B50, B51 per la v131 (B53 approvata); B52 = altre lingue. Nessun aiutante né comando aperto. PROSSIMO PASSO: al sì alla B48, i comandi nel PUNTO ESATTO di D72; al sì alle altre, v131 (APP_VER, NEWS, CACHE, struttura.md, foto approvate).
+## Diario
+- 23/12 21:52 · v130 pubblicata senza le funzioni nuove; poi rimesse sul ramo (revert di 9adf08e, 0 differenze di codice da b0949e0). Inglese approvato da Mario (B53).
+
+PUNTO ESATTO (23/12 21:52): U, J, R, H fatte e provate, spente, non online, sul ramo. Aspettano Mario: B49 (ricerca), B50 (tetto), B51 («Il mio giorno»), B52 (altre lingue). PROSSIMO PASSO: ai sì, v131 (APP_VER, NEWS max 20 voci, CACHE, struttura.md, foto approvate), giro completo, unione.
