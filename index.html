@@ -3262,25 +3262,25 @@ const ritAsp=o=>o.stato==='inviato'&&!o.ricevuto&&ritAt(o)>0;
 const ritDue=o=>funzOn('ritardi')&&ritAsp(o)&&now()>=ritAt(o);
 const ritGg=o=>Math.round((agD(today())-agD(o.consegna))/864e5);
 const ritTxt=o=>{const g=ritGg(o);return g<=0?'in ritardo':g===1?'in ritardo da ieri':'in ritardo da '+g+' giorni'};
-const ritMsg=o=>['Consegna in ritardo: '+forn(o.fornitoreId).nome,'Prevista '+consegnaTxt(o.consegna)+(o.fascia?', '+o.fascia:'')+'. La merce non risulta ancora controllata.'];
-async function ritTick(me){if(!funzOn('ritardi')||!isMgr(me))return;let srv=null;
-  for(const o of Object.values(D().ordini)){if(!ritDue(o)||o.rit===o.consegna||now()-ritAt(o)>3*864e5)continue;
+const ritMsg=o=>['Consegna in ritardo: '+forn(o.fornitoreId).nome,'Prevista '+consegnaTxt(o.consegna)+(o.fascia?', '+o.fascia:'')+'. Non risulta ancora controllata.'];
+async function ritTick(me){if(ritTick.run||!funzOn('ritardi')||!isMgr(me))return;let srv=null;ritTick.run=true;
+  try{for(const o of Object.values(D().ordini)){if(!ritDue(o)||o.rit===o.consegna||now()-ritAt(o)>3*864e5)continue;
     if(srv===null)srv=await agSrv().catch(()=>false);const nid='rit_'+o.id+'_'+o.consegna,[t,x]=ritMsg(o),nuova=!D().notifiche[nid];
     await upd('ordini',o.id,{rit:o.consegna});if(!nuova)continue;
     await put('notifiche',nid,{a:'gestori',titolo:t,testo:x,tipo:'ritardo',rif:o.id,letta:false,creato:now(),da:me.id});
-    if(!srv||now()-ritAt(o)>15*60000)pushSend('gestori',t,x);toast(t,'warn')}}
+    if(!srv||now()-ritAt(o)>15*60000)pushSend('gestori',t,x);toast(t,'warn')}}finally{ritTick.run=false}}
 // consegne attese in un giorno, nell'agenda (sola lettura: si tocca e si apre «Arrivi»)
 const conGg=g=>funzOn('ritardi')?Object.values(D().ordini).filter(o=>o.consegna===g&&o.stato==='inviato').sort((a,b)=>(a.fascia==='mattina'?0:1)-(b.fascia==='mattina'?0:1)):[];
 const conH=g=>conGg(g).map(o=>`<div class="ag-w"><button type="button" class="ag-ev" data-a="agCon"><span class="ag-h">${ic('truck')}</span><span class="ag-b"><b>Consegna: ${esc(forn(o.fornitoreId).nome)}</b><span class="muted small">${o.fascia?esc(agCap(o.fascia))+' · ':''}${o.ricevuto?'arrivata':ritDue(o)?ritTxt(o):'in arrivo'}</span></span></button></div>`).join('');
 // il fornitore ha spostato la consegna: giorno nuovo, il ritardo sparisce e l'avviso può ripartire
-const ritBox=(o,f)=>ritDue(o)&&isMgr(meU())?`<div class="banner" role="note">${ic('clock')}<div><b>${agCap(ritTxt(o))}</b><br>Prevista ${consegnaTxt(o.consegna)}${o.fascia?', '+esc(o.fascia):''}.${f.telefono?` <a href="tel:${esc(f.telefono)}">Chiama ${esc(f.nome)}</a>`:''}<label class="lbl" for="rit-g">Il fornitore l'ha spostata? Scegli il giorno nuovo</label><input type="date" class="inp" id="rit-g" min="${today()}" data-ch="ritG" data-o="${o.id}"></div></div>`:'';
+const ritBox=(o,f)=>ritDue(o)&&isMgr(meU())?`<div class="banner" role="note">${ic('clock')}<div><b>${agCap(ritTxt(o))}</b><br>Prevista ${consegnaTxt(o.consegna)}${o.fascia?', '+esc(o.fascia):''}.${f.telefono?`<div style="margin:10px 0"><a class="btn ghost sm" href="tel:${esc(f.telefono)}">${ic('phone')} Chiama ${esc(f.nome)}</a></div>`:''}<label class="lbl" for="rit-g">Il fornitore l'ha spostata? Scegli il giorno nuovo</label><input type="date" class="inp" id="rit-g" min="${today()}" data-ch="ritG" data-o="${o.id}"></div></div>`:'';
 function vArrivi(){
   const all=Object.values(D().ordini);
   const pend=all.filter(o=>o.stato==='inviato'&&!o.ricevuto).sort((a,b)=>String(a.consegna||'9').localeCompare(String(b.consegna||'9'))||(a.inviato-b.inviato));
   const done=all.filter(o=>o.ricevuto).sort((a,b)=>b.ricevuto-a.ricevuto).slice(0,20);
   const fd=o=>`${fDot(o.fornitoreId)}`;
   return`<h1 class="vt">Arrivi</h1><p class="vsub">${pend.length?(pend.length===1?'Una consegna':pend.length+' consegne')+' da controllare':'Nessuna consegna in attesa'}</p>
-  ${pend.length?`<div class="panel">${pend.map(o=>`<button type="button" class="row link" data-a="rcvOpen" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${o.items.length} ${o.items.length===1?'articolo':'articoli'}, ordinato ${ago(o.inviato)}${o.consegna?', consegna '+consegnaTxt(o.consegna):''}</div></div>${ritDue(o)?pill('ko',ritTxt(o)):''}${o.bolla?pill('ok','bolla letta'):CODA.list.some(x=>x.oid===o.id)?pill('wait','bolla in coda'):''}<span class="btn primary sm">Controlla</span></button>`).join('')}</div>`
+  ${pend.length?`<div class="panel">${pend.map(o=>`<button type="button" class="row link" data-a="rcvOpen" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${o.items.length} ${o.items.length===1?'articolo':'articoli'}, ordinato ${ago(o.inviato)}${o.consegna?', consegna '+consegnaTxt(o.consegna):''}</div>${ritDue(o)?`<div style="margin-top:6px">${pill('ko',ritTxt(o))}</div>`:''}</div>${o.bolla?pill('ok','bolla letta'):CODA.list.some(x=>x.oid===o.id)?pill('wait','bolla in coda'):''}<span class="btn primary sm">Controlla</span></button>`).join('')}</div>`
   :empty('box','Niente in arrivo','Quando Maurizio invia un ordine a un fornitore, compare qui per il controllo della merce.')}
   ${done.length?`<h2 class="sec">Controllati di recente</h2><div class="panel">${done.map(o=>`<button type="button" class="row link" data-a="rcvView" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${esc(o.ricevutoNome||'')} ${ago(o.ricevuto)}</div></div>${o.prezziDiversi&&showPrices()?pill('ko',o.prezziDiversi===1?'1 prezzo diverso':o.prezziDiversi+' prezzi diversi'):''}${o.differenze?pill('wait',o.differenze===1?'1 differenza':o.differenze+' differenze'):o.nonControllati?pill('wait',o.nonControllati+' non controllati'):pill('ok','tutto ok')}</button>`).join('')}</div>`:''}`;
 }
