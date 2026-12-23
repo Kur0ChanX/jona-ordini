@@ -28,7 +28,7 @@ const PAGA = /(^|-)(pro|carbon|neon|argon)(-|$)/;
 // mai: quelli sopra, di prova o fatti per altro (immagini, voce, dal vivo…)
 const MAI = /(^|-)(pro|carbon|neon|argon|preview|exp|experimental|image|imagen|nano|banana|omni|tts|audio|live|transcribe|translate|embedding|robotics|computer|customtools|veo|lyria|gemma|aqa|learnlm)(-|$)/;
 const MIN = 60000, GIORNO = 1440 * MIN;
-export const LIMITI = { esamiAlGiorno: 3, esamiSenzaMotori: 8, esameMs: 20000, elencoMs: 10000, elencoOgni: GIORNO, riprovaElenco: 10 * MIN, riesame: 7 * GIORNO, bocciato: 7 * GIORNO, morto: 30 * GIORNO, tentativi: 4, pausaLento: 3 * MIN, pausaMinuto: MIN, pausaQuota: 60 * MIN };
+export const LIMITI = { esamiAlGiorno: 3, esamiSenzaMotori: 8, esameMs: 20000, elencoMs: 10000, elencoOgni: GIORNO, riprovaElenco: 10 * MIN, riesame: 7 * GIORNO, bocciato: 7 * GIORNO, morto: 30 * GIORNO, tentativi: 4, riprova503: 2500, pausaLento: 3 * MIN, pausaMinuto: MIN, pausaQuota: 60 * MIN };
 const FOTO = "iVBORw0KGgoAAAANSUhEUgAAAcwAAAC+AQAAAACQPQJVAAAE5klEQVR42u2ZP4gcVRzHP28yyU6CZgcMcsWRfUUUiQghVcDgjeGK8wpJs6RNk0ZB1oBwRfDeSYqrzIIgYuNpFa+xMkQIyRwe3BYWiRY2B879UQI2syfo7PF2fhYze38C2TdcY+FMs8PsfN7vN29+8+b7nZ8Sjrj1PY681WiN1miN1ughdMEMlKaPUnoVgBXoocUxrojkNDOOSToPrRUREWFK1vJWxpQ8f0s9YPdMRjsHZk9GxXhnEsivP7362JVw9v4DlhN24u9fXloDkNcBy8Z3Y/P1AWU2oXngYB6FMDA95lxRU5oQsA3QLQ53ICVmxoVuFrsqAXwDWAP8wSIXXKhPANADRO/9ExNWKglDBh3AiwE2gC+qVZNvUAePLkVIxUK0hsd0M8ijBODLhFxXQWN81BWIoAx+I8Um0Pdd9zXCwgsCYMtLD1GpK6pfXuvFj9CTBVSmMwdeVOVa27CiAWVGY16GF5dcqAVDmpNDRgZABmdJ3QlrsoA52hZUeweAAJoYN5qjILLnb0K63AN8E0JQJjA2YSEFi2mAx+TeoOYyiQsNzTdwNgNG58ZdIM6Zdi0w1m9k0u9LNt9akw0RyYOWrOWtNGy6FhjPToCU9zgEVKZBpUHqfOiUSSC4OXrwgJUYmDuxEI9DVS1qa7RGa7RGa7RGn49uM5zX3GYlGkbD+QgIWYAVD6WMO2qKT9QbiYRQTARiKiZ8a3jKljJkN80nEry78bczDhmyJfatpjSyqQ3btB+3RNKv7HxL1vKWZA4ZAkSXmCRuAmj4q2NNCiplUCHhWPyMwNwv1FYXDBCyUwG9ju0DtwCY6DRKy5JUQB8w7eFTqtjuyPCsVpnhfB2IP91zSIUPCdzow3c5B14khUwsPVY42hmHXontLcjjRdBAp/RKop3aH2bw1yc9bhdjddmNYEhepZoeqXW9f2aHzDDwNVGVacrOgRd9Epcz3AeIramAThsLeWySMuomHL82tphGaBzv+DlEajTDP4F3d7znGNWwx3qIxXTKGS7uymaVaYpWzwkYU7iMbnlX/CpojMVklFPayYvfXhVUJdtB/ARTeJWu3avl8Wh+3uRRMHnixyulofrzBi9dB+T3z8z4apJfY0/hq7wJIQn8bc1iE8B+MOWeYbrrxB1MgIbE5clqx1GjNVqjNVqjNepCF1Q4CIoGxzYD5QGiB5qh0v3IGfXpACiFngfk+uk2QPp4vCB4xV/6OjKzj4oIsycBkq2H0D61lY13HHJHGnZKWrIoW6XHyFprfclE7mw5HceEd1jlD3SvgW9wy0spvprvyyQvIcMawtMutPzI7+8FSSEYL/MOiB9zSK5vawajL/luKc2owQHQSy4BC6KlAvqs8bM/g3mbkxXQ+6MGh/KBrn5jGl77LfnHhdqDDQ4fRCf4cA3tjOpDPGpwtK8CEb/co2E+5B+3z2GGssGxDOTo1fcASSpe636Dw5okaAAD7Y4aE+w3OAB1DIBGolxRPTCg2geezi4GVIWSSAghXR4lfPzeZAezW6maUuFgg8N7p3go6Oy4UJXtag65a51lA+a74xx3GfWHmQh88vy8mX0VIHnzCbc/5+K0c5VIlEhrTfoJl1AiIq3kWJYznzTdq8TpZ7yUnphELZjwwpEch6gjO478P3lxDI+OnqjfrzVaozVaozX6v0b/BZp8dnOEH2LhAAAAAElFTkSuQmCC";
 const giorno = t => new Date(t).toISOString().slice(0, 10);
 export const vuoto = () => ({ v: 2, uso: "", buoni: [], bocciati: {}, morti: {}, pausa: {}, esaminati: {}, versione: {}, pensione: {}, visti: [], senzaPensiero: {}, esami: { g: "", n: 0 }, riserveT: 0, elencoT: 0, chiave: { ok: true, t: 0 }, avvisati: {} });
@@ -46,6 +46,7 @@ export function diagnosi(st, msg = "") {
   if (st === 400) return "richiesta";
   return "occupato"; // 429, 5xx, rete, tempo scaduto
 }
+const aspetta = ms => new Promise(ok => setTimeout(ok, ms));
 async function chiedi(id, corpo, chiave, ms, f) {
   try {
     const r = await f(API + "models/" + id + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": chiave }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(ms) });
@@ -112,9 +113,13 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
     return !(v && vietato(v));
   }
   // un esame: "ok", "male" (legge male o motore vietato), oppure la diagnosi dell'errore
-  async function esamina(s, id) {
+  // 503 = Google sovraccarico, va e viene in pochi secondi (visto dal vivo il 23/12/2026): di notte si riprova due volte, e non consuma l'esame
+  async function esamina(s, id, calma = true) {
     s.esami.n++;
-    const r = await prova(id, esame.corpo, chiave, LIMITI.esameMs, f, s), d = diagnosi(r.st, r.msg);
+    let r = await prova(id, esame.corpo, chiave, LIMITI.esameMs, f, s);
+    for (let i = 0; calma && r.st === 503 && i < 2; i++) { await aspetta(LIMITI.riprova503); r = await prova(id, esame.corpo, chiave, LIMITI.esameMs, f, s); }
+    if (r.st === 503) s.esami.n--;
+    const d = diagnosi(r.st, r.msg);
     if (d === "chiave") await chiaveKo(s, r.st, r.msg);
     if (d !== "ok") return d;
     let ok = false; try { ok = !!esame.giusto(testo(r.j), r.j); } catch (e) { /* risposta senza la forma attesa */ }
@@ -142,7 +147,7 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
         if (s.esami.n >= (vivi(s).length ? LIMITI.esamiAlGiorno : LIMITI.esamiSenzaMotori) || !s.chiave.ok) break;
         if (forza && (vivi(s).length || entro - Date.now() < LIMITI.esameMs)) break; // c'è una persona che aspetta: basta il primo buono
         if (s.buoni.includes(id) || s.bocciati[id] || s.morti[id]) continue;
-        const r = await esamina(s, id);
+        const r = await esamina(s, id, !forza);
         if (r === "ok") s.buoni.push(id); else if (r === "spento") s.morti[id] = t; else if (r === "male" || r === "richiesta") s.bocciati[id] = t;
       }
       // riesame di quello in uso: ogni 7 giorni, o subito se Google lo ha spostato. Due letture sbagliate di fila = si cambia
@@ -177,7 +182,7 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
   // Risponde { ok, j, motore, riserva } (j nel formato di Gemini) o { ok: false, st, msg }
   async function chiama(corpo, { ms = 60000, totale = 85000, riserve: conRiserve = true } = {}) {
     const fine = Date.now() + totale, s = await carica(), prima = JSON.stringify(s), provati = new Set();
-    let ultimo = { st: 503, msg: "nessun motore disponibile" }, sbagliata = 0;
+    let ultimo = { st: 503, msg: "nessun motore disponibile" }, sbagliata = 0, pieni = [];
     const giro = async () => {
       for (const id of fila(s)) {
         const resto = Math.min(ms, fine - Date.now());
@@ -194,11 +199,14 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
         ultimo = { st: r.st || 504, msg: r.msg };
         if (d === "richiesta") { if (++sbagliata > 1 || vivi(s).length < 2) return Object.assign({ ok: false }, ultimo); continue; } // due motori d'accordo = è sbagliata la domanda
         if (d === "chiave") { await chiaveKo(s, r.st, r.msg); return null; }
+        if (r.st === 503) pieni.push(id);
         if (d === "spento") togli(s, id, s.morti); else ferma(s, id, r);
       }
       return null;
     };
     let esito = await giro();
+    // sovraccarico: un secondo giro sugli stessi motori dopo pochi secondi, prima delle riserve
+    if (!esito && pieni.length && s.chiave.ok && fine - Date.now() > LIMITI.riprova503 + 8000) { await aspetta(LIMITI.riprova503); pieni.forEach(i => provati.delete(i)); esito = await giro(); }
     // nessun motore vivo: elenco nuovo ed esami adesso (al massimo ogni 10 minuti). Vivi ma occupati: si passa alle riserve
     if (!esito && !vivi(s).length) { await aggiorna(true, s, fine); esito = await giro(); }
     for (const x of esito || !conRiserve ? [] : riserve) {

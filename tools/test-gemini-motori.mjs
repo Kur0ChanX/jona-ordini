@@ -1,6 +1,8 @@
 // v130 (D72): /gemini del Worker coi motori che si riagganciano. Google, Cloudflare e D1 finti (node:sqlite). Nessuna rete.
 import worker from '../worker/src/index.js';
+import { LIMITI } from '../worker/src/riaggancio.js';
 import { DatabaseSync } from 'node:sqlite';
+LIMITI.riprova503=5;
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const d1=()=>{const db=new DatabaseSync(':memory:'),st=(q,a=[])=>({bind:(...b)=>st(q,b),first:async()=>db.prepare(q).get(...a)??null,all:async()=>({results:db.prepare(q).all(...a)}),run:async()=>{db.prepare(q).run(...a);return{success:true}}});return{prepare:q=>st(q),batch:async l=>{for(const x of l)await x.run()},raw:db}};
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),TOK=b64({alg:'RS256'})+'.'+b64({sub:'uidMembro123',exp:Math.floor(Date.now()/1000)+3600})+'.x';
