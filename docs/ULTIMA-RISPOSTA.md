@@ -1,9 +1,24 @@
-# Ultima risposta di Claude (22/12/2026 18:57 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:07 ora italiana)
 
-⚠️ **ATTENZIONE: sulla B40 c'è un fatto nuovo.** La chat Casa del Kit dice che l'ultimo kit è il 117 e che arriva da un indirizzo nuovo (`kit-ynoy`). Qui l'aggiornamento legge ancora il vecchio indirizzo, e lì l'ultimo è il 111.
+✅ **FATTO**
+Ho capito: vuoi il kit nuovo con i passi della pagina. I passi 0-3 sono riusciti, e nel progetto non è ancora entrato niente. Il passo 4 è una domanda per te.
 
-Le tue preferenze ammettono solo il vecchio indirizzo, quindi non lo cambio senza il tuo sì. Ho chiesto a quella chat se il cambio l'hai già approvato.
+| Cosa | Esito |
+|---|---|
+| Kit | qui 105, nuovo 123 |
+| Rete e file scaricati | a posto |
+| File che cambiano | 85 |
+| Da unire a mano | 4, già provati in una copia: prove verdi |
+| Aggiornamento da solo | già acceso, ma legge il repo vecchio |
+| Minuti di GitHub | il push del kit non fa partire giri |
 
-💡 **PARERE:** aspetta a rispondere alla B40 finché non lo so. Se l'indirizzo nuovo è giusto, conviene installare direttamente il 117 e farlo una volta sola. Intanto il Kit 105 funziona e l'app non c'entra.
+**Titoli:** nel tuo messaggio ci sono solo le scelte degli altri progetti. Qui tengo «quadrati» e «JONA», già decisi. …
 
-⚙️ …
+## Domande a Mario
+
+❓ **DOMANDA B40, aggiornata**
+«Da ora un programma del kit aggiorna da solo i controlli di questo progetto (la cartella `.claude/`), senza la finestra del permesso. Non tocca i divieti e la guardia senza chiedertelo, non fa push, si ferma con un file. Lo accendo qui?»
+1 · Sì, compresa la riga della guardia ← consiglio
+2 · No, resto col Kit 105
+
+Vuoi che installi il Kit 123 in Jona Ordini, compresa la riga nuova della guardia, e che da lì il kit si aggiorni da solo dal repo `kit-ynoy`?
