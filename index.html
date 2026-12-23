@@ -3264,11 +3264,12 @@ const ritGg=o=>Math.round((agD(today())-agD(o.consegna))/864e5);
 const ritTxt=o=>{const g=ritGg(o);return g<=0?'in ritardo':g===1?'in ritardo da ieri':'in ritardo da '+g+' giorni'};
 const ritMsg=o=>['Consegna in ritardo: '+forn(o.fornitoreId).nome,'Prevista '+consegnaTxt(o.consegna)+(o.fascia?', '+o.fascia:'')+'. Non risulta ancora controllata.'];
 async function ritTick(me){if(ritTick.run||!funzOn('ritardi')||!isMgr(me))return;let srv=null;ritTick.run=true;
-  try{for(const o of Object.values(D().ordini)){if(!ritDue(o)||o.rit===o.consegna||now()-ritAt(o)>3*864e5)continue;
-    if(srv===null)srv=await agSrv().catch(()=>false);const nid='rit_'+o.id+'_'+o.consegna,[t,x]=ritMsg(o),nuova=!D().notifiche[nid];
+  try{for(const o of Object.values(D().ordini)){if(!ritDue(o)||o.rit===o.consegna||now()-ritAt(o)>3*864e5)continue;const nid='rit_'+o.id+'_'+o.consegna;if(ritTick.v.has(nid))continue;ritTick.v.add(nid);
+    if(srv===null)srv=await agSrv().catch(()=>false);const [t,x]=ritMsg(o),nuova=!D().notifiche[nid];
     await upd('ordini',o.id,{rit:o.consegna});if(!nuova)continue;
     await put('notifiche',nid,{a:'gestori',titolo:t,testo:x,tipo:'ritardo',rif:o.id,letta:false,creato:now(),da:me.id});
     if(!srv||now()-ritAt(o)>15*60000)pushSend('gestori',t,x);toast(t,'warn')}}finally{ritTick.run=false}}
+ritTick.v=new Set(); // già avvisati da questo telefono: il dato salvato può tornare un attimo dopo
 // consegne attese in un giorno, nell'agenda (sola lettura: si tocca e si apre «Arrivi»)
 const conGg=g=>funzOn('ritardi')?Object.values(D().ordini).filter(o=>o.consegna===g&&o.stato==='inviato').sort((a,b)=>(a.fascia==='mattina'?0:1)-(b.fascia==='mattina'?0:1)):[];
 const conH=g=>conGg(g).map(o=>`<div class="ag-w"><button type="button" class="ag-ev" data-a="agCon"><span class="ag-h">${ic('truck')}</span><span class="ag-b"><b>Consegna: ${esc(forn(o.fornitoreId).nome)}</b><span class="muted small">${o.fascia?esc(agCap(o.fascia))+' · ':''}${o.ricevuto?'arrivata':ritDue(o)?ritTxt(o):'in arrivo'}</span></span></button></div>`).join('');

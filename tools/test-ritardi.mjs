@@ -29,7 +29,7 @@ if(process.env.FOTO){await p.evaluate(()=>{$('#toasts').innerHTML=''});await p.s
 // ore 13: mattina in ritardo, pomeriggio no; ore 19 anche il pomeriggio
 await ora('2027-06-16T12:59');a=await arrivi();ok(a.o1==='','ore 12:59: la consegna del mattino non è ancora in ritardo');
 await ora('2027-06-16T13:00');a=await arrivi();ok(a.o1==='in ritardo'&&a.o2==='','ore 13: in ritardo quella del mattino, non quella del pomeriggio');
-await p.evaluate(()=>{$('#toasts').innerHTML=''});await Promise.all([tick(),tick()]);await tick();ok(await p.evaluate(()=>$('#toasts').children.length)===1,'e a schermo esce una volta sola');ok(await avvisi()==='o1,o3','un avviso solo per ordine, anche se il controllo parte più volte insieme');
+await p.evaluate(()=>{$('#toasts').innerHTML=''});await Promise.all([tick(),tick()]);await tick();const ts=await p.evaluate(()=>[...$('#toasts').children].map(e=>e.innerText.trim()).join(' | '));ok(ts==='Consegna in ritardo: Pescheria Blu','e a schermo esce una volta sola ('+ts+')');ok(await avvisi()==='o1,o3','un avviso solo per ordine, anche se il controllo parte più volte insieme');
 const n=await p.evaluate(()=>D().notifiche['rit_o1_2027-06-16']);ok(n&&n.a==='gestori'&&/Pescheria Blu/.test(n.titolo)&&/mattina/.test(n.testo)&&/Non risulta/.test(n.testo),'avviso ai gestori: '+(n?n.titolo+' · '+n.testo:'manca'));
 await p.evaluate(()=>del('notifiche','rit_o1_2027-06-16'));await p.waitForTimeout(100);await tick();ok(await avvisi()==='o3','notifica pulita: l\'avviso non torna');
 await ora('2027-06-16T19:00');a=await arrivi();ok(a.o2==='in ritardo','ore 19: in ritardo anche quella del pomeriggio');

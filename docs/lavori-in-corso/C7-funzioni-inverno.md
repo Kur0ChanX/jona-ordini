@@ -12,4 +12,4 @@ Scelte (mie, col perché):
 - Interruttore `ritardi` in `FUNZ`, spento di partenza (regola del piano).
 Fatto quando: `tools/test-ritardi.mjs` verde (oggi prima e dopo l'ora, ieri, ricevuto, senza giorno, spenta, due telefoni un solo avviso, giorno cambiato, agenda) + `test-giro`, `test-turni`, `test-agenda-*`; foto a Mario di Arrivi prima e dopo.
 
-PUNTO ESATTO (23/12 10:02): 23/12: codice dei ritardi scritto in index.html (ritAt, ritDue, ritTick, ritBox, conGg/conH, agPlan, ritG, agCon, funzione «ritardi»), non ancora provato. Trovato e corretto: all'invio la fascia (mattina/pomeriggio) non veniva salvata nell'ordine. Prossimo: scrivere tools/test-ritardi.mjs, aggiungerlo a VELOCI, poi foto a Mario.
+PUNTO ESATTO (23/12 10:06): 23/12: consegne in ritardo fatte e provate (test-ritardi; agenda v58 v59 v61 v81, moduli, turni, bolla, notifiche, orari-coperti verdi). Manca: test-giro intero (dura oltre 80 s: tetto 300), misura allineamenti di Arrivi e Controllo merce, voce in NEWS v129 e riga in struttura.md, foto a Mario. Poi K riepilogo del lunedì.
