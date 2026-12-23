@@ -1,0 +1,54 @@
+{
+"account": "108763",
+"sessione": "280aa8257810",
+"giorno": "2026-12-23",
+"turni": 3,
+"peso": 878556,
+"uscita": 26997,
+"contesto_max": 184275,
+"anomalie": [],
+"remota": "01WTjqUu6yDp",
+"aiutanti": 0,
+"strumenti": 32,
+"motori": {
+"opus": 878556
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+44,
+3429503,
+320461,
+0,
+26997
+]
+},
+"costo": 3.7897,
+"costo_fredde": 2.1405,
+"memoria_scaduta": 2,
+"ricreati": 267560,
+"fredde": [
+[
+125,
+304,
+0
+],
+[
+142,
+538,
+0
+]
+],
+"blocchi": {
+"Stop 7 · Il turno finisce con una": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Il turno finisce con una": [
+"00:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 👨🏻‍🍳 Main r10 ❓2 · domanda B40»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"09:11 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+]
+}
+}
