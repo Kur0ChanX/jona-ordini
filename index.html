@@ -1244,8 +1244,11 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=128;
+const APP_VER=129;
 const NEWS=[
+  {v:129,data:'2026-12-23',titolo:'Excel, Word e PDF anche senza rete',
+    chef:['Creare un ordine in Excel, Word o PDF e importare un listino Excel ora funziona anche senza connessione.','I file Excel dei fornitori si aprono con una versione più recente e più sicura.'],
+    dev:['D70: SheetJS 0.20.3, jsPDF 4.2.1 e JSZip 3.10.2 in `lib/` (prima da cdnjs: 0.18.5, 2.5.1, 3.10.1); via pdf.js, mai usata. `libScorta` le mette nella copia del telefono 15 secondi dopo l\'apertura, solo a chi gestisce. PDF identici a prima al pixel. D68: le prove non toccano più il database vero. Prova `tools/test-librerie.mjs`.']},
   {v:128,data:'2026-12-22',titolo:'Chi non lavora più qui non entra più',
     chef:['Disattivi una persona? Si chiudono anche i suoi accessi con password e Google. Quando la riattivi, rientra da sola nel suo profilo.','Se il suo telefono era stato approvato a mano, l\'app ti chiede se scollegarlo. Il tablet usato da più persone lascialo collegato.','Nella scheda di chi è già disattivato trovi il tasto «Scollega questo telefono».','Per eliminare un profilo ora serve la connessione: così si scollegano anche i suoi telefoni.'],
     dev:['D58: `phFermi` (app di un gestore, dopo il cambio e al massimo ogni ora) mette `membri.ok:false, fermo:true` sugli accessi `sv` e `gg` di chi è disattivato, li riapre alla riattivazione, li cancella per chi è eliminato (`jona_fermi` = eliminati ancora da chiudere, `jona_fermi_no` = accessi che non si aprono, si riprova dopo 7 giorni). Il padrone si ricava da `staff.ggu` o entrando con l\'accesso, mai da `membri.sid`. `phChiedi` / `phChiudi` per i telefoni anonimi. Corretto `ask`: con due domande di fila il tasto della seconda non rispondeva. Prova `tools/test-firebase-fermo.mjs`.']},
@@ -1328,14 +1331,17 @@ const LIB={
   firebase:{src:['lib/firebase-10.14.1.js'],ok:()=>window.firebase&&firebase.firestore&&firebase.auth},
   qr:{src:['lib/qrcode-1.4.4.js'],ok:()=>window.qrcode},
   jsqr:{src:['lib/jsqr-1.4.0.js'],ok:()=>window.jsQR},
-  xlsx:{src:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],ok:()=>window.XLSX},
-  jszip:{src:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],ok:()=>window.JSZip},
-  jspdf:{src:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],ok:()=>window.jspdf},
-  pdfjs:{src:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],ok:()=>window.pdfjsLib&&window.pdfjsWorker}
+  xlsx:{src:['lib/xlsx-0.20.3.full.min.js'],ok:()=>window.XLSX},
+  jszip:{src:['lib/jszip-3.10.2.min.js'],ok:()=>window.JSZip},
+  jspdf:{src:['lib/jspdf-4.2.1.umd.min.js'],ok:()=>window.jspdf}
 };
 const libP={};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
-function need(k){if(!libP[k])libP[k]=(async()=>{if(LIB[k].ok())return;for(const s of LIB[k].src)await loadScript(s);if(!LIB[k].ok())throw new Error('lib');if(k==='pdfjs')window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfjs.src[1]})().catch(e=>{delete libP[k];throw{code:'lib'}});return libP[k]}
+function need(k){if(!libP[k])libP[k]=(async()=>{if(LIB[k].ok())return;for(const s of LIB[k].src)await loadScript(s);if(!LIB[k].ok())throw new Error('lib')})().catch(e=>{delete libP[k];throw{code:'lib'}});return libP[k]}
+/* v129 (D70): Excel, Word e PDF dentro l'app. A chi gestisce si scaricano piano piano nella copia del telefono (sw.js), così funzionano anche senza rete;
+   agli altri no: non li usano e l'app resta leggera. */
+async function libScorta(){const u=realU(),n=navigator;if(DEMO||!u||u.stato!=='attivo'||!isMgr(u)||!n.onLine||!n.serviceWorker||!n.serviceWorker.controller||(n.connection&&n.connection.saveData))return;
+  for(const k of ['xlsx','jspdf','jszip'])for(const f of LIB[k].src)try{if(!await caches.match(f))await(await fetch(f)).blob()}catch(e){return}}
 
 /* ================= state ================= */
 const COLS={staff:null,fornitori:null,prodotti:null,config:null,
@@ -6557,7 +6563,7 @@ async function boot(){
   if(S.db.kind==='locale'&&fbCfg())fbPublic().then(a=>{S.fbActive=a;schedule()});
   Object.keys(COLS).forEach(subscribe);
   regRestore();vnRestore();codaAvvio();mpAsk();
-  setTimeout(()=>{if(!allLoaded()){S.loadTimeout=true;render()}},5000);
+  setTimeout(()=>{if(!allLoaded()){S.loadTimeout=true;render()}},5000);setTimeout(libScorta,15000);
 }
 boot();instAvvia();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

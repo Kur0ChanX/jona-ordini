@@ -1,8 +1,7 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'fs';
-const SP='/tmp/'; // copia di SheetJS: curl -o /tmp/xlsx.full.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js
+const SP='/tmp/';
 const URL='http://localhost:8765/index.html';
-const XLSXJS=fs.readFileSync(SP+'xlsx.full.min.js','utf8');
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 // modalità locale: firebase-config.js nascosto (vedi README)
@@ -11,7 +10,6 @@ const _nc=b.newContext.bind(b);b.newContext=async o=>{const c=await _nc(o);await
 async function setup(ctx){
   const pg=await ctx.newPage();
   const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
-  await pg.route('**/xlsx.full.min.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:XLSXJS}));
   await pg.goto(URL);
   await pg.click('[data-a="formset"][data-v="dev"]');
   for(const [k,v] of [['nome','Mario'],['cognome','Rossi'],['username','mario'],['pw','password123'],['pw2','password123']])await pg.fill(`input[data-k="${k}"]`,v);
