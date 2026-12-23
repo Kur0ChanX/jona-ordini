@@ -12,4 +12,4 @@ Scelte (mie, col perché):
 - Interruttore `ritardi` in `FUNZ`, spento di partenza (regola del piano).
 Fatto quando: `tools/test-ritardi.mjs` verde (oggi prima e dopo l'ora, ieri, ricevuto, senza giorno, spenta, due telefoni un solo avviso, giorno cambiato, agenda) + `test-giro`, `test-turni`, `test-agenda-*`; foto a Mario di Arrivi prima e dopo.
 
-PUNTO ESATTO (23/12 10:01): scelte scritte, codice da cominciare; prima leggere `agSrv`, `FUNZ`/`funzOn` e la vista giorno dell'agenda.
+PUNTO ESATTO (23/12 10:02): 23/12: codice dei ritardi scritto in index.html (ritAt, ritDue, ritTick, ritBox, conGg/conH, agPlan, ritG, agCon, funzione «ritardi»), non ancora provato. Trovato e corretto: all'invio la fascia (mattina/pomeriggio) non veniva salvata nell'ordine. Prossimo: scrivere tools/test-ritardi.mjs, aggiungerlo a VELOCI, poi foto a Mario.
