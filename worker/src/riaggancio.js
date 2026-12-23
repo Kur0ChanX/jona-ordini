@@ -114,25 +114,28 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
 
   // la richiesta vera: motore in uso → altri buoni → elenco nuovo → riserva. Risponde {ok, j, motore} o {ok:false, st, msg}
   async function chiama(corpo, { ms = 60000, totale = 85000 } = {}) {
-    const fine = Date.now() + totale; let s = await carica(), cambiato = false, ultimo = { st: 503, msg: "nessun motore disponibile" }, provati = new Set();
-    for (let giro = 0; giro < 2 && s.chiave.ok !== false || giro === 0; giro++) {
+    const fine = Date.now() + totale, s = await carica(), prima = JSON.stringify(s), provati = new Set();
+    let ultimo = { st: 503, msg: "nessun motore disponibile" };
+    const giro = async () => {
       for (const id of fila(s)) {
         const resto = Math.min(ms, fine - Date.now());
         if (provati.has(id) || provati.size >= LIMITI.tentativi || resto < 3000) continue;
         provati.add(id);
         const r = await prova(id, corpo, chiave, resto, f, s), d = diagnosi(r.st, r.msg);
-        if (d === "ok") { if (!s.chiave.ok) { chiaveOk(s); cambiato = true; } if (s.uso !== id && s.morti[s.uso]) { await usa(s, id); cambiato = true; } if (!s.uso) { s.uso = id; cambiato = true; } if (cambiato || s.senzaPensiero[id]) await scrivi(s); return { ok: true, j: r.j, motore: id }; }
+        if (d === "ok") { if (!s.chiave.ok) chiaveOk(s); if (!s.uso || s.morti[s.uso]) await usa(s, id); return { ok: true, j: r.j, motore: id }; }
         ultimo = { st: r.st || 504, msg: r.msg };
-        if (d === "richiesta") { if (cambiato) await scrivi(s); return Object.assign({ ok: false }, ultimo); } // colpa della domanda, non del motore
-        if (d === "chiave") { await chiaveKo(s, r.st, r.msg); cambiato = true; break; }
-        if (d === "spento") { s.morti[id] = ora(); s.buoni = s.buoni.filter(x => x !== id); cambiato = true; }
+        if (d === "richiesta") return Object.assign({ ok: false }, ultimo); // colpa della domanda, non del motore
+        if (d === "chiave") { await chiaveKo(s, r.st, r.msg); return null; }
+        if (d === "spento") { s.morti[id] = ora(); s.buoni = s.buoni.filter(x => x !== id); }
       }
-      if (!s.chiave.ok || giro || fila(s).some(i => !provati.has(i)) || fila(s).length) break; // ci sono motori vivi ma occupati: niente elenco nuovo
-      s = await aggiorna(true, s); cambiato = true;
-    }
-    if (cambiato) await scrivi(s);
-    if (riserva && fine - Date.now() > 3000) { const x = await Promise.resolve(riserva(corpo)).catch(() => null); if (x) return { ok: true, j: x, motore: "riserva" }; }
-    return Object.assign({ ok: false }, ultimo);
+      return null;
+    };
+    let esito = await giro();
+    // nessun motore vivo: elenco nuovo ed esami adesso (al massimo ogni 10 minuti). Vivi ma occupati: si passa alla riserva
+    if (!esito && !fila(s).length) { await aggiorna(true, s); esito = await giro(); }
+    if (!esito && riserva) { const x = await Promise.resolve(riserva(corpo)).catch(() => null); if (x) esito = { ok: true, j: x, motore: "riserva" }; }
+    if (JSON.stringify(s) !== prima) await scrivi(s);
+    return esito || Object.assign({ ok: false }, ultimo);
   }
   return { aggiorna, chiama, stato: carica };
 }
