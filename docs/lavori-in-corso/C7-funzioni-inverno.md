@@ -12,4 +12,23 @@ Scelte (mie, col perché):
 - Interruttore `ritardi` in `FUNZ`, spento di partenza (regola del piano).
 Fatto quando: `tools/test-ritardi.mjs` verde (oggi prima e dopo l'ora, ieri, ricevuto, senza giorno, spenta, due telefoni un solo avviso, giorno cambiato, agenda) + `test-giro`, `test-turni`, `test-agenda-*`; foto a Mario di Arrivi prima e dopo.
 
-PUNTO ESATTO (23/12 10:31): 23/12 10:32: tutto aspetta B44 (sì a foto e v129, PR 137 in bozza). Al sì: etichetta giro-github, PR pronta, giro ~30 min, verde sull'ultimo commit → unione squash (commit_message mio), controllo sito APP_VER 129 e Worker (/agenda con fatti), merge di main sul ramo, nastro, D70 e D68 chiuse. Finché il giro gira NIENTE push (E64). Dopo la 129: D72 (collegare riaggancio.js), poi ricerca unica. D71 aspetta il nome della chat del quadro (B45).
+## U · Ricerca unica (v131)
+Parole di Mario: «con tutte le funzioni prima» (11/10 15:25); scelta U del 07/10: «una barra che trova prodotti, persone, messaggi ed eventi».
+Cosa c'è già: ricerca prodotti in Catalogo (`S.q`, `norm`), nei listini e nell'inventario. Nessuna ricerca in chat, agenda, persone. Si riusa `norm` e il confronto a parole del Catalogo.
+Come funziona:
+- Lente nella testata → foglio con una casella; risultati mentre si scrive (da 2 lettere), a gruppi: Prodotti, Persone, Messaggi, Agenda. Al massimo 5 per gruppo, poi «Vedi tutti».
+- Tocco: prodotto → Catalogo già filtrato; persona → scheda Staff per chi gestisce, chat diretta per lo staff; messaggio → la sua chat (`chGo`); evento → il suo giorno in agenda.
+- Solo dati già nel telefono: zero letture in più, va senza rete.
+Chi vede cosa (il rischio vero: far trovare ciò che non si può vedere):
+- messaggi solo con `chCan(m.c, realU())`, mai quelli eliminati; eventi solo con `agSee(e, realU())`; appunti dell'agenda («nt») mai, sono personali;
+- «Vedi come» dello sviluppatore: messaggi ed eventi restano i suoi (`realU`), prodotti e prezzi come la persona vista (`meU`, `showPrices`);
+- persone: solo `stato==='attivo'` allo staff; telefono ed email mai nei risultati; tablet a parete (`S.wallMode`): lente nascosta;
+- funzione `agenda` spenta → niente gruppo Agenda; sviluppatore senza Catalogo → il prodotto apre il listino del fornitore.
+Limiti da dire nell'app: i messaggi sono gli ultimi 500 caricati (`chWatch`), quindi in fondo al gruppo «Cerco negli ultimi 500 messaggi».
+Casi da provare: accenti e maiuscole, due parole in ordine diverso, niente trovato, caratteri HTML in un messaggio, 320 px (testata già piena: fino a 6 tasti, si misura con `tools/allineamenti.mjs`), 2.000 prodotti senza scatti, tasto indietro, lettore di schermo.
+Interruttore `ricerca` in `FUNZ`, spento di partenza (regola del piano).
+Da mostrare a Mario prima di pubblicare: foto della testata a 390 px e del foglio coi risultati. Proposte da chiedere, non da fare: cercare anche fornitori e ordini.
+Fatto quando: `tools/test-ricerca.mjs` verde (gestore, staff di cucina, sviluppatore «Vedi come», chat diretta di altri mai trovata, evento «Solo io» di un altro mai trovato, funzione spenta) + `test-giro`, `test-moduli`; foto approvate.
+VINCOLO: la PR 138 (v130) parte dal ramo unico. Finché Mario non risponde alla B48 il codice della v131 NON si spinge: solo commit locali (li copre la scorta); i documenti sì.
+
+PUNTO ESATTO (23/12 17:06): 23/12 17:12: O e K online con la v129 (spente di partenza). Piano della ricerca unica U scritto qui sopra (v131). PROSSIMO PASSO: codice in index.html dietro l'interruttore «ricerca», poi tools/test-ricerca.mjs. Solo commit LOCALI finché la B48 (v130, PR 138) non è decisa e unita: al sì di Mario prima si pubblica la v130.
