@@ -920,6 +920,7 @@ def scrematura(riavvio=False):
 # C561 (Mario 30/11 13:44 «togliele da domande … mettili in un'altra … di kit»): controllo = «🔎» fra i segni dopo la
 # data; uguale a CONTROLLO di titolo-giallo.py e SEGNI_INIZIO di bacheca.mjs (E158). C572: la pagina di tutti i progetti.
 PAGINA_DA_FARE = "https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy"
+NOME_PAGINA = "Stato Avanzamento Progetti"  # come lo legge Mario; cambia il nome → questa riga, le altre le trova la prova
 
 
 def pagina_qui():
@@ -931,7 +932,7 @@ def pagina_qui():
     except (OSError, ValueError, AttributeError):
         return True
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
-# C572: «📮 B<n>» = scheda nella pagina «Da fare per Mario»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
+# C572: «📮 B<n>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
 NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
 # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
 # di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
@@ -952,6 +953,20 @@ def oggi_italiano():
         return (datetime.datetime.utcnow() + datetime.timedelta(hours=1)).date()
 
 
+def giorno_scritto(testo, oggi):
+    """C21: «gg/mm» a inizio riga (senza anno) → data; se quest'anno cadrebbe nel futuro è dell'anno prima (il 2 gennaio
+    una riga del 30/12 è la più vecchia, non la più nuova). None se non c'è o se il giorno non esiste."""
+    d = re.match(r"(\d{1,2})/(\d{1,2})\b", testo)
+    for anno in (oggi.year, oggi.year - 1) if d else ():
+        try:
+            quando = datetime.date(anno, int(d.group(2)), int(d.group(1)))
+        except ValueError:
+            continue
+        if quando <= oggi:
+            return quando
+    return None
+
+
 def da_ripetere(voci):
     """F38: la prima volta in un giorno nuovo → «📣 Da ripetere oggi a Mario …» con la riga non di oggi più importante
     (🛑, poi ❗, poi la più vecchia; di qualunque catena), e il giorno segnato in .git/; poi '' fino a domani. Senza .git/
@@ -966,13 +981,13 @@ def da_ripetere(voci):
                 return ""
     except (OSError, ValueError, AttributeError):
         pass
-    vecchie = [v for v in voci if v[0][2] != (giorno.month, giorno.day) and v[0][2] != (99, 99)]
+    vecchie = [v for v in voci if v[0][2] not in (giorno, datetime.date.max)]
     if not vecchie:
         return ""
     chiave, nome, numero, titolo, _ = min(vecchie, key=lambda v: v[0][1:])
     peso = {0: ", decisiva", 1: ", importante"}.get(chiave[1], "")
     riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): {' '.join(x for x in (nome, numero) if x)} · "
-            f"{titolo.replace('🛑', '').strip()} (dal {chiave[2][1]:02d}/{chiave[2][0]:02d}{peso})")
+            f"{titolo.replace('🛑', '').strip()} (dal {chiave[2]:%d/%m}{peso})")
     try:
         with open(os.path.join(cartella, RIPETUTA), "w", encoding="utf-8") as f:
             json.dump({"giorno": giorno.isoformat(), "riga": riga}, f, ensure_ascii=False)
@@ -1089,10 +1104,10 @@ def aspettano_te(catena="", quante=3):
     controlli = sum(1 for r in righe if CONTROLLO.match(r))
     righe = [r for r in righe if not CONTROLLO.match(r)]
     # C572 (Mario 04/12 16:26 «non usiamo piú la bachecca … ora c'è cose da fare»): domande e controlli di tutti i progetti
-    # sono schede della pagina «Da fare per Mario»; il link sempre (Mario 27/11: «mandami il collegamento sempre»).
+    # sono schede della pagina «Stato Avanzamento Progetti»; il link sempre (Mario 27/11: «mandami il collegamento sempre»).
     con_pagina = pagina_qui()
     riga_controlli = ("- 🔎 Da provare: " + str(controlli) + " (prove nell'app, non sono domande): "
-                      + ("pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina
+                      + (f"pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina
                          else "le faccio io, sono in docs/DA-FARE.md")) if controlli else ""
     if not righe:
         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
@@ -1146,14 +1161,13 @@ def aspettano_te(catena="", quante=3):
     def scheda(r):
         return next((f"{n} · {t}" for n, t, riga in titoli if r in riga), "")
 
-    voci = []
+    voci, oggi = [], oggi_italiano()
     for i, r in enumerate(righe):
         pagina = NELLA_PAGINA.search(r)
         if pagina:  # C572: B<n> dalla riga, il titolo corto dal resto
             r = (r[:pagina.start()] + r[pagina.end():].lstrip(" ·")).strip()
         nome, numero, fine = di_chi(r)
-        data = re.match(r"(\d{1,2})/(\d{1,2})", r)
-        quando = (int(data.group(2)), int(data.group(1))) if data else (99, 99)
+        quando = giorno_scritto(r, oggi) or datetime.date.max  # senza giorno: in fondo
         mia = 0 if catena and (nome == catena or (nome in capo and catena in capo)) else 1
         titolo = f"B{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
         peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
@@ -1172,7 +1186,7 @@ def aspettano_te(catena="", quante=3):
         stop = sum(1 for v in altre if v[4])
         importanti = sum(1 for v in altre if v[0][1] == 1)
         conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
-        dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
+        dove = f": tutte nella pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
         fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
     if riga_controlli:
         fuori.append(riga_controlli)
@@ -1268,13 +1282,7 @@ def tutte_aperte(voce=""):
             c = re.search(r"\b(C\d+)\b", r)
             if voce and (not c or c.group(1) != voce):
                 continue
-            d = re.match(r"(\d{1,2})/(\d{1,2})\b", r)
-            try:
-                quando = datetime.date(oggi.year, int(d.group(2)), int(d.group(1))) if d else None
-            except ValueError:
-                quando = None
-            if quando and quando > oggi:
-                quando = quando.replace(year=oggi.year - 1)
+            quando = giorno_scritto(r, oggi)
             b = re.search(r"📮\s*(B\d+)", r)
             segno = next((s for s in ("🛑", "👉", "🔎") if s in r), "❓")
             cosa = re.split(r"📮\s*B\d+\s*·\s*", r, maxsplit=1)[-1]

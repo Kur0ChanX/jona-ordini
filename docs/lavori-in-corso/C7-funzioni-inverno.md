@@ -12,4 +12,111 @@ Scelte (mie, col perché):
 - Interruttore `ritardi` in `FUNZ`, spento di partenza (regola del piano).
 Fatto quando: `tools/test-ritardi.mjs` verde (oggi prima e dopo l'ora, ieri, ricevuto, senza giorno, spenta, due telefoni un solo avviso, giorno cambiato, agenda) + `test-giro`, `test-turni`, `test-agenda-*`; foto a Mario di Arrivi prima e dopo.
 
-PUNTO ESATTO (23/12 10:31): 23/12 10:32: tutto aspetta B44 (sì a foto e v129, PR 137 in bozza). Al sì: etichetta giro-github, PR pronta, giro ~30 min, verde sull'ultimo commit → unione squash (commit_message mio), controllo sito APP_VER 129 e Worker (/agenda con fatti), merge di main sul ramo, nastro, D70 e D68 chiuse. Finché il giro gira NIENTE push (E64). Dopo la 129: D72 (collegare riaggancio.js), poi ricerca unica. D71 aspetta il nome della chat del quadro (B45).
+## U · Ricerca unica (v131)
+Parole di Mario: «con tutte le funzioni prima» (11/10 15:25); scelta U del 07/10: «una barra che trova prodotti, persone, messaggi ed eventi».
+Cosa c'è già: ricerca prodotti in Catalogo (`S.q`, `norm`), nei listini e nell'inventario. Nessuna ricerca in chat, agenda, persone. Si riusa `norm` e il confronto a parole del Catalogo.
+Come funziona:
+- Barra larga «Cerca in tutta l'app» sotto la riga in alto (in ogni scheda; nel Catalogo dello staff c'è già un campo: lì, sotto i risultati, «Cerca «parola» in tutta l'app») → foglio con una casella; risultati mentre si scrive (da 2 lettere), a gruppi: Prodotti, Persone, Messaggi, Agenda. Al massimo 5 per gruppo, poi «Vedi tutti».
+- Tocco: prodotto → la sua scheda per chi gestisce, Catalogo già filtrato per lo staff; persona → scheda Staff per chi gestisce, chat diretta per lo staff; messaggio → la sua chat (`chGo`); evento → il suo giorno in agenda.
+- Solo dati già nel telefono: zero letture in più, va senza rete.
+Chi vede cosa (il rischio vero: far trovare ciò che non si può vedere):
+- messaggi solo con `chCan(m.c, realU())`, mai quelli eliminati; eventi solo con `agSee(e, realU())`; appunti dell'agenda («nt») mai, sono personali;
+- «Vedi come» dello sviluppatore: messaggi restano i suoi (`realU`, come la chat); eventi, prodotti e prezzi come la persona vista (`meU`, come l'agenda e il Catalogo);
+- persone: solo `stato==='attivo'` allo staff; telefono ed email mai nei risultati; `S.wallMode` sono le schermate senza profilo (accesso, attesa), non un tablet: lì la barra non c'è;
+- funzione `agenda` spenta → niente gruppo Agenda; sviluppatore senza Catalogo → il prodotto apre il listino del fornitore.
+Limiti da dire nell'app: i messaggi sono gli ultimi 500 caricati (`chWatch`), quindi in fondo al gruppo «Cerco negli ultimi 500 messaggi».
+Casi da provare: accenti e maiuscole, due parole in ordine diverso, niente trovato, caratteri HTML in un messaggio, 320 px (misurato con `tools/allineamenti.mjs`), 2.000 prodotti senza scatti, tasto indietro, lettore di schermo.
+Cambiato in corsa (23/12, io): prima il piano metteva una lente in alto, ma E35 lo vietava già (riga piena) e la prova l'ha visto: tasti fuori schermo. Mario il 07/10 aveva scritto «una barra»: quindi barra.
+Difetto vecchio trovato con la stessa prova e corretto: Agenda e Hotel accesi insieme → a 361-430 px il tasto del profilo usciva (6 px chi gestisce, 42 px F&B Manager). Classe `pieno` sulla testata: forma corta fino a 460 px. Serve anche alla D63 (hotel).
+Interruttore `ricerca` in `FUNZ`, spento di partenza (regola del piano).
+Da mostrare a Mario prima di pubblicare: foto della testata a 390 px e del foglio coi risultati. Proposte da chiedere, non da fare: cercare anche fornitori e ordini.
+Fatto quando: `tools/test-ricerca.mjs` verde (gestore, staff di cucina, sviluppatore «Vedi come», chat diretta di altri mai trovata, evento «Solo io» di un altro mai trovato, funzione spenta) + `test-giro`, `test-moduli`; foto approvate.
+VINCOLO (23/12): il codice della v131 (ricerca, tetto, «Il mio giorno», lingue) è sul ramo e quindi nella PR 138 (v130), che resta in BOZZA. Al sì di Mario sulla B48 la v130 esce com'era quando l'ha letta: i comandi stanno in `D72-mai-interruzioni.md`, PUNTO ESATTO (un posto solo). Mai segnare pronta la PR 138 con dentro la v131, salvo che Mario dica sì a tutte e due insieme.
+
+## J · Tetto di spesa per reparto (dopo la v131)
+Parole di Mario: scelta J del 07/10 «Budget per reparto: tetto mensile con avviso (riusa «Consumi e costi»)»; 11/10 15:25 «con tutte le funzioni prima».
+Cosa c'è già: `rpCalc(R)` divide già la spesa per reparto (`R.rep`, quote `l.da[].r` di ogni riga d'ordine, quantità arrivate se la consegna è controllata). Si riusa, niente conto nuovo. Avvisi: si copia lo schema di `rieTick` (id fisso, due telefoni non lo doppiano).
+Come funziona:
+- Funzione `tetti` in `FUNZ`, spenta di partenza. Accesa: in Impostazioni, sotto l'interruttore (come `avOre`), una casella in euro al mese per ogni reparto di `REPARTI`; vuota = nessun tetto. Soglia del primo avviso 80 % (`config/app.tetAv`, scelta fra 50 e 95, passo 5).
+- Dati: `config/app.tetti` {<reparto>: euro}. Li mette chi gestisce, senza programmare.
+- In «Consumi e costi», in cima e sempre sul mese in corso: una riga per reparto col tetto: «Cucina · 3.240 € di 5.000 €», barra, quanto resta. Con almeno 3 ordini e 7 giorni dal primo ordine del mese, anche «di questo passo circa 6.100 € a fine mese (stima)»: con un ordine solo la stima spaventava per niente.
+- In Invii, sopra gli ordini: «Cucina: con gli ordini pronti arriva a 4.900 €, su un tetto di 5.000 €», solo se supera la soglia (somma di tutti gli ordini pronti, non uno per uno: con tanti ordini piccoli ognuno sembrava a posto). È il momento in cui serve.
+- Avviso ai gestori alla soglia e al 100 %, una volta per mese, reparto, soglia e valore del tetto: id `tet_<AAAA-MM>_<reparto>_<80|100>_<tetto>`; se il tetto cambia, l'avviso può tornare.
+Buchi pensati prima:
+- MAI bloccare un ordine: solo avvisi (regola di Mario).
+- Righe senza prezzo: il totale è più basso del vero → si scrive «N righe senza prezzo, non contate».
+- Righe senza reparto (ordini vecchi): riga «Senza reparto», fuori dai tetti ma visibile, così i conti tornano.
+- Più di 300 ordini nel mese: il telefono ne tiene 300 → `rpOld` legge gli altri; per l'avviso al massimo una lettura ogni 12 ore; finché mancano, niente cifra parziale.
+- Prezzi e importi solo `isMgr` (lo staff e l'F&B Manager non vedono i prezzi, come oggi): niente nelle notifiche allo staff.
+- Mese nuovo: riparte da solo (data di invio dell'ordine). Ordine annullato o consegna controllata: il conto si aggiorna, l'avviso già dato resta.
+- App chiusa: l'avviso nasce quando un gestore manda l'ordine, quindi con l'app aperta; niente server.
+- IVA: gli importi sono quelli dei listini, l'app non sa se con o senza IVA → scritto sotto la barra «prezzi dei listini».
+Fatto quando: `tools/test-tetti.mjs` verde (spenta = niente; reparti divisi; 79 % / 80 % / 100 %; un avviso solo con due gestori; tetto cambiato; mese nuovo; senza prezzo; senza reparto; staff non vede niente; 320 px) + `test-giro`, `test-moduli`, `test-riepilogo`; foto a Mario.
+Codice: può stare sul ramo dietro l'interruttore; prima di pubblicare la v130 si toglie come la v131 (VINCOLO sopra: annotare qui il commit).
+
+Decisioni di J (23/12, io): niente euro nel titolo né nel testo dell'avviso (si legge sul telefono bloccato, come per il riepilogo), solo la percentuale; segno `config/app.tetU` oltre all'id fisso, così un avviso cancellato non torna; scesi dal 100 % (merce non arrivata) non si riavvisa; «5.000» si legge cinquemila (`tetNum`); tetto = numero intero, 0 = nessuno.
+Come esce: v131 = ricerca unica + tetto di spesa + «Il mio giorno» insieme, spente di partenza, DOPO la v130 e dopo i sì a B49, B50 e B51 (chi non ha il sì resta fuori e aspetta). In quella versione: APP_VER 131, NEWS, CACHE in `sw.js`, righe in `struttura.md`.
+
+## R · «Il mio giorno» (FATTA e provata il 23/12, 7239b4c; aspetta B51)
+Parole di Mario: scelta R del 07/10 «una schermata con ordini da fare, consegne attese, eventi, chi è in turno»; 11/10 15:25 «con tutte le funzioni prima».
+Cosa c'è già: eventi (`agDay`, `agStrip`), responsabili in servizio (`rsStrip`), turni di oggi (`orOggi`), consegne (`conGg`, `ritDue`), fornitori da ordinare oggi (`promInfo`, `dlInfo`), richieste da approvare. Mancano solo l'insieme e l'ordine. Nessun conto nuovo.
+Come funziona:
+- Funzione `giorno` in `FUNZ`, spenta di partenza, solo `isMgr(meU())`.
+- NON una scheda nuova (quelle di chi gestisce sono già 6) né un'icona in alto (E35): una carta in cima alla PRIMA scheda, «Il mio giorno · 2 ordini da fare · 3 consegne · 1 evento». Tocco → foglio alto `giSheet`.
+- Foglio, in ordine di urgenza: 1 «Da fare adesso» (richieste da approvare, ordini pronti da mandare, fornitori da ordinare oggi con l'ora limite, consegne in ritardo) · 2 «Consegne di oggi» · 3 «Eventi di oggi» coi coperti · 4 «Chi c'è» (chi è in servizio adesso, chi arriva dopo). Ogni riga si tocca e porta al punto giusto (A.tab, agOpenG, rsChat). In fondo «Domani»: consegne ed eventi, una riga ognuno.
+- Accesa, per chi gestisce la carta prende il posto di `agStrip` («Oggi in hotel») e `rsStrip` nella prima scheda: meno strisce in cima, non una in più.
+Buchi pensati prima:
+- Restano SEMPRE fuori dalla carta: `agNuovi` («Per te in agenda», ha «Ok, visto»), telefoni da approvare, messaggi dell'hotel, app da aggiornare. Sono cose che aspettano una risposta.
+- «Appunto» veloce (`agNtQuick`) sta nella striscia dell'agenda: va messo nel foglio, altrimenti sparisce.
+- `conGg` risponde solo con la funzione `ritardi` accesa: per la carta serve la lista anche da spenta (funzione a parte, senza toccare l'agenda).
+- Funzioni spente (agenda, orari non pubblicati): la sezione non c'è, mai «0 eventi» se l'agenda è spenta.
+- Niente da fare: la carta resta con «Tutto a posto per oggi», così si capisce che funziona.
+- Mezzanotte e app lasciata aperta: «oggi» si ricalcola a ogni disegno (E73), il giro di `deadlineTick` ridisegna.
+- «Vedi come» dello sviluppatore: come le strisce di oggi. Staff: non vede niente.
+- Zero letture in più: tutto già nel telefono, va senza rete.
+Fatto quando: `tools/test-giorno.mjs` verde (spenta = strisce di prima; conti giusti; ogni riga porta al posto giusto; ordine mandato → sparisce; ritardo in cima; «Per te in agenda» resta fuori; «Appunto» raggiungibile; agenda spenta; giorno vuoto; mezzanotte; staff; 320 px) + `test-agenda`, `test-orari-resp`, `test-giro`; foto a Mario.
+
+Com'è venuta, cosa cambia dal piano: in più i cambi turno da approvare; un fornitore con l'ordine già pronto non compare due volte; passata l'ora limite un «oggi si ordina» sparisce (come il promemoria); ritardi solo con la funzione `ritardi` accesa e fino a 3 giorni (come la notifica); chi c'è raggruppato per reparto, i responsabili con «Scrivi»; lo sviluppatore senza «Vedi come» non vede le righe delle schede che non ha.
+Trovato e corretto: in ogni foglio lungo, scorrendo, il testo spuntava 6 px sopra il titolo (`.sh-h`). Visto e lasciato: nella testata di tutti i fogli con sottotitolo la ✕ sta 2 px più giù del titolo.
+Prove: `test-giorno` 41 verdi; agenda 61, agenda-v81 39, orari-resp 20, ritardi 28, ricerca 53, riepilogo 26, testbar 13, demo 30, campi-16 4, report 63, tetti 36, giro verde. Non provata: telefoni veri, dati del ristorante, Safari (lo fa GitHub).
+
+## H · Più lingue (inglese per lo staff FATTO e provato il 23/12: schermate, accesso, telefono in attesa, avvisi ad app chiusa; approvato da Mario il 23/12 21:15, «B53 si 1»; altre lingue B52)
+Parole di Mario: ottobre «aggiungi piú lingue» (`docs/RICHIESTE-MARIO.md`); scelta H del 07/10 «Inglese e altre per lo staff stagionale»; 11/10 15:25 «con tutte le funzioni prima».
+Misure del 23/12 (demo, vista Staff, 5 schede e i loro fogli): 339 scritte diverse (6.455 lettere) senza le Novità; Novità 220 scritte (19.237 lettere). Mancano dal conto avvisi a comparsa, errori, accesso e registrazione, notifiche: stima 450-600 in tutto. Con la CPU rallentata 6 volte: tradurre una schermata 1,2 ms, disegnarla 3,1 ms.
+Strade guardate: (a) `t('…')` attorno a ogni scritta: riscrivere mezza app, rischio alto, scartata; (b) traduttore del browser: nell'app sulla Home non c'è una strada sicura uguale per tutti (non provato), scartata; (c) SCELTA: dizionario applicato dopo il disegno. `paint()` riscrive sempre tutto il pezzo e `render` salta se non è cambiato niente, quindi basta passare i testi appena disegnati. Il codice delle schermate non cambia, l'italiano non paga niente, una frase che manca resta in italiano (mai una schermata rotta).
+Come funziona:
+- `lingue/<l>.json`: {frase italiana: traduzione}, numeri come `#` («# ordini»), pezzi variabili come `{}`. Si scarica solo a chi sceglie quella lingua, poi resta nella copia del telefono (senza rete va). File in `FILES` di `sw.js` solo se piccoli, sennò copia al primo uso; cartella nel `cp -r` del deploy.
+- `lgPasso(el)` in `paint()`, `toast`, `ask` e negli altri punti con `innerHTML` diretto (13): testi, `placeholder`, `aria-label`, `title`.
+- Funzione `lingue` in `FUNZ`, spenta di partenza. Scelta della lingua nel menù del profilo e nella prima schermata (chi arriva non sa ancora l'italiano); proposta da sola la lingua del telefono, mai cambiata senza un tocco. Salvata in `staff.lingua` (server) e nel telefono.
+- Date e giorni: `toLocale…('it-IT')` (52 punti) con una costante; giorni e mesi scritti a mano dal dizionario.
+Buchi pensati prima:
+- MAI tradotti: nomi dei prodotti (gli ordini vanno ai fornitori italiani), nomi delle persone, messaggi, note, eventi scritti a mano. Si segnano con `translate="no"` e il passo li salta.
+- Chi gestisce resta in italiano (schermate di gestione fuori dalla prima versione); «Vedi come: Staff» mostra la lingua del profilo vero.
+- Notifiche: il testo lo scrive il telefono di un altro in italiano. Nella campanella si traduce quando si legge; sul telefono bloccato lo traduce `sw.js` con lo stesso dizionario (lingua in IndexedDB `jona-kv`: `sw.js` non legge localStorage).
+- Fuori dalla prima versione, e detto a Mario: 212 cocktail, schede dei vini, Novità vecchie.
+- Parole con due significati («Prima»): chiave più precisa `Prima@<foglio>`.
+- Traduzioni lunghe che sfondano i pulsanti: giro a 320 px in ogni lingua.
+- Chi fa le traduzioni: io; prima di accenderla una persona che parla quella lingua la rilegge. Frase sbagliata: correzione dalle Impostazioni dello sviluppatore (`config/lingue_<l>`), senza programmare.
+- Scritta nuova senza traduzione: la prova elenca le frasi rimaste in italiano e diventa rossa.
+- Lettere: il carattere dell'app dichiara latino esteso e cirillico; bengalese, hindi e arabo userebbero quello del telefono (da provare); l'arabo si legge da destra, è un lavoro a parte.
+Idee per dopo: «Traduci» sotto un messaggio della chat o una nota (con Gemini); cercare un prodotto nella propria lingua («lemon» trova «Limoni»).
+Fatto quando: `tools/test-lingue.mjs` verde (spenta = identica; inglese in ogni scheda dello staff e nell'accesso; prodotti e messaggi intatti; numeri e plurali; campanella e `sw.js`; senza rete; 320 px; nessuna frase dimenticata) + `test-giro`; foto a Mario.
+Cosa non aspetta Mario: il meccanismo e l'inglese (già scelti). Aspetta B52: quali altre lingue.
+
+Decisioni prese scrivendo il codice di H (23/12, io):
+- Un solo `MutationObserver` (`LG.ob`) al posto di `lgPasso` nei 13 punti: prende anche avvisi, chat e moduli, si accende solo con una lingua scelta; gira prima che la schermata si veda.
+- Frase cercata intera, poi coi pezzi variabili `{}`, poi a pezzi su « · », poi elenchi con la virgola solo se li conosco tutti, poi senza simbolo davanti, poi date (`@date`). Quindi niente cambi ai 52 `it-IT`.
+- `<option>` senza `value`: l'osservatore mette il `value` italiano prima di tradurre, sennò si salverebbe la traduzione.
+- Saltati: testo dei messaggi (`.cht-m p`), `translate="no"`, textarea. Il numero di `#` e `{}` di ogni traduzione deve essere uguale all'italiano, nello stesso ordine: lo controlla la prova.
+- La lingua del telefono si propone una volta (`lgChiedi`, striscia), mai da sola. Salvata in `staff.lingua`. Chi gestisce resta in italiano; «Vedi come: Staff» usa la lingua del profilo vero.
+- Prima schermata (accesso, registrazione): secondo pezzo; prima di entrare il telefono non legge `config`, quindi l'interruttore va letto da `pubblico/stato` (da guardare).
+- `LG.manca=new Set()` dalla prova raccoglie le frasi rimaste in italiano.
+
+Prove di H: `test-lingue` 19 verdi, demo 30, giorno 41, testbar 13, campi-16 4. Dizionario inglese ~428 frasi, 21 KB (8 KB compressi), scaricato solo da chi lo sceglie. Limiti detti: tradotto da me, da far rileggere; restano in italiano accesso, notifiche sul telefono bloccato, guida delle notifiche, cocktail, vini, Novità; schermate con Firebase vero non provate; `test-giro` da rilanciare.
+Lezione: una frase tradotta a metà («4 articoli, ordered yesterday») non finisce in `LG.manca`: si vede solo nella foto; ora i pezzi `{}` coi numeri si traducono e la prova ha il caso.
+
+Secondo pezzo di H (io, 23/12): la lingua prima di entrare vive nel telefono (`jona_lg`) e passa nel profilo all'ingresso. Un telefono in attesa sa se è accesa da `pubblico/porta.lingue`: così niente regole nuove da incollare a mano (scartato un documento nuovo). Gli avvisi li traduce il telefono che li riceve (`sw.js`), non chi li manda: valgono anche quelli del server. Messaggi della chat e titoli dell'agenda mai toccati.
+Prove: `test-lingue` 19, `test-lingue-accesso` 17, `test-firebase-lingue` 18, più demo, moduli, librerie, apertura, notifiche, push-iphone, campi-16, news, v40, telefoni, rientro, salvagente, google, push, fermo, buchi verdi; `test-giro` verde. Non provato: iPhone, iPad, Mac, un telefono vero. Restano in italiano: guida delle notifiche, cocktail, vini, Novità.
+Errori trovati dalle prove: giro infinito sui cambi turno (corretto); pulsante scelto illeggibile sul fondo scuro (corretto, ora misurato).
+
+PUNTO ESATTO (23/12 18:44): U, J, R, H fatte e provate, spente, non online. Tutto il piano aspetta Mario: B48 (v130), poi B49, B50, B51 per la v131 (B53 approvata); B52 = altre lingue. Nessun aiutante né comando aperto. PROSSIMO PASSO: al sì alla B48, i comandi nel PUNTO ESATTO di D72; al sì alle altre, v131 (APP_VER, NEWS, CACHE, struttura.md, foto approvate).
