@@ -3,7 +3,7 @@
 // B: «Entra» crea da solo l'accesso di riserva. C: telefono svuotato → rientra (sbagliata → fuori; giusta → dentro, nessun profilo nuovo).
 // D: il gestore cambia la password → l'accesso si aggiorna (vecchia → fuori, nuova → dentro). E: registrazione porta svh. F: Email/password spento.
 // G (D65): cambio password con telefoni già rientrati con la password: aperto → resta dentro; chiuso → chiede la nuova; dimenticata → via d'uscita.
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';import { attesa } from './attesa.mjs';
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 const _nc=b.newContext.bind(b);b.newContext=async o=>{const c=await _nc(o);await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));return c};
 const CFG={apiKey:'fake-key',authDomain:'demo-jona.firebaseapp.com',projectId:'demo-jona',appId:'1:1:web:1'};
@@ -12,7 +12,7 @@ const mk=async cfg=>{const c=await b.newContext({viewport:{width:390,height:800}
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.ctx=c;return p};
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const txt=async(p,sel='#app')=>(await p.locator(sel).innerText()).replace(/\s+/g,' ');
-const wait=attesa(8000);
+const wait=(p,f,a,ms=8000)=>p.waitForFunction(f,a,{timeout:ms}).then(()=>true,()=>false);
 const toasts=p=>p.evaluate(()=>$('#toasts').innerText);
 await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-jona/databases/(default)/documents',{method:'DELETE'}).catch(()=>{});
 await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-jona/accounts',{method:'DELETE'}).catch(()=>{});

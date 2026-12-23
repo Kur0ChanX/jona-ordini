@@ -3,7 +3,7 @@
 // di un altro e il lavoro resta a metà · 4 password vera non cambiata: nessun falso «pronto» · 5 accesso cancellato dalla console · 6 telefono
 // in sottofondo da più di un'ora · 7 cambiato solo il nome utente · 8 schermata neutra se il telefono lo usa un altro · 9 Gmail non collegato
 // su un tablet già dentro: il tablet resta collegato. Uso: node tools/test-firebase-buchi.mjs [numeri, es. 1,9]
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';import { attesa } from './attesa.mjs';
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const SOLO=(process.argv[2]||'').split(',').filter(Boolean),fai=n=>!SOLO.length||SOLO.includes(String(n));
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),U='http://localhost:8765/index.html',er=[];
 const CFG={apiKey:'fake-key',authDomain:'demo-jona.firebaseapp.com',projectId:'demo-jona',appId:'1:1:web:1'};
@@ -12,7 +12,7 @@ const mk=async()=>{const c=await b.newContext({viewport:{width:390,height:800},s
   await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
   await c.addInitScript(cfg=>{localStorage.setItem('jona_fb_emu',JSON.stringify('127.0.0.1'));if(!localStorage.getItem('jona_fb'))localStorage.setItem('jona_fb',JSON.stringify(cfg))},CFG);
   const p=await c.newPage();p.ctx=c;p.on('pageerror',e=>er.push(e.message));return p};
-const wait=attesa(15000);
+const wait=(p,f,a,ms=15000)=>p.waitForFunction(f,a,{timeout:ms}).then(()=>true,()=>false);
 const dentro=(p,id,ms=25000)=>wait(p,id=>typeof S!=='undefined'&&S.db&&S.db.kind==='firebase'&&S.db.status().ready&&S.me===id&&!!realU(),id,ms);
 const txt=async p=>(await p.locator('#app').innerText()).replace(/\s+/g,' ').slice(0,300);
 const toasts=p=>p.evaluate(()=>$('#toasts').innerText.replace(/\s+/g,' '));
