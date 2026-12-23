@@ -1311,10 +1311,7 @@ const NEWS=[
     dev:['`vnMondo`: lettori `l25` poi `f25` con `thinkingConfig.thinkingBudget:0` (Gemini 2.5 Flash ragiona di partenza: ~50 s), 400 → stessa domanda senza `thinkingConfig`; senza Google `lite` poi `flash`. Calice `vnCaliceH`/`vnCalLiv`/`vnCalY` (livello sul tempo solito `jona_ia_t.mondo`, solo `transform`), Carta: «non è in cantina» + `vn-mb primary`, con risultati «Non è tra questi?». v91 spostata in `data/news.json` (E55). Prove in `test-cantina`.']},
   {v:110,data:'2026-10-13',titolo:'Vini: la ricerca su Google torna gratis',
     chef:['«Cerca nel mondo» ora usa il Gemini che può cercare su Google senza pagare (fino a 500 ricerche al giorno per tutto il ristorante). Se un giorno finiscono, l\'app ti mostra lo stesso i vini che l\'IA conosce.'],
-    dev:['Ricerca con lettori `f25`/`l25` (Gemini 2.5 Flash e Flash-Lite: grounding gratis 500 RPD; con Gemini 3 solo a pagamento), poi Gemini 3 senza ricerca. Worker `LETTORI` con `f25`/`l25`, `GEM_DIR` e `gemNome`. Prove in `test-cantina` e `test-gemini-server`.']},
-  {v:109,data:'2026-10-13',titolo:'Vini: cerca nel mondo anche senza Google',
-    chef:['Se Google non fa la ricerca (troppe ricerche), «Cerca nel mondo» ti mostra lo stesso i vini che l\'IA conosce, con un avviso giallo: controlla bene nomi e annate. Se l\'IA ha finito le richieste gratis del giorno, te lo dice chiaro: riprova domani mattina.'],
-    dev:['`vnMondo`: dopo 429 su flash e lite rifà la domanda senza `google_search` (`vnMondoPrompt(q,true)`, `S.vnM.mem`, avviso `.vn-al`); scatola nera con il messaggio vero di Google. `gemCall`: 429 «per day» → messaggio «richieste gratis di oggi». Prova in `test-cantina`.']}
+    dev:['Ricerca con lettori `f25`/`l25` (Gemini 2.5 Flash e Flash-Lite: grounding gratis 500 RPD; con Gemini 3 solo a pagamento), poi Gemini 3 senza ricerca. Worker `LETTORI` con `f25`/`l25`, `GEM_DIR` e `gemNome`. Prove in `test-cantina` e `test-gemini-server`.']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
