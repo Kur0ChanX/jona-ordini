@@ -16,6 +16,13 @@ Mario, 23/12 16:16, parole intere (D73):
 - Elenco dei motori della chiave: `GET /v1beta/models` (campo `supportedGenerationMethods`), non dice se un motore è gratis. Gratis oggi: Helium, 3.8 Flash, 3.5 Flash-Lite; a pagamento Neon e Carbon (choosing-a-model).
 - Le chiavi Gemini non scadono da sole (blog Google Cloud 21/11/2026). Google però rifiuta quelle senza restrizioni e quelle finite in giro; dal 28/05/2026 le chiavi nuove sono «auth key». Per le vecchie con restrizioni nessuna data. Tipo della chiave di Jona: NON controllato.
 
+## Fatti nuovi (23/12 pomeriggio, pagine ufficiali)
+- La risposta di Gemini dice quale motore ha lavorato (`modelVersion`) e se va in pensione (`modelStatus`: `modelStage`, `retirementTime`): il modulo li usa. Dal vivo: da vedere con `tools/prova-motori.mjs`.
+- Google può spostare le richieste su un motore più caro (15/12: Argon → Carbon al prezzo di Carbon).
+- Cloudflare ha spento 24 motori il 20/11 (errore 410): anche la riserva va provata. `llama-4-scout` non è fra quelli.
+- Le richieste del giorno si contano per progetto e per motore, si azzerano a mezzanotte del Pacifico.
+- Regole in contrasto: in Jona Mario ha scelto «Flash → Lite → Llama» (#139); il kit dal 21/12 dice mai Lite sulle foto. Nel modulo i Lite sono spenti di partenza (`lite`). Da chiudere con Mario quando si collega (v130).
+
 ## Piano (v130, prima della ricerca unica)
 1. **Riaggancio automatico nel server**: elenco dei motori una volta al giorno e subito quando un motore risponde «spento». Un motore nuovo entra solo se supera un esame: una foto finta con testo noto, letta giusta entro il tempo. Massimo 3 esami al giorno.
 2. **Ordine**: motore in uso → altri motori promossi → Cloudflare (fuori da Google), anche per «Chiedi a Jona» e l'agenda. La lista sta nel server: niente codice da riscrivere, niente app da aggiornare.
@@ -26,4 +33,4 @@ Mario, 23/12 16:16, parole intere (D73):
 7. **Per tutti i progetti**: modulo generico (senza nomi di Jona) consegnato alla Casa del Kit, come per D67.
 Vincoli: prima si pubblica la v129 (PR 137), poi questo codice sul ramo, sennò il giro della PR si annulla (E64).
 
-PUNTO ESATTO (23/12 10:30): 23/12: punto 1 e 2 del piano FATTI nel modulo worker/src/riaggancio.js (generico, NON collegato), prova tools/test-riaggancio.mjs 26 verdi e 4 controprove rosse. Provato solo con un Google finto: la foto dell'esame va provata coi motori veri. Prossimo, DOPO la v129 (B44): collegarlo in gemini() di worker/src/index.js (memoria in D1 come «agfatto», aggiorna() nel cron 17 3, riserva = leggiCf), lettori del telefono f25/l25 → motore scelto dal server, avviso allo sviluppatore, controllo settimanale delle chiavi in prove.yml del lunedì (Cloudflare: tokens/verify dice expires_on). Decidere «carta»: chiedere a Mario o leggerlo in AI Studio; senza risposta vale «non si sa» = solo motori ammessi. Regola Mario «solo Flash»: i Lite restano ultimi di Google. SPA Main: chiesto chi tiene il quadro (D71).
+PUNTO ESATTO (23/12 16:24): 23/12 16:27: modulo rafforzato (spostamenti, pensione, riesame, pause, riserve provate, avvisi non persi), test-riaggancio 43 verdi, 12 guasti apposta tutti rossi. Skill D73 scritta: archivio/D73/lavoro/gemini-sempre/SKILL.md (modulo e prova: worker/src/riaggancio.js, tools/test-riaggancio.mjs, nessuna copia). Pronta la prova coi motori veri: tools/prova-motori.mjs + prova-motori.yml (etichetta «prova-motori» su una PR). Solo commit locale finché gira il giro della PR 137 (E64). Prossimo: 1) v129 verde → unione; 2) push, PR v130 in bozza, etichetta «prova-motori», leggere l'esito e correggere; 3) scrivere «Cosa è provato» nella skill e mandarla alla Casa del Kit; 4) collegare il modulo al Worker (v130).

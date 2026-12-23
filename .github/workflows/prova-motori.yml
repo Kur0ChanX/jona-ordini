@@ -1,0 +1,22 @@
+# D72/D73: il riaggancio dei motori provato con Gemini vero (la chiave resta nei segreti di GitHub).
+# Parte a mano, oppure mettendo l'etichetta «prova-motori» su una PR. Circa 10 richieste gratuite e 1 minuto. Non pubblica niente.
+name: Prova motori Gemini
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  prova:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'prova-motori'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/prova-motori.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
