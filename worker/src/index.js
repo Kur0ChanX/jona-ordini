@@ -298,7 +298,8 @@ async function agSalva(request, env) {
     subs: lista(x && x.subs),
   })).filter(x => x.k && x.at > 0 && x.t && x.subs.length);
   await promPut(db, "ag", { ev, agg: Date.now() });
-  return json({ ok: true, avvisi: ev.length });
+  // «fatti»: chiavi già mandate, così il telefono non ripete un avviso partito da qui (v129)
+  return json({ ok: true, avvisi: ev.length, fatti: Object.keys(await promGet(db, "agfatto") || {}).slice(-400) });
 }
 async function agTickSrv(env, t = Date.now()) {
   const db = await promDb(env);
@@ -307,7 +308,7 @@ async function agTickSrv(env, t = Date.now()) {
   if (!ag || !Array.isArray(ag.ev)) return;
   const fatto = await promGet(db, "agfatto") || {};
   let cambiato = false;
-  for (const k in fatto) if (fatto[k] < t - 2 * 864e5) { delete fatto[k]; cambiato = true; }
+  for (const k in fatto) if (fatto[k] < t - 4 * 864e5) { delete fatto[k]; cambiato = true; } // 4 giorni: i telefoni avvisano fino a 3 giorni dopo
   for (const x of ag.ev) {
     if (x.at > t || x.at < t - 20 * 60000 || fatto[x.k]) continue;
     fatto[x.k] = t; cambiato = true;
