@@ -6129,7 +6129,7 @@ function lgCerca(k){const D=LG.d,N=k.match(LG_NUM)||[];let i=0;const t=D[k.repla
   if(k.includes(', ')){const q=k.split(', ').map(lgFrase);if(q.every(x=>x!=null))return q.join(', ')}
   const c=/^([^\p{L}\p{N}«(]+)(.+)$/u.exec(k);if(c){const q=lgFrase(c[2]);if(q!=null)return c[1]+q}
   // date: solo se ogni parola è di una data («Giovedì 10 giugno»)
-  const g=D['@date']||{},w=k.match(/\p{L}+/gu)||[];if(w.length&&w.length<6&&w.every(x=>g[x.toLowerCase()]!=null)&&w.some(x=>g[x.toLowerCase()]!==x))return k.replace(/\p{L}+/gu,x=>{const y=g[x.toLowerCase()];return/^\p{Lu}/u.test(x)?y[0].toUpperCase()+y.slice(1):y});
+  const g=D['@date']||{},w=k.match(/\p{L}+/gu)||[];if(w.length&&w.length<6&&w.every(x=>g[x.toLowerCase()]!=null)&&w.some(x=>g[x.toLowerCase()]!==x))return k.replace(/\p{L}+/gu,(x,o)=>{const z=x.toLowerCase(),y=/\d\s*$/.test(k.slice(0,o))&&g[z+'#']||g[z];return/^\p{Lu}/u.test(x)?y[0].toUpperCase()+y.slice(1):y});
   return null}
 const lgPiu=t=>/\p{L}{2}/u.test(t);
 function lgNodo(n){const o=n.nodeValue;if(LG.fatti.get(n)===o||!lgPiu(o))return;const e=n.parentElement;if(!e||e.closest(LG_NO))return;const k=o.replace(/\s+/g,' ').trim(),t=lgFrase(k);
