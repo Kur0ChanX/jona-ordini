@@ -12,6 +12,7 @@ Stampa, saltando le parti vuote:
   adesso, tutti insieme: notifiche non lette, giri fermi, foto mai chieste, nastro, codice cambiato senza prove;
 - «GIÀ DETTO»: Mario non ha scritto dopo il mio ultimo messaggio (mi ha svegliata un'altra chat, una sveglia, un giro):
   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
+- «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio);
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
 - «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
@@ -69,19 +70,25 @@ def non_salvato(progetto):
     return 'lavoro non salvato: ' + '; '.join(out) if out else ''
 
 
-def hook(nome, tetto, dati, progetto):
+def hook(nome, tetto, dati, progetto, *modo):
     """L'hook vero dello Stop, con lo stesso ingresso, prima del messaggio. → riga da sistemare o ''."""
     file = os.path.join(RADICE, '.claude', 'hooks', nome + '.py')
     if not os.path.isfile(file):
         return ''
     try:
-        r = subprocess.run([sys.executable, '-I', file], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
-                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1'))
+        r = subprocess.run([sys.executable, '-I', file, *modo], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
+                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1', DA_SOLO_GUARDA='1'))
     except subprocess.TimeoutExpired:
         return f'{nome}: non controllato (oltre {tetto} secondi)'
-    if r.returncode != 2:
+    motivo = r.stderr if r.returncode == 2 else ''
+    if not motivo and r.stdout.lstrip().startswith('{'):  # da-solo.py ferma con «decision: block»
+        try:
+            motivo = json.loads(r.stdout).get('reason') or ''
+        except ValueError:
+            motivo = ''
+    if not motivo:
         return ''
-    testo = ' '.join(r.stderr.split())
+    testo = ' '.join(motivo.split())
     return f'{nome}: {testo if len(testo) <= 420 else testo[:419] + "…"}'
 
 
@@ -181,10 +188,23 @@ def main():
     sessione = os.path.splitext(os.path.basename(registro))[0]
     dati = {'session_id': sessione, 'transcript_path': registro, 'cwd': progetto, 'hook_event_name': 'Stop',
             'stop_hook_active': False, 'last_assistant_message': '✅ FATTO: fatto e provato.'}
+    titolo = arg.titolo or tg.verde_dell_hook(dati, titolo) or titolo  # come lo Stop: conta il verde messo dall'hook (G2-12)
+    con_domanda = dict(dati, last_assistant_message='✅ FATTO: fatto e provato.\n\n❓ DOMANDE\n**DOMANDA**\n1 · sì\n2 · no')
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
+        solo = insieme.submit(hook, 'da-solo', 20, con_domanda if nuove else dati, progetto, 'stop') if registro else None
         da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
+        ripresa = solo.result() if solo else ''
+    dopo = ''
+    if nuove and 'PER ULTIMA' in ripresa:  # C19 G2-11: nel piano c'è una voce libera, la domanda aspetta la fine del lavoro
+        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: nel piano c\'è ancora lavoro da fare senza Mario. Resta scritta in «Aspetta Mario»; '
+                'in questo messaggio NON c\'è, gliela fai quando il lavoro libero è finito. Se quel lavoro aspetta proprio la sua '
+                'risposta: tools/richieste.py riga … aspetta, poi rilancia questo comando.')
+        nuove = ''
+    sveglia = re.search(r'(?:manca la sveglia|PER ULTIMA).*?messaggio («.+?»)\)(?:, poi| e chiudi)', ripresa, re.S)
+    if ripresa and not sveglia:
+        da_fare.append(ripresa)
     if not registro:
         da_fare.append('registro della chat non trovato: notifiche, giri, foto e prove non controllati (passa --registro)')
 
@@ -199,21 +219,32 @@ def main():
 
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
-    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo else ('', '')
+    # C19: da solo il messaggio non aspetta risposte, le domande vecchie dopo; ma se nel piano non c'è più niente da fare
+    # senza Mario («'' = nessuna voce libera») il «dopo» è adesso (G2-11)
+    da_solo = not nuove and dc.da_solo(dati) and modulo('da_solo', '.claude', 'hooks', 'da-solo.py').voce_del_piano(dati) != ''
+    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo and not da_solo else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''
     if titolo and not titolo.lstrip().startswith(tg.ROSSI):
         giusto = tg.segno_domande(titolo, righe, lambda: True, progetto) or titolo
-        if chiede or not tg.sveglia_nel_turno(registro):
+        if chiede or not (sveglia or tg.sveglia_nel_turno(registro)):
             giusto = tg.in_giallo(giusto)
+        if not chiede and '❓' not in giusto and tg.forma_titoli.stato(giusto) == 1:
+            giusto = tg.forma_titoli.con_stato(giusto, 0)  # niente aspetta più Mario: il giallo finisce (G2-13)
         if arg.cosa and ' · ' in giusto:
             giusto = giusto.rsplit(' · ', 1)[0] + ' · ' + arg.cosa
         nel_turno = tg.titoli_del_turno(registro) if registro else []
         if giusto == titolo and (nel_turno or not chiede):
             giusto = ''
-    pezzi = []
+        lungo = modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py').controlla(giusto) if giusto and arg.cosa else ''
+        if lungo.startswith('cosa fa'):  # sennò il titolo proposto qui lo rifiuta titolo-forma.py (due volte il 23/12)
+            da_fare.append(f'titolo: {lungo}: rilancia con --cosa più corto')
+            giusto = ''
+    pezzi = [dopo] if dopo else []
     if da_fare:
         pezzi.append('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare))
+    if sveglia:
+        pezzi.append(f'SVEGLIA (send_later, delay_minutes 1): {sveglia[1]}' + (' · nello stesso passo del TITOLO' if giusto else ''))
     if giusto:
         pezzi.append(f'TITOLO (set_session_title): {giusto}')
     if controlli:
@@ -240,7 +271,8 @@ def main():
         pezzi.insert(1 if da_fare else 0, 'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; solo il nuovo, in 1-3 righe; niente di nuovo per lui = '
                      'una riga):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
     devo = '' if detti else una_volta(gitdir, dc.segno_mario(gitdir), devo)
-    fondo = [x for x in (blocchi, devo, aspettano) if x]
+    ancora = nt.ancora_aperte(gitdir, progetto) if detti and not nuove and not blocchi else ''  # C20: la domanda resta in fondo
+    fondo = [x for x in (blocchi, ancora, devo, aspettano) if x]
     if fondo:
         pezzi.append('FONDO (copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')

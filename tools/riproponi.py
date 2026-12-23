@@ -29,6 +29,13 @@ import os
 import re
 import subprocess
 import sys
+import time
+
+# E89: tutto il programma in ora italiana, git compreso. In UTC, fra mezzanotte e le 2, «oggi» era ancora ieri: la domanda
+# appena scritta passava per vecchia (e la prova rossa annullava il kit nei progetti)
+os.environ['TZ'] = 'Europe/Rome'
+if hasattr(time, 'tzset'):
+    time.tzset()
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
@@ -236,6 +243,17 @@ def da_controllare(riga, progetto, oggi=None):
                       'fatto nuovo. Nel dubbio resta.'] + tema)
 
 
+def mai_chiesta(riga, progetto):
+    """22/12: B384-B387, scritte a mano in Da fare senza tools/domanda.py, uscite la prima volta come «🔁» e quindi senza
+    i controlli di forma. Manca docs/domande/B<n>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
+    n = numero(riga).lstrip('B')
+    if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')):
+        return ''
+    return (f'MAI CHIESTA? B{n}: non c\'è docs/domande/B{n}.txt, la riga è scritta a mano. Mario non l\'ha ancora vista: è '
+            'nuova, togli «🔁» e controlla la forma con tools/domanda.py --guarda («A cosa serve», consiglio). L\'ha già '
+            'vista: salva il blocco in quel file.')
+
+
 def blocco_cosa(riga):
     m = TIPO.search(riga)
     return f'👉 DA FARE TU\n🔁 Te la ripropongo · B{m.group(1)} · {LAVORO.sub("", riga[m.end():].strip())}'
@@ -267,6 +285,9 @@ def main():
     pezzi = []
     for posto, (ruolo, r) in enumerate(scelte, min(len(nuove), 3) + 1):
         pezzi.append(blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, posto, ruolo))
+        avviso = mai_chiesta(r, arg.progetto)
+        if avviso:
+            print(avviso, file=sys.stderr)
         if giorno(r) != datetime.date.today() or ruolo != 'recente':
             print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo[ruolo] = numero(r)

@@ -13,7 +13,7 @@ Due momenti, due hook (guida ufficiale `code.claude.com/docs/en/hooks`, letta il
   erede <catena> · lo stato vero della catena solo da GitHub, per la chat nuova che la continua.
   riprendi <mia> · per avvio-check: sessione fuori dalla tabella «## Catene» → una riga «CHAT NUOVA».
            In tutte e due: parti per importanza, ognuna col suo tetto; una parte che manca si scrive «MANCA».
-           `dopo --a-mano` e `dopo2 --a-mano [--registro FILE]`: lo stesso testo, semplice, per rifarlo a mano.
+           `dopo --a-mano` e `dopo2 --a-mano [--registro FILE]`: l'ultimo ponte, stesso numero, in testo semplice.
 Zero token del modello: registro della chat e git. Mai un blocco: ogni errore → silenzio.
 Collaudo Fable del 09/12 (15 buchi): corretti 1-12 e 15; aperti 13 (regole parola per parola), 14 (riassunto da fermo).
 """
@@ -203,7 +203,7 @@ def catena(pz):
             pass
     for _, _, tipo, testo in reversed(pz):
         if tipo == 'chiamata mcp__claude-code-remote__set_session_title':
-            m = re.search(r'"title":\s*"[^"]*?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\' ]*?) (?:\d+|r[1-9]\d*)\b', testo)
+            m = re.search(r'"title":\s*"[^"]*?(?:\b[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7} (?=(?:Main|Principale) ))?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\' ]*?) (?:\d+|r[1-9]\d*)\b', testo)
             if m:
                 return m.group(1).strip()
     return ''
@@ -347,6 +347,32 @@ def pronto_per(cc, percorso):
     return {**VUOTO, **p}, True
 
 
+def rifatto(cc, percorso):
+    """`--a-mano`: l'ULTIMO ponte, ristampato. La chat di solito ha già ripreso (3 righe o più dopo il confine): per
+    `pronto_per` sarebbe un tratto nuovo, col numero e la versione su di 1 (RVC Main 22/12/2026: r71 → r73).
+    → (pronto, ripiego) come `pronto_per`, o None se il registro non ha ancora un riassunto."""
+    conf, totale = [], 0
+    for r in cc.righe(percorso):
+        if 'compactMetadata' in r:
+            conf.append((r.get('timestamp'), totale))
+        elif r.get('type') in ('user', 'assistant') and not r.get('isCompactSummary'):
+            totale += 1
+    if not conf:
+        return None
+    a, fine = conf[-1]
+    da = next((q for q, n in reversed(conf[:-1]) if fine - n >= 3), None)  # la stessa regola di cerca-chat `tratto_da`
+    try:
+        with open(os.path.join(cc.cartella(percorso), 'ponte-pronto.json'), encoding='utf-8') as f:
+            p = json.load(f)
+        if isinstance(p, dict) and p.get('da') == da and 'utente' in p:
+            return {**VUOTO, **p}, False
+    except (OSError, ValueError):
+        pass
+    p = dal_registro(cc, percorso, da, a)
+    p['n'] = sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine')
+    return {**VUOTO, **p}, True
+
+
 def arrivati(percorso, a, testo_di=str):
     """Messaggi dell'utente con ora > a (arrivati durante il riassunto), dagli ultimi 200 kB del registro.
     testo_di = cc.testo_di: un messaggio in coda con una foto è una lista di blocchi, non una stringa (C6 03-1)."""
@@ -409,7 +435,7 @@ RIPIEGO = '(ponte calcolato dopo il riassunto: `prima` non era partito)'
 
 
 T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, prima di aprire qualunque file: '
-          'python3 -I tools/quiz-riassunto.py prepara')
+          'python3 -I tools/quiz-riassunto.py prepara (DA SOLO: nessun altro comando nello stesso messaggio, sennò è annullato)')
 
 
 def quiz_previsto(nome):
@@ -422,7 +448,8 @@ def quiz_previsto(nome):
             rj = json.load(f)
     except (OSError, ValueError):
         return False
-    c = (rj.get('catene') or {}).get(nome) if nome else None
+    # «Principale» e «Main» sono la stessa catena (B378): la voce scritta col nome di prima vale ancora
+    c = next((v for n, v in (rj.get('catene') or {}).items() if chiave_catena(n) == chiave_catena(nome)), None) if nome else None
     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
         c = {}
     modo = c.get('quiz', rj.get('quiz'))
@@ -433,7 +460,7 @@ def quiz_previsto(nome):
 
 T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»): la chat continua dopo il '
             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
-            '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
+            '«<icona> <colore> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); icona, colore e sigla come sempre. '
             'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
 # C10 A4: la misura viaggia col commit che la chat fa comunque, solo nei progetti che hanno tools/registro.py.
 # C19 T1bis P7 (F19): il ponte la lancia da solo (`porta` su 13 MB: 0,44 s, R2) con un tetto di PORTA_TEMPO secondi e solo
@@ -571,18 +598,21 @@ def quiz_di_oggi(nome):
     """C575 B301 (Mario 10/12 «si ok a concierge ma monitorato … non voglio … consumare di più»): col quiz «giorno» un quiz
     solo al primo riassunto del giorno (ora italiana). Fatto oggi = una riga con la data di oggi nella tabella della catena,
     docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o annulla). Tabella che non c'è = nessun quiz."""
-    sigla = re.sub(r'[^a-z0-9]+', '-', nome.lower()).strip('-')
+    sigle = {re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
+             for n in ((nome, 'Main', 'Principale') if chiave_catena(nome) == 'main' else (nome,))}  # B378: due nomi, una catena
     try:
         from zoneinfo import ZoneInfo
         oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
     except Exception:
         oggi = dt.date.today().strftime('%d/%m')
-    try:
-        with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
-            testo = f.read()
-    except OSError:
-        return False
-    return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
+    for sigla in sigle:
+        try:
+            with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
+                if re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', f.read(), re.M):
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def scorta_da_unire():
@@ -694,10 +724,9 @@ def parte_a(cc, percorso, p, ripiego):
 
     riass = riassunto_nuovo(percorso, p.get('a'), cc.testo_di)  # C6 13-5: le cause senza etichetta si contano, non si credono
     senza = cause_senza_prova(riass) if riass else None
-    fisse.append('CAUSE (voce 4 del riassunto): non contate (riassunto non ancora nel registro, o voce 4 non trovata); '
-                 'senza «PROVATA:» valgono come ipotesi.' if senza is None else
-                 f'CAUSE SENZA ETICHETTA nella voce 4 del riassunto: {senza} → valgono come ipotesi: la prova prima di usarle.'
-                 if senza else 'CAUSE (voce 4 del riassunto): tutte con etichetta PROVATA o IPOTESI.')
+    if senza is not None:  # al riavvio il riassunto di solito non è ancora nel registro: «non contate» 52 volte su 52 (G2-12)
+        fisse.append(f'CAUSE SENZA ETICHETTA nella voce 4 del riassunto: {senza} → valgono come ipotesi: la prova prima di usarle.'
+                     if senza else 'CAUSE (voce 4 del riassunto): tutte con etichetta PROVATA o IPOTESI.')
     ultimi, nuovi = p['utente'], []
     if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
         # C6 13-3: TUTTE le parole dell'utente del tratto intere (prima: 3 intere e 8 a 12 parole), dalla più nuova, fino a
@@ -838,11 +867,11 @@ def parte_b(cc, percorso, p, ripiego):
     return componi([testa] + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], [], altre)
 
 
-def ponte(ingresso, parte='A'):
+def ponte(ingresso, parte='A', a_mano=False):
     percorso = ingresso.get('transcript_path') or ''
     cc = cerca_chat()
     if cc and percorso and os.path.exists(percorso):
-        p, ripiego = pronto_per(cc, percorso)
+        p, ripiego = (rifatto(cc, percorso) if a_mano else None) or pronto_per(cc, percorso)
         if parte == 'A':
             try:
                 cc.scrivi_stato(percorso, da=p.get('da'), a=p.get('a') or adesso())
@@ -884,7 +913,7 @@ def tabella_catene():
 
 def chiave_catena(nome):
     """Il nome come lo scrive Mario → chiave di confronto (C17 Q5 bis, buco A del rapporto 39): solo la parte prima di
-    «·», senza « rN», « ❓N», emoji, punteggiatura, maiuscole e spazi doppi («📗 🧩 Casa del Kit r4 ❓1 · piano»,
+    «·», senza « rN», « ❓N», emoji, punteggiatura, maiuscole e spazi doppi («🧩 📗 Casa del Kit r4 ❓1 · piano»,
     «casa del kit.» → «casa del kit»)."""
     t = re.sub(r'❓\s*\d*', ' ', (nome or '').split('·')[0])
     t = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in t)
@@ -1006,6 +1035,21 @@ def chiusa_da(ingresso):
         return ''
 
 
+def ultima_richiesta(ingresso):
+    """C575 (21/12): la tabella «## Catene» può sbagliare; anche alla chat «chiusa» resta l'ultima richiesta dell'utente."""
+    try:
+        percorso = ingresso.get('transcript_path') or ''
+        if not os.path.exists(percorso):
+            return ''
+        p, _ = pronto_per(cerca_chat(), percorso)
+        quando, testo = p['utente'][-1]
+        return (f'\nULTIMA RICHIESTA VERA (dal registro, {quando} ora italiana): «{taglia_utente(testo, 4000)}». Se è un lavoro chiesto a '
+                'QUESTA chat, la tabella «## Catene» può essere sbagliata: rispondi, dillo a Mario, e il ponte intero lo dà '
+                '`python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano`.')
+    except Exception:
+        return ''
+
+
 def main():
     args = sys.argv[1:]
     modo = args[0] if args else ''
@@ -1040,10 +1084,10 @@ def main():
             if modo == 'dopo':
                 print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext':
                       f'SEI CHIUSA (E503): la sessione aperta della tua catena è {aperta}. Dopo questo riassunto niente quiz, '
-                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.'}},
+                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.' + ultima_richiesta(ingresso)}},
                       ensure_ascii=False))
             return 0
-        testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B')
+        testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B', a_mano='--a-mano' in args)
         if '--a-mano' in args:
             print(testo)
             return 0  # rifatto a mano: niente riga nel diario

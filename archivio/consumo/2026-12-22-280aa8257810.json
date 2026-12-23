@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-22",
-"turni": 28,
-"peso": 7048201,
-"uscita": 280537,
-"contesto_max": 338951,
+"turni": 48,
+"peso": 12944342,
+"uscita": 442069,
+"contesto_max": 344667,
 "anomalie": [
 "1 uscite di strumento enormi (317 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "51k token scritti in un turno",
@@ -13,7 +13,10 @@
 "5 uscite di strumento enormi (190 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "29k token scritti in un turno",
 "2 uscite di strumento enormi (286 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"35k token scritti in un turno"
+"35k token scritti in un turno",
+"1 uscite di strumento enormi (170 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"2 uscite di strumento enormi (291 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"32k token scritti in un turno"
 ],
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 5,
@@ -30,10 +33,17 @@
 "Stop 6 · Foto e video (E240, E247;": 4,
 "Stop 16 · There are 9 unpushed commit(s)": 1,
 "Stop 10 · 📮 4 righe di oggi": 3,
-"Stop": 2,
+"Stop": 7,
 "Stop 6 · Scheda della pagina mancante (E53;": 1,
 "Stop 16 · There are commit(s) on branch": 1,
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 1,
+"Stop 17 · There are 15 unpushed commit(s)": 1,
+"Stop 17 · There are 1 unpushed commit(s)": 1,
+"Stop 17 · There are 2 unpushed commit(s)": 1,
+"Stop 17 · There are 3 unpushed commit(s)": 1,
+"Stop 17 · There are 37 unpushed commit(s)": 1,
+"Stop 17 · There are 38 unpushed commit(s)": 1,
+"Stop 17 · There are 39 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -95,8 +105,9 @@
 "01:51 · 📮 4 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r6 · conflitti nell'unione · 📌 Di cosa parliamo») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop": [
-"02:32 · Modo «da solo» acceso fino alle 10:10 (Mario: «continua»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto del lavo",
-"03:52 · Modo «da solo»: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci d"
+"17:20 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così",
+"17:46 · Modo «da solo» acceso fino alle 05:00 (dal piano di lavoro), ripartenze 2 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «sì, va bene così",
+"18:05 · Modo «da solo»: nel piano di lavoro non c'è più una voce da fare senza Mario, il modo si ferma. Aggiungi UNA riga per lui: «Piano finito» se `python3 -I tools/richieste.py piano` è vuoto, sennò «Nel p"
 ],
 "Stop 6 · Scheda della pagina mancante (E53;": [
 "08:57 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B35 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» ("
@@ -106,28 +117,49 @@
 ],
 "Stop 17 · There are uncommitted changes in": [
 "09:04 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 17 · There are 15 unpushed commit(s)": [
+"09:20 · There are 15 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 1 unpushed commit(s)": [
+"17:19 · There are 1 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 2 unpushed commit(s)": [
+"17:20 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 3 unpushed commit(s)": [
+"17:23 · There are 3 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 37 unpushed commit(s)": [
+"17:42 · There are 37 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 38 unpushed commit(s)": [
+"17:46 · There are 38 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 39 unpushed commit(s)": [
+"18:05 · There are 39 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 284,
+"strumenti": 513,
 "bilancia": 2,
 "motori": {
-"opus": 7048201
+"opus": 12944342
 },
 "grezzi": {
 "opus": [
-384,
-43009191,
-1075369,
+697,
+84717285,
+1809254,
 0,
-280537
+442069
 ]
 },
-"costo": 22.8173,
-"costo_fredde": 3.3394,
-"memoria_scaduta": 5,
-"ricreati": 417425,
+"costo": 40.2618,
+"costo_fredde": 6.5685,
+"memoria_scaduta": 8,
+"ricreati": 821059,
 "fredde": [
 [
 114,
@@ -152,6 +184,21 @@
 [
 116,
 0,
+0
+],
+[
+115,
+0,
+0
+],
+[
+215,
+382,
+0
+],
+[
+112,
+1,
 0
 ]
 ]

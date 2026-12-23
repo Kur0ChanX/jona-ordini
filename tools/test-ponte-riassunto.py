@@ -263,8 +263,8 @@ scrivi('c13b.jsonl', tratto1)
 lancia('prima', ING('c13b.jsonl'))
 scrivi('c13b.jsonl', tratto1 + [CONF('10:59')])
 t13b = testo_di(lancia('dopoA', ING('c13b.jsonl'))[1])
-controlla('CAUSE SENZA ETICHETTA' not in t13b and 'non contate' in t13b and 'MANCA: CAUSE' not in t13b,
-          'C6 13-5: riassunto non ancora nel registro → «non contate», detto senza riga MANCA')
+controlla('CAUSE' not in t13b and 'MANCA: CAUSE' not in t13b,
+          'C6 13-5: riassunto non ancora nel registro → nessuna riga (G2-12: era «non contate» 52 volte su 52)')
 # C6 13-6: voto a macchina del riassunto nella riga «dopo» del diario (zero token, nessun modello)
 try:
     ev13 = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13' / 'riassunti.jsonl', encoding='utf-8'))}
@@ -322,6 +322,31 @@ scrivi('b7.jsonl', tratto1 + [CONF('10:59')])
 (COPIE / 'b7' / 'ponte-pronto.json').write_text(json.dumps({'da': T('10:00'), 'a': T('10:30'), 'utente': [[T('10:01'), 'x']]}), encoding='utf-8')
 t = testo_di(lancia('dopo', ING('b7.jsonl'))[1])
 controlla('MANCA: indice → `python3 -I tools/cerca-chat.py --indice`' in t and 'INDICE DEL TRATTO' not in t, 'B2: ponte preparato senza indice → riga MANCA col comando')
+# 22/12/2026 (RVC Main, r71 → r73): il ponte rifatto a mano, quando la chat ha già ripreso (3 righe o più dopo il confine),
+# ristampa l'ultimo ponte: stesso tratto, stesso numero, stessa versione. Prima ne contava uno nuovo.
+def a_mano(nome, modo='dopo'):
+    r = subprocess.run([sys.executable, '-I', str(HOOK), modo, '--a-mano', '--registro', str(d / nome)],
+                       capture_output=True, text=True, env=AMB, cwd=d)
+    return r.stdout
+
+
+testa = lambda x: _re.search(r'PONTE DEL RIASSUNTO n\. (\d+).*?tratto ([^:]+:\d+)→', x).groups()  # la fine no: senza `prima` è l'ora vera, le ore del registro qui sono finte
+ripresa = [IO('11:01', 'riprendo', fine=False), U('11:02', 'ok'), IO('11:03', 'lavoro', fine=False), U('11:04', 'vai')]
+for nome_m, con_prima in (('m1.jsonl', True), ('m2.jsonl', False)):
+    scrivi(nome_m, tratto1)
+    if con_prima:
+        lancia('prima', ING(nome_m))
+    scrivi(nome_m, tratto1 + [CONF('10:59')])
+    vero = testo_di(lancia('dopo', ING(nome_m))[1])
+    scrivi(nome_m, tratto1 + [CONF('10:59')] + ripresa)
+    rifatto = a_mano(nome_m)
+    detto = 'con' if con_prima else 'senza'
+    controlla(testa(rifatto) == testa(vero), f'a mano ({detto} `prima`): stesso numero e stesso tratto ({testa(vero)} · {testa(rifatto)})')
+    controlla(testa(a_mano(nome_m)) == testa(vero) and f'PONTE DEL RIASSUNTO n. {testa(vero)[0]} ' in a_mano(nome_m, 'dopo2'),
+              f'a mano ({detto} `prima`) due volte, e la parte B: il numero non sale')
+    controlla(('`prima` non era partito' in rifatto) == (not con_prima), f'a mano ({detto} `prima`): «non era partito» solo se è vero')
+scrivi(nome_m, tratto1 + [CONF('10:59')] + ripresa + [CONF('11:59')])
+controlla(int(testa(testo_di(lancia('dopo', ING(nome_m))[1]))[0]) == int(testa(vero)[0]) + 1, 'dopo un ponte rifatto a mano, il riassunto vero seguente sale di 1')
 # C575 B3: parti nuove (in sospeso nella parte A; errori nuovi, skill e altri miei messaggi nella parte B)
 CHB = lambda m, i, nome, inp: {'type': 'assistant', 'timestamp': T(m), 'message': {'content': [{'type': 'tool_use', 'id': i, 'name': nome, 'input': inp}]}}
 b8 = [CONF('10:00'), U('10:01', 'vai'),
@@ -407,6 +432,15 @@ controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
 tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
 controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
 controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
+# RVC 22/12: la chat passa da «Principale» a «Main» (B378) → voce e tabella col nome di prima valgono ancora
+prima_rj = (d / '.claude' / 'riassunto.json').read_text(encoding='utf-8')
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+controlla(previsto('Main') == 'True', 'B378: voce «Principale», chat «Main» → quiz')
+vecchia = tab.parent / 'c575-serie-principale.md'
+vecchia.write_text(testa_t + f'| 67 | {oggi.strftime("%d/%m")} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
+controlla(previsto('Main') == 'False', 'B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz')
+vecchia.unlink()
+(d / '.claude' / 'riassunto.json').write_text(prima_rj, encoding='utf-8')
 # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
 def versione(nome, n, sid):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
@@ -530,6 +564,12 @@ r9 = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps(
 dopo9 = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
 controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY888' in r9.stdout and 'QUIZ' not in r9.stdout and dopo9 == cont,
           f'E503: chat chiusa → solo l\'avviso, contatore intatto ({r9.stdout[:90]!r})')
+# C575 (21/12): se la tabella sbaglia, la chat viva non perde l'ultima richiesta dell'utente
+r9r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': str(reg)}), capture_output=True, text=True,
+                     env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ABC123DEF456GHI'}, cwd=d)
+dopo9r = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
+controlla('SEI CHIUSA (E503)' in r9r.stdout and 'ULTIMA RICHIESTA VERA (dal registro, ' in r9r.stdout and 'dopo --a-mano' in r9r.stdout
+          and 'QUIZ' not in r9r.stdout and dopo9r == cont, f'C575: chat chiusa col registro → avviso e ultima richiesta, contatore intatto ({r9r.stdout[-300:]!r})')
 r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
 controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')

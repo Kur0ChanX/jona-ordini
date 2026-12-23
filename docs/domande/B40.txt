@@ -1,0 +1,5 @@
+❓ DOMANDE
+DOMANDA B40: installo qui il Kit 123 e lascio che il kit si aggiorni da solo dal repo nuovo?
+📌 Di cosa parliamo: il kit è l'insieme di regole e strumenti con cui lavoro in tutti i tuoi progetti. Qui siamo al 105. Da ora un programma del kit aggiorna da solo i controlli di questo progetto (la cartella `.claude/`), senza la finestra del permesso. Non tocca i divieti e la guardia senza chiedertelo, non fa push, si ferma con un file. Qui è già acceso, ma legge il repo vecchio: col sì legge `kit-ynoy`. Questa volta il kit cambia anche una riga della guardia (il controllo che blocca i comandi pericolosi): toglie un falso allarme e blocca le stesse cose di prima.
+1 · Sì, installa il Kit 123, compresa la riga della guardia ← consiglio
+2 · No, resto col Kit 105

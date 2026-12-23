@@ -2,17 +2,14 @@
 // che inquadra il QR vero, senza QR, mezzanotte, presenze in Excel), scambio turno (chiesto → accettato → approvato, rifiuto, annullo).
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { execSync } from 'node:child_process';
-import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const KEY='TESTKEY12345';
 const METEO={daily:{time:[0,1,2,3,4,5,6].map(i=>new Date(Date.now()+i*864e5).toISOString().slice(0,10)),weather_code:[0,61,63,3,0,1,80],temperature_2m_max:[24,21,20,23,26,27,22],precipitation_probability_max:[5,80,90,30,0,10,60]}};
-const XLSX_LOCAL='/tmp/xlsx.full.min.js';
-if(!existsSync(XLSX_LOCAL))execSync(`curl -s -o ${XLSX_LOCAL} https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js`);
 async function mkCtx(b,opts={}){
   const ctx=await b.newContext({viewport:{width:400,height:820},serviceWorkers:'block',...opts});
   await ctx.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
   await ctx.route('https://api.open-meteo.com/**',r=>ctx._noMeteo?r.abort():r.fulfill({json:METEO}));
-  await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/xlsx/**',r=>r.fulfill({contentType:'application/javascript',body:readFileSync(XLSX_LOCAL)}));
   return ctx;
 }
 async function setup(pg,errs){

@@ -1,5 +1,6 @@
 // D66 (v127): carta «Vuoi salvare l'app?», video disegnati e foglio con 4 schede. Va in tools/ con la v127. Senza emulatore.
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { chromium, webkit } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { existsSync } from 'fs';
 import { controllaAllineamenti } from './allineamenti.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),U='http://localhost:8765/index.html',er=[];
 const UA={an:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36',
@@ -12,7 +13,11 @@ const UA={an:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like
   mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15',
   ff:'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'};
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
-const mk=async(ua,o={})=>{const c=await b.newContext({viewport:/Mobile/.test(UA[ua])?{width:390,height:800}:{width:1280,height:800},userAgent:UA[ua],serviceWorkers:'block'});
+// v129: iPhone e Mac col motore vero di Safari (WebKit), che c'è solo su GitHub; in locale restano su Chromium
+let wk='';try{wk=webkit.executablePath()}catch(e){}
+const WK=!!wk&&existsSync(wk),bw=WK?await webkit.launch():null,SAF=['ios','cr','ig','mac'];
+if(!WK){if(process.env.CI)ok(false,'WebKit non installato su GitHub');else console.log('SALTATA motore di Safari: WebKit non è su questo computer (gira su GitHub)')}
+const mk=async(ua,o={})=>{const c=await (bw&&SAF.includes(ua)?bw:b).newContext({viewport:/Mobile/.test(UA[ua])?{width:390,height:800}:{width:1280,height:800},userAgent:UA[ua],serviceWorkers:'block'});
   await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE=null'}));
   await c.addInitScript(o=>{if(!o.vero)localStorage.setItem('jona_inst_prova','1');if(o.inst&&!localStorage.getItem('jona_inst'))localStorage.setItem('jona_inst',JSON.stringify(o.inst))},o);
   const p=await c.newPage();p.on('pageerror',e=>er.push(ua+': '+e.message));await p.goto(U+(o.q||''));return p};
@@ -57,4 +62,4 @@ const V=await mk('an',{vero:1});ok(!await carta(V,4500),'altro indirizzo (prove,
 const D=await mk('an',{q:'#demo'});ok(!await carta(D,4500),'demo: niente carta');
 const I=await mk('ios');await I.evaluate(()=>{ls('jona_inst',{poi:Date.now()+1e9})});await I.reload();ok(!await carta(I,4000),'rimandata: niente carta');
 await I.evaluate(()=>{ls('jona_inst',null);const i=document.createElement('input');i.id='zz';document.body.appendChild(i);i.focus();instCarta()});ok(!await I.$('.salva-carta'),'chi sta scrivendo non viene interrotto');
-ok(!er.length,'nessun errore '+er.join(' | '));await b.close();
+ok(!er.length,'nessun errore '+er.join(' | '));await b.close();if(bw)await bw.close();

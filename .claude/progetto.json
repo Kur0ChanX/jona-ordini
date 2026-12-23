@@ -1,3 +1,7 @@
 {
-  "pagina_da_fare": "altro account"
+  "pagina_da_fare": "altro account",
+  "titoli": {
+    "forma": "quadrati",
+    "sigla": "JONA"
+  }
 }

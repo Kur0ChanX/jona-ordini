@@ -1,0 +1,2 @@
+- 23/12/2026 09:53 · carte · 148 voci: Da fare, lavori in corso, messaggi da ottobre a dicembre, novità, codice, 44 rami
+- 23/12/2026 09:53 · app · staff: catalogo, carrello, miei, arrivi, orari; gestore: richieste, invii, arrivi, fornitori, staff, storico; sviluppatore: fornitori, staff, storico; app vuota per gestore e staff; 147 azioni su 364

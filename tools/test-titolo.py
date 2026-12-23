@@ -40,9 +40,9 @@ def registro(nome, voci):
     return r
 
 
-def titolo(t):
+def titolo(t, sessione="s"):
     return {"type": "assistant", "message": {"role": "assistant", "content": [
-        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": "s", "title": t}}]}}
+        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": sessione, "title": t}}]}}
 
 
 def detto(testo):
@@ -73,29 +73,42 @@ VUOTO = progetto("vuoto", [])
 REG = registro("r8", [utente("a"), CHIESTA, titolo("📗 🧩 Casa del Kit r8 ❓1 · lavoro"), utente("b")])
 
 c, out, err = lancia("📒", "aspetta Mario", "--registro", REG, "--progetto", KIT)
-controlla(c == 0 and out == "📒 🧩 Casa del Kit r8 ❓2 · aspetta Mario\n",
+controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · aspetta Mario\n",
           "registro r8, righe r7 e r8 (🔎 e altra catena no): ❓2, una riga sola", repr(out) + err)
 c, out, err = lancia("📗", "piano del kit", "--registro", REG, "--progetto", VUOTO)
-controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 · piano del kit\n", "nessuna riga: N = 0, niente « ❓»", repr(out) + err)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 · piano del kit\n", "nessuna riga: N = 0, niente « ❓»", repr(out) + err)
 c, out, err = lancia("🟢", "nuovo lavoro", "--titolo", "🟢 🧩 Principale 467 ❓5 · vecchio", "--progetto", KIT, "--ho-chiesto")
-controlla(c == 0 and out == "🟢 🧩 Principale 467 ❓1 · nuovo lavoro\n",
+controlla(c == 0 and out == "🧩 🟢 Principale 467 ❓1 · nuovo lavoro\n",
           "--titolo a numero semplice: solo la riga della 467 (non la 466), ❓5 corretto in ❓1", repr(out) + err)
 c, out, err = lancia("📕", "chiusa", "--registro", REG, "--progetto", KIT)
-controlla(c == 0 and out == "📕 🧩 Casa del Kit r8 · chiusa\n", "segno rosso (chiusa): mai « ❓»", repr(out) + err)
+controlla(c == 0 and out == "🧩 🔴 Casa del Kit r8 · chiusa\n", "segno rosso (chiusa): mai « ❓»", repr(out) + err)
 SENZA = registro("senza-domande", [utente("a"), titolo("📗 🧩 Casa del Kit r8 · lavoro"), utente("b")])
 c, out, err = lancia("📗", "lavoro", "--registro", SENZA, "--progetto", KIT)
-controlla(c == 0 and "📗 🧩 Casa del Kit r8 ❓" in out, "B363: verde senza domande in chat: le righe contano lo stesso", repr(out) + err)
+controlla(c == 0 and "🧩 🟢 Casa del Kit r8 ❓" in out, "B363: verde senza domande in chat: le righe contano lo stesso", repr(out) + err)
 c, out, err = lancia("📒", "rispondi", "--registro", SENZA, "--progetto", KIT)
-controlla(c == 0 and out == "📒 🧩 Casa del Kit r8 ❓2 · rispondi\n", "giallo: la domanda arriva col messaggio, le righe contano", repr(out) + err)
+controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · rispondi\n", "giallo: la domanda arriva col messaggio, le righe contano", repr(out) + err)
 c, out, err = lancia("📗", "lavoro", "--registro", SENZA, "--progetto", KIT, "--ho-chiesto")
-controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 ❓2 · lavoro\n", "--ho-chiesto: le righe contano anche sul verde", repr(out) + err)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 ❓2 · lavoro\n", "--ho-chiesto: le righe contano anche sul verde", repr(out) + err)
 # Dopo il riassunto (r8 → r9) il numero lo dà il contatore della catena per QUESTA sessione.
 R9 = progetto("r9", ["19/12 · 📒 Casa del Kit r8 · 👉 apri il link"],
               {"Casa-del-Kit.json": {"r": 9, "prossima": None, "sessioni": {"PROVA1234567": {"base": 1, "r": 9}}}})
 c, out, err = lancia("📗", "lavoro", "--registro", REG, "--progetto", R9)
-controlla(c == 0 and out == "📗 🧩 Casa del Kit r9 ❓1 · lavoro\n", "contatore r9 della sessione: titolo r9, la riga r8 conta", repr(out) + err)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r9 ❓1 · lavoro\n", "contatore r9 della sessione: titolo r9, la riga r8 conta", repr(out) + err)
 c, out, err = lancia("📗", "lavoro", "--registro", REG, "--progetto", R9, sid="cse_ALTRASESSIONE")
-controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 ❓1 · lavoro\n", "contatore di un'altra sessione: resta il numero del titolo", repr(out) + err)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 ❓1 · lavoro\n", "contatore di un'altra sessione: resta il numero del titolo", repr(out) + err)
+# Forma nuova (Mario 22/12/2026): la forma del colore e la sigla le sceglie il progetto
+os.makedirs(os.path.join(R9, ".claude"), exist_ok=True)
+with open(os.path.join(R9, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
+    json.dump({"titoli": {"forma": "libri", "sigla": "KIT"}}, f)
+c, out, err = lancia("🟢", "lavoro", "--registro", REG, "--progetto", R9)
+controlla(c == 0 and out == "🧩 📗 Casa del Kit r9 ❓1 · lavoro\n", "forma scelta dal progetto: libri", repr(out) + err)
+c, out, err = lancia("📗", "lavoro", "--titolo", "🧩 🟢 KIT Main 5 · prima", "--progetto", R9)
+controlla(c == 0 and out == "🧩 📗 KIT Main 5 · lavoro\n", "titolo già nuovo: sigla una volta sola", repr(out) + err)
+# 22/12: la chat ha rinominato UN'ALTRA chat dopo il suo ultimo titolo → il mio titolo resta il mio
+ALTRUI = registro("altrui", [utente("a"), titolo("🧩 🟢 Casa del Kit r8 · lavoro", "session_PROVA1234567"),
+                             titolo("🧩 🟡 Skill r6 ❓1 · chiave", "session_ALTRA7654321"), utente("b")])
+c, out, err = lancia("🟢", "lavoro", "--registro", ALTRUI, "--progetto", VUOTO)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 · lavoro\n", "titolo dato a un'altra chat: non è il mio", repr(out) + err)
 VUOTO_REG = registro("nessun-titolo", [utente("a"), detto("ciao")])
 c, out, err = lancia("📗", "lavoro", "--registro", VUOTO_REG, "--progetto", KIT)
 controlla(c != 0 and out == "" and "--titolo" in err, "nessun titolo nel registro: errore che chiede --titolo", repr(out) + err)

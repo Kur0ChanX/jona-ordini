@@ -28,9 +28,9 @@ def esito():
     return {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}
 
 
-def titolo(t, nome="mcp__claude-code-remote__set_session_title"):
+def titolo(t, nome="mcp__claude-code-remote__set_session_title", sessione="s"):
     return {"type": "assistant", "message": {"role": "assistant", "content": [
-        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": "s", "title": t}}]}}
+        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": sessione, "title": t}}]}}
 
 
 OGGI = "01/11"
@@ -124,8 +124,30 @@ controlla(c == 0, "niente per Mario: la riga non serve")
 for g in ("🟨 🧪 Dov'è 8 · foto", "💛 🧪 Scorte 68 · foto", "✴️ 🧪 Atlante 57 · foto", "📒 🧪 Cantina 1 · foto"):
     c, _ = stop(DOMANDA, [utente("ciao"), titolo(g), esito()])
     controlla(c == 0, f"giallo della parallela {g[0]}: passa (kit 30.7)")
+c, err = stop(SOLO, GIALLO, progetto=SENZA_SEZIONE)
+controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza nessuna riga: blocca per la riga (kit 30.6)", err)
 c, err = stop(SOLO, GIALLO, progetto=SENZA_RIGA)
-controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza riga di oggi: blocca per la riga (kit 30.6)", err)
+controlla("Aspetta Mario" not in err, "G2-12: titolo giallo senza domande, una riga di un altro giorno ancora aperta: basta quella", err)
+# G2-12 (23/12): una cosa di ieri ancora aperta non si ridata, la riga si riconosce dal numero B scritto nel messaggio
+DI_IERI = os.path.join(TMP, "di-ieri")
+os.makedirs(os.path.join(DI_IERI, "docs"))
+for segno, testo in (("", DOMANDA), ("🛑 · ", DOMANDA + "\n🛑 decisiva")):
+    with open(os.path.join(DI_IERI, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(f"# Da fare\n\n## 0. Aspetta Mario\n- 31/10 · {segno}🟡 Principale 1 · 📮 B77 · ❓ i colori\n\n## 1. Claude da solo\n")
+    c, err = stop(testo + "\nDOMANDA B77", GIALLO, progetto=DI_IERI)
+    controlla("Aspetta Mario" not in err, f"G2-12: domanda di ieri col suo numero {segno}: passa senza cambiare la data", err)
+    c, err = stop(testo + "\nDOMANDA B78", GIALLO, progetto=DI_IERI)
+    controlla(c == 2 and "Aspetta Mario" in err, f"G2-12: numero che non ha una riga {segno}: ferma ancora", err)
+# G2-13 (23/12): una domanda NUOVA senza la sua riga non passa perché il messaggio nomina una cosa vecchia che la riga ce l'ha
+FONDO_VECCHIO = "\n\n───\n⚠️ Aspettano te: 1\n- Principale 1 · B77 · i colori · rispondi qui"
+for nome, testo in (("la vecchia è nel fondo", DOMANDA + "\nDOMANDA B78" + FONDO_VECCHIO),
+                    ("nuova senza numero, la vecchia nel fondo", DOMANDA + FONDO_VECCHIO),
+                    ("la vecchia torna sotto con «🔁»", DOMANDA + "\nDOMANDA B78\n\nDOMANDA B77 · 🔁 te la ripropongo\n1 · sì"),
+                    ("la vecchia nominata nel testo", "Come la B77.\n\n" + DOMANDA + "\nDOMANDA B78")):
+    c, err = stop(testo, GIALLO, progetto=DI_IERI)
+    controlla(c == 2 and "Aspetta Mario" in err, f"G2-13: domanda nuova senza riga, {nome}: ferma", err)
+c, err = stop("✅ FATTO\n- cosa\n\n❓ DOMANDE\nDOMANDA B77 · 🔁 te la ripropongo\n🛑 decisiva\n1 · sì\n2 · no", GIALLO, progetto=DI_IERI)
+controlla("Aspetta Mario" not in err, "G2-13: solo la vecchia riproposta: passa", err)
 c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
 controlla(c == 0, "titolo giallo senza domande con la riga di oggi (2 righe → ❓2): passa")
 c, _ = stop(DOMANDA, GIALLO, attivo=True, progetto=SENZA_RIGA)
@@ -138,19 +160,22 @@ controlla(r.returncode == 0 and len(r.stdout.strip()) == 5 and r.stdout.strip()[
 
 
 
-def inizio(voci, percorso=None):
+def inizio(voci, percorso=None, prompt=None):
     if percorso is None:
         percorso = os.path.join(TMP, "trascrizione-inizio.jsonl")
         with open(percorso, "w", encoding="utf-8") as f:
             for v in voci:
                 f.write(json.dumps(v, ensure_ascii=False) + "\n")
-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso}),
+    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso, "prompt": prompt}),
                        capture_output=True, text=True, timeout=30)
     return r.returncode, r.stdout
 
 
 c, out = inizio([utente("a"), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), titolo("🟡 🧪 Principale 1 · scegli foto"), esito(), utente("1")])
 controlla(c == 0 and "TITOLO GIALLO" in out and "verde" in out and "scegli foto" in out, "inizio: ultimo titolo giallo (turni prima) → promemoria", out)
+for che, p in (("notifica", "<task-notification>\n<status>pending</status>"), ("Mario", "la 1")):
+    c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · scegli foto"), esito()], prompt=p)
+    controlla(c == 0 and "TITOLO GIALLO" in out, f"turno aperto da {che}, verde automatico spento: promemoria", out)
 c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · foto"), esito(), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), utente("1")])
 controlla(c == 0 and out == "", "inizio: ultimo titolo verde → silenzio", out)
 c, out = inizio([utente("a"), esito()])
@@ -352,10 +377,10 @@ def scrivi(voci, modo="w"):
             f.write(json.dumps(v, ensure_ascii=False) + "\n")
 
 
-def inizio_auto(progetto=AUTO, sid="cse_s", stato=STATO):
+def inizio_auto(prompt=None, progetto=AUTO, sid="cse_s", stato=STATO):
     """→ (uscita, hookSpecificOutput). I titoli di `titolo()` sono dati alla sessione «s»: `sid` «cse_s» = questa sessione."""
     amb = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, TITOLO_GIALLO_STATO=stato, CLAUDE_CODE_REMOTE_SESSION_ID=sid)
-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG}),
+    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG, "prompt": prompt}),
                        capture_output=True, text=True, timeout=30, env=amb)
     try:
         return r.stdout, json.loads(r.stdout)["hookSpecificOutput"]
@@ -370,19 +395,30 @@ def stop_auto(messaggio):
     return r.returncode, r.stderr
 
 
-G1, V1 = "🟡 🧩 Principale r3 ❓1 · scegli migliorie", "🟢 🧩 Principale r3 ❓1 · scegli migliorie"
-G0, V0 = "🟡 🧩 Principale r3 · scegli migliorie", "🟢 🧩 Principale r3 · scegli migliorie"
+G1, V1 = "🟡 🧩 Principale r3 ❓1 · scegli migliorie", "🧩 🟢 Principale r3 ❓1 · scegli migliorie"
+G0, V0 = "🟡 🧩 Principale r3 · scegli migliorie", "🧩 🟢 Principale r3 · scegli migliorie"
 scrivi([CHIESTA, utente("a"), titolo(G1), esito(), utente("1")])
 out, fuori = inizio_auto()
 controlla(fuori.get("sessionTitle") == V1 and fuori.get("hookEventName") == "UserPromptSubmit" and "additionalContext" not in fuori
           and "TITOLO GIALLO" not in out, "01-2: ultimo titolo giallo → sessionTitle col verde della catena, senza promemoria", out)
 out, fuori = inizio_auto()
 controlla(out == "", "01-2: altro inizio senza titoli nuovi: è già verde, silenzio", out)
+# G2-12: una notifica non è la risposta di Mario (la domanda è ancora aperta): niente verde da solo, solo il promemoria
+out, fuori = inizio_auto("<task-notification>\n<status>completed</status>")
+controlla(out == "", "G2-13: notifica col verde già messo dall'hook: silenzio", out)
+for che, p, suo in (("notifica", "<task-notification>\n<status>completed</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
+                    ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
+                    ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
+    os.remove(os.path.join(STATO, "titolo-verde-prova-auto.json")) if os.path.exists(os.path.join(STATO, "titolo-verde-prova-auto.json")) else None
+    out, fuori = inizio_auto(p)
+    controlla(("sessionTitle" in fuori) is suo and ("TITOLO GIALLO" in out) is not suo, f"G2-12: turno aperto da {che}: " + ("verde" if suo else "il giallo resta, col promemoria"), out)
+scrivi([CHIESTA, utente("a"), titolo(G1), esito(), utente("1")])
+inizio_auto()
 scrivi([detto("lavoro fatto")], "a")
 c, err = stop_auto(SOLO)
-controlla(c == 2 and "«🟡 🧩 Principale r3 ❓1 · scegli migliorie»" in err, "B363: 01-2: verde dell'hook col segno giusto, niente per Mario ma verde: giallo", err)
+controlla(c == 2 and "«🧩 🟡 Principale r3 ❓1 · scegli migliorie»" in err, "B363: 01-2: verde dell'hook col segno giusto, niente per Mario ma verde: giallo", err)
 c, err = stop_auto(DOMANDA)
-controlla(c == 2 and "rinomina la sessione" in err and "(titolo adesso «🟢 🧩 Principale r3" in err,
+controlla(c == 2 and "rinomina la sessione" in err and "(titolo adesso «🧩 🟢 Principale r3" in err,
           "01-2: il verde dell'hook non vale come titolo dato nel turno: con una domanda blocca e dice il titolo vero", err)
 scrivi([titolo(G1), esito(), utente("2")], "a")
 out, fuori = inizio_auto()
@@ -392,24 +428,40 @@ out, fuori = inizio_auto()
 controlla(fuori.get("sessionTitle") == V0, "01-2: stesse parole e stesso segno delle domande del giallo", out)
 scrivi([detto("lavoro fatto")], "a")
 c, err = stop_auto(SOLO)
-controlla(c == 2 and f"rinomina SOLO col titolo «{G1}»" in err and f"(era «{V0}»" in err,
+controlla(c == 2 and "rinomina SOLO col titolo «🧩 🟡 Principale r3 ❓1 · scegli migliorie»" in err and f"(era «{V0}»" in err,
           "01-2: allo Stop l'ultimo titolo è il verde dell'hook: segno delle domande corretto e giallo (B363)", err)
 scrivi([titolo("🟢 🧩 Principale r3 ❓1 · altro lavoro"), esito()], "a")
 c, err = stop_auto(SOLO)
 controlla(c == 2 and "«🟡 🧩 Principale r3 ❓1 · altro lavoro»" in err, "01-2+B363: titolo dato dalla chat dopo il verde dell'hook: vale quello del registro, e giallo", err)
-for giallo, verde in (("💛 🧪 Scorte 70 · guarda", "💚 🧪 Scorte 70 · guarda"), ("✴️ 🧪 Atlante 57 · scegli foto", "✳️ 🧪 Atlante 57 · scegli foto"),
-                      ("🟨 🧪 Dov'è 8 ❓2 · foto da ridare", "🟩 🧪 Dov'è 8 ❓2 · foto da ridare"), ("📒 🧪 Giri 92 · rispondi", "📗 🧪 Giri 92 · rispondi")):
+for giallo, verde in (("💛 🧪 Scorte 70 · guarda", "🧪 🟢 Scorte 70 · guarda"), ("✴️ 🧪 Atlante 57 · scegli foto", "🧪 🟢 Atlante 57 · scegli foto"),
+                      ("🟨 🧪 Dov'è 8 ❓2 · foto da ridare", "🧪 🟢 Dov'è 8 ❓2 · foto da ridare"), ("📒 🧪 Giri 92 · rispondi", "🧪 🟢 Giri 92 · rispondi")):
     scrivi([utente("a"), titolo(giallo), esito(), utente("1")])
     out, fuori = inizio_auto()
-    controlla(fuori.get("sessionTitle") == verde, f"01-2: il verde della stessa forma ({verde[0]})", out)
+    controlla(fuori.get("sessionTitle") == verde, f"01-2: il verde nella forma del progetto (era {giallo[0]})", out)
 scrivi([utente("a"), titolo(G1), esito(), utente("1")])
 for nome, argomenti in (("interruttore assente", {"progetto": CON_RIGA}), ("titolo dato a un'altra sessione", {"sid": "cse_altra"}),
                         ("sessione senza nome nell'ambiente", {"sid": ""}), ("stato che non si salva", {"stato": os.path.join(TMP, "manca")})):
     out, fuori = inizio_auto(**argomenti)
     controlla("TITOLO GIALLO" in fuori.get("additionalContext", "") and "sessionTitle" not in fuori, f"01-2: {nome} → il promemoria di oggi", out)
-scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utente("1")])
+scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro"), esito(), utente("1")])
 out, fuori = inizio_auto()
 controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
+# 22/12: rinominata un'altra chat (gialla) dopo il mio verde → a inizio turno niente verde messo a me col nome di quella
+scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro", sessione="session_QUESTA123456"),
+        titolo("🧪 🟡 Skill r6 ❓1 · chiave", sessione="session_ALTRA7654321"), esito(), utente("1")])
+out, fuori = inizio_auto(sid="cse_QUESTA123456")
+controlla(out == "", "titolo giallo dato a un'altra chat: non è il mio, silenzio", out)
+# Forma nuova (Mario 22/12/2026)
+scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utente("1")])
+out, fuori = inizio_auto()
+controlla(fuori.get("sessionTitle") == "🧪 🟢 Principale r3 · lavoro", "titolo verde nella forma di prima: a inizio turno lo gira l'hook", out)
+out, fuori = inizio_auto()
+controlla(out == "", "già girato: silenzio", out)
+with open(os.path.join(AUTO, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
+    json.dump({"titolo_auto": {"verde": True}, "titoli": {"forma": "cuori", "sigla": "ABC"}}, f)
+scrivi([utente("a"), titolo("🟡 🧪 Main r3 ❓1 · scegli foto"), esito(), utente("1")])
+out, fuori = inizio_auto()
+controlla(fuori.get("sessionTitle") == "🧪 💚 ABC Main r3 ❓1 · scegli foto", "forma e sigla del progetto anche nel verde dell'hook", out)
 
 # C18 (Mario 18/12 «Casa del Kit»): il nome della catena può avere più parole; «r2» resta la versione
 r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "

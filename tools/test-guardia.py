@@ -11,6 +11,10 @@ COMANDO = [sys.executable, "-I"] + ([os.path.join(KIT, "hooks", "lancia.py"), "g
 if KIT:
     sys.dont_write_bytecode = True      # più sotto la guardia si importa anche come modulo: niente __pycache__ nel plugin
     os.environ["CLAUDE_PLUGIN_ROOT"] = KIT
+# Il progetto di chi lancia la prova, dall'indirizzo di origin: il file è uguale in ogni progetto (idea di RVC, 22/12).
+_PEZZI = [p for p in subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd=QUI)
+          .stdout.strip().rstrip("/").removesuffix(".git").replace(":", "/").split("/") if p]
+REPO = dict(zip(("owner", "repo"), _PEZZI[-2:]))
 
 
 def decide(nome, ingresso, corpo="", uso="", **finti):
@@ -64,6 +68,8 @@ BASH = [
     ("cd /home/user/RVC && node tools/pocket/lettore.mjs osserva --uscita /tmp/p > /tmp/p.log 2>&1", "passa"),
     ("grep -n hotelcinquestelle docs/DA-FARE.md", "passa"), ("[ -n \"$POCKET_URL\" ] && echo sì", "passa"),
     ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
+    # C19 G8 (22/12): «nome(set)» è una chiamata di Python scritta in un heredoc, non il comando `set` fra parentesi
+    ("python3 -I - <<'E'\nd = collections.defaultdict(set)\nE", "passa"), ("x=$(set)", "deny"), ("(set)", "deny"), ("echo a; (env)", "deny"),
     ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
     # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
     ("git commit -m 'Archivio 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
@@ -90,7 +96,7 @@ ALTRI = [
     ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
     ("mcp__claude-code-remote__list_sessions", {"limit": 20}, "deny"),
     ("mcp__claude-code-remote__list_sessions", {}, "deny"),
-    ("mcp__claude-code-remote__add_repo", {"owner": "Kur0ChanX", "repo": "jona-ordini"}, "passa"),
+    ("mcp__claude-code-remote__add_repo", REPO, "passa"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "read"}, "ask"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),  # C511 p.16
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "push"}, "deny"),
@@ -199,7 +205,6 @@ for corpo, atteso in CORPI:
         errori += 1
         print(f"✗ unione con corpo «{corpo[:50]}»: atteso {atteso}, avuto {avuto}")
 # C413 (Mario «si» 02/11, E257): PR non in bozza o segnata pronta con «[skip ci]» in cima al ramo di partenza = nessun giro.
-REPO = {"owner": "Kur0ChanX", "repo": "jona-ordini"}
 SALTA, VERO = "v141 online: nastro [skip ci]", "v142: Porter in fila, chi c'è al desk"
 PR = [
     ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main", "draft": False}, SALTA, "", "deny"),

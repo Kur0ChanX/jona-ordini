@@ -1,0 +1,7 @@
+// prove insieme con un server locale solo per la corsa. Uso: node insieme.mjs <cartella log> <file prova>[#<modulo in più>] …
+import http from 'http';import fs from 'fs';import path from 'path';import { spawn } from 'child_process';
+const R='/home/user/jona-ordini',T={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.svg':'image/svg+xml'};
+const srv=http.createServer((q,r)=>{let f=path.join(R,decodeURIComponent(new URL(q.url,'http://x').pathname));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e)return r.writeHead(404).end();r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(d)})});
+const [log,...P]=process.argv.slice(2);srv.listen(8765,async()=>{await Promise.all(P.map(x=>new Promise(ok=>{const[f,m]=x.split('#'),n=path.basename(f,'.mjs'),o=fs.openSync(`${log}/${n}.txt`,'w'),t=Date.now();
+  const c=spawn(process.execPath,['--import',R+'/tools/sicura.mjs',...(m?['--import',m]:[]),f],{cwd:R,stdio:['ignore',o,o],timeout:+(process.env.TETTO||100)*1000});
+  c.on('close',e=>{const s=fs.readFileSync(`${log}/${n}.txt`,'utf8');console.log(e,n,'verdi',(s.match(/^PASS/gm)||[]).length,'rossi',(s.match(/^FAIL/gm)||[]).length,Math.round((Date.now()-t)/1000)+'s');ok()})})));process.exit(0)});

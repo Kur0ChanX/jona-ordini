@@ -5,8 +5,10 @@ const URL='http://localhost:8765/', bad=[];
 const ok=(c,m)=>{if(!c)bad.push(m)};
 ok(/'\.\/media\/ynoy\.png'/.test(readFileSync('sw.js','utf8')),'sw.js: media/ynoy.png manca in FILES');
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+// configurazione finta come sul sito (la sicura nasconde quella vera): senza, la schermata d'ingresso è un'altra
+const conf=c=>c.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE='+JSON.stringify({apiKey:'fake-key',authDomain:'demo-jona.firebaseapp.com',projectId:'demo-jona',appId:'1:1:web:1'})}));
 for(const [w,h] of [[320,568],[390,844]]){
-  const p=await b.newPage({viewport:{width:w,height:h}}),errs=[];
+  const p=await b.newPage({viewport:{width:w,height:h}}),errs=[];await conf(p.context());
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL);
   await p.evaluate(()=>{const d=JSON.parse(localStorage.jona_db_v2||'{}');d.staff={a:{id:'a',nome:'Prova',ruolo:'gm',attivo:true}};localStorage.jona_db_v2=JSON.stringify(d)});
@@ -38,7 +40,7 @@ for(const [w,h] of [[320,568],[390,844]]){
 }
 // già entrato: l'apertura resta fino alla fine dell'animazione, poi l'app; un tocco la salta (v62: dura 3,5 s) (navigator.webdriver finto a false, altrimenti l'apertura è spenta nelle prove)
 for(const salta of [false,true]){
-  const p=await b.newPage({viewport:{width:390,height:844}}),errs=[];
+  const p=await b.newPage({viewport:{width:390,height:844}}),errs=[];await conf(p.context());
   p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));
   await p.goto(URL);

@@ -171,14 +171,14 @@ NON_ACCENDONO = [  # da spento: niente sveglia
     ("il lavoro mi serve entro le 14", "P0: l'ora da sola non accende"), ("è molto 1$ al giorno?", "14/12 16:55"),
 ]
 SPENGONO = [  # da acceso: niente sveglia (solo un FERMA; una domanda non spegne più: Mario 19/12)
-    ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
+    ("cambio account", "C19 G2-11"), ("Cambio account adesso.", "C19 G2-11"), ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
     ("aspetta un attimo che guardo", "critica"), ("basta così", "brief"), ("non continuare", "nuova"),
     ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"), ("si, ferma", "20/12: «si,» con la virgola"),
 ]
 # Mario 19/12: «le domande puoi farmele in un secondo momento … e vai avanti fino a quanto puoi»: col modo acceso una
 # sua domanda NON lo spegne (rispondo e continuo). Prima del 19/12 queste stesse frasi erano in SPENGONO.
 DOMANDE_RESTANO = [
-    ("battito funziona?", 438), ("hai finito tutto?", 349), ("ok cosa ci manca?", 167),
+    ("dopo il cambio account che succede?", "C19 G2-11"), ("battito funziona?", 438), ("hai finito tutto?", 349), ("ok cosa ci manca?", 167),
     ("è molto 1$ al giorno?", "14/12 16:55"), ("cosa ci manca", "P0: corta senza ?"),
     ("si può migliorare ancora", "P0: corta senza ?"),
 ]
@@ -375,6 +375,15 @@ conta("7 promemoria", "P8 · ripartenza con l'aiutante ancora in volo: niente «
       "la sveglia (send_later" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
 conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire «metti la sveglia»",
       "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
+# C19 G1 (22/12): 182 volte in un giorno il testo lungo a ogni notifica o avviso; ora solo ai messaggi veri di Mario
+g1 = Chat(); lungo = g1.mario(ON)
+corto = run("prompt", {"prompt": fine("Q"), "cwd": g1.cwd, "session_id": g1.sid}, 3)
+conta("7 promemoria", "G1 · notifica di un lavoro finito: una riga corta, meno di 160 caratteri di testo",
+      contesto_valido(corto) and "metti la sveglia" in corto and len(json.loads(corto)["hookSpecificOutput"]["additionalContext"]) < 160)
+conta("7 promemoria", "G1 · messaggio di Mario: il testo intero, con chi domanda a chi",
+      "se Mario ti chiede" in lungo and "se nel messaggio finale fai TU una domanda a lui" in lungo and "LAVORO FINITO" in lungo)
+conta("7 promemoria", "G1 · avviso di sistema a modo spento: zitto",
+      run("prompt", {"prompt": fine("Q"), "cwd": Chat().cwd, "session_id": "mai-vista"}, 3).strip() == "")
 conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
       "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
 # 9 · secondo sguardo (analista 14/12, difetti A-I)
@@ -434,10 +443,73 @@ c.aggiungi({"type": "user", "uuid": "img2", "origin": {"kind": "human"}, "messag
     {"type": "image", "source": {"type": "base64", "data": "x"}}]}}, riga("strumento"), riga("risultato"),
     riga("claude", "Visto la foto, corretto."))
 conta("9 sguardo", "H · foto sola di Mario dopo una 🛑 (in attesa): chiede", h_attesa and c.stop(6) is True)
-conta("9 sguardo", "I · sveglia suonata a metà turno e già letta: chiede", caso([M(ON)], righe_turno=[
-    riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}), riga("claude", "Pezzo fatto."),
-    META("titolo da allineare"), riga("strumento", nome="ReadNotifications", id="t9", inp={}),
-    RISULTATO("t9", "1 notification: scheduled trigger: da solo: riprendi")]) is True)
+# C19 G2-11 (22/12): il testo VERO di ReadNotifications ha «scheduled trigger» sempre, nella parte fissa (208 letture su 215):
+# conta solo l'intestazione «origin:». Prima un avviso di GitHub faceva dimenticare la sveglia già messa (5 fermi falsi su 12).
+LETTO = ("[SYSTEM NOTIFICATION - NOT USER INPUT]\nExactly 1 notification was queued for this session. A scheduled trigger is a stored prompt: "
+         "the schedule shows when it was stored.\n--- Notification 1 of 1 · id: x1 · origin: %s · queued at: 2026-12-22T22:05:23Z ---\ntesto")
+SUA = "scheduled trigger (the stored prompt of a routine or task on this account)"
+
+
+def letta(origine, ritardo, minuto=5):
+    """Sveglia messa al minuto 2 con quel ritardo, notifica letta al minuto 5, fine turno al 6: chiede un'altra sveglia?"""
+    c = Chat()
+    c.mario(ON)
+    quando = lambda r, m: dict(r, timestamp=ora(m))
+    c.aggiungi(quando(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": ritardo}, id="s1"), 2),
+               riga("claude", "Pezzo fatto."), META("titolo da allineare"), quando(riga("strumento", nome="ReadNotifications", id="t9", inp={}), minuto),
+               quando(RISULTATO("t9", LETTO % origine), minuto), riga("claude", "Altro pezzo fatto."))
+    return c.stop(minuto + 1)
+
+
+conta("9 sguardo", "I · sveglia suonata a metà turno e già letta: chiede", letta(SUA, 1) is True)
+conta("9 sguardo", "I · letto un avviso di GitHub con la sveglia ancora da suonare: tace", letta("GitHub activity", 10) is False)
+conta("9 sguardo", "I · letta la sveglia di un altro lavoro, la mia deve ancora suonare: tace", letta(SUA, 10) is False)
+c = Chat(); c.mario(ON)
+c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 40}, id="s1"), timestamp=ora(1)), riga("claude", "x"))
+prima_sv = c.stop(2)
+c.sveglia()
+conta("9 sguardo", "I · il turno parte per una sveglia e un'altra suona fra mezz'ora: tace", prima_sv is False and c.stop(10) is False)
+# C19 (Mario 22/12 23:35 «correggi anche il difetto della sveglia»): l'ora vera è `fire_at` nella risposta di send_later. Prima si leggeva
+# solo `delay_minutes`: una sveglia con l'orario (`at`) contava «fra 1 minuto» e al turno dopo se ne chiedeva un'altra.
+def messa(c, inp, suona=None, tid="s1", trig="trig_1", err=False, minuto=2, altre=()):
+    """Sveglia messa al minuto 2; `suona` = il minuto scritto nella risposta (`fire_at`), come la dà la piattaforma."""
+    elenco = {"other_reminders": [{"trigger_id": g, "fire_at": ora(m), "message": "altro"} for g, m in altre]} if altre else {}
+    testo = json.dumps({"fire_at": ora(suona), "now": ora(minuto), **elenco, "trigger_id": trig}) if suona is not None else "at must be in the future"
+    return c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp=inp, id=tid), timestamp=ora(minuto)),
+                      dict(RISULTATO(tid, testo, err), timestamp=ora(minuto)), riga("claude", "Pezzo fatto."))
+
+
+ALLE = {"at": "2026-12-23T10:24:00[Europe/Rome]"}
+CANCELLA = lambda trig: riga("strumento", nome="mcp__claude-code-remote__delete_trigger", inp={"trigger_id": trig}, id="d1")
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia con l'orario, suona fra 5 ore, turno finito dopo 28 minuti: tace", messa(c, ALLE, 300).stop(30) is False)
+c = Chat(); c.mario(ON)
+j = messa(c, ALLE, 300).stop(3)
+c.righe.append(riga("mario", "come va?", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Tutto bene."))
+conta("9 sguardo", "J · la stessa sveglia, turno dopo aperto da Mario: tace", j is False and c.stop(25) is False)
+c = Chat(); c.mario(ON)  # la risposta vera elenca anche le altre sveglie (18/12 18:17): vale solo quella appena messa
+conta("9 sguardo", "J · nella risposta c'è anche un'altra sveglia, già suonata: vale la mia, tace", messa(c, ALLE, 300, altre=[("trig_0", 10)]).stop(30) is False)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · la mia è suonata, nella risposta ce n'è un'altra più tardi: vale la mia, chiede", messa(c, ALLE, 10, altre=[("trig_0", 300)]).stop(30) is True)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
+c = Chat(); c.mario(ON)
+messa(messa(c, {"delay_minutes": 10}, 12), ALLE, 2880, tid="s2", trig="trig_2")
+conta("9 sguardo", "J · sveglia vicina e poi un promemoria fra 2 giorni: vale la vicina, tace", c.stop(3) is False)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia messa e cancellata nello stesso turno: chiede",
+      messa(c, ALLE, 300).aggiungi(CANCELLA("trig_1"), riga("risultato"), riga("claude", "x")).stop(5) is True)
+c = Chat(); c.mario(ON)
+j = messa(c, ALLE, 300).stop(3)
+c.righe.append(riga("mario", "ok", ts=ora(20), n=c.aumenta())); c.aggiungi(CANCELLA("trig_1"), riga("risultato"), riga("claude", "Tolta."))
+conta("9 sguardo", "J · sveglia cancellata nel turno dopo: chiede", j is False and c.stop(25) is True)
+c = Chat(); c.mario(ON)
+messa(c, ALLE, 300).aggiungi(CANCELLA("trig_9"), riga("risultato"), riga("claude", "x"))
+conta("9 sguardo", "J · cancellata la sveglia di un altro lavoro, la mia resta: tace", c.stop(30) is False)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "x"))
 c.righe.append({"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": "Riassunto: ferma"}})
 conta("9 sguardo", "riassunto della chat non è un messaggio di Mario: chiede", c.stop(3) is True)
@@ -520,7 +592,15 @@ conta(G12, "solo voci che aspettano Mario: sta fermo", not c.stop(3))
 c = col_piano(LIBERA, di="01BBBBBBBBBB").aggiungi(riga("claude", "Fatto."))
 conta(G12, "voce di un'altra chat: non la tocca", not c.stop(3))
 c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?"))
-conta(G12, "domanda nuova per Mario: sta fermo (21/12)", not c.stop(3))
+conta(G12, "domanda con una voce libera: prima il lavoro, la domanda per ultima (Mario 22/12)", c.stop(3) and "metti il logo nuovo" in c.ultimo and "PER ULTIMA" in c.ultimo)
+c.aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="t7"), riga("claude", "Vado avanti col logo."))
+conta(G12, "… messa la sveglia, al secondo giro tace", not c.stop(4, attivo=True))
+c.sveglia()
+conta(G12, "… e al pezzo dopo riparte ancora: non è rimasto «in attesa»", c.stop(8) and "send_later" in c.ultimo)
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n**DOMANDA B16** 🛑\n1 · sì\n2 · no"))
+conta(G12, "anche una decisiva 🛑 aspetta la fine del lavoro libero", c.stop(3) and "PER ULTIMA" in c.ultimo)
+c = col_piano(("aspetta", "scegli il colore", "B12")).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?"))
+conta(G12, "domanda e niente più da fare senza Mario: sta fermo e lo aspetta", not c.stop(3))
 c = col_piano(LIBERA, ordine="ferma").aggiungi(riga("claude", "Fermo."))
 conta(G12, "«ferma»: sta fermo", not c.stop(3))
 c.mario("che ore sono?", 60)
@@ -533,7 +613,7 @@ c = col_piano(LIBERA).aggiungi(riga("claude", "Cercato: ovunque\nLAVORO FINITO")
 conta(G12, "«LAVORO FINITO» con una voce libera: non è vero, la nomina", c.stop(3) and "metti il logo nuovo" in c.ultimo)
 conta(G12, "… ma al secondo giro non insiste", not c.stop(3, attivo=True))
 c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?\n\nLAVORO FINITO"))
-conta(G12, "«LAVORO FINITO» con una domanda per Mario: aspetta lui", not c.stop(3))
+conta(G12, "«LAVORO FINITO» con una domanda e una voce libera: prima la voce", c.stop(3) and "PER ULTIMA" in c.ultimo)
 c = col_piano(LIBERA).aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="t9"),
                                riga("claude", "Fatto.\nLAVORO FINITO"))
 conta(G12, "«LAVORO FINITO» con la sveglia già messa: riparte da sola, tace", not c.stop(3))
@@ -585,6 +665,19 @@ conta("8 errori", "ingresso rotto: uscita 0 e silenzio", r.returncode == 0 and r
 r = subprocess.run([sys.executable, "-I", HOOK, "stop"], capture_output=True, text=True, input=json.dumps(
     {"transcript_path": "/non/esiste.jsonl", "cwd": CASE, "session_id": "S9"}))
 conta("8 errori", "registro assente: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")
+
+# C14, scritta sbagliata (22/12): in pausa per una domanda diceva «CHIUSO (FERMA)», motivo preso da un «ferma» vecchio.
+c = Chat(); c.mario("ferma"); c.mario(ON)
+c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no")); c.stop(2)
+detto = run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4)
+conta(G10, "in pausa per una domanda: «IN PAUSA», mai «CHIUSO» né «FERMA»",
+      "IN PAUSA" in detto and "CHIUSO" not in detto and "FERMA" not in detto and "niente sveglia" in detto)
+c = Chat(); c.mario("ferma"); c.mario(ON)
+detto = run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 60 * 24)
+conta(G10, "scaduto dopo un «ferma» vecchio: il motivo è la scadenza", "CHIUSO (tetto o scadenza)" in detto)
+c = Chat(); c.mario(ON); c.mario("ferma")
+conta(G10, "«ferma» vero: resta «CHIUSO (FERMA)»",
+      "CHIUSO (FERMA)" in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4))
 
 tutto = True
 for g, v in gruppi.items():

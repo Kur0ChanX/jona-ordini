@@ -2,23 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-11-20 20:44 · 01WTjqUuMXap
-Domanda 1. Ma com'è possibile che sono io il creatore e mi deve abilitare Maurizio? Cioè, mi spieghi questa cosa? Com'è possibile che si possano creare dei casini del genere? E il codice lo tocchi solo tu, quindi lo puoi aver fatto solo tu questo casino. E non mi dici neanche che hai sbagliato qualcosa, cioè non fai finta di niente.
-
-## 2026-11-20 20:45 · 01WTjqUuMXap
-Domanda 2, va bene, mettila online. Domanda 3, vai di tuo consiglio, basta che funziona da tutte le parti, sia iPhone che Android, in modo molto semplice e intuitivo, senza che uno... cioè molto plug and play, ecco, un salvagente plug and play.
-
-## 2026-11-20 20:49 · 01WTjqUuMXap
-Questo messaggio va bene, comunicalo in tutto l'account. Mi sono ricordato che la memoria del telefono che mi si è cancellata, se tu stai provando a indagare il motivo, te lo dico io. Probabilmente la colpa è la mia, però non è proprio una colpa, nel senso che io sono entrato, volevo cancellare la cronologia. Mi diceva un giorno, io ho messo tutto quello che c'era e ho cancellato anche dati. Mi ricordo che c'è su Chrome, c'era scritto dati, cronologia, tranne forse accessi non ho toccato, e probabilmente sono stato io, però nel senso non me ne do una colpa, io l'ho toccato su Chrome, quindi diciamo che le colpe sono 50-50, 50 mie e 50 tue. Tu dovevi salvarlo in modo in sicurezza e io non sapevo che cancellando la cronologia e dati da Chrome, io volevo cancellare solo la cronologia ma ho lasciato flaggato anche il resto, mi andasse a cancellare queste cose. Anche immaginati se un cliente, un collega cancella la cronologia, non li si deve cancellare tutto, memoria e quant'altro. Cioè, le app devono avere una base stabile, non pendente a una cronologia, dati volatili così. Mi confermi che in tutto l'account state ragionando per risolvere questo problema definitivamente?
-
-## 2026-11-20 20:55 · 01WTjqUuMXap
-Ok, mi confermi che per i prossimi progetti non succederà mai più questo problema? Anche per i prossimi progetti si salva in quel modo, salvagente, per evitare che cancellando la cronologia e i dati dal telefono posso loggare tranquillamente?
-
-firebase ovviamente che figura ci faccio se no il creatore che rimane chiuso fuori dall'app che chiede aiuto agli utenti... dai cerca di capirmi, per questo non deve ricapitare mai più
-
-## 2026-11-20 21:40 · 01WTjqUx33up
-domanda 4 va bene come consiglio guarda se c'è nel kit una soluzione simile per tutti per evitare problemi
-
 ## 2026-12-02 11:40 · 01WTjqUy2As5
 Sblocca subito questa cosa, fammi entrare con come abbiamo fatto con altri progetti, fammi entrare con Google Gmail, così se cambio telefono, si cancella la memoria, mi fa rientrare con lo stesso profilo mio. Magari permettimi di entrare con Gmail, così mi ritrova il mio account. E mi sembra assurdo che devo chiedere allo chef, visto che sono io che ho creato io il programma e sono io il dev.
 
@@ -114,3 +97,27 @@ hai installato il kit? perché le donande non hanno numero esembio b359 ecc cerc
 
 ## 2026-12-22 09:20 · 01WTjqUu6yDp
 fatto, entrato con Google
+
+## 2026-12-22 17:00 · 01WTjqUu6yDp
+sì, va bene così, prepara la v128
+
+## 2026-12-22 18:54 · 01WTjqUu6yDp
+Permission granted for this exact command only, as one whole string: "cd /home/user/jona-ordini; S=/tmp/claude-0/s/308895995554/scratchpad; python3 -I - <<'EOF'\nimport json\njson.dump({\"merge_method\":\"squash\",\"sha\":\"[segreto tolto dalla scorta]\",\"commit_title\":\"v128: chi non lavora più qui non entra più (D58) (#136)\",\"commit_message\":\"\"\"Disattivare o eliminare una persona ora chiude anche i suoi accessi sul database: dal suo telefono non legge e non scrive più. Riattivata, rientra da sola.\nPer i telefoni approvati a mano l'app chiede a chi gestisce se scollegarli o lasciarli collegati (tablet condiviso). Il tasto resta nella scheda della persona.\nEliminare un profilo richiede la connessione. Con due domande di fila il tasto della seconda risponde sempre.\nProva nuova: test-firebase-fermo.\n\nCo-Authored-By: Claude Opus 5.6 <[dato personale tolto dalla scorta]>\nClaude-Session: https://claude.ai/code/[segreto tolto dalla scorta]\"\"\"},open('/tmp/claude-0/s/308895995554/scratchpad/unione.json','w'))\nEOF\ngh api -X PUT repos/Kur0ChanX/jona-ordini/pulls/136/merge --input $S/unione.json --jq '\"unita=\\(.merged) \\(.sha)\"'; sleep 25; M=$(gh api repos/Kur0ChanX/jona-ordini/commits/main --jq .sha); gh api \"repos/Kur0ChanX/jona-ordini/actions/runs?head_sha=$M&per_page=10\" --jq '.workflow_runs[]|\"\\(.id) \\(.name) \\(.status) \\(.conclusion)\"'". This does not approve any other command, any part of this one, or running it with added options such as turning off the sandbox, extra network access, or running in the background. You may now retry this exact command if you would like. This covers one run.
+
+## 2026-12-23 09:04 · 01WTjqUu6yDp
+Leggi questa pagina e fai i passi in ordine: https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/docs/kit-progetto/PRIMO-MESSAGGIO.md · Titoli: forma <cuori|stelle|frutta>, sigla <SPA|EDIL|PIT>
+
+## 2026-12-23 09:10 · 01WTjqUu6yDp
+sì, installa il kit 123, compresa la riga della guardia
+
+## 2026-12-23 10:16 · 01WTjqUu6yDp
+Aggiorna
+
+## 2026-12-23 10:22 · 01WTjqUu6yDp
+sì, prepara la v129 e mandami le foto
+
+## 2026-12-23 10:24 · 01WTjqUu6yDp
+Mi raccomando, verifica sempre e troviamo una soluzione definitiva che può essere valida per tutti i progetti, che quando ti faccio magari scansionare con una chiave, ad esempio una chiave Gemini che dovresti avere caricata, se Gemini fa degli aggiornamenti e cambia motore, ovviamente tu non ti interrompi, nel senso cerchi la soluzione automatica di riagganciare il nuovo motore, perché non voglio interruzioni di servizio, ecco. Se ogni settimana, ad esempio, un esempio stupido, ogni settimana Gemini rilascia un aggiornamento con un motore diverso, che mi sembra ne ha già cambiato 3 o 4 di nomi, tu ti interrompi e quindi devo aprire Claude, devo riscrivere il codice, cioè è un problema. Bisogna trovare una soluzione sia per questo progetto sia per tutti i progetti, ecco. Non voglio interruzioni di servizio, e anche le chiavi non voglio che scadano dopo un anno, perché sennò si ripresentano questo problema. Cioè non voglio interruzioni di servizi, ecco. Questo è quanto.
+
+## 2026-12-23 16:16 · 01WTjqUu6yDp
+b44 va bene e la soluzione per non bloccare gemini crea una skill che vada bene su tutti i progetti quando uso gemini in un progetto così non si interrompe mai gemini e non ha disservizi

@@ -6,7 +6,6 @@ S=${1:-/tmp/jona-prove}; mkdir -p "$S"
 (python3 -m http.server 8765 >/dev/null 2>&1 &)
 (npx --yes firebase-tools@13 emulators:start --only firestore,auth --project demo-jona > $S/emu.log 2>&1 &)
 for i in $(seq 1 90); do curl -s http://127.0.0.1:8080 >/dev/null && curl -s http://127.0.0.1:9099 >/dev/null && break; sleep 2; done
-[ -f /tmp/xlsx.full.min.js ] || curl -s -o /tmp/xlsx.full.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js
 : > $S/risultati.txt
 for t in tools/test-*.mjs; do
   for p in demo-jona jona-ordini; do

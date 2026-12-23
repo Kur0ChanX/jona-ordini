@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Installa nel progetto il kit della casa pubblica (C17 K12, GD 29). Lo lancia l'hook kit-aggiorna.py (K13) alla fine
 # di un turno; la chat lo lancia a mano solo per guardare (--prova). Sta in piedi da solo: le funzioni del giudizio
-# (sha, impronte_storiche, installato, intatto, con_ereditate e le loro aiutanti) sono COPIE di tools/estrai-kit.py
-# (in K23 restano solo qui; finché ci sono le due copie, il caso 34 della prova le vuole uguali).
+# (sha, impronte_storiche, installato, intatto, con_ereditate e le loro aiutanti) stanno solo qui.
 # Uso, dalla cartella del progetto:
 #   python3 -I tools/installa-kit.py           → scarica (tools/scarica-kit.py --cambiati, in una cartella temporanea
 #                                                 fuori dal progetto), decide file per file, scrive
@@ -54,7 +53,7 @@ class Rotto(Exception):
     """Il kit scaricato non torna (manifesto, percorsi, impronta): uscita 5, niente scritto."""
 
 
-# ── Copie da tools/estrai-kit.py (K12; in K23 restano solo qui). Il caso 34 della prova le vuole uguali. ──
+# ── Le funzioni del giudizio: cosa è intatto, cosa ha righe del progetto ──
 def sicuro(rel):
     """Solo percorsi dentro il progetto: il pacchetto è testo arrivato da fuori."""
     norm = os.path.normpath(rel)
@@ -87,6 +86,20 @@ def con_ereditate(attuale, kit):
     primo = re.search(r"^## ", attuale, re.M)
     i = primo.start() if primo else len(attuale)
     return attuale[:i] + ("" if i == 0 or attuale[:i].endswith("\n\n") else "\n") + blocco + attuale[i:]
+
+
+def nate_qui(progetto, kit):
+    """True se le lezioni ereditate del kit vengono da QUESTO progetto («… ereditate da <nome>», nome = repo di origin): il
+    suo diario le ha già coi suoi numeri, la sezione sarebbe doppia (visto in RVC col Kit 105, 22/12/2026)."""
+    da = re.search(r"^" + re.escape(EREDITATE) + r" da (\S+)", kit, re.M)
+    if not da:
+        return False
+    try:
+        url = subprocess.run(["git", "config", "--get", "remote.origin.url"], cwd=progetto, capture_output=True, text=True,
+                             timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return url.rstrip("/").removesuffix(".git").replace(":", "/").split("/")[-1].lower() == da[1].lower()
 
 
 def leggi_progetto(progetto, rel):
@@ -283,7 +296,7 @@ def giudica(base, kit, tolti, storico):
         elif tipo == "solo-se-manca":
             if A is None:
                 g["scrivere"][rel] = K
-            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At:  # D1 lettera n
+            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At and not nate_qui(base, Kt):  # D1 lettera n
                 g["scrivere"][rel] = con_ereditate(At, Kt).encode("utf-8")
         elif A is None:
             if sorvegliante(rel) and not annunciato:

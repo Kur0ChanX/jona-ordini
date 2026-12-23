@@ -6,6 +6,8 @@ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 const ctx=await b.newContext({viewport:{width:390,height:800},serviceWorkers:'block'});
 let held=0;
 await ctx.route(/firestore\.googleapis|identitytoolkit|securetoken/,()=>{held++});
+// configurazione finta (la sicura nasconde quella vera): l'app prova a collegarsi e Google non risponde mai
+await ctx.route('**/firebase-config.js',r=>r.fulfill({contentType:'application/javascript',body:'self.JONA_FIREBASE='+JSON.stringify({apiKey:'fake-key',authDomain:'demo-jona.firebaseapp.com',projectId:'demo-jona',appId:'1:1:web:1'})}));
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('http://localhost:8765/index.html#k=AbCdEfGhIjKlMnOpQrSt1234',{waitUntil:'domcontentloaded'});
 await pg.waitForTimeout(3000);
