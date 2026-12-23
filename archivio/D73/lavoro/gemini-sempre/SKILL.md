@@ -2,7 +2,7 @@
 name: gemini-sempre
 description: "Usala ogni volta che un progetto usa Gemini (foto, testi, ricerca) o quando Gemini cambia motore o rifiuta la chiave: il server si riaggancia da solo al motore buono e il servizio non si ferma."
 metadata:
-  origin: bozza del 23/12/2026 dal progetto Jona Ordini (D72, D73). Provata con un Google finto (43 controlli, 12 guasti messi apposta); coi motori veri vedi «Cosa è provato».
+  origin: bozza del 23/12/2026 dal progetto Jona Ordini (D72, D73). Provata con un Google finto (48 controlli) e coi motori veri: «Cosa è provato».
 ---
 
 # Gemini sempre acceso
@@ -20,6 +20,7 @@ Parole usate: **motore** = il modello di Gemini che risponde (`gemini-…`). **R
 | La chiave viene fermata | senza restrizioni, finita in giro, progetto da verificare, conto da pagare |
 | Il credito prepagato finisce | chiave con una carta: a 0 $ Google ferma tutto, non torna al piano gratis |
 | La riserva si spegne | Cloudflare, 20/11/2026: 24 motori spenti insieme, errore 410 |
+| Google è sovraccarico (errore 503) | 23/12/2026: lo stesso motore rifiuta, risponde e rifiuta nel giro di pochi secondi |
 | Finiscono le richieste del giorno | il conto è per motore: gli altri rispondono ancora |
 
 Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.dev/gemini-api/docs/billing · https://ai.google.dev/gemini-api/docs/api-key · https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
@@ -111,6 +112,8 @@ Tutti nel registro degli errori del progetto. Quelli urgenti anche come notifica
 - **Lite**: spenti di partenza (regola del kit in `ricerca-aggiornata`: leggono male le foto). `lite: true` solo per testi semplici.
 
 ## Cosa è provato
-- 23/12/2026: 43 controlli con un Google finto; 12 guasti messi apposta nel modulo, tutti visti dalla prova.
+- 23/12/2026: 48 controlli con un Google finto; 12 guasti messi apposta nel modulo, tutti visti dalla prova.
 - 23/12/2026: collegato al Worker di Jona Ordini, 21 controlli con Google, Cloudflare, database e telefoni finti (`tools/test-gemini-motori.mjs` di quel progetto): chiave rifiutata, motore spento, riserva spenta, database guasto.
-- Coi motori veri: NON ancora.
+- 23/12/2026 17:02, coi motori veri (giro 51375956392 di Jona Ordini): fattura vera letta giusta 6 righe su 6 con `gemini-4-hydrogen` mentre `gemini-helium` era sovraccarico; motore inventato sostituito nella stessa richiesta; chiave sbagliata riconosciuta e riserva partita.
+- Due giri prima, rossi, hanno trovato un difetto che il Google finto non mostrava: col 503 il modulo si arrendeva. Ora di notte riprova l'esame e nelle richieste fa un secondo giro dopo 2,5 secondi.
+- NON provati dal vivo: `modelStatus` (la pensione annunciata), mai visto nelle risposte; il credito finito; Firebase Functions.
