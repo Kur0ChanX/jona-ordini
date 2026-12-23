@@ -34,7 +34,7 @@ const n=await p.evaluate(()=>D().notifiche['rit_o1_2027-06-16']);ok(n&&n.a==='ge
 await p.evaluate(()=>del('notifiche','rit_o1_2027-06-16'));await p.waitForTimeout(100);await tick();ok(await avvisi()==='o3','notifica pulita: l\'avviso non torna');
 await ora('2027-06-16T19:00');a=await arrivi();ok(a.o2==='in ritardo','ore 19: in ritardo anche quella del pomeriggio');
 // giorno spostato dal controllo merce
-await p.click('[data-a="rcvOpen"][data-o="o1"]');await p.waitForSelector('#rit-g');const box=await p.innerText('.sheet .banner');ok(/In ritardo/.test(box)&&/Chiama Pescheria Blu/.test(box),'Controllo merce: riquadro col ritardo e «Chiama»');
+await p.click('[data-a="rcvOpen"][data-o="o1"]');await p.waitForSelector('#rit-g');ok(await p.evaluate(()=>usoInfo('ritardi').n===1),'conta d\'uso: aprire una consegna in ritardo si conta');const box=await p.innerText('.sheet .banner');ok(/In ritardo/.test(box)&&/Chiama Pescheria Blu/.test(box),'Controllo merce: riquadro col ritardo e «Chiama»');
 if(process.env.FOTO){await p.evaluate(()=>{$('#toasts').innerHTML=''});await p.screenshot({path:process.env.FOTO+'/controllo.png'})}
 await p.fill('#rit-g','2027-06-17');await p.dispatchEvent('#rit-g','change');await p.waitForFunction(()=>D().ordini.o1.consegna==='2027-06-17');a=await arrivi();ok(a.o1==='','spostata a domani: non è più in ritardo');
 await ora('2027-06-17T13:05');await tick();ok((await avvisi()).split(',').includes('o1'),'il giorno nuovo passa: riparte un avviso');

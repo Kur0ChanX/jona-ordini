@@ -28,6 +28,7 @@ const apri=async()=>{await p.evaluate(()=>{while(sheets.length)closeSheet(true);
 await apri();if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/rie-notifica.png'});await p.click('[data-a="rieOpen"]');await p.waitForTimeout(400);
 const wk=await p.innerText('.panel.wk');ok(await p.evaluate(()=>S.tab==='storico'&&!sheets.length&&document.querySelector('.panel.wk [data-v="1"]').getAttribute('aria-pressed')==='true')&&/14 giu/.test(wk)&&/60,00/.test(wk)&&/1 su 1/.test(wk),'«Apri il riepilogo»: Storico sulla settimana scorsa, coi numeri giusti');
 if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'/rie-storico.png'});
+ok(await p.evaluate(()=>usoInfo('riepilogo').n===1),'conta d\'uso: aprirlo si conta');
 await p.evaluate(()=>del('notifiche','rie_2027-06-21'));await att();await tick();ok(await avvisi()==='','notifica pulita: non torna');
 await p.reload();await p.waitForTimeout(900);await tick();ok(await avvisi()==='','app riaperta: non torna');
 // settimana dopo, chi apre tardi
