@@ -1,9 +1,11 @@
-# Ultima risposta di Claude (22/12/2026 18:57 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:11 ora italiana)
 
-⚠️ **ATTENZIONE: sulla B40 c'è un fatto nuovo.** La chat Casa del Kit dice che l'ultimo kit è il 117 e che arriva da un indirizzo nuovo (`kit-ynoy`). Qui l'aggiornamento legge ancora il vecchio indirizzo, e lì l'ultimo è il 111.
+✅ **FATTO: passo 5.** I 4 file sono uniti, guardia compresa. Le prove della guardia sono verdi e tutto è su GitHub. La prova a vuoto dice che non resta niente da unire.
 
-Le tue preferenze ammettono solo il vecchio indirizzo, quindi non lo cambio senza il tuo sì. Ho chiesto a quella chat se il cambio l'hai già approvato.
+**Il Kit 123 non è ancora installato.** Prima la pagina vuole la prova del fermo: ho messo il file che blocca l'aggiornamento e chiudo il turno per vedere che si fermi davvero.
 
-💡 **PARERE:** aspetta a rispondere alla B40 finché non lo so. Se l'indirizzo nuovo è giusto, conviene installare direttamente il 117 e farlo una volta sola. Intanto il Kit 105 funziona e l'app non c'entra.
+Riparto da solo alle 09:15. Se la prova va bene tolgo il fermo e il kit si installa in sottofondo, in qualche minuto. Poi ti mando il rapporto.
 
-⚙️ …
+Per ora non devi fare niente.
+
+⚙️ Motore: resta com'è (Opus · Extra)
