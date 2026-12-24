@@ -1,0 +1,7 @@
+❓ DOMANDE
+DOMANDA B57 · Quando Gemini Flash non risponde, chi legge le foto?
+📌 Di cosa parliamo: il 24/12 hai scelto di saltare il Lite, il modello leggero di Google. Poi l'ho provato su 8 tue foto di fatture, contro Cloudflare, e il mio consiglio era sbagliato: Cloudflare legge peggio. Il Lite ha letto giusti 20 prodotti su 20, in 2-5 secondi a foto. Cloudflare a volte scambia prezzo e quantità (pollo: 6,14 € invece di 4,03 €) e non ha finito una fattura di 25 prodotti in 2 minuti. Tutti e due hanno saltato una foto. Nella v131 le foto restano come oggi: Flash, poi Lite, poi Cloudflare.
+1 · Tengo il Lite come riserva; se tocca a Cloudflare, tutte le righe sono segnate «da controllare»
+2 · Tengo il Lite come riserva, senza altro
+3 · Salto il Lite comunque: dopo Flash legge Cloudflare
+💡 Consiglio: la 1. Un prezzo sbagliato finisce nel listino e negli ordini.
