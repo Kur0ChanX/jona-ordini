@@ -1,20 +1,18 @@
-# Ultima risposta di Claude (23/12/2026 21:18 ora italiana)
+# Ultima risposta di Claude (24/12/2026 15:01 ora italiana)
 
-**Le ultime modifiche sono salvate con un commit, ma non le mando ancora su GitHub, apposta.** Sono solo documenti: le tue risposte e i testi delle domande. Un invio adesso annullerebbe il giro delle prove della v130, che è ancora in corso. Le mando appena finisce.
-
-**La v130 non è ancora online.** Il giro dovrebbe finire verso le 21:50 (stima). Se è verde la pubblico, controllo il sito vero e te lo scrivo. Se è rosso cerco la causa e non pubblico.
+La v132 è pronta ma **non ancora online**: aspetta il tuo ok alle due foto. Quello che legge Cloudflare ora esce «da controllare», e nel listino parte senza spunta. Ho ricontrollato le due domande vecchie qui sotto: valgono ancora.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**B49 · Ti va bene la barra «Cerca in tutta l'app»?**
-📌 Di cosa parliamo: è una barra sotto i tasti in alto. Trova prodotti, persone, messaggi ed eventi da un posto solo. È nelle 2 foto qui sopra e uscirebbe con la v131.
-- 1 · Sì, va bene così (consiglio)
-- 2 · Sì, ma cambia: scrivimi cosa
-- 3 · No, non la voglio
+🛑 **DOMANDA B58 · Ti vanno bene le righe «da controllare»?**
+📌 Di cosa parliamo: sono le due foto che ti ho mandato, il Controllo merce e «Controlla e salva» di un listino.
+1 · Va bene: pubblica la v132
+2 · Nel listino lasciale già spuntate, solo segnate in rosso
+3 · Cambia altro: scrivimi cosa
 
-**🔁 B51 · Ti piace «Il mio giorno» fatto così?**
-📌 Di cosa parliamo: è una carta in cima alla prima scheda di chi gestisce. Apre un foglio con cose da fare, consegne, agenda e chi c'è. Ti ho mandato le 3 foto oggi alle 17:57.
-- 21 · Sì, va bene così (consiglio)
-- 22 …
+💡 Consiglio: la 1. Con la spunta già messa, un prezzo sbagliato entra nel listino con un tocco.
+
+🔁 **DOMANDA B45 · In quale chat è nato il quadro dei progetti?**
+📌 Di cosa parliamo: è la pagina coi cerchi e le percentuali che mi hai mandato in foto. Jona è senza numeri e io non posso …
