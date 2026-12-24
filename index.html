@@ -3313,7 +3313,7 @@ function vArrivi(){
   const done=all.filter(o=>o.ricevuto).sort((a,b)=>b.ricevuto-a.ricevuto).slice(0,20);
   const fd=o=>`${fDot(o.fornitoreId)}`;
   return`<h1 class="vt">Arrivi</h1><p class="vsub">${pend.length?(pend.length===1?'Una consegna':pend.length+' consegne')+' da controllare':'Nessuna consegna in attesa'}</p>
-  ${pend.length?`<div class="panel">${pend.map(o=>`<button type="button" class="row link" data-a="rcvOpen" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${o.items.length} ${o.items.length===1?'articolo':'articoli'}, ordinato ${ago(o.inviato)}${o.consegna?', consegna '+consegnaTxt(o.consegna):''}</div>${ritDue(o)?`<div style="margin-top:6px">${pill('ko',ritTxt(o))}</div>`:''}</div>${o.bolla?pill('ok','bolla letta'):CODA.list.some(x=>x.oid===o.id)?pill('wait','bolla in coda'):''}<span class="btn primary sm">Controlla</span></button>`).join('')}</div>`
+  ${pend.length?`<div class="panel">${pend.map(o=>`<button type="button" class="row link" data-a="rcvOpen" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${o.items.length} ${o.items.length===1?'articolo':'articoli'}, ordinato ${ago(o.inviato)}${o.consegna?', consegna '+consegnaTxt(o.consegna):''}</div>${ritDue(o)?`<div style="margin-top:6px">${pill('ko',ritTxt(o))}</div>`:''}</div>${o.bolla?bolCf(o.bolla)?pill('wait','bolla da controllare'):pill('ok','bolla letta'):CODA.list.some(x=>x.oid===o.id)?pill('wait','bolla in coda'):''}<span class="btn primary sm">Controlla</span></button>`).join('')}</div>`
   :empty('box','Niente in arrivo','Quando Maurizio invia un ordine a un fornitore, compare qui per il controllo della merce.')}
   ${done.length?`<h2 class="sec">Controllati di recente</h2><div class="panel">${done.map(o=>`<button type="button" class="row link" data-a="rcvView" data-o="${o.id}">${fd(o)}<div class="row-i"><div class="row-t">${esc(forn(o.fornitoreId).nome)}</div><div class="row-m">${esc(o.ricevutoNome||'')} ${ago(o.ricevuto)}</div></div>${o.prezziDiversi&&showPrices()?pill('ko',o.prezziDiversi===1?'1 prezzo diverso':o.prezziDiversi+' prezzi diversi'):''}${o.differenze?pill('wait',o.differenze===1?'1 differenza':o.differenze+' differenze'):o.nonControllati?pill('wait',o.nonControllati+' non controllati'):pill('ok','tutto ok')}</button>`).join('')}</div>`:''}`;
 }
@@ -3322,18 +3322,18 @@ function receiveSheet(oid){
     if(o.ricevuto)return`<div class="grab"></div><div class="sh-h"><div class="sh-t">${esc(f.nome)}</div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div><p>Questa consegna è già stata controllata da ${esc(o.ricevutoNome||'')}.</p>`;
     const R=rcvState(oid);if(o.bolla)bolInR(R,o);const nd=R.lines.filter(rcvDiff).length;const tot=R.lines.length;const fatti=R.lines.filter(l=>l.st).length;
     return`<div class="grab"></div><div class="sh-h">${fDot(f.id,'lg')}<div class="sh-t">Controllo merce<div class="sh-s">${esc(f.nome)}, ordinato ${ago(o.inviato)}</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-    ${ritBox(o,f)}<p class="muted" style="margin-top:0">Se è tutto giusto basta un tocco.</p>
+    ${ritBox(o,f)}${R.bol&&bolCf(R.bol)?`<div class="banner" id="bol-esito"><b>Controlla a mano tutti i prodotti, con la bolla davanti.</b><br>L'ha letta il lettore di riserva, che può scambiare prezzo e quantità.${R.bol.extra.length?`<br><b class="bol-r ko">Sulla bolla ma non ordinati:</b> ${esc(R.bol.extra.join(', '))}`:''}</div>`:''}<p class="muted" style="margin-top:0">Se è tutto giusto basta un tocco.</p>
     <button type="button" class="btn primary block big" data-a="rcvAll" data-o="${oid}" ${nd?'disabled':''}>${ic('check')} È arrivato tutto</button>
     <h2 class="sec">Oppure tocca ogni prodotto</h2>
     <div class="sem-leg"><span style="--k:var(--mirto)"><i></i>1 tocco: c'è</span><span style="--k:var(--corallo)"><i></i>2 tocchi: manca</span><span style="--k:var(--ocra)"><i></i>3 tocchi: ne è arrivato meno</span></div>
     <div class="sem-top"><div class="sem-bar" aria-hidden="true"><i style="width:${tot?Math.round(fatti*100/tot):0}%"></i></div><span class="sem-cnt" id="sem-cnt">${fatti} di ${tot}</span></div>
-    <div>${o.items.map((l,i)=>{const L=R.lines[i];const [k,t,icn]=SEM[L.st||''];return`<div class="sem s-${k}"><button type="button" class="sem-b" id="sem-${oid}-${i}" data-a="rst" data-o="${oid}" data-i="${i}" aria-label="${esc(l.nome)}: ${t}. Tocca per cambiare"><span class="sem-d">${icn?ic(icn):''}</span><span class="sem-i"><span class="sem-n">${esc(l.nome)}</span><span class="sem-m">ordinati ${fq(l.qta)} ${esc(l.unita||'')}${l.codice?', cod. '+esc(l.codice):''}</span>${R.bol?(L.bdc?'<span class="bol-r ko">Da controllare a mano: le due letture sono diverse</span>':L.bno?'<span class="bol-r ko">Non è sulla bolla</span>':L.bq!=null?`<span class="bol-r${Math.abs(L.bq-l.qta)>l.qta*.05?' ko':''}">Sulla bolla: ${fq(L.bq)} ${esc(l.unita||'')}</span>`:''):''}</span><span class="sem-l">${t}</span></button>
+    <div>${o.items.map((l,i)=>{const L=R.lines[i];const [k,t,icn]=SEM[L.st||''];return`<div class="sem s-${k}"><button type="button" class="sem-b" id="sem-${oid}-${i}" data-a="rst" data-o="${oid}" data-i="${i}" aria-label="${esc(l.nome)}: ${t}. Tocca per cambiare"><span class="sem-d">${icn?ic(icn):''}</span><span class="sem-i"><span class="sem-n">${esc(l.nome)}</span><span class="sem-m">ordinati ${fq(l.qta)} ${esc(l.unita||'')}${l.codice?', cod. '+esc(l.codice):''}</span>${R.bol?(L.bdc?`<span class="bol-r ko">${bolCf(R.bol)?(L.bcq!=null?'Da controllare: sulla bolla forse '+fq(L.bcq)+' '+esc(l.unita||''):'Da controllare: sulla bolla non lo trovo'):'Da controllare a mano: le due letture sono diverse'}</span>`:L.bno?'<span class="bol-r ko">Non è sulla bolla</span>':L.bq!=null?`<span class="bol-r${Math.abs(L.bq-l.qta)>l.qta*.05?' ko':''}">Sulla bolla: ${fq(L.bq)} ${esc(l.unita||'')}</span>`:''):''}</span><span class="sem-l">${t}</span></button>
       ${L.st==='meno'?`<div class="sem-q"><span>Quanti ne sono arrivati?</span>${stepper('rq2',oid+'-'+i,L.arr,`data-o="${oid}" data-i="${i}"`)}<span>${esc(l.unita||'')}</span></div>`:''}</div>`}).join('')}</div>
     <label class="lbl" for="rcv-note">Note</label><textarea class="inp" id="rcv-note" rows="2" placeholder="Es. pomodori troppo maturi" data-in="rcvnote" data-o="${oid}">${esc(R.note)}</textarea>
     <span class="lbl">Foto della bolla (facoltativa)</span>
     ${R.foto?`<div class="bolla"><img src="${R.foto}" alt="Foto della bolla"><button type="button" class="btn ghost sm danger" data-a="bollaDel" data-o="${oid}">${ic('trash')} Togli</button></div>`:''}
     ${R.bolErr?`<div class="err">${esc(R.bolErr)}</div>`:''}${codaStatoH(oid)}
-    ${R.bol?`<div class="bol-ok" id="bol-esito">${ic('check')} Bolla letta${R.bol.lett?' da '+esc(gemNome(R.bol.lett)):''}${R.bol.lett2?' e ricontrollata da '+esc(gemNome(R.bol.lett2)):''}${R.bol.daNome&&R.bol.da!==(realU()||{}).id?' (foto di '+esc(R.bol.daNome)+')':''}: ${R.bol.auto===1?'1 prodotto segnato':R.bol.auto+' prodotti segnati'} da solo. Controlla e correggi se serve.${R.lines.some(x=>x.bdc)?`<br><b class="bol-r ko">${R.lines.filter(x=>x.bdc).length} da controllare a mano</b>: le due letture sono diverse.`:''}${R.lines.some(x=>x.bno)?`<br><b class="bol-r ko">${R.lines.filter(x=>x.bno).length} non sulla bolla</b>: tocca tu se ci sono.`:''}${R.bol.extra.length?`<br><b class="bol-r ko">Sulla bolla ma non ordinati:</b> ${esc(R.bol.extra.join(', '))}`:''}</div>`:''}
+    ${R.bol&&!bolCf(R.bol)?`<div class="bol-ok" id="bol-esito">${ic('check')} Bolla letta${R.bol.lett?' da '+esc(gemNome(R.bol.lett)):''}${R.bol.lett2?' e ricontrollata da '+esc(gemNome(R.bol.lett2)):''}${R.bol.daNome&&R.bol.da!==(realU()||{}).id?' (foto di '+esc(R.bol.daNome)+')':''}: ${R.bol.auto===1?'1 prodotto segnato':R.bol.auto+' prodotti segnati'} da solo. Controlla e correggi se serve.${R.lines.some(x=>x.bdc)?`<br><b class="bol-r ko">${R.lines.filter(x=>x.bdc).length} da controllare a mano</b>: le due letture sono diverse.`:''}${R.lines.some(x=>x.bno)?`<br><b class="bol-r ko">${R.lines.filter(x=>x.bno).length} non sulla bolla</b>: tocca tu se ci sono.`:''}${R.bol.extra.length?`<br><b class="bol-r ko">Sulla bolla ma non ordinati:</b> ${esc(R.bol.extra.join(', '))}`:''}</div>`:''}
     ${R.foto||R.bol||R.cid?'':`<div class="btns" style="justify-content:flex-start"><button type="button" class="btn ghost sm" data-a="bollaCam" data-o="${oid}">${ic('camera')} Fotocamera</button><button type="button" class="btn ghost sm" data-a="bollaLib" data-o="${oid}">${ic('image')} Galleria</button></div>${gemOn()?`<p class="muted small" style="margin-top:6px">Scatta e basta: la bolla si legge da sola, anche se chiudi l'app.</p>`:''}`}
     <div class="sheet-foot"><button type="button" class="btn ghost" data-a="closeSheet">Più tardi</button><button type="button" class="btn wrapt ${nd?'dark':'primary'}" data-a="rcvGo" data-o="${oid}" ${fatti?'':'disabled'}>${ic('send')} ${nd?'Invia con '+(nd===1?'1 differenza':nd+' differenze'):'Invia controllo'}</button></div>`}});
 }
@@ -3359,11 +3359,13 @@ function bolMatch(items,rows){
   return{ri,extra:rows.filter((r,j)=>!usate.has(j)&&!isSpesa(r.nome))}}
 // prezzo diverso: solo con la stessa unità (o senza unità sulla bolla) e almeno 1% di differenza
 const bolPrezzoDiv=(l,r)=>r&&r.prezzo>0&&l.prezzo>0&&(!r.unita||normUnita(r.unita)===normUnita(l.unita||''))&&Math.abs(r.prezzo-l.prezzo)/l.prezzo>=.01;
+// v132 (B57, Mario 24/12/2026 «b57 1»): se la bolla l'ha letta Cloudflare (lettore di riserva: scambia prezzo e quantità) tutte le righe sono «da controllare»
+const bolCf=B=>!!B&&B.lett==='cf',bolDc=(B,i)=>bolCf(B)||(B.dc||[]).includes(i);
 // v114: la lettura passa dalla coda (codaLeggi); bolLeggi resta per chi la chiama a mano e rilancia subito la voce in coda di quell'ordine
 async function bolLeggi(oid){const R=rcvState(oid);const it=CODA.list.find(x=>x.oid===oid&&x.tipo==='bolla');if(!it||it.busy)return;it.next=0;R.bolErr='';await codaFlush()}
 // la lettura arrivata (campo «bolla» dell'ordine, scritta da qualsiasi telefono) entra nel foglio del controllo: precompila solo le righe non toccate
 function bolInR(R,o){const B=o.bolla;if(!B||!B.righe||R.bolVia===B.cid||(R.bol&&R.bol.cid===B.cid))return;let n=0;
-  o.items.forEach((l,i)=>{const L=R.lines[i];if(!L)return;const r=B.righe.find(x=>x.i===i);L.bdc=(B.dc||[]).includes(i);L.bq=r&&!L.bdc?r.q:undefined;L.bno=!r&&!L.bdc;
+  o.items.forEach((l,i)=>{const L=R.lines[i];if(!L)return;const r=B.righe.find(x=>x.i===i);L.bdc=bolDc(B,i);L.bcq=r?r.q:undefined;L.bq=r&&!L.bdc?r.q:undefined;L.bno=!r&&!L.bdc;
     if(L.st||L.bdc||!r||r.q==null)return;n++;if(r.q<=0)L.st='ko';else if(r.q<l.qta*.95){L.st='meno';L.arr=r3(r.q)}else L.st='ok'});
   R.bol=Object.assign({},B,{auto:n});R.bolErr='';if(R.cid===B.cid)R.cid=''}
 const rcvDiffTxt=d=>d.nome+': '+(d.motivo==='mancante'?'manca':'arrivati '+fq(d.arr)+' su '+fq(d.qta));
@@ -3374,7 +3376,7 @@ async function confirmReceipt(oid,all){
   const righe=o.items.map((l,i)=>{const L=all?{st:'ok'}:R.lines[i];
     const arr=L.st==='ko'?0:L.st==='meno'?L.arr:l.qta;const motivo=!L.st?'nonctrl':L.st==='ko'?'mancante':arr!==l.qta?'quantita':'';
     return{nome:l.nome,codice:l.codice||'',unita:l.unita||'',qta:l.qta,arr,motivo,key:l.key||'',da:[...new Set((l.da||[]).map(x=>firstName(x.n||'')).filter(Boolean))]}});
-  const diffs=righe.filter(r=>r.motivo&&r.motivo!=='nonctrl');const BL=(!all&&R.bol)||o.bolla||null;const bp=BL?o.items.filter((l,i)=>{const b=BL.righe.find(x=>x.i===i);return bolPrezzoDiv(l,b)}).length:0;const nc=righe.length-righe.filter(r=>r.motivo!=='nonctrl').length;
+  const diffs=righe.filter(r=>r.motivo&&r.motivo!=='nonctrl');const BL=(!all&&R.bol)||o.bolla||null;const bp=BL?o.items.filter((l,i)=>{const b=BL.righe.find(x=>x.i===i);return!bolDc(BL,i)&&bolPrezzoDiv(l,b)}).length:0;const nc=righe.length-righe.filter(r=>r.motivo!=='nonctrl').length;
   await upd('ordini',oid,Object.assign({ricevuto:now(),ricevutoDa:me.id,ricevutoNome:fullName(me),ricezione:Object.assign({righe,note:all?'':R.note.trim(),foto:all?'':R.foto},BL?{bolla:BL}:{}),differenze:diffs.length,nonControllati:nc},bp?{prezziDiversi:bp}:{}));
   for(const rid of o.richieste||[]){const r=D().richieste[rid];if(r)await upd('richieste',rid,{arrivati:Object.assign({},r.arrivati||{},{[o.fornitoreId]:now()})})}
   await notify('gm',diffs.length?`Consegna ${f.nome}: ${diffs.length===1?'1 differenza':diffs.length+' differenze'}`:`Consegna ${f.nome} arrivata`,
@@ -3397,7 +3399,8 @@ function receiptView(oid){
 }
 // riga della bolla nel controllo già inviato: quantità per tutti, prezzo solo per il gestore (rosso se diverso dall'ordine)
 function bolRiga(o,rz,i){const B=rz.bolla;if(!B)return'';const b=B.righe.find(x=>x.i===i),l=(o.items||[])[i]||{};
-  if((B.dc||[]).includes(i))return'<br><span class="bol-r ko">Bolla da controllare a mano: le due letture erano diverse</span>';
+  if(bolCf(B))return`<br><span class="bol-r ko">Bolla da controllare a mano (lettore di riserva)${b&&b.q!=null?': forse '+fq(b.q)+' '+esc(l.unita||b.unita||'')+(showPrices()&&b.prezzo>0?' a '+eur(b.prezzo):''):''}</span>`;
+  if(bolDc(B,i))return'<br><span class="bol-r ko">Bolla da controllare a mano: le due letture erano diverse</span>';
   if(!b)return'<br><span class="bol-r ko">Non era sulla bolla</span>';
   const pr=showPrices()&&b.prezzo>0?(bolPrezzoDiv(l,b)?` · <span class="bol-r ko">prezzo bolla ${eur(b.prezzo)}, ordine ${eur(l.prezzo)}</span>`:` · prezzo bolla ${eur(b.prezzo)}`):'';
   return`<br><span class="bol-r">Sulla bolla: ${b.q!=null?fq(b.q)+' '+esc(l.unita||b.unita||''):'quantità non letta'}</span>${pr}`}
@@ -3435,13 +3438,14 @@ async function codaLock(it){if(!codaCloud())return true;const me=codaDev(),ref=c
     t.update(ref,{st:'lettura',at:now(),lk:me,n:(d.n||0)+1});return true})}
   catch(e){return null}}
 async function codaFlush(){
-  if(CODA.busy||!CODA.list.length||navigator.onLine===false||!realU()||!allLoaded())return;CODA.busy=true;
+  if(CODA.busy||!CODA.list.length||navigator.onLine===false||!realU()||!allLoaded())return;CODA.busy=true;let viste=[];
   try{if(codaCloud())await gemSrvOk();
-    for(const it of CODA.list.slice()){if(!CODA.list.includes(it)||it.busy||it.next>now()||navigator.onLine===false)continue;
+    for(const it of viste=CODA.list.slice()){if(!CODA.list.includes(it)||it.busy||it.next>now()||navigator.onLine===false)continue;
       if(!gemOn()){it.err='Questo telefono non ha Gemini: la bolla la legge un altro telefono del ristorante.';continue}
       const lk=await codaLock(it);if(lk==='fatta'){await codaVia(it);continue}if(!lk)continue;
       await(it.tipo==='vino'?codaVino(it):codaLeggi(it))}}
-  finally{CODA.busy=false;refreshSheet();codaRaccogli()}}// riguarda il cloud: una voce «fatta» da un altro telefono mentre questa era occupata esce subito dalla coda
+  // v132: foto aggiunte mentre leggevo (la 2ª e la 3ª di un listino) partono subito, non al giro dopo (fino a 60 s)
+  finally{CODA.busy=false;if(CODA.list.some(x=>!viste.includes(x)&&!x.busy&&!(x.next>now())))setTimeout(codaFlush,0);refreshSheet();codaRaccogli()}}// riguarda il cloud: una voce «fatta» da un altro telefono mentre questa era occupata esce subito dalla coda
 // v117 (D54 d, letture sicure): lettura dubbia (bolla con meno dell'80% dei prodotti dell'ordine, o righe con i conti che non tornano)
 // → seconda lettura con un altro lettore; si tiene la migliore e le righe diverse tra le due letture vanno «da controllare a mano»
 const LET2={min:.8,dub:.2};
@@ -3464,7 +3468,9 @@ async function codaLeggi(it){it.busy=true;it.t0=now();it.n=(it.n||0)+1;it.err=''
     if(!g||!g.txt)throw{msg:(g&&g.err)||'Gemini non è riuscito a leggere la foto.'};
     let rows=codaRighe(g.txt),txt=g.txt,lett=g.lettore||'',alt=null;
     if(rows.length&&letDubbia(it,rows)){const s=await codaSeconda(it,body,lett);
-      if(s){if(letPunti(it,s.rows)>letPunti(it,rows)){alt={rows,lett};rows=s.rows;txt=s.txt;lett=s.lett}else alt=s}}
+      if(s){const c1=lett==='cf',c2=s.lett==='cf',p1=letPunti(it,rows),p2=letPunti(it,s.rows);
+        // v132: tra Google e Cloudflare sulla bolla vince Google (ciò che ha letto solo Cloudflare va già «da controllare»); a pari punti pure sui listini
+        if(c1!==c2&&letOrd(it)?c1:c1&&!c2?p2>=p1:p2>p1){alt={rows,lett};rows=s.rows;txt=s.txt;lett=s.lett}else alt=s}}
     if(!rows.length){it.vuote=(it.vuote||0)+1;if(it.vuote<2)throw{msg:'Sulla foto non trovo righe di prodotti.',foto:true};
       await codaIlleggibile(it)}
     else if(it.tipo==='listino')await codaRisPezzo(it,txt,lett);else await codaApplica(it,rows,lett,alt);
@@ -3515,6 +3521,7 @@ async function codaApplica(it,rows,lett,alt){const o=D().ordini[it.oid];if(!o)re
   const its=o.items||[],bd=i=>righe.find(x=>x.i===i);
   if(alt){const r2=bolMatch(its,alt.rows).ri;bol.lett2=alt.lett;
     bol.dc=its.map((l,i)=>i).filter(i=>{const a=bd(i),b=r2.has(i)?alt.rows[r2.get(i)]:null;return!a!==!b||(a&&(letNumDiv(a.q,b.q)||(a.prezzo>0&&b.prezzo>0&&letNumDiv(a.prezzo,b.prezzo))))})}
+  const cf=bolCf(bol);if(cf)bol.dc=its.map((l,i)=>i);
   const dc=bol.dc||[],dci=its.filter((l,i)=>dc.includes(i)),fuori=(l,i)=>!dc.includes(i);
   const pd=its.filter((l,i)=>fuori(l,i)&&bolPrezzoDiv(l,bd(i))),nb=its.filter((l,i)=>fuori(l,i)&&!bd(i)),meno=its.filter((l,i)=>{const b=bd(i);return fuori(l,i)&&b&&b.q!=null&&b.q<l.qta*.95}),dub=righe.filter(r=>rigaNonTorna({q:r.q,imp:rows[righe.indexOf(r)].imp,prezzo:r.prezzo}));
   if(o.ricevuto)await upd('ordini',o.id,Object.assign({'ricezione.bolla':bol},pd.length?{prezziDiversi:pd.length}:{}));
@@ -3528,6 +3535,7 @@ async function codaApplica(it,rows,lett,alt){const o=D().ordini[it.oid];if(!o)re
   if(dub.length)p.push((dub.length===1?'1 riga con i conti che non tornano':dub.length+' righe con i conti che non tornano')+': '+nomi(dub));
   if(dci.length)p.push((dci.length===1?'1 prodotto da controllare a mano':dci.length+' prodotti da controllare a mano')+' (due letture diverse): '+nomi(dci));
   const f=forn(o.fornitoreId);
+  if(cf){await notify('gm','Bolla '+f.nome+': da controllare a mano','L\'ha letta il lettore di riserva (Cloudflare), che può scambiare prezzo e quantità: guardate tutti i prodotti con la bolla davanti.'+(extra.length?' Forse sulla bolla ma non ordinati: '+nomi(extra)+'.':'')+' Foto di '+(it.daNome||'staff')+'.','bolla',o.id);return}
   await notify('gm','Bolla '+f.nome+(p.length?': '+(p.length===1?'1 cosa da vedere':p.length+' cose da vedere'):' letta, tutto corrisponde'),
     (p.length?p.join('; ')+'.':'Prezzi, quantità e prodotti uguali all\'ordine.')+' Foto di '+(it.daNome||'staff')+(o.ricevuto?'.':'; la consegna è ancora da controllare.'),'bolla',o.id)}
 // stato della voce di quest'ordine nel foglio del controllo
@@ -3584,12 +3592,15 @@ function codaPezzi(grp){const g=CODA.ris[grp],p=Object.assign({},(g&&g.p)||{});l
 function codaGruppi(){let ripulito=false;for(const g of Object.keys(CODA.ris)){const r=CODA.ris[g];// pezzi letti da questo telefono: se il risultato del gruppo è già sul cloud i pezzi non servono più (senza, dopo «Togli» un altro telefono lo rifarebbe)
     if(r.tipo!=='ris'&&CODA.cloud.some(x=>x.id===g&&x.tipo==='ris')){delete CODA.ris[g];ripulito=true}}
   if(ripulito)codaRisSalva();const s=new Set();for(const r of Object.values(CODA.ris))if(r.tipo!=='ris')s.add(r.grp);for(const x of CODA.cloud)if(x.grp&&x.st==='fatta')s.add(x.grp);for(const g of s)codaGruppo(g)}
+// v132 (B57): quali righe del testo unito ha letto Cloudflare (da, a) e la prova riga per riga; senza intervalli (letture di prima) nel dubbio tutte
+function cfRighe(t,l){let a=0;const out=[];t.forEach((x,k)=>{const b=(mapRows(parseTable(gemJoin(t.slice(0,k+1))))||[]).length;if(l[k]==='cf')out.push({a,b});a=b});return out}
+function letCf(lett,cfr){const l=(lett||[]).filter(x=>!x.ko).map(x=>x.l==='cf');return i=>l.some(Boolean)&&(l.every(Boolean)||!cfr||cfr.some(r=>i>=r.a&&i<r.b))}
 async function codaGruppo(grp){if(CODA.gb)return;const {info,p}=codaPezzi(grp);if(!info||!info.tot)return;
   if((CODA.ris[grp]&&CODA.ris[grp].tipo==='ris')||CODA.cloud.some(x=>x.id===grp&&x.tipo==='ris'))return;
   const idx=[];for(let i=0;i<info.tot;i++){if(!p[i])return;idx.push(i)}
   CODA.gb=true;
-  try{const ko=idx.filter(i=>p[i].ko),txt=gemJoin(idx.filter(i=>!p[i].ko).map(i=>p[i].txt)),lett=idx.map(i=>({l:p[i].l||'',ko:!!p[i].ko}));
-    const R={tipo:'ris',grp,fid:info.fid,tot:info.tot,txt,lett,ko,creato:info.creato,da:info.da,daNome:info.daNome,letto:now()};
+  try{const ko=idx.filter(i=>p[i].ko),buone=idx.filter(i=>!p[i].ko),txt=gemJoin(buone.map(i=>p[i].txt)),cfr=cfRighe(buone.map(i=>p[i].txt),buone.map(i=>p[i].l)),lett=idx.map(i=>({l:p[i].l||'',ko:!!p[i].ko}));
+    const R={tipo:'ris',grp,fid:info.fid,tot:info.tot,txt,lett,cfr,ko,creato:info.creato,da:info.da,daNome:info.daNome,letto:now()};
     let mio=true;
     if(codaCloud()){const ref=codaCol().doc(grp);
       try{mio=await fbInit().fs.runTransaction(async t=>{const s=await t.get(ref);if(s.exists)return false;t.set(ref,R);return true})}catch(e){return}
@@ -3602,8 +3613,9 @@ async function codaGruppo(grp){if(CODA.gb)return;const {info,p}=codaPezzi(grp);i
   finally{CODA.gb=false}}
 // avviso ai gestori (D54: «discrepanze prezzi mancanze e anomalie con l'invio a Maurizio»)
 async function codaRisAvviso(R){const rows=impRighe(mapRows(parseTable(R.txt))||[],'txt',R.fid),f=R.fid&&D().fornitori[R.fid]?D().fornitori[R.fid].nome:'';
-  const ups=rvUps(rows),miss=rows.filter(r=>!r.fid).length,chk=rows.filter(r=>rigaNonTorna({q:r.q,imp:r.imp,prezzo:num(r.prezzo)})).length,nuovi=rows.filter(r=>r.fid&&!r.spesa&&!matchProd(prods().filter(p=>p.fornitoreId===r.fid),r)).length;
-  const p=[];if(ups.length)p.push((ups.length===1?'1 prezzo aumentato':ups.length+' prezzi aumentati')+': '+ups.slice(0,3).map(u=>u.nome+' '+pctS(u.pc)).join(', ')+(ups.length>3?'…':''));
+  const cf=letCf(R.lett,R.cfr),buone=rows.filter((r,i)=>!cf(i)),ncf=rows.filter((r,i)=>cf(i)&&!r.spesa).length;
+  const ups=rvUps(buone),miss=rows.filter(r=>!r.fid).length,chk=buone.filter(r=>rigaNonTorna({q:r.q,imp:r.imp,prezzo:num(r.prezzo)})).length,nuovi=rows.filter(r=>r.fid&&!r.spesa&&!matchProd(prods().filter(p=>p.fornitoreId===r.fid),r)).length;
+  const p=[];if(ncf)p.push((ncf===1?'1 riga da controllare':ncf+' righe da controllare')+' col foglio davanti (lettore di riserva)');if(ups.length)p.push((ups.length===1?'1 prezzo aumentato':ups.length+' prezzi aumentati')+': '+ups.slice(0,3).map(u=>u.nome+' '+pctS(u.pc)).join(', ')+(ups.length>3?'…':''));
   if(chk)p.push(chk===1?'1 riga con i conti che non tornano':chk+' righe con i conti che non tornano');
   if(miss)p.push(miss===1?'1 riga senza fornitore':miss+' righe senza fornitore');
   if(nuovi)p.push(nuovi===1?'1 prodotto nuovo':nuovi+' prodotti nuovi');
@@ -3615,7 +3627,7 @@ function codaRisList(){const m={};for(const r of Object.values(CODA.ris))if(r.ti
   return Object.values(m).sort((a,b)=>(b.letto||0)-(a.letto||0))}
 const codaRisCta=me=>{if(!isMgr(me))return'';return codaRisList().map(r=>{const f=r.fid&&D().fornitori[r.fid];const n=(mapRows(parseTable(r.txt||''))||[]).length;
   return`<div class="coda-ris"><button type="button" class="sug-cta" data-a="codaRis" data-id="${r.grp}">${ic('sheet')}<div><b>Listino${f?' '+esc(f.nome):''} letto</b><span>${n?n+(n===1?' riga':' righe')+' da controllare e salvare':'nelle foto non ho trovato righe'} · foto di ${esc(r.daNome||'staff')}, ${ago(r.letto||r.creato)}</span></div>${ic('chev')}</button><button type="button" class="icon-btn" data-a="codaRisVia" data-id="${r.grp}" aria-label="Togli">${ic('x')}</button></div>`}).join('')};
-function codaRisApri(grp){const r=codaRisList().find(x=>x.grp===grp);if(!r)return;impSheet(r.fid);const I=S.imp;I.txt=r.txt||'';I.gnote=(r.lett||[]).filter(x=>!x.ko).map(x=>({l:x.l,log:[]}));
+function codaRisApri(grp){const r=codaRisList().find(x=>x.grp===grp);if(!r)return;impSheet(r.fid);const I=S.imp;I.txt=r.txt||'';I.gnote=(r.lett||[]).filter(x=>!x.ko).map(x=>({l:x.l,log:[]}));I.cfr=r.cfr;
   if(!I.txt.trim()){I.stage='paste';I.err='Nelle foto non ho trovato righe di prodotti.';refreshSheet();return}
   const prima=S.rev;impRun('txt');if(S.rev&&S.rev!==prima)S.rev.grp=grp}
 // «tolto» e non cancellato: un telefono in ritardo (pezzi vecchi) non può rifare il risultato; sparisce da solo dopo CODA_T.vecchie
@@ -3962,6 +3974,7 @@ async function impRun(kind,files){
     if(!items||!items.length){I.stage=kind==='txt'?'paste':'pick';I.err='Non trovo le colonne. Serve almeno una riga di intestazione con "nome" e una tra "prezzo", "codice" o "unita".';refreshSheet();return}
     const rows=impRighe(items,kind,I.fid);
     rvDup(rows).forEach((d,i)=>{if(d)rows[i].sel=false});
+    if(kind==='txt'){const cf=letCf(I.gnote,I.cfr);rows.forEach((r,i)=>{if(cf(i)){r.cf=true;r.sel=false}})}I.cfr=null;
     S.rev={fonte,items:rows,lett:kind==='txt'?I.gnote||null:null};I.gnote=null;closeSheet();reviewSheet();
   }catch(e){I.stage='pick';I.err=errMsg(e);refreshSheet()}
 }
@@ -3989,19 +4002,20 @@ function rvDup(items){const byC={},byN={},ex={},out=[];
     out.push(r)});return out}
 function reviewSheet(){
   openSheet({cls:'tall',render:()=>{const R=S.rev;if(!R)return'<p class="muted">Niente da importare.</p>';const ns=R.items.filter(i=>i.sel).length;const fs=Object.values(D().fornitori).sort(byNome);
-  const miss=R.items.filter(i=>!i.fid).length;const ups=rvUps(R.items);const chk=i=>rigaNonTorna({q:i.q,imp:i.imp,prezzo:num(i.prezzo)}),nchk=R.items.filter(chk).length,nsp=R.items.filter(i=>i.spesa).length;const dd=rvDup(R.items),nd=k=>dd.filter(d=>d&&d[k]!=null).length,tw=nd('twin'),sm=nd('sim'),ex=nd('ex');
+  const miss=R.items.filter(i=>!i.fid).length;const ups=rvUps(R.items.filter(i=>!i.cf||i.sel)),ncf=R.items.filter(i=>i.cf&&!i.spesa).length;const chk=i=>rigaNonTorna({q:i.q,imp:i.imp,prezzo:num(i.prezzo)}),nchk=R.items.filter(chk).length,nsp=R.items.filter(i=>i.spesa).length;const dd=rvDup(R.items),nd=k=>dd.filter(d=>d&&d[k]!=null).length,tw=nd('twin'),sm=nd('sim'),ex=nd('ex');
   return`<div class="grab"></div><div class="sh-h"><div class="sh-t">Controlla e salva<div class="sh-s">${R.items.length} prodotti, da ${esc(R.fonte)}</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
   <p class="muted" style="margin:0">Correggi quello che serve. Se un prodotto esiste già nel listino del fornitore, aggiorno nome e prezzo.</p>
   ${R.lett&&R.lett.length?`<div class="banner" id="rv-lett" role="note">${ic('sparkle')}<div><b>Chi ha letto le foto</b><ul>${R.lett.map((x,i)=>`<li>${R.lett.length>1?'Foto '+(i+1)+': ':''}${esc(gemNome(x.l))}${x.log.length?' — prima '+x.log.map(y=>esc(gemNome(y.l))+': '+esc(gemPerche(y.l,y.st))).join('; '):''}</li>`).join('')}</ul></div></div>`:''}
   ${miss?`<div class="err">${miss===1?'Una riga':miss+' righe'} senza fornitore riconosciuto: scegli il fornitore${R.items.length>1?' (puoi applicarlo a tutte con il menu qui sotto)':''}.</div><select class="inp" id="rv-all-f" data-ch="rvallf" aria-label="Fornitore per le righe senza fornitore"><option value="">Assegna un fornitore alle righe mancanti…</option>${fs.map(f=>`<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select>`:''}
   ${ups.length?`<div class="banner dup" role="note">${ic('warn')}<div><b>${ups.length===1?'1 prodotto costa di più':ups.length+' prodotti costano di più'}</b> rispetto al listino:<ul>${ups.slice(0,8).map(u=>`<li>${esc(u.nome)}: ${eur(u.old)} → ${eur(u.nw)} <b>${pctS(u.pc)}</b></li>`).join('')}</ul>${ups.length>8?`…e altri ${ups.length-8}, segnati in rosso qui sotto.`:''}</div></div>`:''}
   ${tw+sm+ex?`<div class="banner dup" id="rv-dup" role="note">${ic('warn')}<div><b>Prodotti doppi</b><ul>${tw?`<li>${tw===1?'1 riga uguale':tw+' righe uguali'} in tutto a un'altra: non la carico due volte.</li>`:''}${ex?`<li>${ex===1?'1 riga uguale':ex+' righe uguali'} in tutto a un prodotto già a listino: la salto.</li>`:''}${sm?`<li>${sm===1?'1 riga simile':sm+' righe simili'} a un'altra (stesso prodotto, ma qualcosa cambia): le ho tolte. Spunta quelle da tenere.</li>`:''}</ul></div></div>`:''}
+  ${ncf?`<div class="banner dup" id="rv-cf" role="note">${ic('warn')}<div><b>${ncf===1?'1 riga da controllare':ncf+' righe da controllare'}</b>: ${ncf===1?'l\'ha letta':'le ha lette'} il lettore di riserva, che può scambiare prezzo e quantità. ${ncf===1?'L\'ho lasciata':'Le ho lasciate'} senza spunta: confronta col foglio e spunta ciò che è giusto.</div></div>`:''}
   ${nchk?`<div class="banner dup" id="rv-chk" role="note">${ic('warn')}<div><b>${nchk===1?'1 riga da controllare':nchk+' righe da controllare'}</b>: quantità × prezzo non dà l'importo scritto sulla fattura. Forse una cifra è stata letta male: confronta con la foto.</div></div>`:''}
   ${nsp?`<div class="banner dup" id="rv-spese" role="note">${ic('warn')}<div><b>${nsp===1?'1 spesa':nsp+' spese'}</b> (consegna, trasporto…) non sono prodotti: non le carico. Spuntale se vuoi tenerle.</div></div>`:''}
   <label class="checkall"><input type="checkbox" id="rvall" data-ch="rvall" ${ns===R.items.length-tw?'checked':''}> Seleziona tutti</label>
   <div>${R.items.map((it,i)=>{const ex=prods().filter(p=>p.fornitoreId===it.fid);const m=it.fid&&matchProd(ex,it),d=dd[i];
-    const st=(chk(it)?pill('ko','da controllare: '+fq(it.q)+' × '+fq(num(it.prezzo))+' € non fa '+eur(it.imp)):'')+(it.spesa?pill('','spesa, non è un prodotto: non la carico'):'')+(d&&d.twin!=null?pill('','uguale alla riga '+(d.twin+1)+': non la carico due volte'):d&&d.sim!=null?pill('wait','simile alla riga '+(d.sim+1)+', cambia: '+d.dif.join(', ')):d&&d.ex?pill('','uguale, già a listino'):!it.fid?pill('ko','fornitore mancante'+(it.fnome?': '+it.fnome:'')):m?(num(it.prezzo)!==m.prezzo?(pctUp(m.prezzo,num(it.prezzo))?pill('ko','aumentato '+pctS(pctUp(m.prezzo,num(it.prezzo)))+', era '+eur(m.prezzo)):pill('wait','prezzo attuale '+(m.prezzo!=null?eur(m.prezzo):'vuoto'))):pill('','già a listino')):ex.some(p=>norm(p.nome)===norm(it.nome))?pill('wait','nuovo: stesso nome di uno già a listino, codice diverso'):pill('ok','nuovo'));const id=`rv-${i}`;
-    return`<div class="rv ${it.sel?'':'off'}"><input type="checkbox" class="rv-c" id="${id}-s" data-ch="rvsel" data-i="${i}" ${it.sel?'checked':''} ${it.fid&&!(d&&d.twin!=null)?'':'disabled'} aria-label="Seleziona ${esc(it.nome)}"><div class="rv-f">
+    const st=(it.cf&&!it.sel&&!it.spesa?pill('ko','da controllare: lettore di riserva'):'')+(chk(it)?pill('ko','da controllare: '+fq(it.q)+' × '+fq(num(it.prezzo))+' € non fa '+eur(it.imp)):'')+(it.spesa?pill('','spesa, non è un prodotto: non la carico'):'')+(d&&d.twin!=null?pill('','uguale alla riga '+(d.twin+1)+': non la carico due volte'):d&&d.sim!=null?pill('wait','simile alla riga '+(d.sim+1)+', cambia: '+d.dif.join(', ')):d&&d.ex?pill('','uguale, già a listino'):!it.fid?pill('ko','fornitore mancante'+(it.fnome?': '+it.fnome:'')):m?(num(it.prezzo)!==m.prezzo?(pctUp(m.prezzo,num(it.prezzo))?pill('ko','aumentato '+pctS(pctUp(m.prezzo,num(it.prezzo)))+', era '+eur(m.prezzo)):pill('wait','prezzo attuale '+(m.prezzo!=null?eur(m.prezzo):'vuoto'))):pill('','già a listino')):ex.some(p=>norm(p.nome)===norm(it.nome))?pill('wait','nuovo: stesso nome di uno già a listino, codice diverso'):pill('ok','nuovo'));const id=`rv-${i}`;
+    return`<div class="rv ${it.sel||(it.cf&&!it.spesa)?'':'off'}"><input type="checkbox" class="rv-c" id="${id}-s" data-ch="rvsel" data-i="${i}" ${it.sel?'checked':''} ${it.fid&&!(d&&d.twin!=null)?'':'disabled'} aria-label="Seleziona ${esc(it.nome)}"><div class="rv-f">
     <select class="inp sm" id="${id}-f" data-ch="rvf" data-i="${i}" aria-label="Fornitore"><option value="">Fornitore…</option>${fs.map(f=>`<option value="${f.id}" ${it.fid===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select>
     <input class="inp sm" id="${id}-n" value="${esc(it.nome)}" data-in="rv" data-i="${i}" data-k="nome" aria-label="Nome">
     <div class="rv-g"><input class="inp sm" id="${id}-c" placeholder="Codice" value="${esc(it.codice||'')}" data-in="rv" data-i="${i}" data-k="codice" aria-label="Codice"><input class="inp sm" id="${id}-u" placeholder="Unità" value="${esc(it.unita||'')}" data-in="rv" data-i="${i}" data-k="unita" aria-label="Unità"><input class="inp sm" id="${id}-p" placeholder="Prezzo" inputmode="decimal" value="${esc(it.prezzo==null?'':String(it.prezzo).replace('.',','))}" data-in="rv" data-i="${i}" data-k="prezzo" aria-label="Prezzo">
@@ -6631,8 +6645,8 @@ const CH={avOra:t=>avOraSet(t.dataset.k,t.value),tet:t=>tetSalva(t.dataset.k,t.v
   rq2v:t=>{const L=rcvState(t.dataset.o).lines[+t.dataset.i];L.arr=Math.max(0,num(t.value)||0);refreshSheet()},
   rvsel:t=>{S.rev.items[+t.dataset.i].sel=t.checked;refreshSheet()},
   rvall:t=>{const dd=rvDup(S.rev.items);S.rev.items.forEach((i,k)=>{if(i.fid)i.sel=t.checked&&!(dd[k]&&dd[k].twin!=null)});refreshSheet()},
-  rvf:t=>{const it=S.rev.items[+t.dataset.i];it.fid=t.value;it.sel=!!t.value;refreshSheet()},
-  rvallf:t=>{if(!t.value)return;S.rev.items.forEach(i=>{if(!i.fid){i.fid=t.value;i.sel=true}});refreshSheet()},
+  rvf:t=>{const it=S.rev.items[+t.dataset.i];it.fid=t.value;it.sel=!!t.value&&(!it.cf||it.sel);refreshSheet()},
+  rvallf:t=>{if(!t.value)return;S.rev.items.forEach(i=>{if(!i.fid){i.fid=t.value;i.sel=!i.cf&&!i.spesa}});refreshSheet()},
   rvcat:t=>{S.rev.items[+t.dataset.i].categoria=t.value},
   hfwho:t=>{S.hf.who=t.value;render()},
   rpf:t=>{const R=rpState();R.fid=t.value;R.all=false;refreshSheet()},
