@@ -135,7 +135,7 @@ function vnFormH(){const f=S.vnf,me=meU(),inp=(k,l,ph,x)=>`<label class="lbl" fo
   ${!f.busy&&f.ko?vnRiH(f):''}
   ${f.rip?`<p class="vn-al vn-rip">${ic('warn')} ${f.rip==='cam'?'Il telefono ha chiuso l\'app mentre c\'era la fotocamera. Ho ripreso la scheda: rifai la foto. Se succede ancora: scatta con la Fotocamera del telefono, poi qui tocca «Galleria».':'Il telefono aveva chiuso l\'app: ho ripreso la scheda del vino.'}</p>`:''}
   ${f.ia&&f.lt&&(f.lg||[]).length?`<p class="muted small vn-lt">Letto da ${esc(gemNome(f.lt))}. Prima: ${f.lg.map(x=>esc(gemNome(x.l))+' — '+esc(gemPerche(x.l,x.st))).join('; ')}.</p>`:''}
-  ${f.ia?`<p class="vn-al">${ic('warn')} Scritto dall'IA${f.ia==='dubbio'?', che non era sicura del vino':''}: controlla annata, gradi e premi prima di salvare.</p>`:''}
+  ${f.ia?`<p class="vn-al">${ic('warn')} ${f.lt==='cf'?'Letto dal lettore di riserva':'Scritto dall\'IA'}${f.ia==='dubbio'?', che non era sicura del vino':''}: controlla ${f.lt==='cf'?'nome, cantina, ':''}annata, gradi e premi prima di salvare.</p>`:''}
   ${inp('n','Nome del vino','Es. Tignanello')}${inp('cant','Cantina','Es. Antinori')}
   <div class="ag-2">${num_('ann','Annata','Es. 2020')}${num_('gr','Gradi (% vol)','Es. 14,5')}</div>
   <span class="lbl">Tipo</span><div class="chips">${Object.entries(VN_TIPI).map(([k,t])=>`<button type="button" class="chip" aria-pressed="${f.tipo===k}" data-a="vnfTipo" data-v="${k}">${t}</button>`).join('')}</div>
