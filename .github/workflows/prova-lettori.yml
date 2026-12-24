@@ -1,17 +1,17 @@
-# Prova dei lettori di foto (D22): parte con una PR di prova (bozza, da non unire) che cambia questi file.
-# I push dalla sessione non fanno partire i workflow e uno nuovo non si lancia a mano finché non è su main.
-# Non tocca app né Worker.
+# Prova dei lettori di foto (D22) sulle fatture vere di docs/img/listini. Parte a mano, oppure mettendo l'etichetta
+# «prova-lettori» su una PR: mai da sola a ogni push. Non tocca app né Worker.
 name: Prova lettori foto
 on:
+  workflow_dispatch:
   pull_request:
-    branches: [main]
-    paths: [tools/prova-lettori.py, .github/workflows/prova-lettori.yml]
+    types: [labeled]
 permissions:
   contents: read
 jobs:
   prova:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'prova-lettori'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow
@@ -20,6 +20,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SOLO: flash-lite, llama-4  # solo i lettori da confrontare; vuoto = tutti (più richieste)
         run: python3 tools/prova-lettori.py prova-lettori
       - uses: actions/upload-artifact@v4
         if: always()

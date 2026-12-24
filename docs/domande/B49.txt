@@ -1,0 +1,7 @@
+❓ DOMANDE
+DOMANDA B49 · Ti va bene la barra «Cerca in tutta l'app»?
+📌 Di cosa parliamo: una barra sotto i tasti in alto che trova prodotti, persone, messaggi ed eventi da un posto solo (foto archivio/C7/ricerca-*.jpg). Uscirebbe con la v131.
+1 · Sì, va bene così
+2 · Sì, ma cambia: scrivimi cosa
+3 · No, non la voglio
+💡 Consiglio: la 1.

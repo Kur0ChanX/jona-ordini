@@ -5,6 +5,9 @@ workers_dev = true
 
 [vars]
 FB_PROJECT = "jona-ordini"
+# la chiave Gemini non ha una carta di pagamento (visto il 24/12/2026: «Livello gratuito»): un motore nuovo entra da solo, perché non può costare.
+# Se un giorno si collega una carta, PRIMA si toglie questa riga.
+GEMINI_CARTA = "no"
 
 # pulizia notturna di foto e vocali più vecchi di 60 giorni (i database D1 li aggiunge il workflow); ogni 5 minuti i promemoria ordini
 [triggers]

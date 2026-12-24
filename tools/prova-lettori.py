@@ -95,6 +95,8 @@ if CT and CA:
         mid = cf_id(n)
         print('Cloudflare', n, '->', mid)
         if mid: LETTORI.append(('CF ' + n, cloudflare(mid)))
+SOLO = [x.strip().lower() for x in os.environ.get('SOLO', '').split(',') if x.strip()]
+if SOLO: LETTORI = [x for x in LETTORI if any(s in x[0].lower() for s in SOLO)]
 if not LETTORI: sys.exit('Nessun segreto: niente da provare.')
 
 FOTO = sorted(os.listdir(os.path.join(ROOT, 'docs/img/listini')))
