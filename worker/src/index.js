@@ -536,6 +536,7 @@ async function gemini(request, env) {
   }
   let last = "Gemini è occupato", stato = 429;
   for (const m of GEM_MODELS) {
+    if (conFoto && /lite/.test(m)) continue; // v131 (Mario): le foto mai al Lite
     for (let t = 0; t < 2; t++) {
       const resto = budget - (Date.now() - start);
       if (resto < 3000) return geminiErr("Gemini ci ha messo troppo a rispondere", 504);

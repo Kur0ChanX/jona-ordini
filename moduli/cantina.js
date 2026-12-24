@@ -179,7 +179,7 @@ async function vnIaGo(files,au){const f=S.vnf;if(!f||f.busy)return false;const n
   if(!files&&!nome){toast('Scrivi prima il nome del vino (e la cantina).','warn');return false}
   f.busy=true;f.bl='';f.lg=[];f.lt='';f.t0=f.ta=Date.now();refreshSheet();vnTick();try{const im=[];if(files)for(const x of files.slice(0,VN_FMAX))im.push({inline_data:{mime_type:'image/jpeg',data:await b64(VN_PIC.has(x)?x:await shrinkImg(x))}});
     const body=p=>({contents:[{parts:[{text:vnPrompt(files?'':nome,p.length)}].concat(p)}],generationConfig:{temperature:0.2}});
-    // D44: stessi lettori dei listini (Flash → Flash-Lite → Cloudflare), tutte le foto nella stessa richiesta
+    // D44: stessi lettori dei listini (Flash → Cloudflare), tutte le foto nella stessa richiesta
     let g={};for(const [l] of GEM_LETT){f.bl=l;f.ta=Date.now();refreshSheet();let r=await gemCall(body(im),l);
       // Cloudflare (Llama 4) potrebbe non accettare più foto insieme: riprova con la sola prima foto (il fronte)
       if(l==='cf'&&im.length>1&&!r.txt&&!r.salta)r=await gemCall(body(im.slice(0,1)),l);

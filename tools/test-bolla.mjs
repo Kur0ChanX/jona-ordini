@@ -106,7 +106,7 @@ ok(chiamate>=2,'Gemini chiamato');
 ok(/Bolla letta da Gemini 2.5 Flash/.test(tx),'esito: «Bolla letta da Gemini 2.5 Flash»');
 // v113 (Mario #132): la bolla la legge Gemini 2.5 Flash senza ragionamento; se Google rifiuta (400) la stessa richiesta senza thinkingConfig
 ok(corpi[0].m==='gemini-2.5-flash'&&corpi[0].tb===0,'v113: primo lettore gemini-2.5-flash con thinkingBudget 0 '+JSON.stringify(corpi[0]));
-ok(corpi.every(c=>/^gemini-2\.5-flash(-lite)?$/.test(c.m)&&(c.m==='gemini-2.5-flash-lite'||c.tb===0)),'v113: tutte le letture della bolla con Gemini 2.5 (f25 senza ragionamento, poi l25; niente Gemini 3) '+JSON.stringify(corpi.map(c=>c.m+':'+c.tb)));
+ok(corpi.every(c=>c.m==='gemini-2.5-flash'&&c.tb===0),'v113: tutte le letture della bolla con Gemini 2.5 (f25 senza ragionamento; niente Lite né Gemini 3) '+JSON.stringify(corpi.map(c=>c.m+':'+c.tb)));
 corpi.length=0;NO_TB=true;
 await pg.evaluate(()=>closeSheet());await wait(200);
 const oid2=await pg.evaluate(async()=>{const fid=Object.keys(D().fornitori)[0];const id='ord_bolla2';
