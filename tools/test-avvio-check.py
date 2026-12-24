@@ -504,7 +504,7 @@ with tempfile.TemporaryDirectory() as tmp:
 # C511 p.25: .gitattributes senza le righe dei driver → avviso; installa.py le scrive tutte
 with tempfile.TemporaryDirectory() as tmp:
     av.CWD = tmp
-    controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 8 righe")
+    controlla("mancano 9 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 9 righe")
     INSTALLA = os.path.join(os.path.dirname(HOOK), "..", "..", "docs", "kit-progetto", "installa.py")
     if os.path.exists(INSTALLA):  # solo nel progetto fonte del kit: negli altri progetti installa.py non c'è
         spec2 = importlib.util.spec_from_file_location("installa", INSTALLA)
@@ -513,7 +513,7 @@ with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, ".gitattributes"), "w").write(ins.SE_MANCANO[".gitattributes"])
         controlla(av.attributi_mancanti() == "", "C511 p.25: il .gitattributes dell'installazione ha tutte le righe")
     open(os.path.join(tmp, ".gitattributes"), "w").write("docs/ULTIMO-MESSAGGIO.md   merge=scorta\n")
-    controlla("mancano 7 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 7 mancano")
+    controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 8 mancano")
 av.CWD = None
 controlla(av.attributi_mancanti() == "" or "C511" in av.attributi_mancanti(), "repo vero letto")
 # E391 (Risparmio 32, 18/11): la scorta della sessione precedente della MIA catena si unisce, quella di un'altra no.
@@ -792,6 +792,24 @@ with tempfile.TemporaryDirectory() as tmp:
               "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
     open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
     controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
+    # C24 F7: l'avvio fa nascere lo stato del ponte (processo staccato) prima del primo riassunto; chat leggera: niente, nemmeno la cartella
+    casa7, reg7 = os.path.join(tmp, "casa7"), os.path.join(tmp, "chat7.jsonl")
+    os.makedirs(os.path.join(repo, "tools"))
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cerca-chat.py"), os.path.join(repo, "tools", "cerca-chat.py"))
+    with open(reg7, "w") as f:
+        for i, r in enumerate([{"type": "user"}, {"type": "system", "compactMetadata": {}}] + [{"type": "user"}] * 4):
+            f.write(json.dumps({**r, "uuid": f"u{i}", "timestamp": f"2026-12-08T10:0{i}:00.000Z", "message": {"content": "x"}}) + "\n")
+    stato7 = os.path.join(casa7, ".claude", "registri-chat", "chat7", "ponte-stato.json")
+    for peso, atteso in (("1000000", False), ("10", True)):
+        subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
+                       input=json.dumps({"source": "startup", "session_id": "s7", "transcript_path": reg7}),
+                       env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", HOME=casa7, PONTE_INTERO=peso))
+        fino = time.time() + (10 if atteso else 2)
+        while time.time() < fino and not os.path.exists(stato7):
+            time.sleep(0.05)
+        controlla(os.path.exists(stato7) == atteso and (atteso or not os.path.exists(os.path.dirname(stato7))),
+                  f"C24 F7: avvio con chat {'pesante → lo stato del ponte nasce da solo' if atteso else 'leggera → niente'}")
+    time.sleep(1)  # il costruttore scrive ancora la sua riga nel diario
 # C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
 _p = importlib.util.spec_from_file_location("avvio_202", HOOK)
 pv = importlib.util.module_from_spec(_p)
@@ -972,6 +990,33 @@ with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f
     f.write("## 0. Aspetta Mario\n- 19/12 · 🔎 · 🟡 Principale r1 · 📮 B30 · Apri https://esempio.test/una/pagina/lunga → guarda il tasto\n\n## 1. Lavori\n")
 r58 = tutte58()
 controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
+# C21 (23/12, giro della nascita): ramo nato adesso, mai spinto → niente attese né allarmi; senza il file del ramo comune l'avvio lo dice
+with tempfile.TemporaryDirectory() as tmp:
+    qui, fuori = os.path.join(tmp, "qui"), os.path.join(tmp, "fuori.git")
+    def g21(*cosa):
+        subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.invalid", *cosa], cwd=qui, check=True, capture_output=True)
+    subprocess.run(["git", "init", "-q", "--bare", fuori], check=True)
+    os.makedirs(os.path.join(qui, "docs", "kit-progetto"))
+    os.makedirs(os.path.join(qui, ".claude"))
+    g21("init", "-q", "-b", "claude/nuovo")
+    g21("remote", "add", "origin", fuori)
+    g21("commit", "-q", "--allow-empty", "-m", "a")
+    _s21 = importlib.util.spec_from_file_location("av21", av.__file__)
+    a21 = importlib.util.module_from_spec(_s21)
+    _s21.loader.exec_module(a21)  # una copia nuova: sopra qualche funzione è finta e il tempo è già passato
+    a21.CWD, prima = qui, time.time()
+    r = a21.ripara()
+    controlla(r.startswith("Ramo claude/nuovo non ancora su GitHub") and time.time() - prima < 3, "C21: ramo mai spinto → subito, senza allarme: " + r)
+    controlla(a21.manca_ramo() == "", "C21: progetto senza kit → del ramo comune non si parla")
+    open(os.path.join(qui, "docs", "kit-progetto", "VERSIONE"), "w").write("Kit 1 · 01/01/2026\n")
+    controlla(a21.manca_ramo().startswith("ATTENZIONE ramo: manca .claude/ramo-di-lavoro.txt"), "C21: kit senza il file del ramo comune → l'avvio lo dice")
+    open(os.path.join(qui, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/comune\n")
+    controlla(a21.manca_ramo() == "", "C21: il file c'è → silenzio")
+    r = a21.ripara()
+    controlla(r.startswith("ATTENZIONE: il ramo di lavoro claude/comune") and "su GitHub non c'è" in r, "C21: il ramo comune non è su GitHub → si ferma: " + r)
+    g21("remote", "set-url", "origin", os.path.join(tmp, "niente.git"))
+    a21.TETTO_RIPARA = 8  # senza rete resta l'avviso di prima (qui con meno attese)
+    controlla(a21.ripara().startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
 # C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): all'avvio la testa della coda delle sue richieste
 with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(os.path.join(tmp, "tools"))
@@ -1000,15 +1045,17 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(tmp, "tools", "richieste.py"), "w").write("raise ValueError\n")
     controlla("non letto" in av.piano_di_lavoro("01PROVA00000"), "C16: registro rotto → l'avvio lo dice e va avanti")
     av.CWD = vecchio
-# B440 (23/12): il nome della pagina vive in NOME_PAGINA; regole, skill e strumenti dicono lo stesso, il vecchio sta solo nel rimando
+# B440 (23/12): il nome della pagina vive in NOME_PAGINA; regole, skill e strumenti dicono lo stesso, il vecchio sta solo nel rimando.
+# Solo nella casa del kit (E99): nei progetti i file sono gli stessi, e per un file solo loro (la bacheca di RVC) il Kit 124 si annullava
 _casa, _vecchio, _dove = os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "«Da fare per " + "Mario»", []
-for _c, _, _nomi in [x for d in (".claude/hooks", ".claude/skills", "tools", "docs/kit-progetto") for x in os.walk(os.path.join(_casa, d))]:
-    for _n in _nomi:
-        if _n.endswith((".py", ".md", ".mjs")):
-            with open(os.path.join(_c, _n), encoding="utf-8", errors="replace") as _f:
-                _dove += [_n for r in _f if _vecchio in r and "fino al 23/12" not in r]
-controlla(not _dove, f"B440: nome vecchio della pagina ancora in {sorted(set(_dove))}")
-with open(os.path.join(_casa, "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as _f:
-    controlla(f"«{av.NOME_PAGINA}»" in _f.read(), "B440: REGOLE.md chiama la pagina come NOME_PAGINA")
+if os.path.isfile(os.path.join(_casa, "casa", "elenco.txt")):
+    for _c, _, _nomi in [x for d in (".claude/hooks", ".claude/skills", "tools", "docs/kit-progetto") for x in os.walk(os.path.join(_casa, d))]:
+        for _n in _nomi:
+            if _n.endswith((".py", ".md", ".mjs")):
+                with open(os.path.join(_c, _n), encoding="utf-8", errors="replace") as _f:
+                    _dove += [_n for r in _f if _vecchio in r and "fino al 23/12" not in r]
+    controlla(not _dove, f"B440: nome vecchio della pagina ancora in {sorted(set(_dove))}")
+    with open(os.path.join(_casa, "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as _f:
+        controlla(f"«{av.NOME_PAGINA}»" in _f.read(), "B440: REGOLE.md chiama la pagina come NOME_PAGINA")
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

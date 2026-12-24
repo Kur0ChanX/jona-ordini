@@ -24,6 +24,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
@@ -83,8 +84,8 @@ PERCORSO_DA = 558  # E574: le promesse dalla C558 col percorso passo passo; le v
 FACILI_DA = 591  # E682: dalla C591 ogni voce 🔴 o 🟠 ha la sua frase in atlante/atlante.json › lavoriFacili
 LO_VEDI = re.compile(r'👁\s*Lo vedi:\s*(?P<dove>[^|]+?)\s*·\s*prova:\s*(?P<prova>[^|]+)', re.I)
 # C17 (Mario 21/12 «prova tu, mi dici se nell'app funziona»): chiusa anche da Claude, con una foto, un giro o un commit
-VISTO = re.compile(r'👁\s*Visto da (?:Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)'
-                   r'|Claude:[^|]*?(?:archivio/\S+|https://\S+|\b[0-9a-f]{8,40}\b))', re.I)
+VISTO = re.compile(r'👁\s*Visto da (?:Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{7,40}\b)'
+                   r'|Claude:[^|]*?(?:archivio/\S+|https://\S+|\b[0-9a-f]{7,40}\b))', re.I)
 TITOLO = re.compile(r'\*\*(.+?)\*\*')
 PAROLA = re.compile(r'[a-zà-ù]{4,}', re.I)
 VUOTE = {'nella', 'della', 'dalla', 'delle', 'degli', 'nelle', 'sulla', 'questo', 'questa', 'quello', 'quella', 'prima',
@@ -107,8 +108,10 @@ def righe_tabelle(testo):
 
 
 def leggi(progetto, rel):
+    """Il file com'è adesso; None = non c'è. Un byte che non è UTF-8 (vecchio file salvato in un altro modo) diventa «�»:
+    letto alla lettera faceva cadere tutto il controllo, zitto, come se fosse in ordine (C24 D8)."""
     try:
-        with open(os.path.join(progetto, rel), encoding='utf-8') as f:
+        with open(os.path.join(progetto, rel), encoding='utf-8', errors='replace') as f:
             return f.read()
     except OSError:
         return None
@@ -116,8 +119,12 @@ def leggi(progetto, rel):
 
 def aperte(progetto):
     """Voci di Da fare con 👁: dict con n, titolo, dove, prova, chi."""
+    return voci_di(leggi(progetto, DA_FARE))
+
+
+def voci_di(testo):
     voci = []
-    for c in righe_tabelle(leggi(progetto, DA_FARE)):
+    for c in righe_tabelle(testo):
         cosa = c[1] if len(c) > 1 else ''
         if not SEGNO.search(cosa):
             continue
@@ -131,6 +138,33 @@ def numero_voce(v):
     """Numero della voce (C312 → 312) per l'ordine dalla più vecchia; senza numero in fondo."""
     cifre = ''.join(ch for ch in v['n'] if ch.isdigit())
     return int(cifre) if cifre else 10**9
+
+
+def prima(progetto, rel):
+    """Il file com'era prima dell'ultimo commit; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
+    così prima e dopo si confrontano alla pari."""
+    try:
+        r = subprocess.run(['git', 'show', f'HEAD~1:{rel}'], cwd=progetto, capture_output=True, text=True,
+                           encoding='utf-8', errors='replace', timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout if not r.returncode else None
+
+
+def perse(progetto):
+    """L'ultimo commit ha tolto una promessa da Da fare senza scrivere com'è finita, o l'ha chiusa in un elenco senza prova."""
+    vecchio, finite_prima = prima(progetto, DA_FARE), prima(progetto, FATTE)
+    if vecchio is None:
+        return []
+    fare, finite = leggi(progetto, DA_FARE) or '', leggi(progetto, FATTE) or ''
+    gia = set((finite_prima or '').splitlines())
+    nuove = [r for r in finite.splitlines() if r.strip() and r not in gia]
+    restano = {c[0] for c in righe_tabelle(fare)}
+    out = [f'{v["n"]}: promessa tolta da Da fare e mai scritta fra le finite («{v["titolo"][:50]}»): rimettila, o scrivi in {FATTE} com\'è finita'
+           for v in voci_di(vecchio) if v['n'] not in restano and v['titolo'][:40] not in fare + finite
+           and not any(re.search(rf'(?<!\w){re.escape(v["n"])}(?![\w-])', r) for r in nuove)]
+    return out + [f'finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»): «{r[2:90].strip()}…»'
+                  for r in nuove if r.startswith('- ') and SEGNO.search(r) and not VISTO.search(r)]
 
 
 def controlla(progetto):
@@ -165,7 +199,7 @@ def controlla(progetto):
         cosa = ' '.join(c[1:2])
         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
             difetti.append(f'{c[0]} finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»)')
-    return difetti
+    return difetti + perse(progetto)
 
 
 def frasi_promesse(testo):
@@ -367,4 +401,9 @@ if __name__ == '__main__':
                 g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
         except Exception:  # noqa: BLE001
             pass
+        # Da hook un guasto non ferma mai la chat. Chiesto a mano o da un altro programma (--controlla, --aperte, --lotto)
+        # invece si dice e si esce con 3: zitto e 0 voleva dire «in ordine» senza aver controllato (C24 D8).
+        if any(a.startswith('--') for a in sys.argv[1:]):
+            print(f'PROMESSE: controllo non riuscito ({type(guasto).__name__}: {guasto})', file=sys.stderr)
+            sys.exit(3)
         sys.exit(0)
