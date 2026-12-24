@@ -121,5 +121,6 @@ Errori trovati dalle prove: giro infinito sui cambi turno (corretto); pulsante s
 
 ## Diario
 - 23/12 21:52 · v130 pubblicata senza le funzioni nuove; poi rimesse sul ramo (revert di 9adf08e, 0 differenze di codice da b0949e0). Inglese approvato da Mario (B53).
+- 24/12 11:58 · Mario il 24/12: 11:53 «b49 va bene» = ricerca approvata; 11:55 «b52 21 b46 foto»: il 21 era il sì a «Il mio giorno» (B51; la B52 ha solo 1, 2, 3), preso così e detto a Mario, che può correggere prima della v131. B52 resta aperta.
 
-PUNTO ESATTO (23/12 21:52): U, J, R, H fatte e provate, spente, non online, sul ramo (PR 139 in bozza). Aspettano Mario: B49 (ricerca), B50 (tetto), B51 («Il mio giorno»), B52 (altre lingue). PROSSIMO PASSO: ai sì, v131 (APP_VER, NEWS max 20 voci, CACHE, struttura.md, foto approvate), giro completo, unione.
+PUNTO ESATTO (24/12 11:58): U, J, R, H fatte e provate, spente, non online, sul ramo (PR 139 in bozza). Approvate: ricerca, «Il mio giorno», inglese. Aspettano Mario: B50 (tetto), B52 (altre lingue). PROSSIMO PASSO: al sì alla B50, v131 (APP_VER, NEWS max 20 voci, CACHE, struttura.md), giro completo, unione.
