@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-02 11:42 · 01WTjqUy2As5
-fatto
-
-## 2026-12-02 11:43 · 01WTjqUuFkom
-Vai avanti da solo fino a risoluzione del problema. Mi deve praticamente creare sotto, mi deve essere tipo accedi con Google, io accedo con Google e mi salva tutto. Avevamo già avuto questo problema e dobbiamo risolverlo, ma sia per me sia per tutti gli utenti. Se cambiano account, se cambiano telefono, se li cancellano la cronologia, li cancellano la memoria temporanea, non ci deve essere questo problema, sia per me sia per i colleghi o clienti.
-
-## 2026-12-02 12:13 · 01WTjqUx8udn
-ora?
-
-## 2026-12-02 12:27 · 01WTjqUx8udn
-Così va bene? E poi mi confermi che ogni persona, staff, che si dimentica magari la password oppure hai cancellato i dati, può entrare col proprio account, non col mio ovviamente, ma entra col proprio account e quell'utente è legato al suo account. In modo molto facile, plug and play, senza che lo staff fa nulla, clicca, fa accendi con la mail e è tipo un salvagente, ecco. Adesso io sto mettendo la mia mail qui in questa pagina sul sito che mi stai dicendo, ma non è valido per tutti gli utenti la mia mail, giusto?
-
 ## 2026-12-02 12:32 · 01WTjqUx8udn
 Allora, io ho una Gmail del ristorante, io no questa qui è la mia mail privata. Ovviamente io voglio che io entro con la mia Gmail e lo staff entra con la propria. La mia Gmail non deve essere divulgata agli altri. Cioè, forse non ci stiamo capendo. Io cosa devo mettere lì? Email dell'assistenza per il progetto. Io ce l'ho una mail del ristorante, devo mettere quella? E adesso che ho salvato con la mia mail personale, cosa devo fare su Firebase?
 
@@ -121,3 +109,15 @@ b44 va bene e la soluzione per non bloccare gemini crea una skill che vada bene 
 
 ## 2026-12-23 21:15 · 01WTjqUu6yDp
 B53 si 1 B48 1
+
+## 2026-12-24 11:53 · 01WTjqUu6yDp
+b49 va bene
+
+## 2026-12-24 11:56 · 01WTjqUu6yDp
+b52 21 b46 foto
+
+## 2026-12-24 12:00 · 01WTjqUu6yDp
+tetto di spesa va bene, solo inglese, salta il Lite  Se però decidono di non mettere un tetto, comunque il grafico dei consumi te li fa vedere lo stesso.
+
+## 2026-12-24 14:48 · 01WTjqUu6yDp
+b57 1
