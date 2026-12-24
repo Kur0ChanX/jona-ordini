@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 21:15 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 12:00 ora italiana)
 
-B53 si 1 B48 1
+tetto di spesa va bene, solo inglese, salta il Lite  Se però decidono di non mettere un tetto, comunque il grafico dei consumi te li fa vedere lo stesso.
