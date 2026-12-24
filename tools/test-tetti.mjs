@@ -26,10 +26,13 @@ const val=k=>p.evaluate(k=>(cfg().tetti||{})[k],k),scrivi=async(k,v)=>{await imp
 const foto=async n=>{if(process.env.FOTO){await att(5600);await p.screenshot({path:process.env.FOTO+'/tetti-'+n+'.png'})}};
 
 await entra('gm1');await p.evaluate(()=>ORD('o1','2027-06-02T10:00:00+02:00',[['Orata',10,300,[['cucina',2],['sala',1]]]]));await att();
+// Mario 24/12/2026: «se però decidono di non mettere un tetto, comunque il grafico dei consumi te li fa vedere lo stesso»
+const grafico=()=>p.evaluate(()=>{const s=document.querySelector('.sheet.rp');return{tot:/Spesa totale/.test(s.innerText)&&/3\.?000,00\s€/.test(s.querySelector('.rp-kt.big b').innerText),val:s.querySelector('.rp-kt.big b').innerText,g:!!s.querySelector('.rp-res svg')&&s.querySelector('.rp-res svg').getBoundingClientRect().height>40,righe:s.querySelectorAll('.rp-t tbody tr').length}}),vede=g=>g.tot&&g.g&&g.righe===1;
 ok(await consumi()===''&&await invii()==='','spenta di partenza: niente in Consumi e in Invii');
+await consumi();let gr=await grafico();ok(vede(gr),'tetto spento: grafico, spesa e prodotti si vedono lo stesso '+JSON.stringify(gr));
 await imp();ok(!await p.$('#tet-cucina'),'spenta: niente caselle');
 await p.click('[data-a="funzSet"][data-k="tetti"][data-v="1"]');await att();ok((await p.$$('.tet-s input')).length===5,'accesa: una casella per ogni reparto');
-await consumi();ok(/scrivili in Impostazioni/.test(await p.innerText('.sheet.rp')),'accesa senza importi: dice dove scriverli');
+await consumi();ok(/Nessun tetto scritto: i consumi si vedono lo stesso/.test(await p.innerText('.sheet.rp')),'accesa senza importi: dice dove scriverli');gr=await grafico();ok(vede(gr),'accesa senza importi: grafico, spesa e prodotti si vedono lo stesso '+JSON.stringify(gr));
 await scrivi('cucina','5.000');ok(await val('cucina')===5000,'«5.000» = cinquemila, non cinque');
 await scrivi('cucina','abc');ok(await val('cucina')===5000,'scritta sbagliata: resta il tetto di prima');
 await scrivi('cucina','2.500,00 €');ok(await val('cucina')===2500,'«2.500,00 €» = 2500');
@@ -64,7 +67,7 @@ await chiudi();await p.evaluate(()=>notifSheet());await att(400);ok((await p.$$(
 
 await ora('2027-07-01T09:00');t=await consumi();ok(/Tetto di luglio/.test(t)&&/Cucina\s*0 €/.test(t),'mese nuovo: riparte da zero');
 const pr=await avvisi();await tick();ok(await avvisi()===pr,'mese nuovo senza ordini: nessun avviso');
-await scrivi('cucina','');t=await consumi();ok(await val('cucina')===0&&/Sala/.test(t)&&!/Cucina/.test(t),'casella vuota = nessun tetto');
+await scrivi('cucina','');await ora('2027-06-30T09:00');await consumi();ok(/Spesa totale/.test(await p.innerText('.sheet.rp'))&&await p.$('.sheet.rp .rp-res svg'),'tetto solo per la Sala: il grafico mostra tutti i consumi');await ora('2027-07-01T09:00');t=await consumi();ok(await val('cucina')===0&&/Sala/.test(t)&&!/Cucina/.test(t),'casella vuota = nessun tetto');
 for(const id of ['st1','fb1']){await entra(id);const h=await p.evaluate(()=>({t:document.querySelectorAll('.tet,.tet-i').length,n:myNotifs(meU()).filter(n=>n.tipo==='tetto').length}));ok(!h.t&&!h.n,id+': niente tetti e niente avvisi')}
 
 await ora('2027-06-10T10:00');await entra('gm1');await scrivi('cucina','99.999');await scrivi('resp','1234567');
