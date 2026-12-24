@@ -1,20 +1,22 @@
-# Ultima risposta di Claude (23/12/2026 21:18 ora italiana)
+# Ultima risposta di Claude (24/12/2026 12:17 ora italiana)
 
-**Le ultime modifiche sono salvate con un commit, ma non le mando ancora su GitHub, apposta.** Sono solo documenti: le tue risposte e i testi delle domande. Un invio adesso annullerebbe il giro delle prove della v130, che è ancora in corso. Le mando appena finisce.
+**La v131 è pronta e sta facendo il giro completo delle prove su GitHub.** Finisce verso le 12:50 (stima). Se è tutto verde la pubblico subito e ti scrivo. Se è rosso, correggo e rifaccio il giro.
 
-**La v130 non è ancora online.** Il giro dovrebbe finire verso le 21:50 (stima). Se è verde la pubblico, controllo il sito vero e te lo scrivo. Se è rosso cerco la causa e non pubblico.
+✅ **FATTO**
+- **Dentro la v131:** ricerca, «Il mio giorno», tetto di spesa e inglese. Sono spente: si accendono da Impostazioni → Funzioni.
+- **Grafico senza tetto:** avevi ragione, si vede lo stesso. L'ho provato con il tetto spento, acceso senza importi e scritto per un solo reparto. Ora la scritta lo dice chiaro.
+- **Prove:** quelle sul mio computer sono verdi. Non ho provato su iPhone, iPad, …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**B49 · Ti va bene la barra «Cerca in tutta l'app»?**
-📌 Di cosa parliamo: è una barra sotto i tasti in alto. Trova prodotti, persone, messaggi ed eventi da un posto solo. È nelle 2 foto qui sopra e uscirebbe con la v131.
-- 1 · Sì, va bene così (consiglio)
-- 2 · Sì, ma cambia: scrivimi cosa
-- 3 · No, non la voglio
+**B57 · Quando Gemini Flash non risponde, chi legge le foto?**
+📌 Avevi scelto di saltare il Lite, ma la prova dice il contrario. Finché non rispondi resta com'è oggi: Flash, poi Lite, poi Cloudflare.
+- 1 · Tengo il Lite. Se tocca a Cloudflare, tutte le righe sono segnate «da controllare» (consiglio: un prezzo sbagliato finisce nel listino)
+- 2 · Tengo il Lite, senza altro
+- 3 · Salto il Lite comunque
 
-**🔁 B51 · Ti piace «Il mio giorno» fatto così?**
-📌 Di cosa parliamo: è una carta in cima alla prima scheda di chi gestisce. Apre un foglio con cose da fare, consegne, agenda e chi c'è. Ti ho mandato le 3 foto oggi alle 17:57.
-- 21 · Sì, va bene così (consiglio)
-- 22 …
+**🔁 B45 · In quale chat è nato il quadro dei progetti?**
+📌 È la pagina coi cerchi e le percentuali che mi hai mandato in foto. Jona è senza numeri e io non posso scriverci.
+- 21 …
