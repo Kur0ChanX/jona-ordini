@@ -31,7 +31,9 @@ const grafico=()=>p.evaluate(()=>{const s=document.querySelector('.sheet.rp');re
 ok(await consumi()===''&&await invii()==='','spenta di partenza: niente in Consumi e in Invii');
 await consumi();let gr=await grafico();ok(vede(gr),'tetto spento: grafico, spesa e prodotti si vedono lo stesso '+JSON.stringify(gr));
 await imp();ok(!await p.$('#tet-cucina'),'spenta: niente caselle');
-await p.click('[data-a="funzSet"][data-k="tetti"][data-v="1"]');await att();ok((await p.$$('.tet-s input')).length===5,'accesa: una casella per ogni reparto');
+const avviso=async v=>{await p.evaluate(()=>{$('#toasts').innerHTML=''});await p.click(`[data-a="funzSet"][data-k="tetti"][data-v="${v}"]`);await p.waitForFunction(()=>$('#toasts').lastElementChild,null,{timeout:5000}).catch(()=>{});return p.evaluate(()=>$('#toasts').lastElementChild?.textContent||'')};
+const avv=[await avviso(1),await avviso(0),await avviso(1)];await att();ok(avv[0]==='Accesa: Tetto di spesa'&&avv[1]==='Spenta: Tetto di spesa','avviso «Accesa: …» e «Spenta: …», mai «Tetto di spesa accesa» '+JSON.stringify(avv));
+ok((await p.$$('.tet-s input')).length===5,'accesa: una casella per ogni reparto');
 await consumi();ok(/Nessun tetto scritto: i consumi si vedono lo stesso/.test(await p.innerText('.sheet.rp')),'accesa senza importi: dice dove scriverli');gr=await grafico();ok(vede(gr),'accesa senza importi: grafico, spesa e prodotti si vedono lo stesso '+JSON.stringify(gr));
 await scrivi('cucina','5.000');ok(await val('cucina')===5000,'«5.000» = cinquemila, non cinque');
 await scrivi('cucina','abc');ok(await val('cucina')===5000,'scritta sbagliata: resta il tetto di prima');
