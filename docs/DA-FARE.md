@@ -13,7 +13,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 24/12 · 🟨 Main r20 · 📮 B58 · ❓ D72, ok alle 2 foto della v132 (bolla e listino letti da Cloudflare: righe «da controllare», nel listino senza spunta). Foto `archivio/D72/b57-1-bolla.png` e `b57-2-listino.png`, domanda in `docs/domande/B58.txt`
+- 24/12 · 🛑 · 🟨 Main r20 · 📮 B58 · ❓ D72, ok alle 2 foto della v132 (bolla e listino letti da Cloudflare: righe «da controllare», nel listino senza spunta). Foto `archivio/D72/b57-1-bolla.png` e `b57-2-listino.png`, domanda in `docs/domande/B58.txt`
 - 23/12 · 🟨 Main r18 · 📮 B55 · 👉 D72, attivare le notifiche di Jona sul telefono di Mario (la tua foto in alto → «Attiva le notifiche» → «Consenti»): gli avvisi urgenti dei motori arrivano solo ai telefoni dello sviluppatore
 - 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 126 non ci sono ancora
 - 23/12 · 🟨 Main r12 · 📮 B45 · ❓ D71, In quale chat è nato il quadro dei progetti? 1 · Una chat di RVC · 2 · Una chat Skill · 3 · Un'altra: scrivimi il nome (consiglio)
