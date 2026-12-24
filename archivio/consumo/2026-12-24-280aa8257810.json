@@ -1,0 +1,46 @@
+{
+"account": "108763",
+"sessione": "280aa8257810",
+"giorno": "2026-12-24",
+"turni": 3,
+"peso": 1835907,
+"uscita": 60171,
+"contesto_max": 251016,
+"anomalie": [
+"1 uscite di strumento enormi (72 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"33k token scritti in un turno",
+"1 uscite di strumento enormi (342 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+],
+"remota": "01WTjqUu6yDp",
+"aiutanti": 0,
+"strumenti": 80,
+"motori": {
+"opus": 1835907
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+100,
+10455077,
+391555,
+0,
+60171
+]
+},
+"costo": 6.4273,
+"costo_fredde": 1.6533,
+"memoria_scaduta": 2,
+"ricreati": 206666,
+"fredde": [
+[
+163,
+840,
+0
+],
+[
+114,
+0,
+0
+]
+]
+}
