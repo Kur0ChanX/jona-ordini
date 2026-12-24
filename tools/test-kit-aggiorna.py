@@ -13,7 +13,7 @@ RAMO_CASA, RAMO = "claude/kit-ramo-definitivo", "lavoro"  # il primo è scritto 
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (KP + "/VERSIONE", KP + "/INSTALLATO.txt", KP + "/DA-UNIRE.txt",
                                                     KP + "/ESITO-KIT.txt", KP + "/KIT-FERMO.txt")
-OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
+OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nprint('ok   va\\nERR  manca il bordo\\nERRORI: 1')\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
 VECCHIA = "import os, sys\nsys.exit(1 if os.path.exists('rompi') else 0)\n"  # rossa col kit nuovo E con quello di prima
 SPIA = "open('.git/spia', 'w').close()\n"
 T0, ORA = 1_800_000_000, 3600
@@ -282,6 +282,8 @@ with tempfile.TemporaryDirectory() as BASE:
               and "KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit "
               "dopo. Dillo a Mario in «⚠️ ATTENZIONE»." in detto(d) and "anche col kit di prima" not in detto(d),
               "caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO", (out, detto(d), git(d, "status", "--porcelain")))
+    controlla("Riga rossa: test-rossa.py: «ERR  manca il bordo»" in detto(d) and "tools/test-rossa.py" in (leggi(d, ".git/kit-aggiorna/rosse.txt") or ""),
+              "caso 5: l'avviso dice la riga rossa, il resto in rosse.txt (E99)", detto(d))
     capo = testa(d)
     rc, out, n = lavora(d, "rossa", T0 + 3 * ORA)
     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
@@ -548,5 +550,29 @@ with tempfile.TemporaryDirectory() as BASE:
 
     server.shutdown()
 
+# C24 F1b (rilettura del Kit 125): la «riga rossa» dell'avviso è la riga che dice cosa non va, comunque la prova la scriva.
+# I casi sono uscite vere: test-foto-check con la soglia rotta scriveva «NO  …» e in fondo il conto, e arrivava il conto.
+import importlib.util
+_s = importlib.util.spec_from_file_location("kit_aggiorna", HOOK)
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+dice = lambda testo: getattr(_m, "riga_che_dice", lambda righe: "(manca riga_che_dice)")(testo.splitlines())
+for nome, testo, attesa in (
+        ("«NO» e in fondo il conto (test-foto-check)", "ok  jpg 1170 px: passa\nNO  bassa risoluzione (390 px): bloccata → exit 0 \n"
+         "NO  jpg 390×800: bloccata → exit 0 \n\n6 ROSSE (foto-check)\n", "NO  bassa risoluzione (390 px): bloccata → exit 0"),
+        ("«ERR» (come prima)", "ok   va\nERR  manca il bordo\nERRORI: 1\n", "ERR  manca il bordo"),
+        ("«FALLITA:» (come prima)", "FALLITA: caso 5 · (1, '')\n30 controlli · 29 verdi · 1 rossi\n", "FALLITA: caso 5 · (1, '')"),
+        ("«✗»", "✓ git status passa\n✗ git push -f passa\n1 rossa su 2\n", "✗ git push -f passa"),
+        ("«ERRORE:»", "ERRORE: manca docs/DA-FARE.md\n", "ERRORE: manca docs/DA-FARE.md"),
+        ("un segno noto vince su una riga qualsiasi di prima", "(ESLint non installato: controlli saltati)\nFALLITA: due\n1 rossi\n", "FALLITA: due"),
+        ("errore di Python: la riga che lo chiude, non il codice rientrato", "ok uno\nTraceback (most recent call last):\n"
+         '  File "tools/test-x.py", line 3, in <module>\n    KO = fai()\n         ^^^^^\nsubprocess.TimeoutExpired: Command \'x\' timed out\n',
+         "subprocess.TimeoutExpired: Command 'x' timed out"),
+        ("errore di Python senza «Error» nel nome", "Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\nKeyboardInterrupt\n", "KeyboardInterrupt"),
+        ("segno mai visto: la prima riga non «ok», non il conto in fondo", "ok  uno\nSBAGLIATO  due: atteso 3\nok  tre\n1 sbagliati su 3\n", "SBAGLIATO  due: atteso 3"),
+        ("tabella a parti: la parte non verde", "1 accende      31/31 VERDE\n2 spegne        3/4 ROSSA\n3 tetto        14/14 VERDE\nUNA PARTE ROSSA\n", "2 spegne        3/4 ROSSA"),
+        ("solo il conto", "6 ROSSE (foto-check)\n", "6 ROSSE (foto-check)"),
+        ("uscita vuota", "\n\n", "")):
+    controlla(dice(testo) == attesa, f"C24 F1b riga rossa: {nome}", dice(testo))
 print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
 sys.exit(1 if fallite else 0)
