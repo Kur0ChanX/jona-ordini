@@ -2,30 +2,30 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-25",
-"turni": 7,
-"peso": 2140987,
-"uscita": 54970,
-"contesto_max": 293463,
+"turni": 8,
+"peso": 2483831,
+"uscita": 64613,
+"contesto_max": 300268,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUu6yDp",
 "aiutanti": 0,
-"strumenti": 81,
+"strumenti": 99,
 "motori": {
-"opus": 2140987
+"opus": 2483831
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-122,
-12619402,
-483258,
+138,
+15153752,
+516200,
 0,
-54970
+64613
 ]
 },
-"costo": 7.4899,
+"costo": 8.4532,
 "costo_fredde": 2.5355,
 "memoria_scaduta": 2,
 "ricreati": 316946,
@@ -43,7 +43,8 @@
 ],
 "blocchi": {
 "Stop 7 · Il turno finisce con una": 1,
-"Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": 1
+"Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Il turno finisce con una": [
@@ -51,6 +52,9 @@
 ],
 "Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": [
 "03:39 · Cancello del «fatto»: tools/test-tetti.mjs è cambiato dopo l'ultima prova riuscita. Prima di dire fatto, funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non prova"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"04:14 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ]
 }
 }
