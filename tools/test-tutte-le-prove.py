@@ -21,9 +21,9 @@ def controlla(cond, nome, extra=""):
     ok_n += 1
 
 
-def gira(cartella, *opz, fuso=None):
+def gira(cartella, *opz, fuso=None, **altro):
     r = subprocess.run([sys.executable, "-I", STR, "--cartella", cartella, *opz], stdin=subprocess.DEVNULL,
-                       capture_output=True, text=True, timeout=90, env=dict(os.environ, TZ=fuso) if fuso else None)
+                       capture_output=True, text=True, timeout=90, env=dict(os.environ, **({"TZ": fuso} if fuso else {}), **altro))
     return r.returncode, r.stdout + r.stderr
 
 
@@ -33,7 +33,7 @@ def nuova(base, nome, **prove):
     os.makedirs(d)
     for chiave, corpo in prove.items():
         with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
-            f.write(corpo)
+            f.write(("" if chiave == "zitta" else "print('gira')\n") + corpo)  # una prova vera dice sempre qualcosa (C24-y)
     return d
 
 
@@ -51,7 +51,34 @@ ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.e
 ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
 ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
 
+def muta(base):
+    """C24-y: «esce 0» senza una riga non è una prova riuscita: rossa nella casa del kit, avviso in un progetto."""
+    d = nuova(base, "muta", uno=VERDE, zitta="import os\nos._exit(0)\n")
+    c, u = gira(d)
+    controlla(c == 0 and "AVVISO (file del progetto, non del kit) · tools/test-zitta.py: esce 0 senza dire niente" in u, "muta in un progetto: avviso", u)
+    os.makedirs(os.path.join(os.path.dirname(d), "casa"))
+    open(os.path.join(os.path.dirname(d), "casa", "elenco.txt"), "w").close()
+    c, u = gira(d)
+    controlla(c == 1 and "ROSSA test-zitta.py · esce 0 senza dire niente" in u and "2 prove · 1 verde · 1 rossa" in u, "muta nella casa: rossa", u)
+
+
 with tempfile.TemporaryDirectory() as base:
+    muta(base)
+    # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
+    # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
+    segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"
+             "def s(x):\n    with open(d, 'a') as f:\n        f.write(f'{x} {os.path.basename(sys.argv[0])}\\n')\ns('entra')\ntime.sleep(0.4)\ns('esce')\n")
+    d = nuova(base, "grandi", giro_uno=segna, giro_due=segna, giro_tre=segna, altra_uno=segna, altra_due=segna, altra_tre=segna)
+    c, u = gira(d)
+    dentro, piene, accanto = set(), 0, False
+    with open(os.path.join(d, "ore.txt"), encoding="utf-8") as f:
+        for verso, nome in (r.split() for r in f):
+            (dentro.add if verso == "entra" else dentro.discard)(nome)
+            piene = max(piene, sum("giro" in n for n in dentro))
+            accanto = accanto or len({"giro" in n for n in dentro}) == 2
+    controlla(c == 0 and u.strip().startswith("6 prove · 6 verdi"), "0 le grandi e le leggere girano tutte", u)
+    controlla(piene == 1 and accanto, "0 una prova grande alla volta, con accanto le leggere", (piene, accanto))
+
     # 1 · tutte verdi: esce 0, una riga sola, le verdi tacciono; la tastiera è chiusa (una prova la legge)
     d = nuova(base, "verdi", uno=VERDE, due=VERDE, legge=LEGGE)
     c, u = gira(d)
@@ -59,6 +86,11 @@ with tempfile.TemporaryDirectory() as base:
     controlla(u.strip().startswith("3 prove · 3 verdi · 0 rosse · ") and u.strip().endswith("(4 alla volta)"),
               "1 il totale", u)
     controlla(len(u.strip().splitlines()) == 1 and "SPIA-VERDE" not in u and "ROSSA" not in u, "1 le verdi tacciono", u)
+
+    # 1b (B455) · una verde che dice «AVVISO (file del progetto…)»: esce 0 e la riga si vede
+    d = nuova(base, "avviso", uno=VERDE, storto="print('AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta')\n")
+    c, u = gira(d)
+    controlla(c == 0 and u.count("AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta") == 1, "1b l'avviso si vede", u)
 
     # 2 · una rossa: esce 1 col suo nome e le ultime 5 righe non vuote, non di più
     d = nuova(base, "una-rossa", uno=VERDE, due=VERDE, tre=VERDE, rotta=ROTTA)
@@ -75,6 +107,16 @@ with tempfile.TemporaryDirectory() as base:
     controlla(c == 1 and "RuntimeError: SPIA-ECC" in u, "3 l'errore di Python si vede", u)
     controlla("ROSSA test-esce3.py · esce 3" in u and "2 prove · 0 verdi · 2 rosse · " in u, "3 esce 3 è rossa", u)
     controlla("x" * 300 in u and "x" * 301 not in u, "3 riga tagliata a 300", u[:200])
+
+    # C24 E: in ogni prova il riordino automatico di git è spento, e le voci che l'ambiente ha già restano
+    d = nuova(base, "riordino", conta="import os, subprocess, sys\n"
+              "print([subprocess.run(['git', 'config', '--get', x], cwd='/', capture_output=True, text=True).stdout.strip() for x in ('gc.auto', 'prova.mia')])\n"
+              "sys.exit(1)\n")
+    pulito = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": ""}
+    c, u = gira(d, **pulito)
+    controlla("['0', '']" in u, "C24 E: gc.auto è 0 dentro una prova", u)
+    c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
+    controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
 
     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
     segno = os.path.join(base, "pid-figlio")
@@ -165,8 +207,9 @@ with tempfile.TemporaryDirectory() as base:
     copia, stato = os.path.join(d, "tutte-le-prove.py"), os.path.join(prog, ".git", "lavoro-prove.json")
 
     def giro_vero(*opz):
+        # la cartella temporanea è della prova: un giro vero pulisce quelle vecchie (B451), e qui non deve toccare quelle vere
         r = subprocess.run([sys.executable, "-I", copia, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           timeout=90, cwd=base)
+                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base))
         return r.returncode, r.stdout + r.stderr
 
     c, u = giro_vero()
@@ -216,5 +259,121 @@ for mese in (1, 7):  # ora solare e ora legale
         roma = _dt.datetime(2026, mese, 15, ora, 59, tzinfo=_zi.ZoneInfo("Europe/Rome"))
         la = roma.astimezone(_zi.ZoneInfo(_m.altro_giorno(ora)))
         controlla(la.date() != roma.date(), f"11 alle {ora}:59 di un giorno del mese {mese}: altro giorno", la)
+
+# 12 · B451 (24/12): le prove lasciano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %). Il giro ne usa
+# una sola, sua, e alla fine la toglie; `--pulisci` toglie quelle vecchie, con una regola stretta
+import shutil as _sh, signal as _sg
+
+LASCIA = ("import os, tempfile\n"
+          "for d in (tempfile.mkdtemp(), tempfile.mkdtemp(prefix='nota-')):\n"
+          "    open(os.path.join(d, 'file'), 'w').write('x')\n"
+          "print('SPIA-TMP', tempfile.gettempdir())\n")
+
+
+def gira_in(tmp, programma, *opz, cloud=False):
+    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_REMOTE"}
+    amb.update(TMPDIR=tmp, **({"CLAUDE_CODE_REMOTE": "true"} if cloud else {}))
+    r = subprocess.run([sys.executable, "-I", programma, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                       timeout=90, env=amb)
+    return r.returncode, r.stdout + r.stderr
+
+
+with tempfile.TemporaryDirectory() as base:
+    tmp = os.path.join(base, "t")
+    os.makedirs(tmp)
+    d = nuova(base, "lascia", lascia=LASCIA, uno=VERDE)
+    c, u = gira_in(tmp, STR, "--cartella", d)
+    controlla(c == 0 and os.listdir(tmp) == [], "12 giro verde: nella cartella temporanea non resta niente", (u, os.listdir(tmp)))
+    rossa = nuova(base, "lascia-rossa", lascia=LASCIA + "raise SystemExit(1)\n")
+    c, u = gira_in(tmp, STR, "--cartella", rossa)
+    controlla(c == 1 and os.sep + "giro-prove-" in u and os.listdir(tmp) == [],
+              "12 giro rosso: la prova lavorava nella cartella del giro, e non resta niente", (u, os.listdir(tmp)))
+
+    # fermato da fuori (SIGTERM, come fa `timeout`): le prove si fermano e la cartella del giro va via lo stesso
+    segno = os.path.join(base, "pid-lenta")
+    lenta = nuova(base, "ferma", lenta=LASCIA + f"import time\nopen({segno!r}, 'w').write(str(os.getpid()))\ntime.sleep(120)\n")
+    p = subprocess.Popen([sys.executable, "-I", STR, "--cartella", lenta], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, env=dict(os.environ, TMPDIR=tmp))
+    fine = time.monotonic() + 30
+    while not (os.path.exists(segno) and open(segno).read()) and time.monotonic() < fine:
+        time.sleep(0.05)
+    pid = int(open(segno).read())
+    p.send_signal(_sg.SIGTERM)
+    u = p.communicate(timeout=30)[0]
+    controlla(p.returncode == 130 and "interrotto" in u, "12 fermato da fuori → dice «interrotto» ed esce 130", (p.returncode, u))
+    fine = time.monotonic() + 5
+    while vivo(pid) and time.monotonic() < fine:
+        time.sleep(0.1)
+    controlla(not vivo(pid) and os.listdir(tmp) == [], "12 fermato da fuori: prova ferma e niente lasciato", (pid, os.listdir(tmp)))
+
+    def cartella(nome, giorni=0, dentro="file"):
+        q = os.path.join(tmp, nome)
+        os.makedirs(q)
+        open(os.path.join(q, dentro), "w").close()
+        if giorni:
+            quando = time.time() - giorni * 86400
+            os.utime(os.path.join(q, dentro), (quando, quando))
+            os.utime(q, (quando, quando))
+        return q
+
+    aiuti = []
+
+    def scena():
+        """Vecchie di due giorni: due delle prove (nome di Python, prefisso di una prova), una col prefisso di nessuno, una col
+        nome corto, un FILE col nome giusto, una dove lavora un processo vivo, un giro morto e uno vivo. Giovani: una di
+        Python e un giro appena nato."""
+        while aiuti:
+            a = aiuti.pop()
+            a.terminate()
+            a.wait(timeout=10)
+        for n in os.listdir(tmp):
+            q = os.path.join(tmp, n)
+            _sh.rmtree(q) if os.path.isdir(q) else os.remove(q)
+        for nome in ("tmpabcdefgh", "nota-abcdefgh", "altro-abcdefgh", "tmpabc"):
+            cartella(nome, 2)
+        cartella("tmpzzzzzzzz")
+        cartella("giro-prove-mortoooo", 2, ".vivo")
+        cartella("giro-prove-appenana", 0, ".vivo")
+        viva, usata = cartella("giro-prove-vivaaaaa", 2, ".vivo"), cartella("tmpusata000", 2)
+        open(os.path.join(tmp, "tmpfile0000"), "w").close()
+        os.utime(os.path.join(tmp, "tmpfile0000"), (1, 1))
+        tiene = "import fcntl, sys, time\nf = open(sys.argv[1])\nfcntl.flock(f, fcntl.LOCK_EX)\nprint('ok', flush=True)\ntime.sleep(90)\n"
+        for cmd, dove in (([sys.executable, "-c", tiene, os.path.join(viva, ".vivo")], base),
+                          ([sys.executable, "-c", "import time\nprint('ok', flush=True)\ntime.sleep(90)\n"], usata)):
+            a = subprocess.Popen(cmd, cwd=dove, stdout=subprocess.PIPE, text=True)
+            a.stdout.readline()
+            aiuti.append(a)
+        quando = time.time() - 2 * 86400
+        os.utime(usata, (quando, quando))
+
+    TUTTE = {"tmpabcdefgh", "nota-abcdefgh", "altro-abcdefgh", "tmpabc", "tmpzzzzzzzz", "giro-prove-mortoooo",
+             "giro-prove-appenana", "giro-prove-vivaaaaa", "tmpusata000", "tmpfile0000"}
+    scena()
+    c, u = gira_in(tmp, STR, "--cartella", d, "--pulisci")
+    controlla(c == 0 and set(os.listdir(tmp)) == TUTTE - {"giro-prove-mortoooo"} and "pulizia: 1 cartella" in u,
+              "12 --pulisci fuori dal cloud: solo il giro morto, le cartelle vecchie non si toccano", (u, sorted(os.listdir(tmp))))
+    scena()
+    c, u = gira_in(tmp, STR, "--cartella", d, "--pulisci", cloud=True)
+    controlla(c == 0 and set(os.listdir(tmp)) == TUTTE - {"giro-prove-mortoooo", "tmpabcdefgh", "nota-abcdefgh"}
+              and "pulizia: 3 cartelle" in u,
+              "12 --pulisci in cloud: via le vecchie delle prove e il giro morto; restano le giovani, quelle di altri, quella "
+              "in uso, il giro vivo e il file", (u, sorted(os.listdir(tmp))))
+    c, u = gira_in(tmp, STR, "--cartella", d, "--pulisci", cloud=True)
+    controlla(c == 0 and "niente da togliere" in u, "12 --pulisci una seconda volta: niente da togliere", u)
+    scena()
+    c, u = gira_in(tmp, STR, "--cartella", d, cloud=True)
+    controlla(c == 0 and set(os.listdir(tmp)) == TUTTE and "pulizia" not in u,
+              "12 un giro con --cartella (prove finte) non pulisce niente di vecchio", (u, sorted(os.listdir(tmp))))
+    copia = os.path.join(d, "tutte-le-prove.py")
+    _sh.copy(STR, copia)
+    c, u = gira_in(tmp, copia, cloud=True)
+    controlla(c == 0 and set(os.listdir(tmp)) == TUTTE - {"giro-prove-mortoooo", "tmpabcdefgh", "nota-abcdefgh"}
+              and u.startswith("pulizia: 3 cartelle") and "2 prove · 2 verdi · 0 rosse · " in u,
+              "12 il giro VERO in cloud pulisce prima di partire e lo dice in una riga", (u, sorted(os.listdir(tmp))))
+    while aiuti:
+        a = aiuti.pop()
+        a.terminate()
+        a.wait(timeout=10)
+
 
 print(f"OK · {ok_n} controlli · ERRORI 0")

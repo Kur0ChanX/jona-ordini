@@ -4,6 +4,7 @@
 # capo, trova le cose che nessun elenco tiene ed è muto quando è tutto a posto. Progetto finto.
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -84,6 +85,57 @@ with tempfile.TemporaryDirectory() as d:
     controlla(manda('ciao', '2026-12-24') == '' and not ricordo(), 'gli avvisi non hanno consumato la volta di Mario')
 
     controlla(buchi() == 'Niente buchi.', 'nessun buco')
+    for n in (7, 8, 9, 10):  # B7 aspetta ancora; le altre no
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    controlla('B8, B9, B10' in buchi() and 'B7' not in buchi(), 'domande tolte senza risposta: si dicono, quella che aspetta no')
+    scrivi(d, 'archivio/messaggi-mario/2026-12.md', '## 2026-12-20 10:00 · x\nb8 1 e poi metti la foto\n')
+    scrivi(d, 'docs/DA-FARE-FATTE.md', '# Fatte\n- B9 superata: il bordo non c\'è più\n')
+    controlla('B10' in buchi() and not re.search(r'B8|B9', buchi()), 'risposta di Mario o «superata»: chiuse')
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\n')
+    controlla('B10' not in buchi(), 'scelta scritta nel file del lavoro: chiusa')
+    # C24 F1f (23/12, dai fatti veri): la risposta di Mario si cerca nelle SUE parole, anche in quelle non ancora unite
+    # all'archivio del ramo (B446: «b 446 1» stava solo nella copia locale e la domanda risultava senza risposta)
+    for n in (11, 12, 13, 14, 15, 17, 18):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    controlla('B11, B12, B13, B14, B15' in buchi(), 'cinque domande nuove senza riga e senza risposta: si dicono')
+    scrivi(d, '.git/scorta-archivio.md', '## 2026-12-23 15:47 · x\nb 11 1\n')
+    controlla('B11' not in buchi() and 'B12' in buchi(), 'risposta nella copia locale dei messaggi, non ancora nel ramo: chiusa')
+    # il fondo di ogni messaggio ripete le domande aperte: se Mario risponde ad altro, quelle citate NON hanno una risposta
+    scrivi(d, 'archivio/messaggi-mario/2026-12.md', '## 2026-12-23 16:00 · x\nfai anche il bordo\n\n> Rispondeva a:\n> **🔁 ANCORA APERTA · B12 · il '
+           'colore**\n> - 1 · Verde\n> **🔁 ANCORA APERTA · B13 · il suono**\n> - 1 · Campanella\n\n## 2026-12-23 16:10 · x\nsi\n\n'
+           '> Rispondeva a:\n> DOMANDA B14\n> 📌 Di cosa parliamo: la foto\n> 1 · Grande · 2 · Piccola\n\n## 2026-12-23 16:20 · x\n'
+           'Intanto metti la foto nuova in alto\n\n> Rispondeva a:\n> DOMANDA B17\n> 1 · Sì · 2 · No\n\n## 2026-12-23 16:30 · x\n'
+           'Si può fare anche di notte?\n\n> Rispondeva a:\n> DOMANDA B18\n> 1 · Sì · 2 · No\n')
+    b = buchi()
+    controlla('B12, B13' in b, 'due domande solo citate nel messaggio a cui Mario rispondeva: restano senza risposta')
+    controlla('B14' not in b, 'risposta senza numero a un messaggio con UNA sola domanda: chiusa')
+    controlla('B17, B18' in b, 'Mario scrive d\'altro dopo UNA domanda («Intanto…», «Si può…?»): resta senza risposta')
+    # C24-zh (Mario scrive spesso il numero senza la b: «457 1», «453 1 ottimizziamo meglio»; e «2 cose non ho capito» non è la scelta 2)
+    for n in (141, 142, 143, 144):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    scrivi(d, '.git/scorta-archivio.md', '## 2026-12-23 15:47 · x\nb 11 1\n\n## 2026-12-24 08:37 · x\n141 1 ottimizziamo meglio\n\n## 2026-12-24 08:40 · x\n'
+           '142 prove sono poche\n\n## 2026-12-24 08:41 · x\nne ho 143 1\n\n## 2026-12-24 08:50 · x\n2 cose non ho capito\n\n> Rispondeva a:\n> DOMANDA B144\n> 1 · Sì · 2 · No\n')
+    b = buchi()
+    controlla('B141' not in b, 'numero senza la b a inizio messaggio, con la scelta: risposta')
+    controlla('B142' in b and 'B143' in b, '«142 prove sono poche» e un numero in mezzo alla frase: non sono risposte')
+    controlla('B14,' not in b, '«142 prove» non risponde nemmeno alla B14')
+    for n in (142, 143):  # la frase ne mostra al massimo otto
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    b = buchi()
+    controlla('B144' in b, '«2 cose non ho capito» sotto UNA sola domanda: non è la scelta 2')
+    for n in (141, 144):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\nMario 22/12 (parole intere, risposta alla B18): «…»\n')
+    controlla(not re.search(r'B15|B18', buchi()) and 'B12, B13' in buchi() and 'B17' in buchi(), '«B<n> risposta il …» e «risposta alla B<n>» nel file del lavoro: chiuse')
+    # una domanda pronta e non ancora fatta, tenuta in una voce di Da fare che cita il suo FILE, ha già il suo elenco
+    scrivi(d, 'docs/domande/B16.txt', 'DOMANDA B16')
+    controlla('B16' in buchi(), 'domanda pronta che nessuna voce tiene: si dice')
+    scrivi(d, 'docs/DA-FARE.md', SANO + '- 22/12 · C6 · Domande tenute da parte, una alla volta: il suono (`docs/domande/B16.txt`), mai fatta; e la B12\n')
+    controlla('B16' not in buchi() and 'B12, B13' in buchi(), 'tenuta da una voce che cita il suo file: non è persa; citare solo il numero non basta')
+    scrivi(d, 'docs/DA-FARE.md', SANO)
+    for x in ('docs/domande', 'archivio', 'docs/DA-FARE-FATTE.md', 'docs/lavori-in-corso/C6-pannello.md'):
+        x = os.path.join(d, x)
+        shutil.rmtree(x) if os.path.isdir(x) else os.remove(x)
     scrivi(d, 'docs/DA-FARE.md', MALATO)
     scrivi(d, 'docs/lavori-in-corso/C9-perso.md', '# C9 · Perso\n')
     scrivi(d, 'proposte/in-attesa/2026-12-20-C6-rami.md', 'pronta')
@@ -92,6 +144,15 @@ with tempfile.TemporaryDirectory() as d:
     controlla('C6-rami' in b, 'proposta senza domanda')
     controlla('Pulizia dei rami' in b, 'voce che aspetta Mario fuori dal suo elenco')
     controlla('C5-bordo' not in b and len(b.split('\n')) == 3, 'solo i tre buchi veri')
+    # C24-h (da RVC, 24/12): un lavoro finito che resta apposta al suo posto ha la sua uscita, scritta nell'avviso
+    controlla('tenuto apposta' in b and 'numero C' in b, "C24-h: l'avviso dice anche la terza uscita (finito ma tenuto apposta → una riga in Da fare)")
+    scrivi(d, 'docs/DA-FARE.md', MALATO + '\n- C9: finito; il file resta al suo posto finché la chat Prova è aperta, poi va in `docs/piani-finiti/`\n')
+    b = buchi()
+    controlla('C9-perso' not in b and len(b.split('\n')) == 2, "C24-h: la riga di Da fare col numero C del lavoro tenuto spegne l'avviso, gli altri restano")
+    scrivi(d, 'docs/DA-FARE.md', MALATO)
+    scrivi(d, 'docs/DA-FARE.md', MALATO + '- 22/12 · C6 · Domande da parte: la pulizia dei rami (`proposte/in-attesa/2026-12-20-C6-rami.md`)\n')
+    controlla('C6-rami' not in buchi() and len(buchi().split('\n')) == 2, 'proposta pronta tenuta in una voce che cita il suo file: non si ridice')
+    scrivi(d, 'docs/DA-FARE.md', MALATO)
     scrivi(d, 'proposte/uscite.txt', '## Da parte\n- 22/12/2026 10:00 · uno\n- 20/12/2026 10:00 · due\n\n## Uscite\n- 01/12/2026 10:00 · vecchia\n')
     controlla('1 pezzi del kit da parte' in buchi(), 'casa del kit: un pezzo da parte da 2 giorni si dice')
     os.remove(os.path.join(d, 'proposte', 'uscite.txt'))
@@ -104,8 +165,7 @@ with tempfile.TemporaryDirectory() as d:
     controlla('CONTROLLO DI CHIUSURA' in n and 'B7' in n, '«aperte» come primo messaggio del giorno: lista e buchi insieme')
     controlla('CONTROLLO DI CHIUSURA' not in manda('aperte', '2026-12-27'), 'i buchi una volta sola al giorno')
     controlla('send_later' not in manda('aperte', '2026-12-27'), 'chat ferma: niente sveglia')
-    manda('continua da solo', '2026-12-27')
-    n = manda('ecco', '2026-12-28')
+    n = manda('continua da solo', '2026-12-28')  # C25: la nota esce quando il modo si accende, non a ogni messaggio
     controlla('CONTROLLO DI CHIUSURA' in n and 'send_later' in n, 'col modo «da solo» acceso escono tutti e due gli avvisi')
     controlla('send_later' in manda('aperte', '2026-12-28'), '«aperte» non ferma chi lavora da solo')
     os.remove(os.path.join(d, 'docs', 'DA-FARE.md'))

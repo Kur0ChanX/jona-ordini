@@ -29,7 +29,7 @@
 # codice vecchio il 29/10). Ora nessuno scrive nella scorta di un altro; all'avvio avvio-check.py elenca TUTTE le scorte
 # vive del ramo (scorte_vive) e dice di chi sono. Senza id della sessione resta il nome vecchio scorta-<ruolo>/<ramo>,
 # che si legge ancora. Le scorte di chat ferme da più di SCORTE_GIORNI non si guardano più all'avvio (una riga le conta).
-import datetime, glob, json, os, re, shutil, subprocess, sys, time
+import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 
 CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 RUOLI = ("principale", "parallela")
@@ -259,7 +259,9 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
 # "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
 # "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
 AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
-                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE")
+                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE",
+                     "Permission granted for this exact command")  # testo del tasto «consenti», non parole sue (C21)
+SOLA_FOTO = "(foto o file senza parole)"
 # C469 rapporto 12 voce 8: l'avvio (Mario a volte ci aggiunge parole sue) e i messaggi girati da un'altra sessione vanno
 # interi nell'ARCHIVIO con l'etichetta, mai nel registro né nell'ultimo messaggio (non sono messaggi di Mario)
 GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-session-message from-session="([^"]*)"[^>]*>'
@@ -294,6 +296,13 @@ SEGRETI = [re.compile(p, re.S) for p in (
     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
 )]
+# C24-zs: «la password è …» detta a parole. Resta la frase, sparisce la parola dopo; i seguiti normali («è sbagliata») restano
+NON_PASSWORD = (r"(?:sbagliat|giust|corrett|scadut|nuov|vecchi|cambiat|vuot|salvat|lung|cort|pers|debol|obbligatori|richiest|stat|stess|divers|"
+                r"sicur|fort|semplic|facil|difficil|ugual|sempre|quell|quest|troppo|molto|poco|già|gia|ancora|non|solo|in|nel|nell|nella|da|di|del|dell|della|"
+                r"un|una|uno|la|il|lo|le|l|per|su|sul|sulla|con|a|al|alla|qui|lì|là|ok|così|scritt|dentro|fuori|visibil|necessari|mancant|errat|"
+                r"important|protett|personal|segret|privat)[aeio]?")
+PASSWORD_DETTA = re.compile(r"(?i)(\b(?:password|passwd|psw|pwd|passphrase|pin)\b(?:\s+(?!e\b)[\w.'’-]+){0,4}?\s*(?:\s(?:è|e'|is|sarebbe)\s*:?|[:=])\s*[«\"'“`*]*)"
+                            r"(?!" + NON_PASSWORD + r"(?![\w@#$!%&*?+-]))(?!\[)[^\s«»\"“”`]{4,}")
 # Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
 # tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
 PERSONALE = "[dato personale tolto dalla scorta]"
@@ -307,16 +316,31 @@ PERSONALI = [re.compile(p) for p in (
 # sequenze lunghe di lettere e cifre insieme (gettoni sconosciuti); le parole normali non arrivano a 32 caratteri
 GETTONE = re.compile(r"[A-Za-z0-9_\-]{32,}")
 NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
+# C21 (23/12, giro di prova): la scorta fotografa anche i file mai salvati. Uno con le chiavi finiva su GitHub (il repo può
+# essere pubblico), e una chiave riconosciuta o un file oltre 100 MB fa rifiutare a GitHub OGNI scorta: restano fuori, e la
+# chat lo sa. La stessa lista ferma il commit (guardia.py). Un file voluto: .claude/progetto.json › "chiavi_ok": ["percorso"].
+NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
+                         r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
+CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
+                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}|"
+                           r"\bAIza[0-9A-Za-z_-]{35}|\bGOCSPX[-][A-Za-z0-9_-]{20,}")
+# La chiave web di Firebase è pubblica per com'è fatta (sta nel codice di ogni sito che lo usa): accanto a queste parole non ferma
+FIREBASE = re.compile(r"authDomain|messagingSenderId|firebaseapp\.com|FIREBASE_|mobilesdk_app_id")
+TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
 FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
 CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
 
 
-def togli_segreti(testo):
+def togli_segreti(testo, lunghe=True):
+    """lunghe=False per il testo di git: lì le parole lunghe con lettere e cifre sono nomi di rami e impronte dei commit."""
     for nome, valore in os.environ.items():  # i valori segreti dell'ambiente, se Mario li incolla in chat
         if NOMI_SEGRETI.search(nome) and len(valore) >= 12 and valore in testo:
             testo = testo.replace(valore, TOLTO)
     for p in SEGRETI:
         testo = p.sub(TOLTO, testo)
+    if not lunghe:
+        return re.sub(r"(\w+://)[^/\s@]+@", r"\1", testo)  # utente e password dentro un indirizzo
+    testo = PASSWORD_DETTA.sub(lambda m: m[1] + TOLTO, testo)
     for p in PERSONALI:
         testo = p.sub(PERSONALE, testo)
     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
@@ -332,9 +356,152 @@ def run(*args, env=None, inp=None, timeout=30):
         return 1, ""
 
 
+def git_nomi(*args, env=None, inp=None):
+    """Per gli elenchi di nomi separati da \\0: il nome torna a git e al disco com'è. C24 F3 (provato): con «�» al posto di un byte
+    non UTF-8, o senza lo spazio davanti, puntava a un file che non c'è: il filtro lo saltava e la sua chiave andava su GitHub.
+    → None se git non riesce (errore o tempo scaduto): un elenco vuoto per errore non vale «niente da togliere»."""
+    try:
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="surrogateescape",
+                           timeout=30, cwd=CWD, env=env, input=inp)
+    except Exception:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
 def git(*args, **kw):
     rc, out = run(*args, **kw)
     return out if rc == 0 else ""
+
+
+TEMPO_CHIAVI = 3  # secondi per leggere dentro i file, a ogni scorta
+NON_GUARDATO = "non ancora controllato"
+
+
+def voluti():
+    """I file che il progetto ha scelto di tenere: .claude/progetto.json › "chiavi_ok"."""
+    try:
+        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("chiavi_ok") or [])
+    except (OSError, ValueError, AttributeError, TypeError):
+        return set()
+
+
+def chiave_dentro(testo):
+    """→ le chiavi riconosciute in `testo`; quella web di Firebase, che è pubblica, no."""
+    trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)}
+    return {t for t in trovate if not t.startswith("AIza")} if FIREBASE.search(testo) else trovate
+
+
+def file_pericolosi(percorsi, base="HEAD", memoria=None):
+    """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito.
+    C24 D5: finito il tempo, un file non letto NON passa: esce NON_GUARDATO. `memoria` (un file) tiene quelli già letti e
+    puliti (peso, ora, nome), così la scorta dopo riparte da dove questa si è fermata; vale finché non cambiano le chiavi cercate."""
+    tenuti = voluti()
+    valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
+    regole = hashlib.sha256("\0".join([CHIAVI_DENTRO.pattern, *sorted(valori)]).encode()).hexdigest()
+    try:
+        with open(memoria, encoding="utf-8") as f:
+            visti = json.load(f)
+        visti = set(visti["puliti"]) if visti["regole"] == regole else set()
+    except (OSError, ValueError, KeyError, TypeError):
+        visti = set()
+    puliti, fuori, fine = [], {}, time.monotonic() + TEMPO_CHIAVI
+    for p in percorsi:
+        intero = os.path.join(CWD, p)
+        if p in tenuti or os.path.islink(intero) or not os.path.isfile(intero):
+            continue
+        try:
+            st = os.stat(intero)
+        except OSError:
+            continue
+        peso, segno = st.st_size, f"{st.st_size} {st.st_mtime_ns} {p}"
+        if peso > TETTO_FILE:
+            fuori[p] = f"pesa {peso // 1_000_000} MB, GitHub rifiuta oltre 100"
+        elif NOMI_CHIAVI.search(p) and run("cat-file", "-e", f"{base}:{p}")[0]:
+            fuori[p] = "è un file di chiavi"
+        elif peso > TETTO_LETTURA:
+            continue
+        elif segno in visti:
+            puliti.append(segno)
+        elif time.monotonic() >= fine:
+            fuori[p] = NON_GUARDATO
+        else:
+            try:
+                with open(intero, encoding="utf-8", errors="replace") as f:
+                    testo = f.read()
+            except OSError:
+                continue
+            trovate = chiave_dentro(testo) | {v for v in valori if v in testo}
+            if not trovate:
+                if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
+                    puliti.append(segno)
+            elif any(t not in git("show", f"{base}:{p}") for t in trovate):
+                fuori[p] = "contiene una chiave"
+    if memoria:
+        try:
+            with open(memoria + ".tmp", "w", encoding="utf-8") as f:
+                json.dump({"regole": regole, "puliti": puliti}, f)
+            os.replace(memoria + ".tmp", memoria)
+        except OSError:
+            pass
+    return fuori
+
+
+def flusso_a_meta(p):
+    """C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà è un file rotto e GitHub segna un giro fallito a ogni push
+    della scorta (12 su 257 in RVC). Solo i workflow: negli altri file il lavoro a metà va salvato com'è."""
+    if not re.match(r"\.github/workflows/[^/]+\.ya?ml$", p):
+        return False
+    try:
+        with open(os.path.join(CWD, p), encoding="utf-8", errors="replace") as f:
+            return bool(segni_veri(f.read().splitlines()))
+    except OSError:
+        return False
+
+
+NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
+
+
+def lascia_fuori(gitdir, head, env):
+    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori.
+    → False se un comando di git non riesce: il controllo non è fatto e la scorta NON deve partire. C24 F3 (provato con un git
+    che fallisce): l'elenco vuoto per errore valeva «niente da togliere», e con l'indice non aggiornato il file «tolto» restava dentro."""
+    segno = os.path.join(gitdir, "scorta-fuori")
+    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
+    elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
+    fatto, fuori = elenco is not None, {}
+    if fatto:
+        toccati = [p for p in elenco.split("\0") if p]
+        fuori = file_pericolosi(toccati, head, os.path.join(gitdir, "scorta-guardati"))
+        fuori.update((p, "unione a metà: entra quando il conflitto è risolto") for p in toccati if p not in fuori and flusso_a_meta(p))
+    if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+        albero = git_nomi("ls-tree", "-r", "-z", head)
+        fatto = albero is not None
+        if fatto:
+            prima = {}
+            for riga in albero.split("\0"):
+                dati, _, p = riga.partition("\t")
+                if p in fuori:
+                    prima[p] = dati.split()
+            fatto = (git_nomi("update-index", "-z", "--index-info", env=env,
+                              inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima)) is not None
+                     and git_nomi("update-index", "--force-remove", "-z", "--stdin", env=env,
+                                  inp="".join(p + "\0" for p in fuori if p not in prima)) is not None)
+    if not fatto:
+        try:
+            with open(segno, "w", encoding="utf-8") as f:
+                f.write(NON_RIUSCITO + ": git ha dato errore o non ha risposto in tempo\n")
+        except OSError:
+            pass
+        return False
+    if fuori:
+        attesa = sum(perche == NON_GUARDATO for perche in fuori.values())
+        with open(segno, "w", encoding="utf-8", errors="replace") as f:  # il nome non UTF-8 qui si mostra soltanto
+            f.write((f"{attesa} file nuovi non ancora controllati (troppi insieme: entrano alle prossime scorte; se restano, commit e push tuoi)\n"
+                     if attesa else "") + "".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items()) if perche != NON_GUARDATO))
+    elif os.path.exists(segno):
+        os.remove(segno)
+    return True
 
 
 def ora_italiana():
@@ -385,6 +552,8 @@ def prendi_domanda(gitdir):
 
 def salva_msg(dati, gitdir, ruolo="principale"):
     testo = RIAVVIO.sub("", str(dati.get("prompt") or "")).strip()
+    if dati.get("prompt") == "":  # C21, 3 volte il 22/12: una foto mandata senza scrivere niente non lasciava traccia
+        testo = SOLA_FOTO
     try:
         speciale = avvio_o_girato(testo)
         if speciale and speciale[1]:
@@ -842,6 +1011,33 @@ def da_chiudere(gitdir, ruolo, ramo, head, nome):
     return voci
 
 
+# C24-g (da RVC, 24/12): due scorte della stessa sessione insieme partivano dallo stesso genitore e la seconda, rifiutata da
+# GitHub, sembrava un altro contenitore. Dal genitore letto al lancio dell'invio ora una per volta; l'invio ha già il suo
+# lucchetto (spingi). Secondi d'attesa: al massimo un terzo del limite dell'evento in .claude/settings.json (10, 60, 60).
+ATTESA_TURNO = {"msg": 3, "stop": 20, "tool": 20}
+
+
+def prendi_turno(gitdir, attesa):
+    """Il lucchetto di chi crea la scorta: il file da tenere aperto, o None se dopo l'attesa lo tiene ancora un'altra copia."""
+    try:
+        lucchetto = open(os.path.join(gitdir, "scorta-turno.lucchetto"), "a", encoding="utf-8")
+    except OSError:  # il file non si apre (cartella non scrivibile, disco pieno): si salva lo stesso, senza lucchetto
+        return open(os.devnull, encoding="utf-8")
+    fine = time.monotonic() + attesa
+    while True:
+        try:
+            import fcntl
+            fcntl.flock(lucchetto, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return lucchetto
+        except BlockingIOError:
+            if time.monotonic() >= fine:
+                lucchetto.close()
+                return None
+            time.sleep(0.1)
+        except (ImportError, OSError):  # dove il lucchetto non c'è si salva lo stesso, come prima
+            return lucchetto
+
+
 def scorta(gitdir, ruolo="principale", push=True):
     ramo = git("symbolic-ref", "-q", "--short", "HEAD")
     head = git("rev-parse", "-q", "--verify", "HEAD")
@@ -865,6 +1061,15 @@ def scorta(gitdir, ruolo="principale", push=True):
     else:
         prima = locale or remota
         chiudi = da_chiudere(gitdir, ruolo, ramo, head, nome)
+        if locale and remota and all(run("merge-base", "--is-ancestor", remota, r)[0] != 0 for r in (locale, head)) \
+                and niente_da_perdere(gitdir, nome, remota):
+            genitore_extra = remota  # C24-g: la gemella su GitHub diventa genitore, sennò l'invio è rifiutato di nuovo
+    # C24 D2 (provato): la scorta che GitHub rifiuta per sempre (file troppo grande, chiave) restava genitore di ogni
+    # scorta dopo: anche tolto il file il commit rifiutato tornava dentro, e la scorta non arrivava mai più. La catena
+    # riparte dall'ultima arrivata; niente si perde: ogni scorta è la foto intera della cartella. Con un invio ancora in
+    # corso si aspetta il giro dopo (la scorta che sta partendo potrebbe arrivare, e questa non le starebbe sopra).
+    riparte = bool(prima) and rifiutata(gitdir) and not gia_spinta(gitdir, nome, prima) and not invio_in_corso(gitdir)
+    arrivata = ultima_arrivata(gitdir, nome) if riparte else ""
 
     indice = os.path.join(gitdir, "scorta-index")
     env = dict(os.environ, GIT_INDEX_FILE=indice)
@@ -879,6 +1084,8 @@ def scorta(gitdir, ruolo="principale", push=True):
     except OSError:
         pronto = run("read-tree", head, env=env)[0] == 0
     if not pronto or run("add", "-A", env=env, timeout=60)[0]:
+        return
+    if not lascia_fuori(gitdir, head, env):  # C24 F3: controllo non riuscito = niente scorta, e si dice (scorta-fuori)
         return
     msg = os.path.join(gitdir, "scorta-msg.md")
     if os.path.exists(msg):
@@ -909,7 +1116,9 @@ def scorta(gitdir, ruolo="principale", push=True):
     albero = git("write-tree", env=env)
     if not albero:
         return
-    if prima and git("rev-parse", f"{prima}^{{tree}}") == albero and run("merge-base", "--is-ancestor", head, prima)[0] == 0:
+    if prima and git("rev-parse", f"{prima}^{{tree}}") == albero and run("merge-base", "--is-ancestor", head, prima)[0] == 0 \
+            and not (riparte and porta_non_arrivate(prima, head, arrivata)) \
+            and not (genitore_extra and run("merge-base", "--is-ancestor", genitore_extra, prima)[0] != 0):
         if push and not gia_spinta(gitdir, nome, prima):  # C469 rapporto 12 voce 10: l'invio di prima era fallito
             lancia_spinta(prima, nome, chiudi)
         return  # niente di nuovo dall'ultima scorta
@@ -917,6 +1126,8 @@ def scorta(gitdir, ruolo="principale", push=True):
             run("merge-base", "--is-ancestor", head, f"refs/remotes/origin/{ramo}")[0] == 0:
         return  # niente da salvare a parte: nessuna modifica e il ramo è già tutto su GitHub
     genitori = ["-p", head]
+    if riparte:
+        prima = arrivata
     if prima and run("merge-base", "--is-ancestor", prima, head)[0] != 0:
         genitori += ["-p", prima]
     if genitore_extra and genitore_extra != prima and run("merge-base", "--is-ancestor", genitore_extra, head)[0] != 0:
@@ -933,6 +1144,57 @@ def scorta(gitdir, ruolo="principale", push=True):
             f.write(nome + "\n")
     if push:  # in background: la risposta a Mario non aspetta la rete
         lancia_spinta(nuovo, nome, chiudi)
+
+
+def rifiutata(gitdir):
+    """L'ultimo invio della scorta è stato rifiutato da GitHub per sempre? (.git/scorta-ko, tolto dal primo invio riuscito)"""
+    try:
+        with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
+            return bool(json.load(f)["definitivo"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def invio_in_corso(gitdir):
+    """Un invio della scorta sta girando adesso? (tiene il lucchetto di spingi). Dove il lucchetto non c'è, non si sa: no."""
+    try:
+        import fcntl
+        with open(os.path.join(gitdir, "scorta-spinta.lucchetto"), "a", encoding="utf-8") as lucchetto:
+            try:
+                fcntl.flock(lucchetto, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            fcntl.flock(lucchetto, fcntl.LOCK_UN)
+    except (ImportError, OSError):
+        pass
+    return False
+
+
+def ultima_arrivata(gitdir, nome):
+    """L'ultima scorta con questo nome che è di sicuro su GitHub: il riferimento remoto o il segno dell'ultimo invio riuscito
+    (.git/scorta-spinta), la più nuova delle due; "" = nessuna."""
+    remota, spinta = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}^{{commit}}"), ""
+    try:
+        with open(os.path.join(gitdir, "scorta-spinta"), encoding="utf-8") as f:
+            parti = f.read().split()
+        if len(parti) == 2 and parti[0] == nome:
+            spinta = git("rev-parse", "-q", "--verify", f"{parti[1]}^{{commit}}")
+    except OSError:
+        pass
+    if remota and spinta:
+        return remota if run("merge-base", "--is-ancestor", spinta, remota)[0] == 0 else spinta
+    return remota or spinta
+
+
+def porta_non_arrivate(scorta_fatta, head, arrivata):
+    """La scorta ha fra i genitori una scorta mai arrivata su GitHub? (un genitore che non sta né nel ramo né nell'ultima arrivata)"""
+    for g in git("rev-list", "--parents", "-n", "1", scorta_fatta).split()[1:]:
+        if run("merge-base", "--is-ancestor", g, head)[0] == 0:
+            continue
+        if arrivata and run("merge-base", "--is-ancestor", g, arrivata)[0] == 0:
+            continue
+        return True
+    return False
 
 
 def lancia_spinta(nuovo, nome, chiudi):
@@ -982,10 +1244,25 @@ def segna_ferma(gitdir, nome, punta):
     scrivi_segni(gitdir, segni)
 
 
+def niente_da_perdere(gitdir, nome, punta):
+    """C24-g: la scorta su GitHub è provato che non ha niente che manchi a noi? Sì se è ancora la punta che conosciamo e sta già
+    dentro una nostra scorta, o una nostra scorta ha lo stesso albero. Nel dubbio no."""
+    if git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}") != punta:
+        return False
+    parte = a_parte(gitdir)
+    nostre = [r for r in (nome, parte if parte.startswith(nome + FERMA) else "")
+              if r and git("rev-parse", "-q", "--verify", f"refs/{r}")]
+    if any(run("merge-base", "--is-ancestor", punta, f"refs/{r}")[0] == 0 for r in nostre):
+        return True
+    albero = git("rev-parse", "-q", "--verify", f"{punta}^{{tree}}")
+    return bool(albero and nostre) and albero in git("log", "--format=%T", *(f"refs/{r}" for r in nostre), "--not", "HEAD").split()
+
+
 def segni_aperti(gitdir):
-    # C252: un segno resta finché il ramo non contiene la scorta dell'altro contenitore
+    # C252: un segno resta finché il ramo non contiene la scorta dell'altro contenitore (C24-g: o non c'è niente da perdere)
     segni = leggi_segni(gitdir)
-    aperti = {n: p for n, p in segni.items() if run("merge-base", "--is-ancestor", p, "HEAD")[0] != 0}
+    aperti = {n: p for n, p in segni.items()
+              if run("merge-base", "--is-ancestor", p, "HEAD")[0] != 0 and not niente_da_perdere(gitdir, n, p)}
     if aperti != segni:
         scrivi_segni(gitdir, aperti)
     return aperti
@@ -1015,27 +1292,134 @@ def chiudi_a_parte(nome, punta):
         os.remove(os.path.join(gitdir, "scorta-a-parte"))  # se si ferma di nuovo, apre un ramo a parte nuovo
 
 
+# C24 (23/12, visto dal vivo): l'allarme nasce dal FATTO «la scorta non è su GitHub», non dall'errore di un invio. Subito si
+# dice solo ciò che riprovare non cura (GitHub rifiuta il contenuto o il permesso); il resto (rete, due invii insieme,
+# GitHub che inciampa, errori mai visti) si riprova, e si dice se dura.
+DEFINITIVO = re.compile(r"(?i)\bGH0\d\d\b|file size limit|rule violations|push protection|\bsecrets?\b|\b403\b|"
+                        r"permission[^\n]*denied|not granted|protected branch")
+ATTESA = 900  # secondi: un invio che non riesce per poco non si dice, il giro dopo lo rimanda
+
+
+def rifiuto_definitivo(errore, *nomi):
+    """GitHub rifiuta per sempre? I segni si cercano nelle parole di GitHub, non nei nomi che git ripete nell'errore
+    (indirizzo del repo, ramo della scorta, impronta): con «secret» o «403» in un nome la rete giù, o un inciampo,
+    passavano per un rifiuto (C24 D9, provato)."""
+    testo = re.sub(r"\S+://\S+", " ", errore)
+    for nome in sorted((n for n in nomi if n), key=len, reverse=True):
+        testo = testo.replace(nome, " ")
+    return bool(DEFINITIVO.search(testo))
+
+
+def segna_non_arriva(gitdir, errore, definitivo):
+    """La scorta non è su GitHub: in .git/scorta-ko da quando, la riga di git, e se riprovare non serve. Finché un invio riesce."""
+    righe = [r for r in (x.strip() for x in errore.split("\n")) if r]
+    dette = [r for r in righe if re.search(r"(?i)^remote:.*\w|error|rejected|denied|403", r)] or righe
+    segno = os.path.join(gitdir, "scorta-ko")
+    try:
+        with open(segno, encoding="utf-8") as f:
+            da = json.load(f)["da"]
+    except (OSError, ValueError, KeyError, TypeError):
+        da = time.time()
+    with open(segno, "w", encoding="utf-8") as f:
+        json.dump({"da": da, "definitivo": definitivo,
+                   "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "", lunghe=False)[:200]}, f)
+
+
+def avviso_non_arriva(gitdir):
+    """C21: a ogni messaggio finché la scorta non arriva; i file lasciati fuori una volta sola per elenco."""
+    try:
+        with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
+            ko = json.load(f)
+        if ko["definitivo"] or time.time() - ko["da"] > ATTESA:
+            minuti = int((time.time() - ko["da"]) // 60)
+            print(f"SCORTA NON ARRIVA SU GITHUB da {minuti} minuti (C21): "
+                  + ("GitHub la rifiuta" if ko["definitivo"] else "l'invio non riesce") + f": {ko['perche']}. Il lavoro non ancora "
+                  "salvato vive solo in questo contenitore: "
+                  + ("togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in .gitignore): dal messaggio "
+                     "dopo la scorta riparte da sola e questo avviso finisce; intanto " if ko["definitivo"] else "")
+                  + "fai commit e push di quello che è pronto, e dillo a Mario se resta.")
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        with open(os.path.join(gitdir, "scorta-fuori"), encoding="utf-8") as f:
+            fuori = f.read()
+        detti = os.path.join(gitdir, "scorta-fuori-detti")
+        if not os.path.exists(detti) or open(detti, encoding="utf-8").read() != fuori:
+            with open(detti, "w", encoding="utf-8") as f:
+                f.write(fuori)
+            if fuori.startswith(NON_RIUSCITO):
+                print("SCORTA NON PARTITA (C24): il controllo delle chiavi non è riuscito (git ha dato errore o non ha risposto in "
+                      "tempo), quindi il lavoro a metà non è andato su GitHub. Riprova da sola al prossimo giro; se questo avviso "
+                      "torna, fai commit e push di quello che è pronto e dillo a Mario.")
+            else:
+                print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non "
+                      "stanno nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in "
+                      ".claude/progetto.json › \"chiavi_ok\".")
+    except OSError:
+        pass
+
+
+def manda(nuovo, nome):
+    """Un invio. → (andato, cosa dice git)"""
+    try:
+        r = subprocess.run(["git", "push", "-q", "origin", f"{nuovo}:refs/heads/{nome}"], capture_output=True, text=True,
+                           errors="replace", timeout=50, cwd=CWD)
+        return r.returncode == 0, r.stderr
+    except Exception as e:  # noqa: BLE001 — tempo scaduto compreso
+        return False, f"{type(e).__name__}: timed out"
+
+
+def unisci_gemella(nuovo, altra, nome):
+    """C24-g: due scorte con lo stesso albero → il commit che le contiene tutte e due, già in refs/<nome>. "" = alberi diversi,
+    o refs/<nome> intanto è andato avanti (una nostra scorta più nuova non si riporta indietro)."""
+    albero = git("rev-parse", f"{nuovo}^{{tree}}")
+    if not albero or git("rev-parse", f"{altra}^{{tree}}") != albero:
+        return ""
+    unita = git("commit-tree", albero, "-p", nuovo, "-p", altra, inp=git("log", "-1", "--format=%B", nuovo) + "\n")
+    return unita if unita and run("update-ref", f"refs/{nome}", unita, nuovo)[0] == 0 else ""
+
+
 def spingi(nuovo, nome, *chiudi):
-    if run("push", "-q", "origin", f"{nuovo}:refs/heads/{nome}", timeout=50)[0] == 0:
-        gitdir = git("rev-parse", "--absolute-git-dir")
-        if gitdir:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
-            with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:
-                f.write(f"{nome} {nuovo}\n")
-        for voce in chiudi:  # C276: la scorta normale è ripartita, i rami a parte si chiudono
-            chiudi_a_parte(*voce.split("=", 1))
-        return
-    # push non in avanti: qualcun altro ha scritto nella stessa scorta (un altro contenitore o un ruolo sbagliato).
-    # C252: niente unione col proprio albero (copriva i suoi file, E154) e mai push forzato: si ferma e lo dice.
-    if run("fetch", "-q", "origin", f"+refs/heads/{nome}:refs/remotes/origin/{nome}", timeout=30)[0]:
-        return
-    altra = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}")
-    if not altra or run("merge-base", "--is-ancestor", altra, nuovo)[0] == 0:
-        return
-    if run("merge-base", "--is-ancestor", nuovo, altra)[0] == 0:
-        return  # su GitHub c'è già una scorta più nuova di questa chat (due push partiti insieme)
     gitdir = git("rev-parse", "--absolute-git-dir")
-    if gitdir:
-        segna_ferma(gitdir, nome, altra)
+    if not gitdir:
+        return
+    ko = os.path.join(gitdir, "scorta-ko")
+    with open(os.path.join(gitdir, "scorta-spinta.lucchetto"), "a", encoding="utf-8") as lucchetto:
+        try:  # un invio per volta: due partiti insieme si contendono il riferimento e GitHub ne rifiuta uno («cannot lock ref»)
+            import fcntl
+            fcntl.flock(lucchetto, fcntl.LOCK_EX)
+        except (ImportError, OSError):
+            pass
+        nomi = (nome, nuovo, git("config", "--get", "remote.origin.url"))
+        andato, errore = manda(nuovo, nome)
+        if not andato and not rifiuto_definitivo(errore, *nomi):
+            # perché non è andato lo dice GitHub, non l'errore: cosa c'è là adesso? (Senza risposta non si riprova: è la rete.)
+            if run("fetch", "-q", "origin", f"+refs/heads/{nome}:refs/remotes/origin/{nome}", timeout=30)[0] == 0:
+                altra = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}")
+                if altra and run("merge-base", "--is-ancestor", nuovo, altra)[0] == 0:
+                    if os.path.exists(ko):  # è già là, da sola o dentro una scorta più nuova di questa chat
+                        os.remove(ko)
+                    return
+                if altra and run("merge-base", "--is-ancestor", altra, nuovo)[0] != 0:
+                    # qualcun altro ha scritto nella stessa scorta (un altro contenitore o un ruolo sbagliato). C252: niente
+                    # unione col proprio albero (copriva i suoi file, E154) e mai push forzato: si ferma e lo dice.
+                    # C24-g: con lo stesso albero non c'è niente da coprire: un commit sopra tutte e due, e si rimanda.
+                    unita = unisci_gemella(nuovo, altra, nome)
+                    if not unita:
+                        segna_ferma(gitdir, nome, altra)
+                        return
+                    nuovo = unita
+                time.sleep(2)
+                andato, errore = manda(nuovo, nome)  # si poteva andare avanti: era un inciampo, basta il secondo tentativo
+        if not andato:
+            segna_non_arriva(gitdir, errore, rifiuto_definitivo(errore, *nomi))
+            return
+        if os.path.exists(ko):
+            os.remove(ko)
+        with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
+            f.write(f"{nome} {nuovo}\n")
+    for voce in chiudi:  # C276: la scorta normale è ripartita, i rami a parte si chiudono
+        chiudi_a_parte(*voce.split("=", 1))
 
 
 PAUSA_TOOL = 120  # secondi minimi tra due scorte a metà risposta
@@ -1079,6 +1463,7 @@ def main():
     if "msg" in sys.argv[1:]:
         salva_msg(dati, gitdir, ruolo)
         avviso_ferma(gitdir)
+        avviso_non_arriva(gitdir)
     if "stop" in sys.argv[1:]:
         try:
             salva_risposta(dati, gitdir)
@@ -1087,7 +1472,11 @@ def main():
     if "tool" in sys.argv[1:] and not tocca_al_tool(gitdir):
         return
     if {"msg", "tool", "stop"} & set(sys.argv[1:]):
-        scorta(gitdir, ruolo, push=os.environ.get("JONA_SCORTA_NOPUSH") != "1")
+        turno = prendi_turno(gitdir, min((s for e, s in ATTESA_TURNO.items() if e in sys.argv[1:]), default=3))
+        if turno is None:
+            return  # un'altra copia sta salvando: niente segno «ferma» e niente avviso
+        with turno:
+            scorta(gitdir, ruolo, push=os.environ.get("JONA_SCORTA_NOPUSH") != "1")
 
 
 if __name__ == "__main__":  # C352: avvio-check.py importa lavoro_della_scorta, senza far partire la scorta

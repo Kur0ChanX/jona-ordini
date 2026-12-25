@@ -4,7 +4,7 @@
 # C252: la scorta di un altro contenitore non si copre mai (E154).
 # C291: registro dei messaggi di Mario (docs/MESSAGGI-MARIO.md).
 # Uso: python3 tools/test-scorta.py
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(QUI, "..", ".claude", "hooks")
@@ -39,6 +39,12 @@ def hook(repo, arg, dati=None, nopush=False):
 
 def remoto_scorta(repo, ruolo="principale"):
     return remoto(repo, f"scorta-{ruolo}/claude/prova-1")
+
+
+def cartella():
+    """Cartella di una scena. Il push di scorta.py è un processo staccato e può scrivere ancora in .git mentre qui si cancella: una pulizia a
+    metà non è un guasto della scorta (24/12: «Directory not empty», rossa a caso a macchina carica)."""
+    return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 
 
 def aspetta_chiusa(repo, nome):
@@ -103,7 +109,7 @@ def ruolo_file(repo):
 AVVIO_PAR = "[AVVIO] Sei la chat parallela P40 di RVC (ramo claude/prova-1): git fetch origin claude/prova-1\nLeggi CLAUDE.md"
 
 
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     nudo = os.path.join(tmp, "origin.git")
     repo = os.path.join(tmp, "lavoro")
     sh("git", "init", "-q", "--bare", nudo, cwd=tmp)
@@ -200,9 +206,9 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("secondo messaggio, di nuovo" in m and "restarted" not in m, "avviso del riavvio tolto dal messaggio vero")
 
     # 3d. E29: un segreto incollato in chat non arriva su GitHub (resto del messaggio intatto)
-    url = "https://script.google.com/macros/s/AKfycbFINTO0123456789abcdefghijklmnopqrstuvwxyz_-ABCDEF/exec"
-    segreti = [url, "AIzaSyFINTA0123456789abcdefghijklmnopq", "ghp_FINTO0123456789abcdefghijklmnop",
-               "sk-ant-api03-FINTA0123456789abcdef", "FINTO9x8y7z6w5v4u3t2s1r0q9p8o7n6m5l4k3", "valore-env-segreto-123"]
+    url = "https:/" + "/script.goo" + "gle.com/macros/s/AKf" + "ycbFINTO0123456789abcdefghi" + "jklmnopqrstuvwxyz_-ABCDEF/exec"  # C24 F1k: chiavi finte a pezzi, così né la scorta né la pulizia del kit prendono questo file per un file con una chiave
+    segreti = [url, "AIzaSy" + "FINTA0123456789a" + "bcdefghijklmnopq", "gh" + "p_FINTO0123456789a" + "bcdefghijklmnop",
+               "sk-ant" + "-api03-FINTA01" + "23456789abcdef", "FINTO9" + "x8y7z6w5v4u3t2s1" + "r0q9p8o7n6m5l4k3", "valore" + "-env-seg" + "reto-123"]
     testo = ("ecco il link " + url + " e la chiave " + " ".join(segreti[1:5]) + " e " + segreti[5] +
              " · normale https://claude.ai/code perché è così")
     env_prova = dict(os.environ, CLAUDE_PROJECT_DIR=repo, PROVA_DRIVE_URL=segreti[5])
@@ -228,6 +234,15 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
     controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
     controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
+    # C24-zs: la password detta a parole (finora solo con l'uguale); la frase resta, i seguiti normali non si toccano
+    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
+                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
+                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
+        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
+        controlla(segreto not in pulito and scp.TOLTO in pulito and pulito.startswith("ciao, ") and pulito.endswith("grazie"), f"password detta: «{frase}» → «{pulito}»")
+    for frase in ("la password è sbagliata", "la password è quella di prima", "la password non è salvata qui", "la password è stata cambiata", "chiavi e password mai in chat né nei file",
+                  "Password: in un gestore", "la password è in 1Password", "metti la password e poi premi Invio", "la password è troppo corta, rifalla", "password e chiavi: tre buchi"):
+        controlla(scp.togli_segreti(frase) == frase, f"frase normale intatta: «{frase}» → «{scp.togli_segreti(frase)}»")
 
     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
@@ -396,7 +411,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("SCORTA A PARTE" not in avvio(), "C276: ramo a parte chiuso: all'avvio niente avviso")
 
 # 10. C291: registro dei messaggi di Mario (non solo l'ultimo) 
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -437,7 +452,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(reg_b.count("\n## ") == 40 and "riga 44" in reg_b and "primo messaggio" not in reg_b,
               "C291: tiene gli ultimi 40")
 # 11. I20: allo Stop l'inizio dell'ultima risposta di Claude, segreti tolti, nella scorta della propria chat
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -488,7 +503,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # 12. C352: ruolo da tutto l'[AVVIO]; sessione nel messaggio della scorta e all'avvio «tua» / «di un'altra»;
 #     scorta che cambia solo i suoi file = «senza lavoro nuovo»; scorta vecchia assorbita senza «SCORTA FERMA»
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -523,6 +538,22 @@ with tempfile.TemporaryDirectory() as tmp:
     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ"})
     controlla("della sessione 01PPPPPPPPPP, non della tua" in out and "NON unirla (E97)" in out,
               "C352: un'altra sessione → tua solo se chiusa, mai se la chat è attiva")
+    # C24-y: una sola → nessun «e altre»; cinque → le tre più nuove, quante restano e il file con l'elenco intero
+    riga_scorte = lambda testo: next((r for r in testo.replace("\\n", "\n").split("\n") if "SCORTE con lavoro non presente" in r), "")
+    controlla("(1, prima" in riga_scorte(out) and "e altre" not in riga_scorte(out), f"C24-y: una scorta d'altri: niente «e altre» ({riga_scorte(out)[:200]})")
+    c5 = clona(tmp, "c5")
+    altrui = [f"scorta-parallela-{oggi()}-01RRRRRRRRR{i}/claude/prova-1" for i in range(4)]
+    for i, ramo in enumerate(altrui):
+        git(c5, "checkout", "-q", "--detach", "origin/claude/prova-1")
+        open(os.path.join(c5, f"altrui{i}.txt"), "w").write("lavoro\n")
+        git(c5, "add", "-A")
+        git(c5, "commit", "-q", "-m", "scorta d'altri")
+        git(c5, "push", "-q", "origin", f"HEAD:refs/heads/{ramo}")
+    git(c5, "checkout", "-q", "claude/prova-1")
+    out5 = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=c5, inp=json.dumps({"session_id": "session_01QQQQQQQQQQQQQQ"}),
+              env=dict(os.environ, CLAUDE_PROJECT_DIR=c5))
+    controlla("(5, prima" in riga_scorte(out5) and "e altre 2 (elenco intero:" in riga_scorte(out5), f"C24-y: cinque scorte d'altri ({riga_scorte(out5)[:300]})")
+    git(c5, "push", "-q", "origin", "--delete", *altrui)
     controlla("RIAVVIO" not in out and "Leggi docs/ERRORI.md" in out and not os.path.exists(os.path.join(b, ".git", "avvio-riavvio")),
               "C469: sessione nuova → avvio intero, niente segno di riavvio")
     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ", "source": "resume"})
@@ -589,7 +620,7 @@ with tempfile.TemporaryDirectory() as tmp:
 # 13. C352 (Mario 30/10 «1 ok»): una scorta per SESSIONE: scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>. Due parallele con id
 #     diversi → due rami, nessuna «SCORTA FERMA»; l'avvio le elenca con «tua» / «di un'altra»; riavvio con lo stesso id →
 #     stesso ramo; nome vecchio (senza id) ancora letto; scorte di sessioni ferme da settimane contate in una riga.
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -710,8 +741,27 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(sz and git(f, "show", f"{sz}:z.txt") == "lavoro Z" and "sessione 01ZZZZZZZZZZ)" in git(f, "log", "-1", "--format=%s", sz),
               "C352: scorta senza id nello stdin → ramo per sessione dalla variabile del cloud")
 
-# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
+# C24-y: la tabella «## Catene» si legge davvero (un guasto messo apposta lì passava): da qui la pulizia sa quali chat sono aperte
 import importlib.util
+_c = importlib.util.spec_from_file_location("scorta_catene", os.path.join(HOOKS, "scorta.py"))
+sc = importlib.util.module_from_spec(_c)
+_c.loader.exec_module(sc)
+with cartella() as tc:
+    os.makedirs(os.path.join(tc, "docs"))
+    with open(os.path.join(tc, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("# Chi fa cosa\n| Fuori | x | x | r9 | session_01FFFFFFFFFFFF | — |\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n"
+                "|---|---|---|---|---|---|\n| Prima | libri | 📗 📒 | r4 | session_01AAAAAAAAAAAA, session_01BBBBBBBBBBBB | — |\n"
+                "| Seconda | cuori | 💚 | r2 | session_01CCCCCCCCCCCC | 03/12 |\n| riga corta | x |\n\n## Lavori in corso\n"
+                "| Dopo | x | x | r1 | session_01EEEEEEEEEEEE | — |\n")
+    lette = sc.catene(tc)
+    controlla([(x["nome"], x["numero"], x["segni"], x["chiusa"]) for x in lette]
+              == [("Prima", "r4", ["📗", "📒"], False), ("Seconda", "r2", ["💚"], True)], "C24-y catene: le due righe giuste, niente righe corte o di altre sezioni")
+    controlla(sc.sessioni_attive(tc) == {sc.sessione_corta("01AAAAAAAAAAAA")}, "C24-y catene: aperta solo la prima sessione della catena non chiusa")
+    controlla((sc.catena_di(tc, sc.sessione_corta("01BBBBBBBBBBBB")) or {}).get("nome") == "Prima" and sc.catena_di(tc, "01ZZZZZZZZZZ") is None,
+              "C24-y catene: una sessione vecchia si ritrova nella sua catena, una mai scritta no")
+    controlla(sc.catene(os.path.join(tc, "manca")) == [], "C24-y catene: senza il file, niente catene")
+
+# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
 spec = importlib.util.spec_from_file_location("avvio_a9", os.path.join(HOOKS, "avvio-check.py"))
 a9 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a9)
@@ -720,9 +770,27 @@ t0 = time.time()
 controlla(a9.run("status") == (1, "") and time.time() - t0 < 1, "C469 A9: oltre il tetto duro nessun comando git")
 a9.INIZIO = time.time() - 38
 a9.ramo_di_lavoro = lambda: ("claude/prova-a9", False)
-t0 = time.time()
-esito = a9.ripara()
-controlla("fetch origin claude/prova-a9 fallito" in esito and time.time() - t0 < 3, "C469 A9: ripara senza tempo non ritenta il fetch")
+# C24-zr (24/12): `ripara` lascia il segno del ramo (C24-zd) nella cartella dove gira. Qui girava nel progetto vero: dopo il giro la chat
+# vera si sentiva dire a ogni messaggio che poteva non essere su «claude/prova-a9». Una prova ripara solo in una cartella finta.
+
+
+def segno_a9(cartella):
+    try:
+        with open(os.path.join(cartella, ".git", a9.DA_RIFARE), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+vero_prima = segno_a9(os.getcwd())
+with cartella() as finta:
+    os.makedirs(os.path.join(finta, ".git"))
+    a9.CWD = finta
+    t0 = time.time()
+    esito = a9.ripara()
+    controlla("fetch origin claude/prova-a9 fallito" in esito and time.time() - t0 < 3, "C469 A9: ripara senza tempo non ritenta il fetch")
+    controlla(segno_a9(finta) == "claude/prova-a9" and segno_a9(os.getcwd()) == vero_prima,
+              "C24-zr: il segno del ramo nasce nella cartella della prova, quello del progetto vero resta com'era")
 sys.path.insert(0, HOOKS)
 import scorta as sc9
 t0 = time.time()
@@ -736,7 +804,7 @@ v1, v2 = ("2026-11-09 18:00", "01AAAAAAAAAA", "primo"), ("2026-11-09 18:30", "01
 v3, v4 = ("2026-11-09 19:11", "01BBBBBBBBBB", "dell'altra chat"), ("2026-11-09 19:05", "01CCCCCCCCCC", "della scorta")
 unito = sc9.leggi_voci(sc9.unisci_registri(registro(v1, v2, v3), registro(v1, v2, v4)))
 controlla(unito == [v1, v2, v4, v3], "B6: unione voce per voce, in ordine di ora, niente perso né doppio")
-with tempfile.TemporaryDirectory() as t17:
+with cartella() as t17:
     rb = os.path.join(t17, "b6")
     os.makedirs(os.path.join(rb, "docs"))
     git(rb, "init", "-q", "-b", "ramo")
@@ -781,7 +849,7 @@ with tempfile.TemporaryDirectory() as t17:
 # 17 bis. C469 D1 (E623): driver «scorta» = resta la data più nuova della prima riga (con «cp %B %A» vinceva la scorta vecchia)
 def testa(q):
     return f"# Ultima risposta ({q} ora italiana)\n\ntesto {q}\n" if q else "# Ultima risposta\n\nsenza data\n"
-with tempfile.TemporaryDirectory() as t17b:
+with cartella() as t17b:
     pa, pb = os.path.join(t17b, "A.md"), os.path.join(t17b, "B.md")
     for nostro, loro, vince, nome in (("04/12/2026 00:48", "03/12/2026 18:39", 1, "nostro più nuovo"),
                                       ("03/12/2026 18:19", "03/12/2026 18:27", 0, "scorta più nuova"),
@@ -795,7 +863,7 @@ with tempfile.TemporaryDirectory() as t17b:
     controlla(r.returncode == 0 and "02:14" in open(pa, encoding="utf-8").read(), "D1: comando unisci-scorta del driver: copia la scorta più nuova")
 
 # 18. C469 rapporto 12 voce 10: scorta non arrivata su GitHub (invio fallito) riparte al giro dopo, anche senza modifiche
-with tempfile.TemporaryDirectory() as t18:
+with cartella() as t18:
     sh("git", "init", "-q", "--bare", os.path.join(t18, "origin.git"), cwd=t18)
     r18 = os.path.join(t18, "r")
     sh("git", "clone", "-q", os.path.join(t18, "origin.git"), r18, cwd=t18)
@@ -816,7 +884,7 @@ with tempfile.TemporaryDirectory() as t18:
 # 19. PT E155 (Kit 51; sezione 20 di un altro progetto, Mario 21/11 «1 Correggilo e mettilo come regola per tutti»): voce
 #     già nell'archivio intero del ramo ma uscita dal suo registro → NON è nuova e la scorta che la porta è «niente»
 #     (prima ogni scorta vecchia con quella voce diceva «1 nuovi» all'avvio)
-with tempfile.TemporaryDirectory() as t19:
+with cartella() as t19:
     r19 = os.path.join(t19, "r")
     os.makedirs(os.path.join(r19, "docs")); os.makedirs(os.path.join(r19, "archivio", "messaggi-mario"))
     git(r19, "init", "-q", "-b", "ramo")
@@ -844,7 +912,7 @@ with tempfile.TemporaryDirectory() as t19:
 
 # 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
 #     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
-with tempfile.TemporaryDirectory() as t20:
+with cartella() as t20:
     r20 = os.path.join(t20, "r")
     os.makedirs(os.path.join(r20, "docs"))
     git(r20, "init", "-q", "-b", "ramo")
@@ -880,12 +948,198 @@ lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Risp
 u21b = sc9.unisci_voci(vera21, lunga21)
 controlla(len(u21b) == 1 and u21b[0][1] == "01FINTavcZyr" and "Rispondeva" in u21b[0][2],
           f"E711: resta la sessione vera col testo più lungo ({u21b})")
-with tempfile.TemporaryDirectory() as t21:
+with cartella() as t21:
     nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
     open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
     open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
     esito21 = sc9.driver_registro("", nostro21, loro21, archivio=True)
     uniti21 = sc9.leggi_voci(open(nostro21, encoding="utf-8").read())
     controlla(esito21 == 0 and len(uniti21) == 1, f"E711: driver dell'archivio senza conflitto e senza doppione ({esito21}, {uniti21})")
+
+# 22. C24-g (da RVC, 24/12): due scorte della STESSA sessione insieme non sono un altro contenitore: niente «SCORTA FERMA» falsa.
+NOME22 = "scorta-principale/claude/prova-1"
+
+
+def banco22(tmp, nome):
+    origine, r = os.path.join(tmp, nome + ".git"), os.path.join(tmp, nome)
+    sh("git", "init", "-q", "--bare", origine, cwd=tmp)
+    sh("git", "clone", "-q", origine, r, cwd=tmp)
+    for k, v in (("user.name", "Prova"), ("user.email", "prova@example.com"), ("commit.gpgsign", "false")):
+        git(r, "config", k, v)
+    git(r, "checkout", "-q", "-b", "claude/prova-1")
+    scrivi22(r, "a.txt", "uno\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "primo")
+    git(r, "push", "-q", "-u", "origin", "claude/prova-1")
+    return r
+
+
+def scrivi22(r, nome, testo):
+    with open(os.path.join(r, nome), "w", encoding="utf-8") as f:
+        f.write(testo)
+
+
+def commit22(r, testo, quale, *genitori):
+    """Un commit di scorta fatto a mano: a.txt = testo; «quale» lo distingue da un gemello con lo stesso albero."""
+    scrivi22(r, "a.txt", testo)
+    git(r, "add", "-A")
+    albero = git(r, "write-tree")
+    git(r, "reset", "-q")
+    return git(r, "commit-tree", albero, *[x for g in genitori for x in ("-p", g)], "-m", f"Scorta automatica {quale} (ramo claude/prova-1)")
+
+
+def gemelle22(r, testo2="due\n"):
+    """Lo stato di RVC: due scorte con gli stessi genitori, la prima già su GitHub, la seconda è la nostra."""
+    testa = git(r, "rev-parse", "HEAD")
+    prima, seconda = commit22(r, "due\n", "prima", testa), commit22(r, testo2, "seconda", testa)
+    git(r, "push", "-q", "origin", f"{prima}:refs/heads/{NOME22}")
+    git(r, "update-ref", f"refs/{NOME22}", seconda)
+    return prima, seconda
+
+
+def spingi22(r, commit):
+    subprocess.run([sys.executable, "-I", os.path.join(HOOKS, "scorta.py"), "spingi", commit, NOME22], cwd=r,
+                   env=dict(os.environ, CLAUDE_PROJECT_DIR=r), timeout=90)
+
+
+def dentro22(r, vecchio, nuovo):
+    return bool(vecchio and nuovo) and subprocess.run(["git", "merge-base", "--is-ancestor", vecchio, nuovo], cwd=r,
+                                                      capture_output=True).returncode == 0
+
+
+def su_github22(r):
+    return git(r, "ls-remote", "origin", f"refs/heads/{NOME22}").split("\t")[0]
+
+
+def corsa22(tmp, r, cambia):
+    """Due scorta.py veri, il secondo parte mentre il primo sta creando il commit (un git finto lo rallenta, come a contenitore
+    freddo). «cambia» = il lavoro cambia fra i due. → i commit di scorta creati, nell'ordine."""
+    finto, elenco = os.path.join(tmp, "git-lento"), os.path.join(r, ".git", "creati")
+    os.makedirs(finto, exist_ok=True)
+    vero = shutil.which("git")
+    with open(os.path.join(finto, "git"), "w") as f:
+        f.write(f"""#!/bin/sh
+case " $* " in *" commit-tree "*) sleep 2; {vero} "$@" | tee -a "$CREATI22"; exit 0;; esac
+exec {vero} "$@"
+""")
+    os.chmod(os.path.join(finto, "git"), 0o755)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=r, JONA_SCORTA_NOPUSH="1", CREATI22=elenco, PATH=finto + ":" + os.environ["PATH"])
+    scrivi22(r, "a.txt", "due\n")
+    corse = []
+    for giro in range(2):
+        if giro:
+            time.sleep(1.2)
+            if cambia:
+                scrivi22(r, "b.txt", "arrivato dopo\n")
+        corse.append(subprocess.Popen([sys.executable, os.path.join(HOOKS, "scorta.py"), "stop"], cwd=r, env=env,
+                                      stdin=subprocess.DEVNULL))
+    for c in corse:
+        c.wait(timeout=90)
+    with open(elenco) as f:
+        return f.read().split()
+
+
+import shutil
+with cartella() as t22:
+    # a. il lucchetto: chi arriva secondo aspetta, e riparte dalla scorta del primo
+    r = banco22(t22, "corsa-uguale")
+    creati = corsa22(t22, r, False)
+    controlla(len(creati) == 1, f"C24-g a: due scorte insieme sullo stesso lavoro = un commit solo ({len(creati)})")
+    r = banco22(t22, "corsa-diversa")
+    creati = corsa22(t22, r, True)
+    controlla(len(creati) == 2 and dentro22(r, creati[0], creati[1]), "C24-g a: col lavoro cambiato la seconda sta sopra la prima")
+    for c in creati:
+        spingi22(r, c)
+    controlla(not os.path.exists(os.path.join(r, ".git", "scorta-ferma")) and su_github22(r) == creati[-1]
+              and git(r, "show", f"{creati[-1]}:b.txt") == "arrivato dopo", "C24-g a: tutte e due spinte, nessun segno «ferma»")
+
+    r = banco22(t22, "occupato")
+    import fcntl
+    with open(os.path.join(r, ".git", "scorta-turno.lucchetto"), "a") as tengo:
+        fcntl.flock(tengo, fcntl.LOCK_EX)
+        t0 = time.time()
+        esito = subprocess.run([sys.executable, os.path.join(HOOKS, "scorta.py"), "msg"], cwd=r, capture_output=True, text=True,
+                               input=json.dumps({"prompt": "messaggio a lucchetto preso"}), timeout=90,
+                               env=dict(os.environ, CLAUDE_PROJECT_DIR=r, JONA_SCORTA_NOPUSH="0"))
+        durata = time.time() - t0
+    controlla(esito.returncode == 0 and esito.stdout + esito.stderr == "" and durata < 6
+              and not git(r, "rev-parse", "-q", "--verify", f"refs/{NOME22}")
+              and not os.path.exists(os.path.join(r, ".git", "scorta-ferma")),
+              f"C24-g a: lucchetto preso → aspetta poco ed esce zitto, uscita 0, nessun segno ({durata:.1f} s)")
+    hook(r, "stop")
+    controlla("messaggio a lucchetto preso" in git(r, "show", f"{remoto(r, NOME22)}:docs/ULTIMO-MESSAGGIO.md"),
+              "C24-g a: il messaggio di allora arriva con la scorta dopo")
+    r = banco22(t22, "lucchetto-rotto")  # il file del lucchetto non si apre (qui è una cartella): si salva lo stesso, come prima
+    os.mkdir(os.path.join(r, ".git", "scorta-turno.lucchetto"))
+    esito = subprocess.run([sys.executable, os.path.join(HOOKS, "scorta.py"), "msg"], cwd=r, capture_output=True, text=True,
+                           input=json.dumps({"prompt": "messaggio a lucchetto rotto"}), timeout=90,
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=r, JONA_SCORTA_NOPUSH="0"))
+    controlla(esito.returncode == 0 and "Traceback" not in esito.stderr
+              and bool(git(r, "rev-parse", "-q", "--verify", f"refs/{NOME22}")),
+              f"C24-g a: lucchetto che non si apre → la scorta si fa lo stesso (esce {esito.returncode}: {esito.stderr.strip()[-90:]})")
+    with open(os.path.join(HOOKS, "..", "settings.json"), encoding="utf-8") as f:
+        limiti = {m.group(1): h["timeout"] for gruppi in json.load(f)["hooks"].values() for g in gruppi for h in g["hooks"]
+                  for m in [re.search(r"scorta\.py\\?\" (msg|stop|tool)", h.get("command", ""))] if m}
+    attese = getattr(sc9, "ATTESA_TURNO", {})
+    controlla(set(limiti) == {"msg", "stop", "tool"} and all(0 < attese.get(e, 0) <= s / 3 for e, s in limiti.items()),
+              f"C24-g a: l'attesa è al massimo un terzo del limite di ogni evento ({attese}, {limiti})")
+
+    # b. spinta rifiutata da una gemella (stesso albero): si unisce e va; con alberi diversi resta «ferma» come prima
+    r = banco22(t22, "gemelle")
+    prima, seconda = gemelle22(r)
+    spingi22(r, seconda)
+    su = su_github22(r)
+    controlla(not os.path.exists(os.path.join(r, ".git", "scorta-ferma")), "C24-g b: gemella con lo stesso albero → nessun segno «ferma»")
+    controlla(dentro22(r, prima, su) and dentro22(r, seconda, su) and su == git(r, "rev-parse", f"refs/{NOME22}")
+              and git(r, "rev-parse", f"{su}^{{tree}}") == git(r, "rev-parse", f"{seconda}^{{tree}}"),
+              "C24-g b: su GitHub un commit che le contiene tutte e due, stesso albero")
+    r = banco22(t22, "diverse")
+    prima, seconda = gemelle22(r, "tre\n")
+    spingi22(r, seconda)
+    controlla(os.path.exists(os.path.join(r, ".git", "scorta-ferma")) and su_github22(r) == prima
+              and git(r, "rev-parse", f"refs/{NOME22}") == seconda, "C24-g b: stessi genitori ma alberi diversi → «ferma» come prima")
+    r = banco22(t22, "gia-avanti")
+    prima, seconda = gemelle22(r)
+    terza = commit22(r, "tre\n", "terza", git(r, "rev-parse", "HEAD"), seconda)
+    git(r, "update-ref", f"refs/{NOME22}", terza)
+    spingi22(r, seconda)
+    controlla(git(r, "rev-parse", f"refs/{NOME22}") == terza, "C24-g b: una nostra scorta più nuova intanto creata non si perde")
+    out = hook_out(r, "msg", {"prompt": "dopo la terza"})
+    su = remoto(r, NOME22)
+    controlla("SCORTA FERMA" not in out and dentro22(r, terza, su) and dentro22(r, prima, su) and git(r, "show", f"{su}:a.txt") == "tre",
+              "C24-g b: e al messaggio dopo arriva tutto, senza avviso")
+
+    # c. il segno già acceso si spegne solo con la prova che non si perde niente
+    def acceso22(nome, testo2):
+        r = banco22(t22, nome)
+        prima, seconda = gemelle22(r, testo2)
+        scrivi22(os.path.join(r, ".git"), "scorta-ferma", f"{NOME22} {prima}\n")
+        parte = NOME22 + "-ferma-20261223-110100-abcd"
+        aparte = commit22(r, "quattro\n", "a parte", git(r, "rev-parse", "HEAD"))
+        git(r, "update-ref", f"refs/{parte}", aparte)
+        git(r, "push", "-q", "origin", f"{aparte}:refs/heads/{parte}")
+        scrivi22(os.path.join(r, ".git"), "scorta-a-parte", parte + "\n")
+        return r, prima, seconda, parte
+
+    r, prima, seconda, parte = acceso22("acceso-falso", "due\n")
+    out = hook_out(r, "msg", {"prompt": "ancora ferma?"})
+    controlla("SCORTA FERMA" not in out and not os.path.exists(os.path.join(r, ".git", "scorta-ferma")),
+              "C24-g c: segno acceso da una gemella → si spegne, niente avviso")
+    su = remoto(r, NOME22)
+    controlla(dentro22(r, prima, su) and dentro22(r, seconda, su) and git(r, "show", f"{su}:a.txt") == "quattro"
+              and "ancora ferma?" in git(r, "show", f"{su}:docs/ULTIMO-MESSAGGIO.md"),
+              "C24-g c: la scorta normale riparte sopra le due gemelle, col lavoro di adesso")
+    controlla(aspetta_chiusa(r, parte) and not os.path.exists(os.path.join(r, ".git", "scorta-ferma")),
+              "C24-g c: il ramo a parte si chiude e il segno non torna")
+    r, prima, seconda, parte = acceso22("acceso-vero", "tre\n")
+    out = hook_out(r, "msg", {"prompt": "ferma davvero"})
+    controlla("SCORTA FERMA" in out and os.path.exists(os.path.join(r, ".git", "scorta-ferma")) and su_github22(r) == prima,
+              "C24-g c: lavoro diverso di un altro contenitore → il segno resta")
+    r, prima, seconda, parte = acceso22("acceso-superato", "due\n")
+    altro22 = commit22(r, "lavoro di un altro\n", "altro", prima)
+    git(r, "push", "-q", "origin", f"{altro22}:refs/heads/{NOME22}")
+    scrivi22(r, "a.txt", "quattro\n")
+    out = hook_out(r, "msg", {"prompt": "sopra la gemella c'è altro"})
+    controlla("SCORTA FERMA" in out and su_github22(r) == altro22, "C24-g c: sopra la gemella c'è lavoro di un altro → il segno resta")
 
 print(f"Scorta: {ok_n} controlli riusciti")

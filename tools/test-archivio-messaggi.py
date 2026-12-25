@@ -31,6 +31,16 @@ def controlla(cond, nome):
     print("ok", nome)
 
 
+def del_progetto(cond, nome, file, cosa):
+    """B455: un file del progetto. Nella casa del kit è una prova come le altre; in un progetto che ospita il kit il difetto è
+    suo: una riga per la chat (la porta kit-aggiorna.py) e la prova va avanti, così il kit nuovo resta."""
+    if cond or os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")):
+        controlla(cond, nome)
+    else:
+        print(f"AVVISO (file del progetto, non del kit) · {file}: {cosa}")
+    return cond
+
+
 def hook(repo, arg, dati=None, nopush=False):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=repo, JONA_SCORTA_NOPUSH="1" if nopush else "0")
     subprocess.run([sys.executable, os.path.join(HOOKS, "scorta.py"), arg], cwd=repo, input=json.dumps(dati or {}),
@@ -63,6 +73,9 @@ controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
 am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
+# C24-y: lo stesso messaggio scritto due volte a un minuto di distanza è uno; dopo 5 minuti Mario l'ha scritto di nuovo
+vicini = [("2026-11-10 10:01", "b", "uguale"), ("2026-11-10 10:00", "a", "uguale"), ("2026-11-10 10:01", "c", "altro"), ("2026-11-10 10:06", "d", "uguale")]
+controlla([v[1] for v in am.togli_vicini(vicini)] == ["a", "c", "d"], "C24-y: doppione entro 2 minuti via, un messaggio diverso o ripetuto dopo resta")
 dal_registro = [("2026-11-10 19:54", "01FINTavPrkN", in_chiaro[2])]
 dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
 controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
@@ -213,9 +226,11 @@ for f in sc9.FILE_REGISTRO.values():  # i registri veri: ogni testata «## 20…
     if not os.path.exists(os.path.join(QUI, "..", f)):  # progetto appena installato: il registro nasce col primo messaggio
         print(f"salto: {f} non c'è ancora")
         continue
-    vero = open(os.path.join(QUI, "..", f), encoding="utf-8").read()
+    vero = open(os.path.join(QUI, "..", f), encoding="utf-8", errors="replace").read()
     righe = [r for r in vero.splitlines() if r.startswith("## 20")]
-    controlla(len(sc9.leggi_voci(vero)) == len(righe), f"{f}: {len(righe)} testate = {len(sc9.leggi_voci(vero))} voci")
+    storta = next((r for r in righe if not sc9.VOCE.match(r)), "")
+    del_progetto(len(sc9.leggi_voci(vero)) == len(righe), f"{f}: {len(righe)} testate = {len(sc9.leggi_voci(vero))} voci", f,
+                 f"la testata «{storta[:60]}» non si legge come messaggio: scrivila «## AAAA-MM-GG HH:MM · <sessione>»")
 
 # 3. C469 fase 1: recupero dalla storia di git (tools/archivio-messaggi.py): registri, ultimi messaggi, scorte non unite
 with tempfile.TemporaryDirectory() as t3:
@@ -335,10 +350,18 @@ except ImportError:
 if not os.path.exists(GIRO7):
     yaml = None
     print("salto 7: questo progetto non ha il giro «Pulisci le scorte»")
+FILE7 = ".github/workflows/pulisci-scorte.yml"
 if yaml:
-    passi = yaml.safe_load(open(GIRO7, encoding="utf-8"))["jobs"]["pulisci"]["steps"]
-    passo = next(st for st in passi if "archivio del ramo" in st.get("name", ""))["run"]
-    controlla("sleep $((5 + RANDOM % 20))" in passo, "L4: il passo aspetta (5-24 s a caso) prima di rifare")
+    try:
+        passi = yaml.safe_load(open(GIRO7, encoding="utf-8"))["jobs"]["pulisci"]["steps"]
+        passo = next(st for st in passi if "archivio del ramo" in st.get("name", ""))["run"]
+    except (yaml.YAMLError, UnicodeDecodeError, LookupError, TypeError, AttributeError, StopIteration) as e:
+        passo = f"non si legge ({type(e).__name__})"
+    if not del_progetto("sleep $((5 + RANDOM % 20))" in passo, "L4: il passo aspetta (5-24 s a caso) prima di rifare", FILE7,
+                        "manca il passo «archivio del ramo» che aspetta e rifà: rimettilo dal modello del kit (python3 -I "
+                        "tools/scarica-kit.py --leggi casa/modelli/.github/workflows/pulisci-scorte.yml.modello)"):
+        yaml = None
+if yaml:
     passo = passo.replace("sleep $((5 + RANDOM % 20))", "true")
     with tempfile.TemporaryDirectory() as t7:
         nuda = os.path.join(t7, "origin.git")
@@ -378,10 +401,12 @@ if yaml:
         nel_ramo = sc9.leggi_voci(git(r7, "show", "origin/claude/prova-7:archivio/messaggi-mario/2026-11.md"))
         buono = (os.path.exists(os.path.join(nuda, "rifiutato")) and esito.returncode == 0 and [v[2] for v in nel_ramo] == ["nel ramo", "alla chiusa"]
                  and "Archivio aggiornato" in open(riass).read())
-        controlla(buono, "L4: push rifiutato una volta, poi il messaggio rimasto nella scorta è nell'archivio del ramo"
-                  + ("" if buono else f" ({esito.returncode}, {esito.stderr[-300:]}, {nel_ramo})"))
+        va = "il passo «archivio del ramo», provato in un repo finto, non salva i messaggi rimasti in una scorta"
+        del_progetto(buono, "L4: push rifiutato una volta, poi il messaggio rimasto nella scorta è nell'archivio del ramo"
+                     + ("" if buono else f" ({esito.returncode}, {esito.stderr[-300:]}, {nel_ramo})"), FILE7, va)
         esito2 = subprocess.run(["bash", "-e", "-c", passo], cwd=r7, env=env7, capture_output=True, text=True, timeout=120)
-        controlla(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
-                  "L4: rilanciato = niente commit nuovo (archivio già completo)")
+        if buono:
+            del_progetto(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
+                         "L4: rilanciato = niente commit nuovo (archivio già completo)", FILE7, va + " la seconda volta")
 
 print(f"Archivio dei messaggi: {ok_n} controlli riusciti")

@@ -5,12 +5,12 @@ chiare possibili e farmi capire il contesto che magari non lo ricordo»).
 Guarda solo il blocco delle domande del messaggio finale: dalla riga che comincia con «❓» alla riga «───» dopo (o alla
 fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel blocco:
   - manca la riga del contesto «📌 Di cosa parliamo: …»;
-  - mancano le scelte numerate «1 · …» e «2 · …»;
+  - a una domanda nuova mancano le scelte numerate «1 · …» e «2 · …» («21 · … 22 · …» se è la seconda, «31 · … 32 · …» la terza);
   - c'è una sigla di lavoro che Mario può non ricordare (C200, E140, P18, M9, #263): va detta a parole.
 Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
 Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
 comparsa e Mario non ha scritto dopo (lo dice .git/scorta-msg.md di scorta.py, riscritto a ogni suo messaggio), blocca:
-la domanda si toglie, resta scritta nel file del lavoro (docs/lavori-in-corso). L'ultima domanda mostrata sta in .git/domande-ultime.json.
+la domanda si toglie, resta scritta nel file del lavoro (docs/lavori-in-corso). Cosa Mario ha già si legge dal registro della chat (nota-turno.py `finali_con_ora`).
 Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata … risolvere per
 sempre»): blocca UNA volta anche se nel turno lo strumento dei file (SendUserFile) non ha mandato
   - un video, e la domanda parla di una cosa che si muove (animazione, onda, sfumatura, transizione, scorrimento…);
@@ -34,20 +34,23 @@ Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
 Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-domande-chiare.py
 """
+import datetime
 import difflib
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import subprocess
 import sys
+import zoneinfo
 
 BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
 INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
 FINE = re.compile(r'^\s*─{3,}', re.M)
 SIGLE = re.compile(r'(?<![\w/.#-])(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
 SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\s*·')
-MOVIMENTO = re.compile(r'animazion|animat|video|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
+MOVIMENTO = re.compile(r'animazion|animat|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
                        re.I)
 MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
 VIDEO = ('.mp4', '.webm', '.mov', '.gif')
@@ -56,6 +59,12 @@ RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?
 # C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
 # kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
 RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+
+
+def con_scelte(testo, posti=('', *'23456789')):
+    """Ha le scelte numerate? «1 · 2», o «21 · 22» e «31 · 32» quando è la seconda o la terza domanda che Mario ha davanti: le numerano così
+    tools/domanda.py e tools/riproponi.py (24/12: qui si conoscevano solo 1 e 2, e la forma giusta usciva «poco chiara»)."""
+    return any(SCELTA(p + '1').search(testo) and SCELTA(p + '2').search(testo) for p in posti)
 
 
 def blocco(testo):
@@ -152,21 +161,70 @@ PROMEMORIA_PAROLE = re.compile(r'\b(?:resta|restano|di prima|già fatta|già fat
 
 
 def promemoria(b):
-    return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
+    return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b) and not con_scelte(b))
+
+
+# davanti al titolo solo segni («**», «🛑», «- »): una parola prima vuol dire che è citato dentro una frase
+TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}B(\d+)\b')
+TESTA_BREVE = re.compile(r'^[^\w\n🔁]*🔁')
+NUMERO_B = re.compile(r'\bB(\d+)\b')
+
+
+def pezzi(b):
+    """C24 F1e (23/12, dai fatti veri del 21/12): il blocco diviso nelle sue domande → [(numero o '', forma, testo)].
+    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA B<n> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
+    B<n> · …», tools/riproponi.py), 'breve' («🔁 … B<n>», senza la parola DOMANDA). Una domanda comincia alla
+    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA B<n>» citati dentro una frase non contano (E414)."""
+    out, testa = [], []
+    for r in (b or '').splitlines():
+        m = TESTA_INTERA.match(r)
+        if m:
+            out.append((m.group(2), 'corta' if m.group(1) else 'riproposta' if '🔁' in r else 'nuova', [r]))
+        elif TESTA_BREVE.match(r):
+            n = NUMERO_B.search(r)
+            out.append((n.group(1) if n else '', 'breve', [r]))
+        elif out:
+            out[-1][2].append(r)
+        else:
+            testa.append(r)
+    corpo = '\n'.join(testa)
+    # le righe sopra il primo titolo: una domanda senza numero, se ne hanno la forma; da sole sono tutto il blocco
+    if not out or '📌' in corpo or SCELTA(1).search(corpo):
+        out.insert(0, ('', 'nuova', testa))
+    # «🔁 ANCORA APERTA · DOMANDA B453» con spiegazione e scelte sotto è una domanda intera, non un accenno: conta ciò che c'è
+    # scritto, non la parola del titolo (video di Mario del 24/12 13:31: usciva due volte nello stesso messaggio)
+    intera = lambda n, x: bool(n and '📌' in x and con_scelte(x))  # noqa: E731
+    return [(n, 'corta' if f == 'breve' and intera(n, x) else f, x) for n, f, x in ((n, f, '\n'.join(r)) for n, f, r in out)]
 
 
 def parte_nuova(b):
-    """C17 (Mario 21/12: tre domande in fondo): la domanda NUOVA del blocco, cioè le righe prima della prima «🔁»; None se
-    il blocco ha solo domande riproposte."""
+    """C17 (Mario 21/12: tre domande in fondo): le domande NUOVE del blocco, senza quelle riproposte («🔁» nel titolo);
+    None se il blocco ha solo domande riproposte. Dove stanno non conta: una nuova scritta sotto una riproposta si
+    controlla lo stesso (C24 F1e)."""
     if b is None or '🔁' not in b:
         return b
-    prima = []
-    for r in b.splitlines():
-        if '🔁' in r:
-            break
-        prima.append(r)
-    prima = '\n'.join(prima)
-    return prima if '📌' in prima or SCELTA(1).search(prima) or NUMERO_DOMANDA.search(prima) else None
+    nuove = [t for _, f, t in pezzi(b) if f == 'nuova']
+    return '\n'.join(nuove) if nuove else None
+
+
+def ripetuta(prima, ora):
+    """Mario 27/10 («non rifarmi le stesse domande in loop»): → True se una domanda di `ora` scritta per esteso c'era già
+    per esteso in `prima`. Il numero è il nome della domanda: stesso numero = la stessa, anche con le parole cambiate;
+    due numeri diversi = la stessa solo se il testo è quasi uguale (rifatta con un numero nuovo: le parole fisse di ogni
+    domanda, «Di cosa parliamo», «A cosa serve», «Consiglio», da sole non bastano); senza numero vale il testo simile.
+    La forma breve non conta mai: si ripete apposta (Mario 22/12). C24 F1e: prima si confrontava solo ciò che stava
+    sopra il primo «🔁», e una domanda rifatta intera col «🔁» nel titolo passava in silenzio (4 casi veri il 21/12)."""
+    vecchie = [(n, t) for n, f, t in pezzi(prima) if f != 'breve']
+    for n, f, t in pezzi(ora):
+        if f == 'breve':
+            continue
+        for n2, t2 in vecchie:
+            if n and n2:
+                if n == n2 or difflib.SequenceMatcher(None, normale(t2), normale(t)).ratio() >= 0.9:
+                    return True
+            elif simile(t2, t):
+                return True
+    return False
 
 
 def difetti(testo):
@@ -180,7 +238,7 @@ def difetti(testo):
     out = []
     if '📌' not in b:
         out.append('manca la riga «📌 Di cosa parliamo:» (cos\'è, dove si vede, perché serve adesso)')
-    if not (SCELTA(1).search(b) and SCELTA(2).search(b)):
+    if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
         out.append('mancano le scelte numerate «1 · … · 2 · …»')
     sigle = sorted(set(SIGLE.findall(b)))
     if sigle:
@@ -217,16 +275,81 @@ def segno_mario(gitdir):
         return 0
 
 
-def segna_vista(gitdir):
-    """C16 trappola 7 (21/12, B369 alle 11:05): un messaggio con una domanda NUOVA serve il messaggio di Mario come una
-    riproposta: segnato, così alla sveglia dopo (Mario non ha scritto) non torna la domanda appena fatta. Mai un errore."""
-    if not gitdir:
-        return
+def di_lavoro(testo='', gitdir=None):
+    """→ le impronte degli ultimi messaggi scritti mentre la chat lavorava ancora; con `testo` ci mette anche lui. Una domanda intera lì
+    dentro Mario se la perde (sue parole del 23/12 20:20): alla fermata torna. Lo dice lo Stop, che in quel momento lo sa."""
+    file = os.path.join(gitdir or cartella_git() or '', 'messaggi-di-lavoro.json')
     try:
-        with open(os.path.join(gitdir, 'riproposta-vista.json'), 'w', encoding='utf-8') as f:
-            json.dump({'segno': segno_mario(gitdir)}, f)
-    except OSError:
-        pass
+        with open(file, encoding='utf-8') as f:
+            note = json.load(f)
+    except (OSError, ValueError):
+        note = []
+    if testo and impronta(testo) not in note:
+        note = (note + [impronta(testo)])[-80:]
+        with open(file, 'w', encoding='utf-8') as f:
+            json.dump(note, f)
+    return note
+
+
+def impronta(testo):
+    return hashlib.sha256(' '.join(testo.split()).encode()).hexdigest()[:16]
+
+
+def visti(registro):
+    """→ [(ora, testo)]: i messaggi che Mario vede dopo le sue ultime parole (nota-turno.py)."""
+    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+    nt = importlib.util.module_from_spec(s)
+    s.loader.exec_module(nt)
+    return nt.finali_con_ora(registro) if registro else []
+
+
+def dette(registro, gitdir=None):
+    """→ {numero: ora di Roma}: domande e cose da fare che Mario ha già, con le loro scelte, in un messaggio di FERMATA che vede e che è
+    arrivato dopo le sue ultime parole. Si legge dal registro, niente si segna (C24-n). Un messaggio di lavoro (`di_lavoro`) e il testo
+    a metà turno non contano: le domande vanno dove la chat si ferma."""
+    lavoro = di_lavoro(gitdir=gitdir)
+    fuori = {}
+    for quando, testo in visti(registro):
+        if impronta(testo) in lavoro:
+            continue
+        try:
+            ora = datetime.datetime.fromisoformat(quando.replace('Z', '+00:00')).astimezone(zoneinfo.ZoneInfo('Europe/Rome')).strftime('%H:%M')
+        except ValueError:
+            ora = 'prima'
+        for n in numeri_scritti(testo):
+            fuori[n] = ora
+    return fuori
+
+
+def numeri_scritti(testo):
+    """→ i numeri delle domande scritte con le scelte e delle cose da fare che il messaggio porta."""
+    return [n for n, forma, x in pezzi(testo) if n and forma != 'breve' and re.search(r'\b\d+ · ', x.split(n, 1)[1])] + re.findall(r'\bB(\d+)\b', blocco_da_fare(testo))
+
+
+def da_dire(aperte, gia, progetto, gitdir):
+    """→ i numeri da scrivere adesso che la chat si ferma; None = la scelta normale di riproponi.py (Mario non ne ha ancora nessuna).
+    Dopo la prima fermata tornano solo le nate dopo il suo ultimo messaggio: le altre le ha già, o le legge con «aperte»."""
+    if not gia:
+        return None
+
+    def nata(n):
+        try:
+            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')) >= segno_mario(gitdir)
+        except OSError:
+            return False
+    return [n for n in aperte if n not in gia and nata(n)]
+
+
+def conta_aperte(numeri, gia, lavora):
+    """→ la riga sola del fondo quando le domande non si riscrivono: quante sono e dove leggerle; '' senza domande."""
+    if not numeri:
+        return ''
+    pezzi_riga = [f'nel messaggio delle {ora}: ' + ', '.join('B' + n for n in numeri if gia.get(n) == ora)
+                  for ora in sorted({gia[n] for n in numeri if n in gia})]
+    resto = ', '.join('B' + n for n in numeri if n not in gia)
+    if resto:
+        pezzi_riga.append(f'quando mi fermo: {resto}' if lavora else f'per leggerle scrivi «aperte»: {resto}')
+    return f'📮 Domande aperte: {len(numeri)} · ' + ' · '.join(pezzi_riga)
 
 
 def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
@@ -234,20 +357,9 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
     della sveglia non cambiano `segno_mario`). `nuove`: numeri delle domande nuove già nel messaggio (Mario 21/12: con la
     nuova escono anche la più importante e una vecchia). → (blocchi di tools/riproponi.py, suoi CONTROLLO); ('', '') = niente."""
-    if not gitdir or not percorso:
-        return '', ''
-    segno = segno_mario(gitdir)
-    vista = os.path.join(gitdir, 'riproposta-vista.json')
-    try:
-        with open(vista, encoding='utf-8') as f:
-            if json.load(f).get('segno') == segno:
-                return '', ''
-    except Exception:
-        pass
-    if '🔁' in finale:  # già riproposte in questo messaggio: segnate, niente doppioni fino al prossimo messaggio di Mario
-        with open(vista, 'w', encoding='utf-8') as f:
-            json.dump({'segno': segno}, f)
-        return '', ''
+    if not gitdir or not percorso or any(forma in ('riproposta', 'corta') for _, forma, _ in pezzi(finale)) \
+            or '🔁' in blocco_da_fare(finale):
+        return '', ''  # già riproposte in questo messaggio (un «🔁» in una frase qualunque non conta)
     qui = os.path.dirname(os.path.abspath(__file__))
     s = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(qui, 'titolo-giallo.py'))
     tg = importlib.util.module_from_spec(s)
@@ -257,11 +369,14 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
     if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
         return '', ''  # titolo di un'altra chat: le sue righe non sono mie
+    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', x)] if m]
+    solo = da_dire(aperte, dette(percorso, gitdir), progetto, gitdir)
+    if solo is not None and not set(solo) - set(nuove) - set(numeri_scritti(finale)):
+        return '', ''
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
                         '--progetto', progetto, '--nuove', ','.join(nuove),
-                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale)))], capture_output=True, text=True, timeout=30)
-    with open(vista, 'w', encoding='utf-8') as f:
-        json.dump({'segno': segno}, f)
+                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
+                       capture_output=True, text=True, timeout=30)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
 
 
@@ -340,8 +455,8 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
     out = []
     b = blocco(finale)
     if b is not None and MOVIMENTO.search(b) and not any(x.lower().endswith(VIDEO) for x in mandati):
-        out.append('la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con '
-                   '`tests/e2e/video.js` (skill `foto`, «Video») e mandalo con lo strumento dei file')
+        out.append('la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo '
+                   '(skill `foto`, «Video»; se nel progetto c\'è, con `tests/e2e/video.js`) e mandalo con lo strumento dei file')
     citati = (MEDIA.findall(b) if b is not None else []) + file_aspetta_mario(
         progetto, finale, catena_della_sessione(progetto, sessione))
     manca = sorted({f for f in citati if os.path.basename(f) not in nomi})
@@ -409,14 +524,14 @@ def di_forma(testo, dati):
         return True
 
 
-def da_solo(dati):
-    """Il modo «da solo» è acceso in questa chat? (da-solo.py); nel dubbio no."""
+def da_solo(dati, chiedi='acceso_ora'):
+    """Il modo «da solo» è acceso in questa chat? Con `lavora_ancora`: finito il turno la chat riparte da sola? (da-solo.py); nel dubbio no."""
     try:
         s = importlib.util.spec_from_file_location('da_solo', os.path.join(
             os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
         m = importlib.util.module_from_spec(s)
         s.loader.exec_module(m)
-        return m.acceso_ora(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
+        return getattr(m, chiedi)(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
     except Exception:  # noqa: BLE001
         return False
 
@@ -461,51 +576,39 @@ def main():
                   + ', '.join('DOMANDA B' + n for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
                   'scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
                   '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è (ToolSearch vuoto): '
-                  'accanto alla domanda «(non è nella pagina «Da fare»: qui lo strumento manca)», e la domanda resta intera '
+                  'accanto alla domanda «(non è nella pagina «Da fare»: rispondi qui in chat)», e la domanda resta intera '
                   'in chat. Riscrivi solo quella riga.', dati):
                 return 2
     b = blocco(finale)
-    # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
-    # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
-    nuova = b is not None and '🔁' not in finale
-    if os.environ.get('DOMANDA_SOLA') == '1':
-        pass  # tools/domanda.py prova la forma di una domanda sola: non è il messaggio finale
-    elif nuova and dati.get('stop_hook_active'):
-        segna_vista(cartella_git())
-    elif not nuova and '🔁' not in finale and da_solo(dati):
-        pass  # C19 (22/12): da solo il messaggio non aspetta risposte: le vecchie tornano con la prima domanda nuova o a modo spento
-    elif not dati.get('stop_hook_active') or '🔁' in finale:
+    nuova = b is not None and any(forma == 'nuova' for _, forma, _ in pezzi(b))
+    lavora = da_solo(dati, 'lavora_ancora')
+    if lavora:
+        di_lavoro(finale)
+    if os.environ.get('DOMANDA_SOLA') == '1' or dati.get('stop_hook_active') or lavora:
+        pass  # prova della forma di una domanda sola · secondo giro · C24-n: riparte da sola, le domande vanno nel messaggio in cui si ferma
+    else:
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:
             blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git(),
                                                      (NUMERO_DOMANDA.findall(b) or ['0']) if nuova else ())
         except Exception:
             blocchi, controlli = '', ''
-        if nuova and not blocchi:
-            segna_vista(cartella_git())
         if blocchi:
             print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                   'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
                   'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «B<n> '
-                  'superata: <prova>»; nel dubbio resta. Poi chiudi: senza strumenti, solo una riga `───` e i blocchi così '
-                  'come sono (il messaggio di prima resta); se hai usato strumenti, l\'app nasconde il messaggio di prima: '
-                  'riscrivilo in breve e poi `───` e i blocchi.' + ('\n\n' + controlli if controlli else '')
+                  'superata: <prova>»; nel dubbio resta. Poi chiudi con solo una riga `───` e i blocchi così '
+                  'come sono: il messaggio di prima Mario lo vede ancora, non ripeterlo.' + ('\n\n' + controlli if controlli else '')
                   + '\n\n' + blocchi, file=sys.stderr)
             return 2
     if b is None:
         return 0
-    gitdir = cartella_git()
-    stato = os.path.join(gitdir, 'domande-ultime.json') if gitdir else ''
-    segno = segno_mario(gitdir) if gitdir else 0
     if not dati.get('stop_hook_active'):
-        try:
-            with open(stato, encoding='utf-8') as f:
-                prima = json.load(f)
-        except Exception:
-            prima = {}
-        if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
+        # domanda per domanda: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
+        # alla fermata quella scritta in un messaggio di lavoro torna intera apposta (C24-n)
+        if any(ripetuta(blocco(t) or '', b) for _, t in visti(dati.get('transcript_path')) if lavora or impronta(t) not in di_lavoro()):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
-                  'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
+                  'non ha scritto dopo. Al posto del blocco «❓» la riga «📮 Domande aperte» (la dà '
                   'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):
                 return 2
         d = difetti(finale)
@@ -516,9 +619,6 @@ def main():
               '(es. «P4 = far ripartire il PC da solo»), e correggi la riga in docs/DA-FARE.md. La prossima volta: questo '
               'controllo PRIMA del messaggio (📌 Di cosa parliamo, scelte «1 · … · 2 · …», niente sigle).', dati):
                 return 2  # la domanda giusta è quella riscritta: si segna al secondo giro
-    if stato:
-        with open(stato, 'w', encoding='utf-8') as f:
-            json.dump({'testo': b, 'segno': segno}, f, ensure_ascii=False)
     return 0
 
 
