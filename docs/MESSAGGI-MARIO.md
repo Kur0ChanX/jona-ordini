@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-02 12:32 · 01WTjqUx8udn
-Allora, io ho una Gmail del ristorante, io no questa qui è la mia mail privata. Ovviamente io voglio che io entro con la mia Gmail e lo staff entra con la propria. La mia Gmail non deve essere divulgata agli altri. Cioè, forse non ci stiamo capendo. Io cosa devo mettere lì? Email dell'assistenza per il progetto. Io ce l'ho una mail del ristorante, devo mettere quella? E adesso che ho salvato con la mia mail personale, cosa devo fare su Firebase?
-
 ## 2026-12-02 12:38 · 01WTjqUx8udn
 Ma adesso cosa devo fare? Devo scollegare e mettere la mail del ristorante? Oppure posso lasciare la mia? Io non voglio che gli altri vedano la mia mail, neanche il nome.
 
@@ -121,3 +118,6 @@ tetto di spesa va bene, solo inglese, salta il Lite  Se però decidono di non me
 
 ## 2026-12-24 14:48 · 01WTjqUu6yDp
 b57 1
+
+## 2026-12-25 03:20 · 01WTjqUu6yDp
+1
