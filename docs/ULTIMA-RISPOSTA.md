@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (25/12/2026 03:39 ora italiana)
+# Ultima risposta di Claude (25/12/2026 04:22 ora italiana)
 
-Falso allarme, quello già segnalato: la prova del tetto di spesa è verde (40 controlli su 40, stanotte).
+Ho rilanciato adesso la prova del tetto di spesa: tutta verde, nessun errore. L'avviso era il falso allarme che conosci già: lo corregge la Casa del Kit.
