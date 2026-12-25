@@ -12,10 +12,10 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **RVC E23 E32 E33 E36** Prima `grep -n`, poi solo le righe utili. All'avvio niente `list_sessions` completo, `actions_list`, `list_events`, `Artifact read` di controllo.
 - **RVC E24** Un solo ramo. Il ramo nuovo per sessione ha diviso il lavoro in due.
 - **RVC E28** Mai `add_repo` di un secondo repo: spegne in silenzio gli hook.
-- **RVC E29** Segreti mai in chat né nel repo: vanno nelle impostazioni dell'ambiente.
+- **RVC E29** Segreti mai in chat né nel repo: modulo sicuro (`request_credential`), mai variabili d'ambiente.
 - **RVC E30** Mai dire «non è successo» senza una prova che lo possa vedere.
 - **RVC E31** Dopo lo squash: unire `main` PRIMA di ogni altro commit.
-- **RVC E37 E48 E49** Foto: io guardo un'anteprima ≤600 px e ≤40 KB (hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
+- **RVC E37 E48 E49** Foto: io guardo una copia piccola, al massimo ~1000×1000 px (contano i pixel, non i KB; hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
 - **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
 - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
 - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.
@@ -86,3 +86,5 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 - **E72** Due funzioni provate da sole e mai accese insieme = tasto del profilo fuori schermo (Agenda + Hotel, 361-430 px, 23/12). Un pezzo in alto si prova con TUTTE le funzioni accese, per ogni ruolo. Prova: `test-ricerca`.
 - **E74** Prova rossa a caso con «S is not defined» (23/12): mentre la pagina si ricarica `waitForFunction` si arrende subito, non aspetta. Nelle prove che ricaricano la pagina: `attesa` di `tools/attesa.mjs`. Prove con l'emulatore lanciate a mano: prima si svuota (come `prova-ci.sh`).
 - **E75** A Mario «salta il Lite, legge Cloudflare» (B54) dato come consiglio senza misura: su 8 fatture vere Cloudflare scambia prezzo e quantità, il Lite no (24/12). Prima di consigliare un lettore di foto: `prova-lettori.yml` (etichetta «prova-lettori»), poi la domanda coi numeri.
+- **E76** Coda che gira sull'elenco copiato alla partenza: la 2ª e la 3ª foto di un listino, aggiunte mentre leggeva la 1ª, restavano ferme fino a 60 s (dalla v115, trovato il 24/12). Chi arriva durante il giro fa ripartire il giro. Prova: `test-letture-sicure` punto 10.
+- **E77** Un documento interno del kit (`moduli/app-con-prove.md`) pubblicato sul sito dal 21/12, trovato il 25/12: il passo che prepara il sito copia cartelle intere. Prova: `test-sito-pubblicato` (esegue il passo vero e guarda i file).

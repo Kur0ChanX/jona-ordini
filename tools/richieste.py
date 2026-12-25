@@ -34,6 +34,7 @@ la riga di un'altra chat la riscrive nel suo file con «· v2», e vale la versi
 = da quando ogni messaggio è dovuto: parte da solo dai messaggi delle ultime 24 ore, il passato è un giro a parte (ma una
 riga si può scrivere anche per un messaggio più vecchio). Senza archivio dei messaggi: muto. Prova: tools/test-richieste.py"""
 import datetime
+import functools
 import importlib.util
 import json
 import os
@@ -48,6 +49,7 @@ ESITI = ('fatta', "c'era", 'metà', 'coda', 'dopo', 'aspetta', 'ritirata', 'unit
 APERTI = {'metà': 1, 'coda': 2, 'dopo': 2, 'aspetta': 3}  # il numero è il posto nella coda a pari priorità (0 = era fatta, si è rotta)
 NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'dopo': 'ferme', 'aspetta': 'in attesa di te'}
 LUNGO, VECCHIO_ORE, GIRATA = 40, 24, 'RICHIESTA DI MARIO'
+POI = '\n(stesso minuto) '  # due messaggi nello stesso minuto stanno in una voce sola: qui comincia il secondo
 RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|dopo|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
                   r'(?: · (.*?))?(?: · v(\d+))?$')
 CORTA = re.compile(r"(?:b?\d+[.,:;)?]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
@@ -65,6 +67,13 @@ def leggi(progetto, rel):
 def git(progetto, *cosa):
     r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=30)
     return r.stdout.strip() if r.returncode == 0 else None
+
+
+@functools.lru_cache(maxsize=None)
+def storia(progetto):
+    """{commit: data} del ramo, in un comando solo: prima erano due comandi per ogni prova già scritta, a ogni turno, sempre di più
+    (64 comandi e 1,3 secondi il 23/12; oltre i 10 secondi l'aggancio che chiede la voce muore zitto e la chat si ferma)."""
+    return dict(x.split(' ', 1) for x in (git(progetto, 'log', '--format=%H %cI', 'HEAD') or '').splitlines())
 
 
 def scorta():
@@ -107,7 +116,7 @@ def tutti(progetto):
                 continue
             k = (sc.ora_voce(q), ses.split()[0])
             if corpo not in fuori.get(k, ''):  # due messaggi nello stesso minuto: una voce sola coi due testi
-                fuori[k] = (fuori[k] + '\n' + corpo) if k in fuori else corpo
+                fuori[k] = (fuori[k] + POI + corpo) if k in fuori else corpo
     return fuori
 
 
@@ -116,10 +125,42 @@ def da_solo_corta(testo):
     return len(parole) <= 3 and all(CORTA.fullmatch(p) for p in parole)
 
 
+FOTO_SOLA = '(foto o file senza parole)'  # la scrive la scorta (SOLA_FOTO) per una foto mandata senza scrivere niente
+FOTO_VICINA = 3  # minuti
+
+
+def solo_foto(testo):
+    return all(x.strip() == FOTO_SOLA for x in testo.split(POI))
+
+
+def quanti(testo):
+    """Quanti messaggi veri ci sono in quel minuto (i «1», «ok», «vai» non contano; una foto senza parole accanto a un
+    messaggio scritto è il suo allegato)."""
+    return max(sum(not da_solo_corta(x) and x.strip() != FOTO_SOLA for x in testo.split(POI)), 1)
+
+
+def allegato(k, voci):
+    """C24 F1i (23/12, dai fatti veri del 22/12): una foto mandata senza parole entro FOTO_VICINA minuti da un messaggio
+    scritto della stessa chat (prima o dopo) è il suo allegato: l'esito è quello del messaggio, non una voce in più da
+    chiudere a mano. Da sola resta una voce sua: va guardata e vuole il suo esito."""
+    if not solo_foto(voci[k]):
+        return False
+    try:
+        mia = datetime.datetime.strptime(k[0], '%Y-%m-%d %H:%M')
+    except ValueError:
+        return False
+    for passo in range(-FOTO_VICINA, FOTO_VICINA + 1):  # solo i minuti vicini: il tempo non cresce coi mesi
+        vicino = voci.get(((mia + datetime.timedelta(minutes=passo)).strftime('%Y-%m-%d %H:%M'), k[1]))
+        if passo and vicino and not solo_foto(vicino) and not da_solo_corta(vicino):
+            return True
+    return False
+
+
 def messaggi(progetto):
     """Quelli che vogliono un esito: dopo l'inizio, e non solo «1», «ok», «vai» (il loro esito sta nella domanda)."""
     inizio = da_quando(progetto)
-    return {k: t for k, t in sorted(tutti(progetto).items()) if inizio and k[0] >= inizio and not da_solo_corta(t)}
+    voci = tutti(progetto)
+    return {k: t for k, t in sorted(voci.items()) if inizio and k[0] >= inizio and not da_solo_corta(t) and not allegato(k, voci)}
 
 
 def da_quando(progetto):
@@ -184,8 +225,8 @@ def una_prova(progetto, prova, dopo=None):
         return ''
     m = re.fullmatch(r'commit ([0-9a-f]{7,40})', prova)
     if m:
-        data = git(progetto, 'log', '-1', '--format=%cI', m[1])
-        if not data or git(progetto, 'merge-base', '--is-ancestor', m[1], 'HEAD') is None:
+        data = next((d for sha, d in storia(progetto).items() if sha.startswith(m[1])), None)
+        if not data:
             if git(progetto, 'rev-parse', '--is-shallow-repository') == 'true':
                 return ''  # copia senza storia: non si può giudicare
             return f'il commit {m[1]} non è in questo ramo'
@@ -247,14 +288,14 @@ def mancano(progetto, sessione):
     for _, q, ses, n, tot, *_ in righe(progetto):
         fatte.setdefault((q, ses), []).append((n, tot))
     limite = (adesso() - datetime.timedelta(hours=VECCHIO_ORE)).strftime('%Y-%m-%d %H:%M')
-    miei, altri = [], []
+    miei, altri, mie = [], [], (sessione, *chat_mie(progetto, sessione))  # anche quelli della chat morta di cui prendo il posto
     for (q, ses), testo in messaggi(progetto).items():
         ha = fatte.get((q, ses), [])
-        servono = max((t for _, t in ha), default=1)
+        servono = max([t for _, t in ha] + [quanti(testo)])
         if len({n for n, _ in ha}) >= servono:
             continue
         voce = (q, ses, f'{len(ha)} esiti su {servono}' if ha else 'senza esito', ' '.join(testo.split()[:10]))
-        if ses == sessione:
+        if ses in mie:
             miei.append(voce)
         elif q < limite:
             altri.append(voce)
@@ -352,9 +393,11 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi=''):
     if not trovati:
         return f'nessun messaggio di Mario da chiudere alle «{ora}» (forma: GG/MM HH:MM)'
     k = trovati[-1]
+    n, tot = (int(x) for x in (pezzo or '1/1').split('/'))
+    if tot < quanti(sono[k]):
+        return f'{quanti(sono[k])} messaggi alle «{breve(k[0])}»: rifai con 1/{quanti(sono[k])}, una riga per ognuno'
     if not pezzo and len(sono[k].split()) > LUNGO:
         return f'messaggio di {len(sono[k].split())} parole: quante richieste ci sono dentro? Rifai con 1/N (una riga per ognuna)'
-    n, tot = (int(x) for x in (pezzo or '1/1').split('/'))
     if not 1 <= n <= tot:
         return f'«{pezzo}» non torna'
     parole = parole.replace('«', '“').replace('»', '”').replace('\n', ' ').strip()
