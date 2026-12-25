@@ -1,24 +1,11 @@
-# Ultima risposta di Claude (24/12/2026 15:01 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:38 ora italiana)
 
-Tutto a posto anche sull'ultimo salvataggio. La v132 parte appena rispondi alla B58.
+🚀 **La v132 è in prova.** Le prove veloci sul mio computer sono verdi. Il giro completo su GitHub è partito alle 03:37 e finisce verso le 04:12 (stima, dal giro di ieri). Se è verde pubblico subito, poi controllo il sito vero e ti scrivo. Se è rosso cerco la causa e te la dico.
 
-## Domande a Mario
+- **Schede vecchie (B59):** ho mandato i testi alla chat «Stato Avanzamento Progetti», che le segna come superate.
+- **Non provato:** un telefono vero e una foto letta dal vivo.
 
-❓ **DOMANDE**
+───
 
-🛑 **B58 · Ti vanno bene le righe «da controllare»?** (le due foto)
-- 1 · Va bene: pubblica la v132 (consiglio)
-- 2 · Nel listino lasciale già spuntate, solo segnate in rosso
-- 3 · Cambia altro: scrivimi cosa
-
-**🔁 ANCORA APERTA · B45 · In quale chat è nato il quadro dei progetti?**
-- 21 · Una chat di RVC
-- 22 · Una chat Skill
-- 23 · Un'altra: scrivimi il nome (consiglio)
-- 24 · Non serve più: la tolgo
-
-**🔁 ANCORA APERTA · B42 · Quali righe vecchie tolgo dalla lista delle cose da fare?**
-- 31 · Tutte tranne la g (consiglio)
-- 32 · Tutte e 8
-- 33 · Nessuna
-- 34 · Non serve più: …
+⚠️ **ATTENZIONE**
+- **Token sprecati:** ho riletto molte volte le notifiche, che arrivano a ogni salvataggio della PR. Durante il giro …
