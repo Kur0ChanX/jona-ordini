@@ -6,7 +6,7 @@ import { riaggancio, elenco, candidati, testo } from '../worker/src/riaggancio.j
 const K=process.env.GEMINI_API_KEY;if(!K){console.log('manca GEMINI_API_KEY');process.exit(2)}
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1},via=x=>String(x).split(K).join('***').slice(0,220);
 // una fetch che racconta: motore, esito, tempo, motore che ha risposto davvero, stato di pensione
-const f=async(u,q)=>{const t=Date.now(),r=await fetch(u,q),m=/models\/([^:?]+):/.exec(u);if(m){const j=await r.clone().json().catch(()=>({}));console.log('  ·',m[1],r.status,(Date.now()-t)+' ms','| risponde:',j.modelVersion||'-','| stato:',JSON.stringify(j.modelStatus||'-'),j.error?'| '+via(j.error.message):'')}return r};
+const f=async(u,q)=>{const t=Date.now(),m=/models\/([^:?]+):/.exec(u),r=await fetch(u,q).catch(x=>{console.log('  ·',m?m[1]:'elenco','NESSUNA RISPOSTA dopo',(Date.now()-t)+' ms');throw x});if(m){const j=await r.clone().json().catch(()=>({}));console.log('  ·',m[1],r.status,(Date.now()-t)+' ms','| risponde:',j.modelVersion||'-','| stato:',JSON.stringify(j.modelStatus||'-'),j.error?'| '+via(j.error.message):'')}return r};
 const nuovo=(o={})=>{const M={st:null,avvisi:[]};M.g=riaggancio(Object.assign({chiave:K,leggi:async()=>M.st&&JSON.parse(M.st),scrivi:async s=>{M.st=JSON.stringify(s)},avvisa:async x=>{M.avvisi.push(x);console.log('  avviso:',via(JSON.stringify(x)))},f},o));M.S=()=>JSON.parse(M.st);return M};
 const e=await elenco(K);ok(e.st===200&&e.ids.length>0,'elenco dei motori: '+e.ids.length+' '+via(e.msg));
 const c=candidati(e.ids,null,true);console.log('  gemini in elenco:',e.ids.filter(i=>/^gemini-/.test(i)).join(' '));console.log('  ammessi presenti:',c.ordine.join(' '),'| mai visti:',c.ignoti.join(' ')||'nessuno');
