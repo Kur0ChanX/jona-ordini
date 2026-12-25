@@ -2,30 +2,30 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-25",
-"turni": 10,
-"peso": 2850683,
-"uscita": 80521,
+"turni": 13,
+"peso": 4033622,
+"uscita": 125052,
 "contesto_max": 300268,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUu6yDp",
-"aiutanti": 0,
-"strumenti": 122,
+"aiutanti": 1,
+"strumenti": 171,
 "motori": {
-"opus": 2850683
+"opus": 4033622
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-165,
-17393287,
-566865,
+236,
+25857456,
+657902,
 0,
-80521
+125052
 ]
 },
-"costo": 9.6246,
+"costo": 12.9367,
 "costo_fredde": 2.5355,
 "memoria_scaduta": 2,
 "ricreati": 316946,
@@ -43,8 +43,10 @@
 ],
 "blocchi": {
 "Stop 7 · Il turno finisce con una": 1,
-"Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": 2,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 1
+"Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": 3,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2,
+"Stop 17 · There are 1 unpushed commit(s)": 1,
+"Stop 17 · There are 2 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Il turno finisce con una": [
@@ -52,10 +54,18 @@
 ],
 "Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": [
 "03:39 · Cancello del «fatto»: tools/test-tetti.mjs è cambiato dopo l'ultima prova riuscita. Prima di dire fatto, funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non prova",
-"04:21 · Cancello del «fatto»: tools/test-tetti.mjs è cambiato dopo l'ultima prova riuscita. Prima di dire fatto, funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non prova"
+"04:21 · Cancello del «fatto»: tools/test-tetti.mjs è cambiato dopo l'ultima prova riuscita. Prima di dire fatto, funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non prova",
+"04:41 · Cancello del «fatto»: tools/test-tetti.mjs è cambiato dopo l'ultima prova riuscita. Prima di dire fatto, funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non prova"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
-"04:14 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+"04:14 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"04:59 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 17 · There are 1 unpushed commit(s)": [
+"04:41 · There are 1 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 2 unpushed commit(s)": [
+"04:42 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 }
 }
