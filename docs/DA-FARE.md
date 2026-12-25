@@ -1,8 +1,8 @@
 # Cose da fare (Jona Ordini)
 
 🚀 Online: v131 · 🟢 Main r19 · 24/12 12:54 · ricerca, tetto, lingue
-🧪 In prova: niente
-⏳ Dopo: v132 · 🟢 Main r20 · righe da controllare (pronta, aspetta la B58)
+🧪 In prova: v132 · 🟢 Main r21 · righe da controllare
+⏳ Dopo: v133 · 🟢 Main r21 · da decidere
 
 Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35-D36 chiuse; sessione #52: v67 online (PR #77, squash `e66274c`), D21 chiusa; sessione #51: v66 online (PR #76, squash `35f2f3a`), D20 chiusa, giro completo v65 verde; v67 nella PR #77 (D21); sessione #50: v65 online (PR #75, squash `14847d4`), D19 chiusa, giro completo su GitHub lanciato; v66 nella PR #76 (D20); sessione #49: v65 nella PR #75 (Gemini 524); v64 online (PR #74, squash `95ca4cb`), D18 chiusa; regola «pubblica sempre in automatico»; sessione #48: v64 «niente prodotti doppi» pronta su `claude/v64-doppioni`, PR da aprire; v63 online (PR #73), D15 chiusa; sessione #47: D16 chiusa, PR #73 v63 con pulizia automatica; sessione #46: v62 online (PR #72), v63 «Prodotti di prova» sul ramo `claude/v63-listini-prova`, richiesta ponte RVC; sessione #41: v54→v61 online, agenda smart v58-v61, prova zona fotocamera v60; sessione #30: v45→v50 online (PR #54-#60), S1-S3 stabilità e D9 fatti, prove su GitHub attive; v45 online con la PR #54, D7 fatta; v46 online con la PR #55: bug della richiesta di Maurizio corretto, D8 fatta; sessione #29: D7 strada A fatta, v45 «app dimostrativa» pronta sul ramo; sessione #28: v44 online (PR #53), proposta D7 vetrina, C6 tolta perché v42 e v43 sono online; consigliato a Mario l'invito personale per Maurizio; sessione #27: v43 online con la PR #52, vista «F&B Mauro» nella barra Test, diario degli errori; sessione #26: v42 online con la PR #51, M18 e M4 fatti, v43 responsabili con orario libero, giro completo v42 rimandato da Mario; sessione #25: v41 online con la PR #50; v42 con tipi e F&B/Responsabile, prove legate riuscite; sessione #24: test-v40 corretta, giro completo v41 39/39, v42 agenda scritta nel ramo `v42-agenda`; sessione #23: merge di main nel ramo, v41 in prova; sessione #22: giro completo v40 38/38 riuscito; piano dell'inverno approvato; v40 online con la PR #49, notifiche funzionanti sul telefono di Mario (C1, C2 fatti); il lavoro inviti/entrata libera diventa v41). Copia in Word data a Mario in #14. Ogni cosa ha un **numero fisso** (M1…, D1…): per dirmi «fatto M4» basta il numero. Quello che è fatto si toglie. Le cose sono in ordine: la prima è la più urgente.
 
@@ -13,10 +13,8 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 24/12 · 🛑 · 🟨 Main r20 · 📮 B58 · ❓ D72, ok alle 2 foto della v132 (bolla e listino letti da Cloudflare: righe «da controllare», nel listino senza spunta). Foto `archivio/D72/b57-1-bolla.png` e `b57-2-listino.png`, domanda in `docs/domande/B58.txt`
 - 23/12 · 🟨 Main r18 · 📮 B55 · 👉 D72, attivare le notifiche di Jona sul telefono di Mario (la tua foto in alto → «Attiva le notifiche» → «Consenti»): gli avvisi urgenti dei motori arrivano solo ai telefoni dello sviluppatore
 - 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 126 non ci sono ancora
-- 25/12 · 🟨 Main r21 · 📮 B59 · ❓ D60, dico alla chat «Stato Avanzamento Progetti» di segnare come superate le 2 schede di Jona «ok al kit 48» e «5 passi su Firebase»? 1 · Sì (consiglio) · 2 · No, lasciale
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
 - 23/12 · 🟨 Main r11 · 📮 B42 · ❓ D69, Quali righe vecchie tolgo dalla lista delle cose da fare? 1 · Tutte tranne la g (consiglio) · 2 · Tutte e 8 · 3 · Nessuna
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
