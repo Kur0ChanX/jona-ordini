@@ -5310,7 +5310,7 @@ function settingsSheet(){
   <div class="btns" style="margin:4px 0 8px"><button type="button" class="btn primary sm" data-a="cfgSave">${ic('check')} Salva</button></div>
   <div class="setrow"><div><b>Timbratura con QR</b><span>${tbOn()?'Accesa: lo staff timbra dalla voce Orari':'Spenta'}</span></div><div class="seg">${[[1,'Accesa'],[0,'Spenta']].map(([k,l])=>`<button type="button" aria-pressed="${tbOn()===!!k}" data-a="tbSet" data-v="${k}">${l}</button>`).join('')}</div></div>
   ${tbOn()?`<div class="btns" style="margin:4px 0 8px"><button type="button" class="btn ghost sm" data-a="tbQr">${ic('qr')} QR da stampare</button></div>`:''}
-  ${funzRows()}
+  ${gemRow()}${funzRows()}
   ${S.db.kind==='firebase'?qfRow()+ptRow():''}
   ${promRows()}
   <div class="setrow"><div><b>Tema</b><span>Su questo dispositivo</span></div><div class="seg">${[['auto','Auto'],['light','Chiaro'],['dark','Scuro']].map(([k,l])=>`<button type="button" aria-pressed="${th===k}" data-a="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -6040,12 +6040,13 @@ setInterval(()=>{errFlush();if(now()-ERR.at>600000)errLoad()},60000);
 const errInfo=e=>e.p==='motori'&&!/^URGENTE/.test(e.m||'');
 const errNew=()=>{const v=Number(ls('jona_err_vis')||0);return ERR.list.filter(e=>e.t>v&&!errInfo(e))};
 const GEM_PENS={minimal:'minimo',low:'basso',medium:'medio',high:'alto',xhigh:'massimo'};
-const errMot=()=>{const g=ERR.mot;return g&&g.uso?`<p class="muted err-mot">${ic('ok')} <span>Gemini usa <b>${esc(g.uso)}</b>${GEM_PENS[g.pensiero]?', pensiero '+GEM_PENS[g.pensiero]:''}. Quando esce un Flash nuovo e gratuito, il server lo prova e lo usa da solo.${g.t?' Ultimo controllo: '+esc(new Date(g.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</span></p>`:''};
+const gemMotTxt=()=>{const g=ERR.mot;return(g&&g.uso?`Usa <b>${esc(g.uso)}</b>${GEM_PENS[g.pensiero]?', pensiero '+GEM_PENS[g.pensiero]:''}. `:'')+'Quando esce un Flash nuovo e gratuito, il server lo prova e passa a quello da solo.'+(g&&g.t?' Ultimo controllo: '+esc(new Date(g.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':'')};
+const gemRow=()=>`<div class="setrow"><div><b>Gemini</b><span>${gemMotTxt()}</span></div><button type="button" class="btn ghost sm" data-a="errOpen">Errori e avvisi</button></div>`;
 function errStrip(){if(!isDev(realU())||S.wallMode||DEMO)return'';if(!ERR.at)setTimeout(errLoad,3000),ERR.at=1;const l=errNew();if(!l.length)return'';
   return`<button type="button" class="ag-strip err-strip" data-a="errOpen">${ic('warn')}<span><b>${l.length===1?'1 errore nuovo':l.length+' errori nuovi'} sui telefoni</b> Tocca per vederli (solo sviluppatore)</span></button>`}
 function errSheet(){const nm=u=>{const x=D().staff[u];return x?fullName(x):(u||'?')};
   openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Errori e avvisi<div class="sh-s">Ultimi 100, i più recenti in alto</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-  ${errMot()}${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))}${e.u==='server'?'':' · v'+esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
+  ${ERR.mot?`<p class="muted" style="margin:0 0 12px"><b>Gemini</b> · ${gemMotTxt()}</p>`:''}${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))}${e.u==='server'?'':' · v'+esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
   <div class="btns col" style="margin-top:14px"><button type="button" class="btn primary block" data-a="errSeen">Segna come visti</button></div>`})}
 /* richieste da approvare (telefoni e profili) in cima a ogni scheda dei gestori, con Approva e Rifiuta */
 function phStrip(me){if(!canUnlock(realU())||!realU()||S.wallMode)return'';const mg=isMgr(realU());
