@@ -42,11 +42,11 @@ def post(url, body, hdr, tempo=120):
 
 GK, CT, CA = os.environ.get('GEMINI_API_KEY', ''), os.environ.get('CLOUDFLARE_API_TOKEN', ''), os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')
 
-def gemini(model):
+def gemini(model, livello=None):  # livello = thinkingLevel (D72: medio per i Flash)
     def run(b64):
         st, j = post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GK}',
                      {'contents': [{'parts': [{'text': PROMPT}, {'inline_data': {'mime_type': 'image/jpeg', 'data': b64}}]}],
-                      'generationConfig': {'temperature': 0}}, {})
+                      'generationConfig': dict({'temperature': 0}, **({'thinkingConfig': {'thinkingLevel': livello}} if livello else {}))}, {})
         if st != 200: return None, f'{st} {j}'
         return ''.join(p.get('text', '') for p in j['candidates'][0]['content']['parts']), ''
     return run
@@ -90,6 +90,7 @@ def righe(txt):
 LETTORI = []
 if GK:
     LETTORI += [('Gemini Flash', gemini('gemini-flash-latest')), ('Gemini Flash-Lite', gemini('gemini-flash-lite-latest'))]
+    LETTORI += [(f'Gemini {n} medio', gemini(m, 'medium')) for n, m in (('Helium', 'gemini-helium'), ('Hydrogen', 'gemini-4-hydrogen'), ('di oggi', 'gemini-flash-latest'))]
 if CT and CA:
     for n in ['gemma-4-26b-a4b-it', 'mistral-small-3.1-24b-instruct', 'llama-4-scout-17b-16e-instruct', 'qwen3.8-27b']:
         mid = cf_id(n)
@@ -101,13 +102,14 @@ if not LETTORI: sys.exit('Nessun segreto: niente da provare.')
 
 FOTO = sorted(os.listdir(os.path.join(ROOT, 'docs/img/listini')))
 B64 = {f: foto(f) for f in FOTO}
-ris = []
-for nome, run in LETTORI:
+def prova(x):  # un lettore: tutte le foto
+    nome, run = x
     tot = {'giuste': 0, 'attese': 0, 'righe': 0, 'coerenti': 0, 'conq': 0, 'errori': 0, 'sec': 0.0}
     for f in FOTO:
         t = time.time(); txt, err = run(B64[f]); dt = time.time() - t
-        if txt is None and err.startswith('429'):
-            time.sleep(30); t = time.time(); txt, err = run(B64[f]); dt = time.time() - t
+        for _ in range(3):  # 429 e 503 (Google sovraccarico) passano da soli
+            if txt is not None or not err.startswith(('429', '503')): break
+            time.sleep(30 if err.startswith('429') else 8); t = time.time(); txt, err = run(B64[f]); dt = time.time() - t
         tot['sec'] += dt
         open(os.path.join(OUT, f'{nome.replace(" ", "_")}__{f}.txt'), 'w').write(txt if txt is not None else 'ERRORE ' + err)
         if txt is None:
@@ -124,7 +126,11 @@ for nome, run in LETTORI:
         tot['giuste'] += g; tot['attese'] += len(v)
         print(f'{nome} | {f} | {len(rr)} righe | giuste {g}/{len(v)} | {dt:.0f} s')
         if nome.startswith('Gemini'): time.sleep(6)
-    ris.append((nome, tot))
+    return nome, tot
+
+# lettori insieme: ognuno ha la sua quota, così il giro dura quanto il più lento
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(6) as ex: ris = list(ex.map(prova, LETTORI))
 
 tab = ['| Lettore | Righe giuste (su 3 fatture trascritte) | Righe coerenti q×prezzo=importo (8 foto) | Foto con errore | Secondi totali |',
        '|---|---|---|---|---|']

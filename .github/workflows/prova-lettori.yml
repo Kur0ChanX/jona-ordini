@@ -20,7 +20,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SOLO: flash-lite, llama-4  # solo i lettori da confrontare; vuoto = tutti (più richieste)
+          SOLO: medio  # solo i lettori da confrontare; vuoto = tutti (più richieste)
         run: python3 tools/prova-lettori.py prova-lettori
       - uses: actions/upload-artifact@v4
         if: always()
