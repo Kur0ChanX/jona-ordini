@@ -52,4 +52,4 @@ SÌ DI MARIO (23/12 21:15, parole sue «B53 si 1 B48 1»): la v130 si pubblica. 
 - 25/12 03:36 · Mario: «59 1 58 1». B59 sì: mandati alla chat «Stato Avanzamento Progetti» i testi per segnare superate le 2 schede. B58 sì: v132 pubblicata a giro verde.
 - 25/12 04:13 · v132 ONLINE dalle 04:13: giro 51710648791 verde su 222ceba, PR 140 unita, squash 82edbc9, sito uguale a main, demo sul sito vero: versione 132, «Accesa: Tetto di spesa», righe Cloudflare da controllare, 0 errori. Non provati: telefono vero, foto letta dal vivo.
 
-PUNTO ESATTO (25/12 04:16): v132 online. D75: cause trovate e scritte (E78), si chiude al primo avvio dal 31/12 senza l'avviso. PR 141 = bozza v133, solo documenti. Da solo non resta niente: tutto aspetta Mario (B55, B56, B43, B42, B37, B41).
+PUNTO ESATTO (25/12 04:20): v132 online. D75 si chiude al primo avvio dal 31/12 senza l'avviso (E78). B42 chiusa: 7 righe vecchie tolte. PR 141 = bozza v133, solo documenti. Da solo non resta niente: aspettano Mario B43, B55, B56, B37, B41.
