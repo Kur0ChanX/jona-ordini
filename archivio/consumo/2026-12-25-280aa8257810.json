@@ -2,33 +2,33 @@
 "account": "108763",
 "sessione": "280aa8257810",
 "giorno": "2026-12-25",
-"turni": 17,
-"peso": 4320527,
-"uscita": 127411,
+"turni": 29,
+"peso": 6678029,
+"uscita": 185608,
 "contesto_max": 300268,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUu6yDp",
 "aiutanti": 1,
-"strumenti": 177,
+"strumenti": 263,
 "motori": {
-"opus": 4320527
+"opus": 6678029
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-254,
-28463254,
-669512,
+389,
+42051335,
+1235572,
 0,
-127411
+185608
 ]
 },
-"costo": 13.598,
-"costo_fredde": 2.5355,
-"memoria_scaduta": 2,
-"ricreati": 316946,
+"costo": 22.0086,
+"costo_fredde": 5.966,
+"memoria_scaduta": 5,
+"ricreati": 745769,
 "fredde": [
 [
 282,
@@ -39,6 +39,21 @@
 105,
 0,
 0
+],
+[
+113,
+0,
+0
+],
+[
+192,
+118,
+0
+],
+[
+194,
+97,
+0
 ]
 ],
 "blocchi": {
@@ -46,7 +61,8 @@
 "Stop 2 · Cancello del «fatto»: tools/test-tetti.mjs è": 3,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 2,
 "Stop 17 · There are 1 unpushed commit(s)": 1,
-"Stop 17 · There are 2 unpushed commit(s)": 1
+"Stop 17 · There are 2 unpushed commit(s)": 1,
+"Stop": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Il turno finisce con una": [
@@ -66,6 +82,9 @@
 ],
 "Stop 17 · There are 2 unpushed commit(s)": [
 "04:42 · There are 2 unpushed commit(s) on branch 'claude/jona-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop": [
+"10:27 · Modo «da solo» acceso fino alle 16:45 (dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
 ]
 }
 }
