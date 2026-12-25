@@ -1,4 +1,0 @@
-# Kit 129 · impronta 69faf738
-.claude/hooks/guardia.py · sì di Mario
-.github/workflows/pulisci-scorte.yml
-CLAUDE.md
