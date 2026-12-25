@@ -1,0 +1,52 @@
+{
+"account": "108763",
+"sessione": "280aa8257810",
+"giorno": "2026-12-25",
+"turni": 7,
+"peso": 2140987,
+"uscita": 54970,
+"contesto_max": 293463,
+"anomalie": [
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto"
+],
+"remota": "01WTjqUu6yDp",
+"aiutanti": 0,
+"strumenti": 81,
+"motori": {
+"opus": 2140987
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+122,
+12619402,
+483258,
+0,
+54970
+]
+},
+"costo": 7.4899,
+"costo_fredde": 2.5355,
+"memoria_scaduta": 2,
+"ricreati": 316946,
+"fredde": [
+[
+282,
+732,
+0
+],
+[
+105,
+0,
+0
+]
+],
+"blocchi": {
+"Stop 7 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Il turno finisce con una": [
+"03:33 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «👨🏻‍🍳 🟨 JONA Main r21 ❓8 · v132 aspetta t»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «## 0. As"
+]
+}
+}
