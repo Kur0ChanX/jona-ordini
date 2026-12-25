@@ -55,6 +55,7 @@ jobs:
           mkdir -p sito
           cp index.html sw.js manifest.webmanifest firebase-config.js _headers *.png sito/
           cp -r lib media data moduli lingue sito/
+          find sito -name '*.md' -delete  # E77: in moduli/ c'è anche un documento interno del kit
           ls -la sito
 
       - name: Pubblica
