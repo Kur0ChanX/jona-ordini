@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (25/12/2026 04:22 ora italiana)
+# Ultima risposta di Claude (25/12/2026 05:00 ora italiana)
 
-Ho rilanciato adesso la prova del tetto di spesa: tutta verde, nessun errore. L'avviso era il falso allarme che conosci già: lo corregge la Casa del Kit.
+Sulla PR 141 ho scritto perché la prova dei motori è rossa: Google è sovraccarico. La v133 resta in bozza, la prossima prova è programmata per le 09:40.
