@@ -30,7 +30,8 @@ Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.
 2. **La chiave sta sul server**, nel gestore dei segreti. Il telefono chiama il server, mai Google: così un motore nuovo non chiede di aggiornare l'app.
 3. **Un motore entra solo se supera l'esame.** Risponde ma legge male = dati sbagliati: peggio di un errore.
 4. **Almeno una riserva fuori da Google**, provata ogni settimana.
-5. **Mai spendere da solo.** Con una carta sulla chiave, o se non si sa, entrano solo i nomi di `AMMESSI`.
+5. **Mai spendere da solo.** Con una carta sulla chiave, o se non si sa, entrano solo i nomi di `AMMESSI`. I Pro mai, nemmeno senza carta.
+   **Sempre il Flash gratuito più nuovo, pensiero medio** (Mario, 25/12/2026: «Per ogni volta che cambio motore non devo andare io su Claude e dirti quale utilizzare, devi farlo tu, sempre l'equivalente a questo»). Un motore uscito dopo il primo giro va in cima da solo dopo due esami superati di fila. Il livello di pensiero lo mette il server (`pensiero`, di partenza `medium`), mai chi chiama: i motori nuovi rifiutano livelli diversi (`minimal` dà errore 400) e senza livello ragionano al massimo, più lenti.
 6. **Chi gestisce lo sa.** Ogni cambio manda un avviso, una volta sola. La persona che usa l'app non vede niente, salvo «letto con la riserva, controlla» sulle foto.
 7. **Il servizio totale non si promette.** Con Google e tutte le riserve fermi l'app lo dice chiaro e lascia scrivere a mano.
 
@@ -88,12 +89,13 @@ exports.motori = onSchedule({ schedule: "every day 03:17", timeZone: "Europe/Rom
 - L'email di un giro a orario rosso va a chi ha creato il workflow o ne ha cambiato l'orario, non per forza a Mario: ciò che è urgente lo avvisa il server.
 
 ## 7. Avvisi
-Tutti nel registro degli errori del progetto. Quelli urgenti anche come notifica, solo a chi cura l'app (utente sviluppatore), mai ai gestori del locale: non possono farci niente. Prima si scrive la riga, poi si manda la notifica: se la notifica non parte, la riga resta.
+Tutti nel registro degli errori del progetto, ma quelli non urgenti sono **informazioni**: non si contano fra gli «errori nuovi» (Mario, 25/12/2026: tre informazioni mostrate come errori). Il motore in uso si vede in una riga delle Impostazioni di chi cura l'app. Quelli urgenti anche come notifica, solo a chi cura l'app (utente sviluppatore), mai ai gestori del locale: non possono farci niente. Prima si scrive la riga, poi si manda la notifica: se la notifica non parte, la riga resta.
 | Tipo | Cosa scrivere | Urgente |
 |---|---|---|
 | `motore` | «Gemini ha cambiato motore, tutto funziona» | no |
+| `migliore` | «È uscito un Flash più nuovo, l'ho provato e uso quello: non devi fare niente» | no |
 | `spostato`, `pensione` | «Google sta cambiando un motore: ci penso io» | no |
-| `nuovo` | «C'è un motore nuovo: non lo uso perché potrebbe costare» | no |
+| `nuovo` | «C'è un motore nuovo: non lo uso da solo, perché sulla chiave risulta una carta». Mai «potrebbe costare» a chi è sul piano gratis: con `carta: false` questo avviso non esce | no |
 | `riserva` | «Google non risponde, uso la riserva» | no |
 | `riserva-rotta` | «La riserva non funziona: va cambiata» | sì |
 | `legge-male` | «Il motore ha sbagliato la prova: controlla le letture» | sì |
