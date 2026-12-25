@@ -1,24 +1,20 @@
-# Ultima risposta di Claude (24/12/2026 15:01 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:19 ora italiana)
 
-Tutto a posto anche sull'ultimo salvataggio. La v132 parte appena rispondi alla B58.
+✅ **FATTO**
+- **Quadro dei progetti:** lo tiene la chat «Stato Avanzamento Progetti». Le ho mandato i numeri di Jona: 22 funzioni su 22 online. Sono quelle del piano dell'inverno, non tutta la lista delle cose da fare. Il riquadro lo aggiorna quella chat: aspetto la conferma.
+- **B45 chiusa:** non devi più rispondere.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-🛑 **B58 · Ti vanno bene le righe «da controllare»?** (le due foto)
-- 1 · Va bene: pubblica la v132 (consiglio)
-- 2 · Nel listino lasciale già spuntate, solo segnate in rosso
-- 3 · Cambia altro: scrivimi cosa
+**DOMANDA B60 · Installo il Kit 129 con la guardia nuova?**
+📌 Di cosa parliamo: il kit sono le regole con cui lavoro, qui c'è il 124. La **guardia** è il programma che mi blocca i comandi pericolosi. Quella nuova ferma anche chi cancella un ramo (una copia del progetto su GitHub) passando da un'altra strada, che oggi non vede.
 
-**🔁 ANCORA APERTA · B45 · In quale chat è nato il quadro dei progetti?**
-- 21 · Una chat di RVC
-- 22 · Una chat Skill
-- 23 · Un'altra: scrivimi il nome (consiglio)
-- 24 · Non serve più: la tolgo
+1 · Sì, installalo ora
+2 · Dopo la v132
+3 · No, resta il Kit 124
 
-**🔁 ANCORA APERTA · B42 · Quali righe vecchie tolgo dalla lista delle cose da fare?**
-- 31 · Tutte tranne la g (consiglio)
-- 32 · Tutte e 8
-- 33 · Nessuna
-- 34 · Non serve più: …
+💡 Consiglio: la 1. Ho confrontato le due guardie: i blocchi di oggi restano, e l'app non cambia. Rispondi «b60 1».
+
+Vuoi che installi il Kit 129 in Jona Ordini, compreso il cambio della …
