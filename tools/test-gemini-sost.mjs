@@ -1,5 +1,5 @@
 // v118 (D56): Google ha spento Gemini 2.5 per le chiavi nuove (404 «no longer available to new users»).
-// f25/l25 → Flash/Flash-Lite nuovi con thinkingLevel minimal (400 → senza), 404 ricordato in jona_gem404 (Gemini finto, chiave del telefono).
+// f25/l25 → Flash/Flash-Lite nuovi con thinkingLevel medium/minimal (400 → senza), 404 ricordato in jona_gem404 (Gemini finto, chiave del telefono).
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 const ctx=await b.newContext({viewport:{width:390,height:800},serviceWorkers:'block'});
@@ -20,10 +20,10 @@ await pg.goto('http://localhost:8765/index.html');
 await pg.evaluate(()=>{ls('jona_gemini_key','finta');ls('jona_gem404',null)});
 const chiama=l=>pg.evaluate(l=>gemCall({contents:[{parts:[{text:'ciao'}]}],generationConfig:{temperature:0}},l).then(r=>({txt:r.txt||'',l:r.lettore||'',st:r.st||0})),l);
 
-// 1) f25 spento → stessa richiesta al Flash nuovo con thinkingLevel minimal
+// 1) f25 spento → stessa richiesta al Flash nuovo con pensiero medio
 let r=await chiama('f25');
 ok(r.txt==='letto da gemini-flash-latest'&&r.l==='flash','f25 spento (404) → letto da gemini-flash-latest, lettore «flash» '+JSON.stringify(r));
-ok(corpi.length===2&&corpi[0].m==='gemini-2.5-flash'&&corpi[1].m==='gemini-flash-latest'&&/"thinkingLevel":"minimal"/.test(corpi[1].tc),'f25: prima 2.5 Flash, poi Flash nuovo con thinkingLevel minimal '+JSON.stringify(corpi));
+ok(corpi.length===2&&corpi[0].m==='gemini-2.5-flash'&&corpi[1].m==='gemini-flash-latest'&&/"thinkingLevel":"medium"/.test(corpi[1].tc),'f25: prima 2.5 Flash, poi Flash nuovo col pensiero medio '+JSON.stringify(corpi));
 ok(await pg.evaluate(()=>!!(ls('jona_gem404')||{}).f25&&ERR.list.concat(ERR.q).some(e=>/Google ha spento Gemini 2\.5 Flash per questa chiave: passo a Gemini Flash/.test(JSON.stringify(e)))),'404 ricordato in jona_gem404 + riga nella scatola nera');
 
 // 2) seconda lettura: niente giro perso sul 2.5
