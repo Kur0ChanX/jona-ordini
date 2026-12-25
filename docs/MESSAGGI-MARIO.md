@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-02 13:30 · 01WTjqUx8udn
-Puoi farmi una guida più dettagliata? Nel senso, partendo dal punto A, mhmm, non ho capito se dove devo andare di preciso. Mandami il link, più dettagliata, prova di stupido.
-
-## 2026-12-02 14:23 · 01WTjqUx8udn
-Appena poi pubblica perché cioè sono tutta la mattina che non riesco a entrare. ho inserito tutte le nuove regole e publicato
-
 ## 2026-12-02 20:26 · 01WTjqUx8udn
 fatto va
 
@@ -121,3 +115,9 @@ b57 1
 
 ## 2026-12-25 03:35 · 01WTjqUu6yDp
 59 1  58 1
+
+## 2026-12-25 04:20 · 01WTjqUu6yDp
+42 1
+
+## 2026-12-25 04:25 · 01WTjqUu6yDp
+55 ok poi  ?!?!? potrebbe costare? c'è abbonamento free uso l'equivalente nuovo di flash pensiero medio  motore non pro e non lite Per ogni volta che cambio motore non devo andare io su Claude e dirti quale utilizzare, devi farlo tu, sempre l'equivalente a questo.
