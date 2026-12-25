@@ -34,6 +34,13 @@ await post(GOOD,{e:[{m:'lungo'.repeat(300),s:'z'.repeat(5000)}]});
 j=await (await get(GOOD)).json();ok(j.e[0].m.length===500&&j.e[0].s.length===1500,'testi lunghi tagliati');
 for(let i=0;i<5;i++)await post(GOOD,{e:Array.from({length:12},(_,k)=>({m:'raffica '+i+'-'+k}))});
 ok(A0.raw.prepare('SELECT COUNT(*) c FROM err').get().c===53,'al massimo 10 errori per invio');
+// D72 (v133): la risposta porta anche il motore di Gemini in uso; senza memoria dei motori resta null e l'elenco c'è lo stesso
+ok(j.g===null,'nessun motore ancora scelto: g null');
+A0.raw.exec('CREATE TABLE IF NOT EXISTS prom (id TEXT PRIMARY KEY, v TEXT NOT NULL)');
+const mot=async o=>{A0.raw.prepare("INSERT OR REPLACE INTO prom (id, v) VALUES ('gemini', ?)").run(JSON.stringify(o));return (await (await get(GOOD)).json()).g};
+const g1=await mot({uso:'gemini-helium',elencoT:5,livello:'medium',senzaPensiero:{},chiave:{msg:'x'}});
+ok(JSON.stringify(g1)==='{"uso":"gemini-helium","t":5,"pensiero":"medium"}','motore in uso, ultimo controllo e pensiero, e nient\'altro della memoria '+JSON.stringify(g1));
+ok((await mot({uso:'gemini-helium',elencoT:5,livello:'medium',senzaPensiero:{'gemini-helium':true}})).pensiero==='','motore che rifiuta il livello: pensiero vuoto, mai uno falso');
 A0.raw.prepare('UPDATE err SET t=? WHERE m=?').run(Date.now()-31*864e5,'secondo');
 const att=[];await worker.scheduled({cron:'0 3 * * *'},env,{waitUntil:p=>att.push(p)});await Promise.all(att);
 ok(!A0.raw.prepare("SELECT COUNT(*) c FROM err WHERE m='secondo'").get().c,'cron: errori oltre 30 giorni cancellati');
