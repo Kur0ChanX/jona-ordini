@@ -19,7 +19,7 @@ bd6a66b4a1f348ec  bd6a66b4a1f348ec  .claude/hooks/file-vecchi.py
 4dd8c5464e4bee87  4dd8c5464e4bee87  .claude/hooks/foto-check.py
 b81b16298d39d002  b81b16298d39d002  .claude/hooks/foto-chieste.py
 7c77fbceec66f6f3  7c77fbceec66f6f3  .claude/hooks/giri-fermi.py
-63a7f3d8c52fafd4  63a7f3d8c52fafd4  .claude/hooks/guardia.py
+dcd8c0ce3e164c15  63a7f3d8c52fafd4  .claude/hooks/guardia.py
 49eea890b19ddf76  49eea890b19ddf76  .claude/hooks/kit-aggiorna.py
 09467024296192b7  09467024296192b7  .claude/hooks/kit-check.py
 e3ad4e7eaed52930  e3ad4e7eaed52930  .claude/hooks/kit-push.py
@@ -60,9 +60,9 @@ a428e99fe18266de  a428e99fe18266de  .claude/skills/pr/SKILL.md
 56d41908bee854ab  56d41908bee854ab  .claude/skills/ricerca-aggiornata/SKILL.md
 147a1b26b179f68d  147a1b26b179f68d  .claude/skills/unione-pr/SKILL.md
 2ab3665a715d610e  2ab3665a715d610e  .claude/skills/versioni/SKILL.md
-b55d245fde118e91  -  .github/workflows/pulisci-scorte.yml
+6e97610c0da11cf2  -  .github/workflows/pulisci-scorte.yml
 fce4dbd6f3476e6b  fce4dbd6f3476e6b  .mcp.json
-90bfa45658966176  -  CLAUDE.md
+2a3a4c46312a9e16  -  CLAUDE.md
 68a2a6f94f0b45b0  68a2a6f94f0b45b0  docs/PREFERENZE-CLAUDE.md
 b5f707183958026f  b5f707183958026f  docs/kit-progetto/CAMBIO-ACCOUNT.md
 a459d1e716896d0e  a459d1e716896d0e  docs/kit-progetto/LEGGIMI-AGGIORNA.md
