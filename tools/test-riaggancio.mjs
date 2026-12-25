@@ -7,7 +7,7 @@ function mondo(motori,o={}){const M={motori,t:Date.parse('2026-12-23T03:00:00Z')
   M.f=async(u,q)=>{if(M.giu)throw new Error('rete');if(M.chiave)return err(M.chiave[0],M.chiave[1]);const m=/models\/([^:?]+):generateContent/.exec(u);
     if(!m){M.elenchi++;return R(200,{models:Object.keys(M.motori).map(n=>({name:'models/'+n,supportedGenerationMethods:/embed/.test(n)?['embedContent']:['generateContent']}))})}
     M.log.push(m[1]);const g=M.motori[m[1]];return g?g(JSON.parse(q.body)):err(404,'models/'+m[1]+' is not found for API version v1beta')};
-  M.g=riaggancio(Object.assign({chiave:'finta',leggi:async()=>M.st&&JSON.parse(M.st),scrivi:async s=>{M.scritture++;M.st=JSON.stringify(s)},avvisa:async x=>{M.avvisi.push(x)},f:M.f,ora:()=>M.t},o));
+  M.g=riaggancio(Object.assign({chiave:'finta',lenti:[],leggi:async()=>M.st&&JSON.parse(M.st),scrivi:async s=>{M.scritture++;M.st=JSON.stringify(s)},avvisa:async x=>{M.avvisi.push(x)},f:M.f,ora:()=>M.t},o));
   M.S=()=>JSON.parse(M.st);return M}
 const legge=()=>dice(GIUSTO),come=(v,x)=>()=>dice(GIUSTO,Object.assign({modelVersion:v},x)),tipi=W=>W.avvisi.map(x=>x.tipo).join(),D={contents:[{role:'user',parts:[{text:'ciao'}]}],generationConfig:{temperature:0,thinkingConfig:{thinkingLevel:'minimal'}}},GG=864e5;
 // diagnosi: le parole vere di Google
