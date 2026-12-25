@@ -3783,9 +3783,9 @@ async function gemCall(body,lettore,sig){const t0=Date.now(),n=GEM_SOST[lettore]
 async function gemCall0(body,lettore,sig){const gc=body.generationConfig||{};
   if(lettore==='f25'&&!gc.thinkingConfig){const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingBudget:0}})}),lettore,sig);if(r.st!==400)return r}
   return gemCall1(body,lettore,sig)}
-// Gemini 3 ragiona di partenza (lento): thinkingLevel «minimal» al posto di thinkingBudget 0; 400 → stessa richiesta senza thinkingConfig
+// Al posto di thinkingBudget 0: Flash col pensiero medio (v133, richiesta 25/12; «minimal» lo rifiutano quasi tutti i Flash nuovi e senza livello ragionano al massimo), Lite col minimo; 400 → stessa richiesta senza thinkingConfig
 async function gemSostCall(body,n,sig){const gc=Object.assign({},body.generationConfig||{}),fin=r=>r.txt?Object.assign(r,{lettore:r.lettore||n}):r;
-  const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingLevel:'minimal'}})}),n,sig);
+  const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingLevel:n==='lite'?'minimal':'medium'}})}),n,sig);
   if(r.st!==400||(sig&&sig.aborted))return fin(r);
   delete gc.thinkingConfig;return fin(await gemCall1(Object.assign({},body,{generationConfig:gc}),n,sig))}
 function gemLenta(r,lettore,t0){const s=Math.round((Date.now()-t0)/1000);if(r.txt&&lettore&&s>GEM_LENTA)errLog('Lettura lenta: '+gemNome(lettore)+' '+s+' s');return r}
@@ -6034,14 +6034,18 @@ async function errFlush(){if(!ERR.q.length||ERR.busy||!errOk())return;ERR.busy=1
   try{const r=await fetch(PUSH_URL+'/errori',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await algTok()},body:JSON.stringify({e:l})});if(r.status>=500)ERR.q.unshift(...l)}
   catch(_){ERR.q.unshift(...l)}finally{ERR.busy=0}}
 async function errLoad(){if(!errOk()||!isDev(realU()))return;ERR.at=now();
-  try{const r=await fetch(PUSH_URL+'/errori',{headers:{authorization:'Bearer '+await algTok()}});if(r.ok){ERR.list=(await r.json()).e||[];schedule()}}catch(_){}}
+  try{const r=await fetch(PUSH_URL+'/errori',{headers:{authorization:'Bearer '+await algTok()}});if(r.ok){const j=await r.json();ERR.list=j.e||[];ERR.mot=j.g||null;schedule()}}catch(_){}}
 setInterval(()=>{errFlush();if(now()-ERR.at>600000)errLoad()},60000);
-const errNew=()=>{const v=Number(ls('jona_err_vis')||0);return ERR.list.filter(e=>e.t>v)};
+// v133: le righe dei motori di Gemini sono informazioni (il server si arrangia da solo): contano come errori solo le urgenti
+const errInfo=e=>e.p==='motori'&&!/^URGENTE/.test(e.m||'');
+const errNew=()=>{const v=Number(ls('jona_err_vis')||0);return ERR.list.filter(e=>e.t>v&&!errInfo(e))};
+const GEM_PENS={minimal:'minimo',low:'basso',medium:'medio',high:'alto',xhigh:'massimo'};
+const errMot=()=>{const g=ERR.mot;return g&&g.uso?`<p class="muted err-mot">${ic('ok')} <span>Gemini usa <b>${esc(g.uso)}</b>${GEM_PENS[g.pensiero]?', pensiero '+GEM_PENS[g.pensiero]:''}. Quando esce un Flash nuovo e gratuito, il server lo prova e lo usa da solo.${g.t?' Ultimo controllo: '+esc(new Date(g.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</span></p>`:''};
 function errStrip(){if(!isDev(realU())||S.wallMode||DEMO)return'';if(!ERR.at)setTimeout(errLoad,3000),ERR.at=1;const l=errNew();if(!l.length)return'';
   return`<button type="button" class="ag-strip err-strip" data-a="errOpen">${ic('warn')}<span><b>${l.length===1?'1 errore nuovo':l.length+' errori nuovi'} sui telefoni</b> Tocca per vederli (solo sviluppatore)</span></button>`}
 function errSheet(){const nm=u=>{const x=D().staff[u];return x?fullName(x):(u||'?')};
-  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Errori dei telefoni<div class="sh-s">Ultimi 100, i più recenti in alto</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-  ${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))} · v${esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
+  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Errori e avvisi<div class="sh-s">Ultimi 100, i più recenti in alto</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  ${errMot()}${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))}${e.u==='server'?'':' · v'+esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
   <div class="btns col" style="margin-top:14px"><button type="button" class="btn primary block" data-a="errSeen">Segna come visti</button></div>`})}
 /* richieste da approvare (telefoni e profili) in cima a ogni scheda dei gestori, con Approva e Rifiuta */
 function phStrip(me){if(!canUnlock(realU())||!realU()||S.wallMode)return'';const mg=isMgr(realU());
