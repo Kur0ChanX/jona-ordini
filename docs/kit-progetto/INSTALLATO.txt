@@ -19,7 +19,7 @@ f8b1dfff7cc5f89d  f8b1dfff7cc5f89d  .claude/hooks/file-vecchi.py
 d7c95f848e4ccace  d7c95f848e4ccace  .claude/hooks/foto-check.py
 b81b16298d39d002  b81b16298d39d002  .claude/hooks/foto-chieste.py
 7c77fbceec66f6f3  7c77fbceec66f6f3  .claude/hooks/giri-fermi.py
-dcd8c0ce3e164c15  dcd8c0ce3e164c15  .claude/hooks/guardia.py
+2ce1522ce9433c13  dcd8c0ce3e164c15  .claude/hooks/guardia.py
 74aa90d72372039f  74aa90d72372039f  .claude/hooks/kit-aggiorna.py
 11a1ec6e8451dd3b  11a1ec6e8451dd3b  .claude/hooks/kit-check.py
 6248d0b9af5676a6  6248d0b9af5676a6  .claude/hooks/kit-push.py
@@ -44,7 +44,7 @@ e4e693879e723df6  e4e693879e723df6  .claude/hooks/titolo-giallo.py
 56362857f859987d  56362857f859987d  .claude/hooks/uscite-corte.py
 b846d7f36378c5cb  b846d7f36378c5cb  .claude/hooks/workflow-mario.py
 7c826d1d0b76fdf9  7c826d1d0b76fdf9  .claude/hooks/workflow-motore.py
-fd2140daa0aceb4c  -  .claude/settings.json
+f61cdf0ac8c83549  -  .claude/settings.json
 8357d10fb6e505c7  8357d10fb6e505c7  .claude/skills/cambio-account/SKILL.md
 de29efac64504b44  de29efac64504b44  .claude/skills/chat-parallela/SKILL.md
 90cd33911f4a2f9d  90cd33911f4a2f9d  .claude/skills/compattazione/SKILL.md

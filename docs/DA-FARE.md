@@ -1,8 +1,8 @@
 # Cose da fare (Jona Ordini)
 
-🚀 Online: v131 · 🟢 Main r19 · 24/12 12:54 · ricerca, tetto, lingue
-🧪 In prova: v132 · 🟢 Main r21 · righe da controllare
-⏳ Dopo: v133 · 🟢 Main r21 · da decidere
+🚀 Online: v132 · 🟢 Main r21 · 25/12 04:13 · righe da controllare
+🧪 In prova: v133 · 🟢 Main r24 · motori scelti da soli
+⏳ Dopo: niente
 
 Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35-D36 chiuse; sessione #52: v67 online (PR #77, squash `e66274c`), D21 chiusa; sessione #51: v66 online (PR #76, squash `35f2f3a`), D20 chiusa, giro completo v65 verde; v67 nella PR #77 (D21); sessione #50: v65 online (PR #75, squash `14847d4`), D19 chiusa, giro completo su GitHub lanciato; v66 nella PR #76 (D20); sessione #49: v65 nella PR #75 (Gemini 524); v64 online (PR #74, squash `95ca4cb`), D18 chiusa; regola «pubblica sempre in automatico»; sessione #48: v64 «niente prodotti doppi» pronta su `claude/v64-doppioni`, PR da aprire; v63 online (PR #73), D15 chiusa; sessione #47: D16 chiusa, PR #73 v63 con pulizia automatica; sessione #46: v62 online (PR #72), v63 «Prodotti di prova» sul ramo `claude/v63-listini-prova`, richiesta ponte RVC; sessione #41: v54→v61 online, agenda smart v58-v61, prova zona fotocamera v60; sessione #30: v45→v50 online (PR #54-#60), S1-S3 stabilità e D9 fatti, prove su GitHub attive; v45 online con la PR #54, D7 fatta; v46 online con la PR #55: bug della richiesta di Maurizio corretto, D8 fatta; sessione #29: D7 strada A fatta, v45 «app dimostrativa» pronta sul ramo; sessione #28: v44 online (PR #53), proposta D7 vetrina, C6 tolta perché v42 e v43 sono online; consigliato a Mario l'invito personale per Maurizio; sessione #27: v43 online con la PR #52, vista «F&B Mauro» nella barra Test, diario degli errori; sessione #26: v42 online con la PR #51, M18 e M4 fatti, v43 responsabili con orario libero, giro completo v42 rimandato da Mario; sessione #25: v41 online con la PR #50; v42 con tipi e F&B/Responsabile, prove legate riuscite; sessione #24: test-v40 corretta, giro completo v41 39/39, v42 agenda scritta nel ramo `v42-agenda`; sessione #23: merge di main nel ramo, v41 in prova; sessione #22: giro completo v40 38/38 riuscito; piano dell'inverno approvato; v40 online con la PR #49, notifiche funzionanti sul telefono di Mario (C1, C2 fatti); il lavoro inviti/entrata libera diventa v41). Copia in Word data a Mario in #14. Ogni cosa ha un **numero fisso** (M1…, D1…): per dirmi «fatto M4» basta il numero. Quello che è fatto si toglie. Le cose sono in ordine: la prima è la più urgente.
 
@@ -13,10 +13,9 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 23/12 · 🟨 Main r18 · 📮 B55 · 👉 D72, attivare le notifiche di Jona sul telefono di Mario (la tua foto in alto → «Attiva le notifiche» → «Consenti»): gli avvisi urgenti dei motori arrivano solo ai telefoni dello sviluppatore
-- 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 126 non ci sono ancora
+- 25/12 · 🟨 Main r24 · 📮 B66 · ❓ Kit 130, provato in una copia (prove del kit verdi): cambio la guardia (ferma anche chiavi e password verso GitHub) e le impostazioni (via le 2 righe del vecchio pannello e il pensiero fisso su medio)? 1 · Sì, tutto (consiglio) · 2 · Sì, ma il pensiero resta fisso su medio · 3 · No, resto al Kit 129
+- 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 129 non ci sono ancora
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
-- 23/12 · 🟨 Main r11 · 📮 B42 · ❓ D69, Quali righe vecchie tolgo dalla lista delle cose da fare? 1 · Tutte tranne la g (consiglio) · 2 · Tutte e 8 · 3 · Nessuna
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B41 · 👉 Togliere la vecchia chiave del kit dall'ambiente (variabile `RVC_KIT_TOKEN`): nome dell'ambiente nella barra del titolo della chat → «Edit» → variabili d'ambiente → via la riga → salva
 
@@ -32,11 +31,9 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 | D67 | **Skill generica «installa e notifiche»** (Mario 22/12 00:38) per tutti i progetti: video per Android, iPhone e computer, invito alle notifiche. Dopo D66; proposta alla Casa del Kit. 👁 Lo vedi: la skill nell'elenco del kit · prova: file in `.claude/skills/` dopo l'aggiornamento | Claude → Mario | dopo D66 |
 | D61 | 📋 02/12 12:38 · **Email dell'assistenza di Google = Gmail del ristorante** (Mario 02/12: il suo Gmail privato non va mostrato): aggiungere la Gmail del ristorante al progetto Firebase, poi Authentication → Metodo di accesso → Google → cambiare l'email; pulsanti da controllare sul manuale. 👁 Lo vedi: nella pagina di Google su Firebase c'è la Gmail del ristorante · prova: tua foto | Claude → Mario | dopo che sei rientrato |
 | D69 | **Giro del passato** (passo 8 di PRIMO-MESSAGGIO.md, 📋 23/12 09:04): carte e app, passi in `.claude/skills/domande/GIRO-DEL-PASSATO.md`. 👁 Lo vedi: tabella e «📋 Piano di lavoro» in chat · prova: `python3 -I tools/richieste.py piano` senza la riga «Giro del passato: manca» | Claude | in corso |
-| D72 | 📋 23/12 10:24 · **Servizi che non si fermano**: motori Gemini e chiavi, **online nella v130** (23/12 21:50, PR 138). Storia in `docs/lavori-in-corso/D72-mai-interruzioni.md`. Manca: B58 (righe di Cloudflare «da controllare»), poi la v132; B55. 25/12 03:35 «58 1»: manca il giro verde e la v132 online. 👁 Lo vedi: avviso «motore cambiato» · prova: una foto vera letta coi motori veri | Mario | B55, B58 |
+| D72 | 📋 25/12 04:25 · **Motori scelti da soli**: Flash gratuito più nuovo e veloce, pensiero medio. Storia in `docs/lavori-in-corso/D72-mai-interruzioni.md`. Manca la v133. 👁 Lo vedi: Impostazioni, riga «Gemini» · prova: fattura vera letta. Prova-motori verde il 25/12 (giro 51757645545). 🤖 Lo chiude Claude: se le 20 richieste gratis sono al giorno (`quotaId`) | Claude | v133 |
 | D73 | 📋 23/12 16:16 · **Skill per tutti i progetti: Gemini non si ferma mai**. Completa coi suoi file in `archivio/D73/lavoro/gemini-sempre/`. Provata coi motori veri e mandata alla Casa del Kit il 23/12 17:05. Manca: il sì di Mario in quella chat. 👁 Lo vedi: la chat Casa del Kit ti chiede il sì · prova: la skill nell'elenco del kit | Claude | dopo la v129 |
-| D74 | **Scritta degli avvisi delle funzioni** (difetto visto sul sito vero il 24/12): «Accesa: Tetto di spesa» al posto di «Tetto di spesa accesa». Pronta e provata nella bozza della v132 (PR 140, `847ff4c`). Manca: pubblicare la v132. 👁 Lo vedi: Impostazioni → Funzioni, accendi una funzione e leggi l'avviso · prova: lo stesso tocco nella demo del sito vero | Claude | v132 |
-| D75 | **Controlli di fine turno che mi fermano sempre per gli stessi 3 motivi** (7 giorni al 25/12: «righe di oggi» 42, «commit non spinti» 19, «notifica non letta» 17). Manca: la causa vera di ognuno e la difesa in `docs/ERRORI.md`. 👁 Lo vedi: meno messaggi ripetuti in chat · prova: l'avviso d'avvio non torna | Claude | dopo la v132 |
-| D76 | **Documento interno del kit visibile sul sito** (`moduli/app-con-prove.md`, E77): corretto nella bozza v132. Manca: pubblicarla. 🤖 prova: quell'indirizzo sul sito risponde 404 | Claude | con la v132 |
+| D75 | **Controlli di fine turno ripetuti**: cause trovate il 25/12, due già curate il 22/12, la terza è un'attesa giusta (E78). Manca: l'avviso d'avvio, che guarda 7 giorni, deve sparire da solo. 🤖 Lo chiude Claude: primo avvio dal 31/12 senza quell'avviso | Claude | 31/12 |
 | D77 | **Mesi di stagione** (Kit 129: in stagione pubblico solo col sì di Mario): scrivere `"stagione"` in `.claude/progetto.json`. Oggi l'app è in prova, quindi niente stagione. Manca: chiedere i mesi a Mario prima dell'apertura. 🤖 prova: la riga nel file | Claude → Mario | marzo 2027 |
 | D54 | 📋 14/10 16:27 · Bolla di consegna all'arrivo dell'ordine (Mario #132): foto salvata e mai persa anche con l'app chiusa, lettura ritentata finché non va, discrepanze prezzi, mancanze e anomalie mandate a Maurizio; stessa regola per DDT/bolle/fatture del listino. **Strada 3 «Geniale» scelta da Mario #134 (doppio tocco)**. v113 (lettori 2.5) online; **v114 fatta in #134** (coda delle bolle: foto nel telefono + cloud, legge il primo telefono aperto, avviso ai gestori; prove `test-bolla`, `test-coda`). **v115 fatta in #135 (c: foto dei listini in coda, avviso ai gestori, «Listino letto» in Fornitori)**. **(d) letture sicure: v117 online 14/10** (#138, PR #126). Resta: prova con foto vere di Mario. | Mario prova: una bolla vera fotografata | alla prossima consegna |
 | M44 | v112 online (14/10, ~09:40): Cantina Vini → Carta → scrivi «cannonau» → **Cerca «cannonau» su internet**: dimmi quanti secondi ci mette (prima ~1 minuto, ora tetto 22 s). Se resta lento: scatola nera «Vino nel mondo lenta». | Mario | quando può |
@@ -46,12 +43,10 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 | D44 | Cantina, fronte e retro del vino: **fatto in #105, online in #106 (v93)**. Poi Mario prova: Cantina → **Fotografa una bottiglia** → fronte, **Fotografa il retro**, **Leggi le 2 foto con l'IA**. | Claude → Mario | ora |
 | D42 | Disegni dei cocktail: v92 online; **#107: difetti #101 dei colori (5-8, 13-15, 21), White Russian, Illegal, Painkiller, Oaxaca, Woo Woo/Cape Codder corretti → v95**. Il 18 (Americano) corretto in #112 → v97, online in #113. Poi proposta SMART «cocktail bellissimi». |
 | D34 | 📋 11/10 22:12 · Cantina Vini: **online v84** (PR #95). Resta solo la domanda a Mario: come registrate oggi i vini venduti (cassa? quale programma?) per collegare le vendite | Mario risponde | dopo |
-| M43 | Aggiungere **Context7** come connettore personalizzato su https://claude.ai/customize/connectors (URL `https://mcp.context7.com/mcp`), in tutti e due gli account: così funziona in Jona, RVC e SPA | Mario a mano | quando vuoi |
 | M42 | 📋 11/10 17:04 · **5stelle collegato** (arrivi, partenze, camere). Direzione già scelta: rapporto di 5stelle per email + novità dall'app dell'hotel. Manca: chiedere alla reception se 5stelle manda rapporti per email (anche ogni ora) e quale channel manager usano. Storia: `archivio/D69/lavoro/voci-lunghe.md` | Mario | quando puoi |
 | M39 | v76 online: Fornitori → **Importa listini** → **Fattura elettronica XML** → scegli una o più fatture (.xml o .p7m firmate). Dimmi se le righe e i fornitori tornano | Mario | quando hai una fattura XML o .p7m |
 | M40 | v77 online: alla prossima consegna, in **Arrivi** → **Controlla** → foto della bolla → **Confronta la bolla con l'ordine**. Dimmi se segna giusto e mandami la foto se sbaglia | Mario (o chi riceve la merce) | alla prossima consegna |
 | M41 | v79 online: in **Fornitori** tocca **Ricette e costo dei piatti** → **Nuova ricetta** → scegli gli ingredienti e le quantità di un piatto vero. Dimmi se il costo torna | Mario o Maurizio | quando hai 5 minuti |
-| M33 | v71 online (18:53): riapri l'app e guarda se il logo JONA all'apertura ora è nitido | Mario | ora |
 | M31 | 📋 10/10 18:23 · Scegliere la miglioria del logo: Ovvia (logo più grande all'apertura), Furba (lune che cadono con rimbalzo), Geniale (4 lune come segno di attesa nell'app, consigliata), Nessuna | Mario | quando vuoi |
 | D29 | 📋 10/10 13:37 · Ottimizzare l'app per Android, iPhone, Mac e Windows (Mario #60, strada 2 «Furba» #64). **v72 online (#67, PR #83)**: campi a 16 px (niente zoom su iPhone, prova `test-campi-16`), giro con WebKit e su computer 1280/1440 su GitHub. Resta solo (b) barra di stato su iPhone installata: non toccata (zona in alto già cambiata e tolta in v54); si guarda solo con una foto da un iPhone con l'app installata | Claude da solo | ora |
 | 🔴 D30 | 📋 11/10 00:03 · **Il progetto su GitHub è ancora pubblico** (23/12, `gh api`: `private:false`): dentro ci sono 8 fatture dei fornitori, nomi dello staff e i messaggi di Mario. Mario l'11/10 ha scelto l'organizzazione privata. Manca: 1) privato subito, dove sta adesso (Mario); 2) poi il trasloco in `Jona-Ristorante-by-YNOY` (passi: «D30 in dettaglio»), a lavoro salvato perché questa chat potrebbe perdere l'accesso. Storia: `archivio/D69/lavoro/voci-lunghe.md`. 👁 Lo vedi: accanto al nome del progetto c'è scritto «Private» · prova: `gh api` con `private:true` | Mario → Claude | ora |
@@ -60,13 +55,10 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 | M29 | Preparare l'account Hotmail per il cambio account (`docs/CAMBIO-ACCOUNT.md`, passi 1-6) | Mario | prima che finisca il limite settimanale |
 | M28 | Chiedere al commercialista se può mandare ogni mese le fatture dei fornitori in formato XML (file .xml o .p7m) | Mario | quando può |
 | M27 | v67 online (dal 10/10): Fornitori → **Importa listini** → foto delle fatture (DAC, Mariano, Nieddittas) → **Trascrivi con Gemini**. Controlla le righe rosse «da controllare» e dimmi cosa non torna | Mario | appena v67 online |
-| M22 | v53 online: chiudi e riapri l'app (o tocca «App da aggiornare»), manda un ordine e guarda l'animazione nuova; dimmi se il bordo bianco su mani e polsini è sparito e se il logo B ti piace | Mario | ora |
 | M23 | 📋 12/10 20:52 · Impostazioni del telefono → cerca «schermo intero» → **App a schermo intero** → Jona Ordini → **Schermo intero** (anche zona fotocamera): toglie la banda nera in alto. Dire a che passo è arrivato | Mario | ora |
-| M26 | Dopo la v63 online: apri l'app (si aggiorna da sola o tocca «App da aggiornare»); i prodotti finti spariscono da soli. Dimmi se ne vedi ancora | Mario | ora (v63 online dal 09/10) |
 | D14 | v62 fatta e online (PR #72). Resta solo la prova su Android della maschera SVG intorno a YNOY (righe/riquadri strani?) | Mario | quando vuoi |
 | D17 | 📋 10/10 19:17 · **Pagina Hotel, ponte con l'app dell'hotel**: online spenta dalla v73. Manca: chiave `PONTE_KEY` quando RVC è pronto (D63), notifiche dei messaggi dell'hotel, foto dei guasti. Campi: `docs/PONTE-RVC.md`; storia: `archivio/D69/lavoro/voci-lunghe.md` | Claude, dopo RVC | dopo |
 | M25 | 📋 11/10 18:30 · v61 online: agenda come Admin Chef o F&B Mauro (NON «Staff»). Prova «Giorno» con gli appunti, un evento per «Persone» (es. solo Maurizio) con «Avvisa subito», «visto da». Poi falla provare a Mauro e dimmi cosa manca per lasciare l'agenda di carta | Mario | ora |
-| M21 | Maurizio riapre l'app (si aggiorna alla v46): se compare «La richiesta non è ancora arrivata» tocca **Riprova**; poi tu lo approvi dalla striscia in cima | Mario | ora |
 | M20 | Dalla v52: Staff → in fondo «Versione di prova» → **Manda la versione di prova** a Chiara, consulenti e proprietari (prima provarla da https://jona-ristorante-by-ynoy-corp.pages.dev/#demo) | Mario | ora (v45 online) |
 | M14 | Inviti nuovi allo staff dall'app (Staff → Invita) + togliere la vecchia icona | Mario | prima dell'apertura (staff ancora in prova) |
 | M17 | Telefono in attesa `ISLyK5…` (nome «Mari…», cognome «S…»): chi è? approvarlo o rifiutarlo (Staff → Telefoni da approvare) | Mario | quando vuoi |
@@ -77,8 +69,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 | M19 | Mauro e Maurizio: contratto «Full time Responsabile» (orario libero) | Mario | ora (v43 online) |
 | M5 | Stampare e appendere il QR da cucina | Mario | quando vuoi |
 | M6 | Maurizio imposta le scadenze dello staff | Maurizio | in stand-by, dopo M2 |
-| M8 | Prove dal vero della v35 | Mario | con calma |
-| M10 | Prova la v36 sul telefono (orari dello staff, video dell'invio) | Mario | quando vuoi |
 | D4 | Contratto visibile anche ai Responsabili; segreto vero? | Claude, dopo la tua scelta | da decidere |
 | D6 | Video dell'invio: migliorarli ancora (macchiolina tra le maniche) | Claude, quando lo chiedi | più avanti |
 | D3 | Sicurezza del Worker (`/invia`, `/promemoria`) | Claude, solo se lo chiedi | in pausa |
@@ -107,7 +97,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 ## 3. Mario a mano
 - ✅ FATTO 14/10 (Mario ha pubblicato le regole). **M45 · Regole di Firestore (v114, coda delle bolle)**: 1) https://console.firebase.google.com/ → progetto **jona-ordini** → menù a sinistra → icona **Firestore Database** → scheda **Regole**; 2) cancella tutto il testo e incolla il contenuto di `firebase/firestore.rules` (te lo mando pronto in chat); 3) **Pubblica**. Serve perché la v114 scrive nella raccolta nuova `coda`: senza la regola il cloud rifiuta in silenzio e la foto resta solo nel telefono.
 - **M14 · Trasloco v37** (M11, M12, M13 fatti; Mario rientrato il 07/10 incollando la chiave del ristorante presa da Firebase, `chiave/ristorante` campo `v`, e approvandosi da Firebase): ora mandare gli inviti allo staff dall'app (prima, se serve: Impostazioni → **Entrata libera** → **Apri per 48 ore**; le regole sono già pubblicate, M18 fatto il 07/10). Il QR da cucina (M5) va fatto DOPO il trasloco.
-- **M10 · Prova la v36**: apri l'app, se esce «App da aggiornare» tocca il banner. Da staff: «I miei orari» mostra solo inizio e fine. Manda un ordine e guarda l'animazione.
 
 ### ⏸ In stand-by, con Maurizio (M1 → M2 → M3, in questo ordine)
 - **M1 · Profilo di Maurizio**: Maurizio crea il suo profilo con l'invito; poi tu vai in **Staff** e lo approvi.
@@ -119,17 +108,4 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 - **M5 · QR da cucina**: **Impostazioni** → **QR da cucina** → **Crea il QR**, stampalo e appendilo.
 - **M6 · Scadenze dello staff**: le imposta Maurizio in **Impostazioni** → **Scadenze per lo staff** (dopo M2).
 
-### M8 · Prove dal vero della v35, con calma
-Una alla volta; dimmi solo «ok» o cosa non va:
-1. Gesto indietro su Android
-2. Pallino delle novità
-3. Invito con codice
-4. «In turno oggi»
-5. Consumi e costi
-6. Promemoria ordini dal server
-7. Scadenze dello staff (dopo M6)
-8. QR da cucina (dopo M5)
-
 Regola decisa da Mario: **il contratto (ore dovute, confronto con le ore fatte) lo vedono solo i capi servizio, mai lo staff.**
-
-Già provato e funziona: vocale da iPad verso Android.

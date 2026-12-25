@@ -33,7 +33,7 @@ let t=(await A.locator('.err-strip').innerText().catch(()=>'')).replace(/\s+/g,'
 ok(/2 errori nuovi sui telefoni/.test(t),'sviluppatore: striscia «2 errori nuovi» ('+t+')');
 await A.click('.err-strip');await A.waitForTimeout(400);
 t=(await A.locator('.sheet').innerText()).replace(/\s+/g,' ');
-ok(/Errori dei telefoni/.test(t)&&/prova scatola nera/.test(t)&&/Mario Test/.test(t),'elenco con messaggio e persona');
+ok(/Errori e avvisi/.test(t)&&/prova scatola nera/.test(t)&&/Mario Test/.test(t),'elenco con messaggio e persona');
 await A.click('[data-a="errSeen"]');await A.waitForTimeout(400);
 ok(await A.locator('.err-strip').count()===0,'«Segna come visti»: la striscia sparisce');
 // un telefono dello staff non vede la striscia

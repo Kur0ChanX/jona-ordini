@@ -1253,8 +1253,11 @@ const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" str
 /* ================= novità (versioni) =================
    Ad ogni versione: aggiungi la voce in cima a NEWS e aumenta APP_VER.
    tutti = staff (parole semplici), chef = in più per l'amministratore, dev = parte tecnica per lo sviluppatore. */
-const APP_VER=132;
+const APP_VER=133;
 const NEWS=[
+  {v:133,data:'2026-12-25',titolo:'Gemini si aggiorna da solo',
+    chef:['Le foto di bolle, listini e fatture, e le risposte di «Chiedi a Jona», usano sempre il Gemini Flash più nuovo fra quelli veloci. Quando Google ne fa uscire uno, l\'app lo prova e passa a quello da sola.','Un motore nuovo entra solo se legge bene due volte una fattura di prova: se scambia prezzo e quantità resta fuori. Se diventa lento, l\'app passa a un altro e lo riprova ogni notte.'],
+    dev:['Impostazioni → «Gemini»: il motore in uso, il pensiero (medio) e l\'ultimo controllo. Il tasto «Errori e avvisi» apre l\'elenco anche senza errori nuovi.','I cambi di motore sono informazioni: la striscia «errori nuovi sui telefoni» compare solo per gli errori veri e per gli avvisi urgenti.','D72: `riaggancio.js` → `pensiero` medio messo dal server, `nati` (motori usciti dopo il primo elenco) in cima dopo 2 esami, mai Pro né Lite; `lenti` (due richieste vere di fila oltre 40 s = dietro agli altri, torna dopo 3 notti con l\'esame sotto 8 s); memoria vecchia riordinata da `adegua`. GET `/errori` risponde anche `g` {uso, t, pensiero}. Prove: `test-riaggancio`, `test-avvisi-motori`.']},
   {v:132,data:'2026-12-24',titolo:'Letture delle foto più sicure',
     tutti:['A volte una bolla la legge il lettore di riserva, che può scambiare prezzo e quantità. Ora in quel caso l\'app non segna niente da sola: in cima trovi «Controlla a mano tutti i prodotti» e su ogni riga vedi cosa ha letto.'],
     chef:['Listini e fatture: le righe del lettore di riserva sono segnate «da controllare» e partono senza spunta. Nel listino entra solo ciò che confermi.','Più foto dello stesso listino si leggono una dopo l\'altra, senza attese in mezzo.','Quando scegli il fornitore per tutte le righe, le spese di consegna restano fuori dal listino.'],
@@ -1318,10 +1321,7 @@ const NEWS=[
   {v:114,data:'2026-10-14',titolo:'Bolla di consegna: scatta e basta',
     chef:['All\'arrivo della merce lo staff fotografa la bolla e può chiudere l\'app: la foto resta salvata nel telefono e si legge da sola, anche senza rete (appena torna) e anche da un altro telefono del ristorante.','A lettura finita ricevi un avviso con prezzi diversi, prodotti mancanti e prodotti in più rispetto all\'ordine.'],
     staff:['Nel Controllo merce basta fotografare la bolla: non serve più toccare «Confronta». Puoi chiudere l\'app, la foto non si perde e la lettura riparte da sola finché non va.'],
-    dev:['D54 strada 3: coda delle letture `CODA` (IndexedDB `jona-kv` chiave `coda_q` + collezione Firestore `coda` con la foto sotto 900 KB in base64), `codaAdd`/`codaFlush`/`codaLeggi`/`codaApplica` (lucchetto `st`/`at`/`lk` con `runTransaction`, scade dopo `CODA_T.lock`), ritentativi `CODA_T.ri` × `riMax` poi ogni `CODA_T.poi`, `codaWatch` su ogni dispositivo aperto (vantaggio `CODA_T.testa` a chi ha scattato). Risultato nell\'ordine (`bolla` o `ricezione.bolla`), `bolInR` lo mette nel foglio del controllo, avviso `tipo` «bolla» ai gestori. `idbKv` spostata in index.html. Regole Firestore: collezione `coda`. Prove `test-bolla` e `test-coda` (emulatore).']},
-  {v:113,data:'2026-10-14',titolo:'Foto di bolle, listini e vini: lettori più veloci',
-    chef:['Le foto di bolle, listini, fatture ed etichette dei vini ora le legge Gemini 2.5 Flash senza «ragionare», con Flash-Lite di riserva: meno attese e meno blocchi dopo 45 secondi.','Se una lettura va oltre 30 secondi resta una riga nella scatola nera: così vediamo i tempi veri.'],
-    dev:['`GEM_LETT` = `f25` → `l25` → `cf` (prima `flash`/`lite` = Gemini 3, ragiona di partenza); `gemCall` aggiunge a `f25` `thinkingConfig.thinkingBudget:0` (400 → senza), `gemLenta` scrive «Lettura lenta» oltre `GEM_LENTA` 30 s. Worker: con `inline_data` il lettore ha `GEM_FOTO_MS` 70 s (testo: `GEM_TRY_MS` 45 s), sempre sotto `GEM_BUDGET` 85 s. v93 spostata in `data/news.json` (E55). Prove in `test-bolla`, `test-gemini-server`, `test-cantina`.']}
+    dev:['D54 strada 3: coda delle letture `CODA` (IndexedDB `jona-kv` chiave `coda_q` + collezione Firestore `coda` con la foto sotto 900 KB in base64), `codaAdd`/`codaFlush`/`codaLeggi`/`codaApplica` (lucchetto `st`/`at`/`lk` con `runTransaction`, scade dopo `CODA_T.lock`), ritentativi `CODA_T.ri` × `riMax` poi ogni `CODA_T.poi`, `codaWatch` su ogni dispositivo aperto (vantaggio `CODA_T.testa` a chi ha scattato). Risultato nell\'ordine (`bolla` o `ricezione.bolla`), `bolInR` lo mette nel foglio del controllo, avviso `tipo` «bolla» ai gestori. `idbKv` spostata in index.html. Regole Firestore: collezione `coda`. Prove `test-bolla` e `test-coda` (emulatore).']}
 ];
 /* Le novità dalla v91 in giù stanno in data/news.json (v101, scaricate solo quando si apre «Novità»: newsOld). */
 
@@ -3783,9 +3783,9 @@ async function gemCall(body,lettore,sig){const t0=Date.now(),n=GEM_SOST[lettore]
 async function gemCall0(body,lettore,sig){const gc=body.generationConfig||{};
   if(lettore==='f25'&&!gc.thinkingConfig){const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingBudget:0}})}),lettore,sig);if(r.st!==400)return r}
   return gemCall1(body,lettore,sig)}
-// Gemini 3 ragiona di partenza (lento): thinkingLevel «minimal» al posto di thinkingBudget 0; 400 → stessa richiesta senza thinkingConfig
+// Al posto di thinkingBudget 0: Flash col pensiero medio (v133, richiesta 25/12; «minimal» lo rifiutano quasi tutti i Flash nuovi e senza livello ragionano al massimo), Lite col minimo; 400 → stessa richiesta senza thinkingConfig
 async function gemSostCall(body,n,sig){const gc=Object.assign({},body.generationConfig||{}),fin=r=>r.txt?Object.assign(r,{lettore:r.lettore||n}):r;
-  const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingLevel:'minimal'}})}),n,sig);
+  const r=await gemCall1(Object.assign({},body,{generationConfig:Object.assign({},gc,{thinkingConfig:{thinkingLevel:n==='lite'?'minimal':'medium'}})}),n,sig);
   if(r.st!==400||(sig&&sig.aborted))return fin(r);
   delete gc.thinkingConfig;return fin(await gemCall1(Object.assign({},body,{generationConfig:gc}),n,sig))}
 function gemLenta(r,lettore,t0){const s=Math.round((Date.now()-t0)/1000);if(r.txt&&lettore&&s>GEM_LENTA)errLog('Lettura lenta: '+gemNome(lettore)+' '+s+' s');return r}
@@ -5310,7 +5310,7 @@ function settingsSheet(){
   <div class="btns" style="margin:4px 0 8px"><button type="button" class="btn primary sm" data-a="cfgSave">${ic('check')} Salva</button></div>
   <div class="setrow"><div><b>Timbratura con QR</b><span>${tbOn()?'Accesa: lo staff timbra dalla voce Orari':'Spenta'}</span></div><div class="seg">${[[1,'Accesa'],[0,'Spenta']].map(([k,l])=>`<button type="button" aria-pressed="${tbOn()===!!k}" data-a="tbSet" data-v="${k}">${l}</button>`).join('')}</div></div>
   ${tbOn()?`<div class="btns" style="margin:4px 0 8px"><button type="button" class="btn ghost sm" data-a="tbQr">${ic('qr')} QR da stampare</button></div>`:''}
-  ${funzRows()}
+  ${isDev(realU())?gemRow():''}${funzRows()}
   ${S.db.kind==='firebase'?qfRow()+ptRow():''}
   ${promRows()}
   <div class="setrow"><div><b>Tema</b><span>Su questo dispositivo</span></div><div class="seg">${[['auto','Auto'],['light','Chiaro'],['dark','Scuro']].map(([k,l])=>`<button type="button" aria-pressed="${th===k}" data-a="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -6034,14 +6034,19 @@ async function errFlush(){if(!ERR.q.length||ERR.busy||!errOk())return;ERR.busy=1
   try{const r=await fetch(PUSH_URL+'/errori',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await algTok()},body:JSON.stringify({e:l})});if(r.status>=500)ERR.q.unshift(...l)}
   catch(_){ERR.q.unshift(...l)}finally{ERR.busy=0}}
 async function errLoad(){if(!errOk()||!isDev(realU()))return;ERR.at=now();
-  try{const r=await fetch(PUSH_URL+'/errori',{headers:{authorization:'Bearer '+await algTok()}});if(r.ok){ERR.list=(await r.json()).e||[];schedule()}}catch(_){}}
+  try{const r=await fetch(PUSH_URL+'/errori',{headers:{authorization:'Bearer '+await algTok()}});if(r.ok){const j=await r.json();ERR.list=j.e||[];ERR.mot=j.g||null;schedule()}}catch(_){}}
 setInterval(()=>{errFlush();if(now()-ERR.at>600000)errLoad()},60000);
-const errNew=()=>{const v=Number(ls('jona_err_vis')||0);return ERR.list.filter(e=>e.t>v)};
+// v133: le righe dei motori di Gemini sono informazioni (il server si arrangia da solo): contano come errori solo le urgenti
+const errInfo=e=>e.p==='motori'&&!/^URGENTE/.test(e.m||'');
+const errNew=()=>{const v=Number(ls('jona_err_vis')||0);return ERR.list.filter(e=>e.t>v&&!errInfo(e))};
+const GEM_PENS={minimal:'minimo',low:'basso',medium:'medio',high:'alto',xhigh:'massimo'};
+const gemMotTxt=()=>{const g=ERR.mot;return(g&&g.uso?`Usa <strong>${esc(g.uso)}</strong>${GEM_PENS[g.pensiero]?', pensiero '+GEM_PENS[g.pensiero]:''}. `:'')+'Quando un Flash gratuito più nuovo è pronto e veloce, il server passa a quello da solo.'+(g&&g.t?' Ultimo controllo: '+esc(new Date(g.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':'')};
+const gemRow=()=>`<div class="setrow"><div><b>Gemini</b><span>${gemMotTxt()}</span></div><button type="button" class="btn ghost sm" data-a="errOpen">Errori e avvisi</button></div>`;
 function errStrip(){if(!isDev(realU())||S.wallMode||DEMO)return'';if(!ERR.at)setTimeout(errLoad,3000),ERR.at=1;const l=errNew();if(!l.length)return'';
   return`<button type="button" class="ag-strip err-strip" data-a="errOpen">${ic('warn')}<span><b>${l.length===1?'1 errore nuovo':l.length+' errori nuovi'} sui telefoni</b> Tocca per vederli (solo sviluppatore)</span></button>`}
 function errSheet(){const nm=u=>{const x=D().staff[u];return x?fullName(x):(u||'?')};
-  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Errori dei telefoni<div class="sh-s">Ultimi 100, i più recenti in alto</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
-  ${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))} · v${esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
+  openSheet({render:()=>`<div class="grab"></div><div class="sh-h"><div class="sh-t">Errori e avvisi<div class="sh-s">Ultimi 100, i più recenti in alto</div></div><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Chiudi">${ic('x')}</button></div>
+  ${ERR.mot?`<p class="muted" style="margin:0 0 12px"><b>Gemini</b> · ${gemMotTxt()}</p>`:''}${ERR.list.length?`<div class="panel">${ERR.list.map(e=>`<div class="row"><div class="row-i"><div class="row-t">${esc(e.m)}${e.n>1?` <span class="tag">×${e.n}</span>`:''}</div><div class="row-m">${esc(new Date(e.t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(nm(e.u))}${e.u==='server'?'':' · v'+esc(e.v||'?')}${e.p?' · '+esc(e.p):''}</div>${e.s?`<pre class="err-s">${esc(e.s)}</pre>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Nessun errore registrato.</p>'}
   <div class="btns col" style="margin-top:14px"><button type="button" class="btn primary block" data-a="errSeen">Segna come visti</button></div>`})}
 /* richieste da approvare (telefoni e profili) in cima a ogni scheda dei gestori, con Approva e Rifiuta */
 function phStrip(me){if(!canUnlock(realU())||!realU()||S.wallMode)return'';const mg=isMgr(realU());

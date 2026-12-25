@@ -459,7 +459,9 @@ const MOT_DICE = {
   motore: x => "Gemini: " + x.da + " non va più, ora uso " + x.a + ". Tutto funziona.",
   spostato: x => "Google ha spostato " + x.id + " da " + x.da + " a " + x.a + ": lo ricontrollo da solo.",
   pensione: x => "Google spegnerà " + x.id + " (" + x.quando + "): passo prima a un altro motore.",
-  nuovo: x => "Motore Gemini nuovo: " + x.id + ". Non lo uso: potrebbe costare.",
+  migliore: x => "Flash più nuovo pronto: " + x.a + ". L'ho provato, legge bene ed è veloce: ora uso quello, al posto di " + x.da + ". Non devi fare niente.",
+  lento: x => "Gemini: " + x.da + " è diventato lento, ora uso " + x.a + ". Lo riprovo da solo ogni notte. Non devi fare niente.",
+  nuovo: x => "Motore Gemini nuovo: " + x.id + ". Non lo uso da solo, perché sulla chiave risulta una carta di pagamento.",
   riserva: x => "Google non risponde (" + x.perche + "): leggo con la riserva.",
   chiave: x => "URGENTE · Google rifiuta la chiave Gemini (" + x.st + "): serve una chiave nuova. Intanto risponde la riserva.",
   "legge-male": x => "URGENTE · " + x.id + " ha sbagliato la foto di prova: controllare le letture.",
@@ -679,7 +681,9 @@ async function errLeggi(env) {
   const db = await errDb(env);
   if (!db) return json({ e: [] });
   const r = await db.prepare("SELECT t, u, v, m, s, p, n FROM err ORDER BY id DESC LIMIT 100").all();
-  return json({ e: r.results || [] });
+  // v133: il motore di Gemini in uso, per la riga in cima (uso, quando ha guardato l'elenco, livello di pensiero)
+  const m = await promDb(env).then(d => promGet(d, "gemini")).catch(() => null);
+  return json({ e: r.results || [], g: m && m.uso ? { uso: m.uso, t: m.elencoT || 0, pensiero: (m.senzaPensiero || {})[m.uso] ? "" : m.livello || "" } : null });
 }
 
 // ---- ponte con l'app dell'hotel (RVC, v73): messaggi nel primo D1. Forma e tipi in docs/PONTE-RVC.md ----

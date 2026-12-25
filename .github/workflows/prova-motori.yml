@@ -3,6 +3,10 @@
 name: Prova motori Gemini
 on:
   workflow_dispatch:
+    inputs:
+      cosa:
+        description: 'motori (la prova intera) o tempi (quanto ci mette ogni motore)'
+        default: motori
   pull_request:
     types: [labeled]
 permissions:
@@ -11,13 +15,13 @@ jobs:
   prova:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'prova-motori'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/prova-motori.mjs
+      - run: node tools/prova-${{ inputs.cosa == 'tempi' && 'tempi' || 'motori' }}.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Controllo delle chiavi (lo stesso del lunedì, chiavi.yml)
