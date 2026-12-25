@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B66
+📌 Di cosa parliamo: il kit è l'insieme delle mie regole di lavoro e dei miei controlli automatici. È uscito il Kit 130. Due file li cambio solo col tuo sì scritto qui: la guardia (il controllo che ferma i comandi pericolosi) e le impostazioni di Claude nel progetto.
+Installo il Kit 130 con questi due file?
+1 · Sì, tutto (consiglio)
+2 · Sì, ma il pensiero resta fisso su medio
+3 · No, resto al Kit 129
+💡 Consiglio: la 1, perché la guardia nuova ferma anche una chiave o una password che sta per finire su GitHub, e il livello di pensiero torna una scelta tua.

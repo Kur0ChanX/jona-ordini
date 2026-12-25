@@ -13,6 +13,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
+- 25/12 · 🟨 Main r24 · 📮 B66 · ❓ Kit 130, provato in una copia (prove del kit verdi): cambio la guardia (ferma anche chiavi e password verso GitHub) e le impostazioni (via le 2 righe del vecchio pannello e il pensiero fisso su medio)? 1 · Sì, tutto (consiglio) · 2 · Sì, ma il pensiero resta fisso su medio · 3 · No, resto al Kit 129
 - 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 129 non ci sono ancora
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
