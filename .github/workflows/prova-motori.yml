@@ -3,6 +3,10 @@
 name: Prova motori Gemini
 on:
   workflow_dispatch:
+    inputs:
+      cosa:
+        description: 'motori (la prova intera) o tempi (quanto ci mette ogni motore)'
+        default: motori
   pull_request:
     types: [labeled]
 permissions:
@@ -17,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/prova-motori.mjs
+      - run: node tools/prova-${{ inputs.cosa == 'tempi' && 'tempi' || 'motori' }}.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Controllo delle chiavi (lo stesso del lunedì, chiavi.yml)

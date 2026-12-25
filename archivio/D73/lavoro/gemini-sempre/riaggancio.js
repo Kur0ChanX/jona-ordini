@@ -97,7 +97,7 @@ const lento = (s, i) => !!(s.lenti && s.lenti[i]);
 const grado = (s, i, conLenti = true) => { const n = Object.keys(s.nati).sort((a, b) => s.nati[b] - s.nati[a]).indexOf(i), a = AMMESSI.indexOf(i); return (s.pensione[i] ? 1000 : 0) + (conLenti && lento(s, i) ? 700 : 0) + (n >= 0 ? n : a >= 0 ? 100 + a : /lite/.test(i) ? 900 : 500); };
 const RIGHE = [["412", "6", "11[.,]50"], ["0?87", "12", "1[.,]85"], ["530", "24", "1[.,]32"], ["219", "5", "8[.,]90"], ["764", "25", "0[.,]78"]];
 // esame dei motori: una fattura finta. Chi scambia quantità e prezzo, o salta una riga, non entra
-const ESAME = {
+export const ESAME = {
   corpo: { contents: [{ role: "user", parts: [{ text: "Fattura di un fornitore. Per ogni riga scrivi solo: codice;quantità;prezzo unitario. Niente altro." }, { inline_data: { mime_type: "image/png", data: FATTURA } }] }], generationConfig: { temperature: 0 } },
   giusto: x => RIGHE.every(([c, q, p]) => new RegExp("(^|\\n)\\W*" + c + "\\D{1,4}" + q + "([.,]0+)?\\D{1,8}" + p + "(?!\\d)").test(x)),
 };
