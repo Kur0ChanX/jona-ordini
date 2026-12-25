@@ -9,7 +9,9 @@ uguali, scritta al centro del suo tasto, barra a colonne uguali, scritta disegna
 icona del tasto spostata dal margine per una scritta nascosta): devono uscire SOLO i 7 storti, uno per caso. Poi la stessa pagina corretta (tutto a posto, uscita 0), l'errore d'uso (uscita 2), il segno della misura solo
 dentro `.git` e le foto solo nella cartella data. Senza Playwright o senza browser la prova si salta, dicendolo."""
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -106,6 +108,16 @@ CORRETTI = f"""
 """
 
 
+SCOSSA = """<script>
+let volte = 1;
+new MutationObserver(() => {
+  if (!volte || !document.getElementById('allinea-trasparente')) return;
+  volte--; document.body.style.marginTop = '5px';
+  setTimeout(() => { document.body.style.marginTop = ''; }, 300);
+}).observe(document.head, { childList: true });
+</script>"""
+
+
 def pagina(corpo):
     return ('<!doctype html><html lang="it"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Prova allineamenti</title>'
@@ -134,13 +146,28 @@ def browser_pronto(cartella):
     return '' if r.returncode == 0 else (r.stderr.strip().splitlines() or ['errore'])[-1]
 
 
+def comune_del_computer(t):
+    """C21-foto: nel progetto Playwright non c'è, sul computer sì (NODE_PATH, come nel contenitore cloud): si usa quello."""
+    finto = t / 'comuni' / 'playwright'
+    finto.mkdir(parents=True)
+    (finto / 'package.json').write_text('{"name": "playwright", "main": "index.js"}', encoding='utf-8')
+    (finto / 'index.js').write_text("exports.chromium = { launch: async () => { throw new Error('preso dal computer'); } };", encoding='utf-8')
+    (t / 'allineamenti.mjs').write_text(PROGRAMMA.read_text(encoding='utf-8'), encoding='utf-8')
+    (t / 'pagina.html').write_text('<p>ciao</p>', encoding='utf-8')
+    r = subprocess.run(['node', 'allineamenti.mjs', 'pagina.html'], cwd=t, capture_output=True, text=True, timeout=60,
+                       env={**os.environ, 'NODE_PATH': str(t / 'comuni')})
+    ok('preso dal computer' in r.stdout + r.stderr, f'senza Playwright nel progetto si usa quello del computer: {(r.stdout + r.stderr)[-200:]}')
+    shutil.rmtree(t)
+
+
 def main():
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
+        comune_del_computer(t / 'senza-suo')
         perche = browser_pronto(t)
         if perche:
             print(f'SALTATA: niente browser per le misure ({perche}). Si prova dove c\'è Playwright col suo browser.')
-            return 0
+            return 1 if sbagli else 0
 
         finta = t / 'finta.html'
         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
@@ -173,6 +200,19 @@ def main():
         misure = segno.get('misure', [])
         ok(len(misure) == 2 and all(m.get('problemi') == 0 for m in misure) and segno.get('ultima'),
            'segno della misura in .git/allineamenti.json (2 misure, 0 problemi)')
+
+        # C24-za: la pagina si muove per un istante fra le due foto, una volta sola → la seconda misura non conferma: a posto
+        scossa = t / 'scossa.html'
+        scossa.write_text(pagina(GIUSTI + CORRETTI + SCOSSA), encoding='utf-8')
+        e, testo = lancia(t, str(scossa), '--larghezze', '390')
+        ok(e == 0, f'disturbo di un istante: nessun falso «fuori centro» (uscita {e}):\n' + testo)
+
+        # causa provata in RVC (E802): la pagina cambia altezza fra le due foto. Due volte di fila: la seconda misura «confermava» il falso
+        for volte, atteso in ((2, 0), (99, 1)):
+            scossa.write_text(pagina(GIUSTI + CORRETTI + SCOSSA.replace('volte = 1', f'volte = {volte}')), encoding='utf-8')
+            e, testo = lancia(t, str(scossa), '--larghezze', '390')
+            ok(e == atteso and 'fuori centro' not in testo and ('pagina che si muove' in testo) == bool(atteso),
+               f'pagina che cambia altezza fra le foto, {volte} volte: ' + ('si rimisura, a posto' if not atteso else '«pagina che si muove», mai un numero falso') + f' (uscita {e}):\n' + testo)
 
         e, testo = lancia(t)
         ok(e == 2 and 'Uso:' in testo, 'senza pagina: errore d\'uso (uscita 2)')

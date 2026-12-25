@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di .claude/hooks/domanda_codice.py (chiamato da da-solo.py prompt): «B400» da solo fa arrivare alla chat il testo
 # intero della domanda, da copiare, con le sue foto. Progetto finto.
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(QUI, '.claude', 'hooks', 'da-solo.py')
@@ -24,8 +24,9 @@ with tempfile.TemporaryDirectory() as d:
     domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
     scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
     scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
+    scrivi(f'{d}/docs/domande/B402.txt', domanda('B402', 'Che misura'))
     scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
-    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
+    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n- 22/12 · 📮 B402 · ❓ misura, tolta\n')
     scrivi(f'{d}/archivio/colori.jpg', 'x')
     riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
     testo = lambda t: [{'type': 'text', 'text': t}]
@@ -50,8 +51,12 @@ with tempfile.TemporaryDirectory() as d:
     for p in ('B400', 'b 400?', 'domanda B400', '400', ' B400. '):
         r = manda(p)
         controlla('decision' not in r and 'Che colore' in nota(r) and '1 · Sì\n\n2 · No' in nota(r) and 'scrivi: B400 1' in nota(r), f'«{p}»: la domanda torna intera')
+    controlla(re.search(r'(?m)^🔁 DOMANDA B400\b', nota(r)) and not re.search(r'(?m)^\W*DOMANDA B400\b', nota(r).replace('🔁 DOMANDA B400', '')),
+              'un titolo solo, nella forma delle domande rifatte: due righe facevano chiedere allo Stop anche le altre (24/12)')
     r = manda('B401')
     controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
+    r = manda('B402')  # C24-y: chiusa senza «✅ …» nella riga
+    controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
     r = manda('B400 e B501')
     controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
     for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):

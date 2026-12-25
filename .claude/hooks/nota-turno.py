@@ -17,10 +17,12 @@ Usi:
                21/12 21:55, chat di RVC risvegliata da un'altra chat: ripeteva fatti e lista «Aspettano te» già scritti).
   stop (Stop): ricorda il fondo già mostrato (.git/fondo-visto.json) e, se il messaggio ripete righe che Mario ha già
                letto senza aver scritto in mezzo, scrive la nota. Non ferma mai.
-  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie. Niente note: niente uscita.
+  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie; ricorda il ramo rimasto indietro all'avvio (C24-zd).
+                              Niente da dire: niente uscita.
 Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-nota-turno.py
 """
 import difflib
+import importlib.util
 import json
 import os
 import re
@@ -45,6 +47,16 @@ def leggi(file):
         return [n for n in note if isinstance(n, dict) and n.get('testo')] if isinstance(note, list) else []
     except (OSError, ValueError):
         return []
+
+
+def ricordo(file):
+    """→ il dizionario di un file di memoria di fine-turno.py, {} se manca o è rotto."""
+    try:
+        with open(file, encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def scrivi(file, note):
@@ -75,20 +87,26 @@ def ferma(nome, testo, sessione=''):
 CODA = 3_000_000  # byte del registro da leggere, dalla fine
 MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
-FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*$)*', re.M)
+FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
 
 
 def finali(registro):
-    """→ i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
-    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio fermato da un controllo
-    dello Stop e poi coperto dagli strumenti non è letto: l'app lo nasconde (22/12)."""
+    """→ i testi di `finali_con_ora`."""
+    return [t for _, t in finali_con_ora(registro)]
+
+
+def finali_con_ora(registro):
+    """→ [(ora del registro, testo)]: i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
+    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio finale fermato
+    da un controllo dello Stop resta visibile anche se poi la chat usa uno strumento (video di Mario del 24/12, 13:59; fino a lì il kit
+    credeva di no e lo faceva riscrivere). Il testo a metà turno invece si vede ma non è un messaggio finale."""
     try:
         with open(registro, 'rb') as f:
             f.seek(max(0, os.path.getsize(registro) - CODA))
             righe = f.read().split(b'\n')
     except OSError:
         return []
-    out, testo, fermato = [], '', False
+    out, testo, fermato, ora = [], '', False, ''
     for riga in righe:
         try:
             d = json.loads(riga)
@@ -109,61 +127,45 @@ def finali(registro):
         scritto = '\n'.join(str(b.get('text') or '') for b in pezzi if b.get('type') == 'text').strip()
         if d.get('type') == 'assistant':
             if any(b.get('type') == 'tool_use' for b in pezzi):
-                testo, fermato = '', False  # testo fra gli strumenti: l'app lo nasconde, non è un messaggio finale
+                if fermato and testo:
+                    out.append((ora, testo))
+                testo, fermato = '', False  # testo a metà turno: non è un messaggio finale
             elif scritto:
                 if fermato and testo:
-                    out.append(testo)  # riscritto senza strumenti: li vede tutti e due
-                testo, fermato = scritto, False
+                    out.append((ora, testo))  # riscritto senza strumenti: li vede tutti e due
+                testo, fermato, ora = scritto, False, str(d.get('timestamp') or '')
         elif d.get('type') == 'user' and not any(b.get('type') == 'tool_result' for b in pezzi) and (scritto or pezzi):
             if scritto.startswith('Stop hook feedback'):
                 fermato = True
                 continue
             if testo:
-                out.append(testo)
+                out.append((ora, testo))
             testo, fermato = '', False
             if not d.get('isMeta') and not MACCHINA.match(scritto):
                 out = []  # ha scritto Mario: da qui si riparte
     return out
 
 
-# C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): un link apre la chat sull'ultimo messaggio; se la chat
-# scrive ancora dopo una domanda senza risposta, il messaggio si chiude con la domanda in breve, coi numeri già letti.
-ANCORA = re.compile(r'^[\s>*_]*🔁[\s*_]*ANCORA APERTA\b.*(?:\n(?!\s*(?:───|⚙️|⚠️)).*)*', re.M)
-RIPETE = re.compile(r'🔁|te la ripropongo|la più importante fra le altre|una rimasta indietro')
+# C24-n (video di Mario del 24/12, B457 = 1): di notte 38 messaggi, quasi tutti di 600-1.300 lettere, coi numeri che cambiavano
+# dall'uno all'altro. Mentre la chat lavora e Mario non scrive basta una riga; il riassunto va nel messaggio in cui si ferma.
+CRONACA_RIGHE, CRONACA_LETTERE = 3, 500
+DOMANDE_O_PASSI = re.compile(r'(?m)^[\s>*_#]*(?:❓|👉)')
 
 
-def ancora_aperte(gitdir, progetto):
-    """→ «🔁 ANCORA APERTA · B<n> · domanda» e le scelte senza pro e contro, per le domande dell'ultimo blocco ❓ che Mario ha
-    letto e a cui non ha risposto (non ha più scritto, la riga è ancora in Da fare); '' = niente."""
-    try:
-        with open(os.path.join(gitdir, 'domande-ultime.json'), encoding='utf-8') as f:
-            ultime = json.load(f)
-        if ultime.get('segno') != os.path.getmtime(os.path.join(gitdir, 'scorta-msg.md')):
-            return ''
-        with open(os.path.join(progetto, 'docs', 'DA-FARE.md'), encoding='utf-8') as f:
-            aperte = set(re.findall(r'^\s*- .*?📮 B(\d+) · ❓', f.read(), re.M))
-    except (OSError, ValueError, AttributeError):
-        return ''
-    out, dentro = [], None
-    for r in str(ultime.get('testo') or '').split('\n'):
-        r = re.sub(r'[*_`>]', '', r).strip().lstrip('-• ')
-        m = re.match(r'(?:🔁\s*)?DOMANDA\b\s*(?:B(\d+))?(.*)', r)
-        if m:
-            dentro = {'n': m[1], 'titolo': RIPETE.sub('', m[2]).strip(' ·🛑❗️'), 'scelte': []} if m[1] in aperte else None
-            out += [dentro] if dentro else []
-        elif dentro and r.startswith('📌') and not dentro['titolo']:
-            dentro['titolo'] = re.sub(r'^📌\s*(?:Di cosa parliamo:)?\s*', '', r)[:110]
-        elif dentro and re.match(r'\d+ · ', r):
-            dentro['scelte'].append('- ' + re.split(r'\s*(?:👍|👎|Pro:|Contro:)', r)[0].rstrip(' .'))
-    return '\n\n'.join(f"**🔁 ANCORA APERTA · B{d['n']} · {d['titolo']}**\n" + '\n'.join(d['scelte']) for d in out)
+def lavora_ancora(dati):
+    """Finito questo turno la chat riparte da sola? (da-solo.py); nel dubbio no."""
+    s = importlib.util.spec_from_file_location('da_solo', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m.lavora_ancora(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
 
 
 def righe_piene(testo):
-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «ANCORA APERTA»)."""
+    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
     out = []
-    for r in ANCORA.sub('', FONDO.sub('', testo)).split('\n'):
+    for r in FONDO.sub('', testo).split('\n'):
         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
-        if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌')):
+        if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
             out.append(r)
     return out
 
@@ -186,14 +188,25 @@ def stop(dati):
             segno = os.path.getmtime(os.path.join(os.path.dirname(file), 'scorta-msg.md'))
         except OSError:
             segno = 0
-        scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': m.group(0).strip()})
-    breve = ancora_aperte(os.path.dirname(file), os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or '.') if file else ''
-    mancano = [n for n in re.findall(r'ANCORA APERTA · B(\d+)', breve) if not re.search(rf'\bB{n}\b', FONDO.sub('', testo))]
-    if mancano:
-        ferma('domanda-in-fondo', 'In fondo al messaggio mancava la domanda ancora aperta: B' + ', B'.join(mancano) + '. Mario apre '
-              'la chat e la cerca lì (22/12). Al prossimo messaggio copia il FONDO di tools/fine-turno.py («🔁 ANCORA APERTA»).',
+        visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
+        if 'le stesse di prima' in fondo.split('\n')[0]:  # le righe non ci sono: valgono quelle dell'ultima volta (C24-zg)
+            fondo = '\n'.join([fondo, *str(ricordo(visto).get('fondo', '')).split('\n')[1:]])
+        scrivi(visto, {'segno': segno, 'fondo': fondo})
+    if file:
+        piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero
+        p, piatto = ricordo(piano), ' '.join(testo.replace('*', '').split())
+        voci = [' '.join(r.replace('*', '').split())[:40] for r in str(p.get('testo', '')).split('\n')[1:] if r.strip()]
+        if voci and p.get('uscito') != p['testo'] and sum(v in piatto for v in voci) * 2 > len(voci):
+            scrivi(piano, dict(p, uscito=p['testo']))
+    prima = finali(dati.get('transcript_path') or '')
+    corpo = DOMANDE_O_PASSI.split(testo)[0]
+    righe = righe_piene(corpo)
+    troppo = prima and (len(righe) > CRONACA_RIGHE or sum(map(len, righe)) > CRONACA_LETTERE) and lavora_ancora(dati)
+    if troppo:
+        ferma('cronaca', f'Mario non ha scritto e tu stai ancora lavorando: {len(righe)} righe di cronaca. Mentre lavori UNA riga (il pezzo '
+              'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
               str(dati.get('session_id') or ''))
-    doppie = ripetute(testo, finali(dati.get('transcript_path') or ''))
+    doppie = ripetute(testo, prima)
     if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
@@ -201,7 +214,29 @@ def stop(dati):
     return 0
 
 
+def ramo_da_rifare():
+    """C24-zd (24/12, prova di Mario in RVC): all'avvio GitHub non rispondeva e la chat è rimasta sul ramo suo col kit vecchio. Il segno lo mette
+    e lo toglie avvio-check.py."""
+    cartella = os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.git')
+    segno, preso = os.path.join(cartella, 'ramo-da-rifare'), os.path.join(cartella, 'FETCH_HEAD')
+    try:
+        with open(segno, encoding='utf-8') as f:
+            ramo = f.read().strip()
+        with open(os.path.join(cartella, 'HEAD'), encoding='utf-8') as f:
+            sul_ramo = f.read().strip() == f'ref: refs/heads/{ramo}'
+        if sul_ramo and os.path.getmtime(preso) > os.path.getmtime(segno):  # C24-ze: la chat ha rimediato a mano
+            with open(preso, encoding='utf-8') as f:
+                if f"branch '{ramo}'" in f.read():
+                    return
+    except OSError:
+        if not os.path.exists(segno):
+            return
+    print(f'ATTENZIONE ramo: all\'avvio GitHub non ha risposto: questa chat può non essere su {ramo}, o avere file e kit vecchi. '
+          'Prima di rispondere, anche a una richiesta di una riga: python3 -I .claude/hooks/avvio-check.py --ramo')
+
+
 def inizio(dati):
+    ramo_da_rifare()
     file = percorso()
     if not file or not os.path.isfile(file):
         return 0

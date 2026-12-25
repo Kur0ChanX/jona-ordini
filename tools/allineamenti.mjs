@@ -24,6 +24,7 @@
 // `allineamenti.py` prima che una foto dell'app parta verso Mario.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 // `dentroTesto` più largo di `dentro`: Chrome disegna le scritte su pixel interi, quindi la STESSA cifra centrata dal CSS
@@ -416,9 +417,34 @@ function giudicaPixel({ prima, dopo, lista, T }) {
   });
 }
 
-// Misura completa da Playwright: la scansione nella pagina, poi le scritte nei bollini al pixel.
+// Misura completa da Playwright. Un problema vale solo se si ripete uguale in una seconda misura (C24-za, chat RVC del 24/12: 1 giro
+// su circa 34 dava un falso «fuori centro», la pagina si muoveva per un istante fra le due foto). Costa solo quando c'è un problema.
 export async function misura(page, opz = {}) {
+  const prima = await misuraFerma(page, opz);
+  if (!prima.length || prima[0].tipo === 'mossa') return prima;
+  await page.waitForTimeout(400);
+  const poi = await misuraFerma(page, opz);
+  if (poi[0]?.tipo === 'mossa') return poi;
+  const vicini = (a, b) => (a === undefined && b === undefined) || Math.abs(a - b) <= 0.5;
+  return prima.filter((p) => poi.some((q) => q.tipo === p.tipo && q.dove === p.dove && vicini(p.x, q.x) && vicini(p.y, q.y)));
+}
+
+// Causa provata dalla chat RVC (E802, 24/12): un avviso che scade cambia l'altezza della pagina fra le due foto, un foglio appoggiato in
+// basso si sposta e nasce un «fuori centro» finto. Pagina cambiata d'altezza nel mezzo = misura da rifare, 3 volte; poi si dice perché.
+async function misuraFerma(page, opz) {
+  for (let giro = 0; giro < 3; giro++) {
+    if (giro) await page.waitForTimeout(700);
+    const problemi = await misuraUna(page, opz);
+    if (problemi) return problemi;
+  }
+  return [{ tipo: 'mossa', dove: opz.zona || 'pagina', cosa: 'pagina che si muove: cambia altezza durante la misura, 3 volte su 3. Aspettare che sia ferma (avvisi, caricamenti), poi rimisurare' }];
+}
+
+// Una misura: la scansione nella pagina, poi le scritte nei bollini al pixel. null = la pagina ha cambiato altezza nel mezzo.
+async function misuraUna(page, opz) {
   const T = { ...TOLLERANZE, ...(opz.tolleranze || {}) };
+  const alta = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const altezza = await alta();
   const tutti = await page.evaluate(scansione, { zona: opz.zona || null, tolleranze: T, pixel: opz.pixel !== false });
   const lista = tutti.filter((p) => p.tipo === 'pixel');
   const problemi = tutti.filter((p) => p.tipo !== 'pixel');
@@ -445,6 +471,8 @@ export async function misura(page, opz = {}) {
       document.head.append(s);
     });
     const dopo = await foto();
+    // larghezza e altezza di un PNG stanno nei byte 16-23: i primi 32 caratteri in base64
+    if (prima.slice(0, 32) !== dopo.slice(0, 32) || altezza !== await alta()) return null;
     problemi.unshift(...await page.evaluate(giudicaPixel, { prima, dopo, lista, T }));
   } finally {
     await page.evaluate(() => {
@@ -480,12 +508,24 @@ async function cerchia(page, problemi) {
   }, problemi);
 }
 
-// Browser del progetto (Playwright); se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
-export async function apriBrowser() {
-  let playwright;
-  try { playwright = await import('playwright'); } catch {
-    try { playwright = await import('@playwright/test'); } catch { throw new Error('Playwright non c\'è: npm i -D @playwright/test'); }
+// Playwright del progetto; se non c'è, quello installato per tutto il computer (nel contenitore cloud c'è già, ma
+// `import` non guarda lì: senza questo la misura non partiva mai nei progetti senza Playwright loro, C21-foto).
+async function trovaPlaywright() {
+  for (const nome of ['playwright', '@playwright/test']) {
+    try { return await import(nome); } catch { /* si prova il prossimo */ }
   }
+  const comuni = [...(process.env.NODE_PATH || '').split(path.delimiter), path.resolve(path.dirname(process.execPath), '..', 'lib', 'node_modules')];
+  for (const cartella of comuni.filter(Boolean)) {
+    for (const nome of ['playwright', '@playwright/test']) {
+      try { return createRequire(path.join(cartella, 'qui.js'))(path.join(cartella, nome)); } catch { /* si prova il prossimo */ }
+    }
+  }
+  throw new Error('Playwright non c\'è: npm i -D @playwright/test');
+}
+
+// Browser di Playwright; se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
+export async function apriBrowser() {
+  const playwright = await trovaPlaywright();
   try { return await playwright.chromium.launch(); } catch (e) {
     if (fs.existsSync('/opt/pw-browsers/chromium')) return playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     throw new Error(`Browser non trovato: ${String(e.message).split('\n')[0]}`);

@@ -1,4 +1,4 @@
-# Regole di lavoro · Kit 124 · 23/12/2026
+# Regole di lavoro · Kit 129 · 25/12/2026
 
 Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», lette dal file prima di quel lavoro (con lo strumento Skill restano in chat per sempre).
 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.
@@ -17,7 +17,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `⚠️ ATTENZIONE` (solo se serve).
 - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
-- **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
+- **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (scritto fra gli strumenti resta in mezzo). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
 - **Turni**: i messaggi di Mario mi arrivano anche a turno aperto: lo chiudo a pezzo finito e spedito; le aggiunte in coda (→ skill `domande`). Comandi lunghi in sottofondo.
 - Tutto ciò che chiedo a Mario dice prima a cosa serve; ogni posto che gli dico di aprire, col suo link cliccabile; cose da fare a mano → skill `domande` «Passi a mano»; foto: skill `foto`. Ogni immagine che Mario vede, anche di lavoro, ha la sua scritta in alto.
 
@@ -41,7 +41,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - Mai «funziona», «fatto», «scritto» o «salvato» senza prova (esito, uscita del comando, foto, commit), né «non è successo» senza una prova che lo possa vedere (`git log -p`, `git show`). Dico cosa ho provato e cosa no; le stime le chiamo stime, in minuti miei. **Ciò che si può fare subito non aspetta**: mai «domani» né orari miei. Una causa la dico solo quando un esperimento la conferma; prima è un'«ipotesi».
 - Fatto davvero = provato come lo usa una persona vera (azione → risultato, anche sul telefono dell'altro), prove verdi in locale, foto o video approvati se cambia l'aspetto, `docs/DA-FARE.md` e novità aggiornati.
 - **Allineamenti e simmetria**: grafica nuova o cambiata si MISURA prima della foto a Mario (`tools/allineamenti.mjs`), mai a occhio; i pezzi fuori centro voluti → skill `nuova-funzione` §4.
-- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi» (hook `promesse.py`); la chiudo io con la prova nell'app (giro, foto); a Mario solo ciò che una macchina non vede.
+- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi», o «🤖» se non è nell'app (hook `promesse.py`); la chiudo io con la prova; a Mario solo ciò che una macchina non vede.
 - File del lavoro e diario su GitHub appena scritti, anche con prove in corso; «scritto» o «salvato» solo con `git rev-parse HEAD` = `origin/<ramo>` (la scorta non conta).
 - **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`). Diario, punto esatto, firma e «salvato»: `tools/lavoro.py` (l'ora la mette lui).
 - Chiavi e password mai in chat né nei file. Chiavi per un sito: modulo sicuro (`request_credential`), mai variabili d'ambiente; a ogni avvio e prima di salvarne una guardo l'ambiente: condiviso con l'organizzazione o non lo so → «⚠️ ATTENZIONE» a Mario.
@@ -68,7 +68,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - Un solo ramo di lavoro per progetto (`.claude/ramo-di-lavoro.txt`), l'hook di avvio passa da solo a quel ramo. Nessun ramo si cancella o si rinomina mai a mano; eccezione (C450): le `scorta-*` di una sessione chiusa già tutte nel ramo o col solo commit automatico e nessun messaggio di Mario perso (C469 C2; `pulisci-scorte.py --unite`, ogni notte su GitHub) e quelle di oltre 30 giorni.
 - Scorte e altri rami li guarda l'avvio (se non riesce, rifaccio): lavoro più nuovo su un altro ramo → merge normale e lo dico, se non aspetta un ok di Mario a pubblicare (→ skill `chat-parallela` «Altri rami»). Prima di ogni push: skill `pr`.
 - Giro delle prove (C469 C3): prima di ogni push le prove della parte cambiata, in locale; PR in bozza; a versione finita, foto approvate, UN giro completo fuori, dove dice `tools/scegli-giro.py` (sennò GitHub; in locale solo a minuti finiti). **Oltre 2000 minuti nel mese niente giri su GitHub** fino al 1° (skill `minuti-github`).
-- **Si pubblica solo col giro completo verde sull'ultimo commit.** Verde → unisco da solo e lo dico; rosso, annullato o non finito → correggo e rifaccio il giro. Anteprima a ogni push di codice, sito vero a versione finita, urgenze subito. Passi e testi delle novità: skill `pr`.
+- **Si pubblica solo col giro completo verde sull'ultimo commit.** Verde → unisco da solo e lo dico (in stagione col sì di Mario); rosso, annullato o non finito → correggo e rifaccio il giro. Anteprima a ogni push di codice, urgenze subito. Passi, stagione, novità: skill `pr`.
 - Due chat sullo stesso ramo: prima di un lavoro leggo `docs/CHI-FA-COSA.md` e scrivo la mia riga; lavoro e file dell'altra non li tocco; mai aspettarla; con una PR pronta niente push di codice sul suo ramo (per correggere, prima in bozza). Skill `chat-parallela`.
 
 ## 🔒 Cambio account e salvataggio

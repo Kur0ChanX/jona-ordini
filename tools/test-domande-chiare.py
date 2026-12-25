@@ -11,7 +11,7 @@ ok_n = 0
 TMP = tempfile.mkdtemp()
 subprocess.run(["git", "init", "-q", TMP], check=True)
 GITDIR = os.path.join(TMP, ".git")
-STATO = os.path.join(GITDIR, "domande-ultime.json")
+STORIA = os.path.join(TMP, "storia.jsonl")  # il registro della chat: da lì si legge cosa Mario ha già (C24-n)
 
 
 def controlla(cond, nome, extra=""):
@@ -22,14 +22,22 @@ def controlla(cond, nome, extra=""):
     ok_n += 1
 
 
-def stop(messaggio, attivo=False, grezzo=None, tieni=False):
-    if not tieni and os.path.exists(STATO):
-        os.remove(STATO)  # ogni controllo parte senza domande di prima, salvo quelli della domanda ripetuta
+def stop(messaggio, attivo=False, grezzo=None, tieni=False, altro=None):
+    if not tieni:
+        open(STORIA, "w").close()  # ogni controllo parte senza domande di prima, salvo quelli della domanda ripetuta
     dati = grezzo if grezzo is not None else json.dumps({"session_id": "prova", "stop_hook_active": attivo,
-                                                         "last_assistant_message": messaggio})
+                                                         "last_assistant_message": messaggio, "transcript_path": STORIA, **(altro or {})})
     r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30,
                        env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP))
+    if r.returncode == 0 and messaggio:  # passato: Mario lo vede, e la chat riparte per un avviso
+        scrivi({"type": "assistant", "timestamp": "2026-12-24T08:43:00Z", "message": {"content": [{"type": "text", "text": messaggio}]}},
+               {"type": "user", "message": {"content": "<task-notification><summary>x</summary></task-notification>"}})
     return r.returncode, r.stderr
+
+
+def scrivi(*righe):
+    with open(STORIA, "a", encoding="utf-8") as f:
+        f.writelines(json.dumps(x) + "\n" for x in righe)
 
 
 def blocca(messaggio, nome, motivo):
@@ -63,8 +71,21 @@ passa(BUONA.replace("📌 Di cosa parliamo:", "📌 Di cosa parliamo (v67):"), "
 passa("Confronta il blocco `❓ DOMANDE` delle regole.", "«❓» in mezzo alla riga (citato) non è un blocco")
 passa("```\n❓ DOMANDE\n1 · C200\n```\nFatto.", "«❓» dentro un blocco di codice non conta")
 passa("❓ DOMANDE\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
+# 24/12, giro delle domande rosso: la seconda domanda da quando Mario ha scritto esce da domanda.py «21 · 22», la terza «31 · 32»; qui si
+# conoscevano solo 1 e 2, e la domanda giusta, sola nel suo messaggio o accanto a una riproposta, usciva «poco chiara»
+PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n21 · Si nasconde\n22 · Resta\n"
+passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio: «21 · 22» sono le sue scelte")
+passa("❓ DOMANDE\n" + SECONDA_D.replace("21 ·", "31 ·").replace("22 ·", "32 ·"), "la terza: «31 · 32»")
+passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove nello stesso messaggio, ognuna coi numeri suoi")
+passa("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n31 · Sì\n32 · No", "la seconda nuova accanto a una riproposta")
 
 # Domande poco chiare: blocca una volta.
+SCELTE = "mancano le scelte numerate"
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 · Resta\n", ""), "«21 ·» da solo non è una scelta", SCELTE)
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 ·", "2 ·"), "«21» e «2» mischiati: non sono le scelte della stessa domanda", SCELTE)
+blocca("❓ DOMANDE\n" + PRIMA_D.replace("1 · Verde\n2 · Blu\n", "Verde o blu?\n") + "\n" + SECONDA_D, "le scelte della seconda non coprono la prima", SCELTE)
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D.replace("21 · Si nasconde\n22 · Resta\n", "Si nasconde o resta?\n"), "… né quelle della prima la seconda", SCELTE)
+blocca("❓ DOMANDE\nResta la domanda 2 di prima, sulla barra.\n21 · Si nasconde\n22 · Resta", "con le scelte «21 · 22» è una domanda vera, non un promemoria", "manca la riga «📌")
 blocca(BUONA.replace("📌 Di cosa parliamo: la striscia", "La striscia"), "manca il contesto", "📌")
 blocca(BUONA.replace("1 · «…partono alle 09:00» · 2 · «…fino alle 09:00: partono da soli»", "La 1 o la 2?"),
        "mancano le scelte numerate", "scelte numerate")
@@ -85,6 +106,7 @@ def mario_scrive():
     open(os.path.join(GITDIR, "scorta-msg.md"), "w").write("messaggio\n")
     t = time.time() + len(os.listdir(GITDIR))
     os.utime(os.path.join(GITDIR, "scorta-msg.md"), (t, t))
+    scrivi({"type": "user", "message": {"content": "messaggio"}})
 
 
 mario_scrive()
@@ -97,8 +119,15 @@ controlla(c == 0 and not err, "senza la domanda: passa", f"{c} {err}")
 c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il colore del tasto Salva nella scheda camere.\n1 · Verde · 2 · Blu",
               tieni=True)
 controlla(c == 0 and not err, "domanda diversa: passa", f"{c} {err}")
+# 23/12: domanda nuova con sotto le vecchie in breve, e quelle c'erano già nel blocco di prima: non è ripetuta
+BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto**\n- 1 · Mettile tutte nel giro di domani\n- 2 · Solo quella del primo piano\n" for n in (3, 4, 5))
+stop("❓ DOMANDE\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
+c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
+controlla(c == 0 and not err, "domanda nuova con le vecchie in breve: passa", f"{c} {err}")
+c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
+controlla(c == 2 and "ripetuta" in err, "la stessa rifatta senza le vecchie sotto: blocca", f"{c} {err}")
 c, err = stop(BUONA, tieni=True)
-controlla(c == 0, "torna la prima ma l'ultima mostrata era un'altra: passa", err)
+controlla(c == 2 and "ripetuta" in err, "torna la prima, con un'altra in mezzo: Mario ce l'ha già (C24-n), blocca", err)
 mario_scrive()
 c, err = stop(BUONA, tieni=True)
 controlla(c == 0 and not err, "Mario ha scritto d'altro: la domanda si può rifare una volta", f"{c} {err}")
@@ -109,6 +138,76 @@ c, err = stop(BUONA, attivo=True, tieni=True)
 controlla(c == 0 and not err, "riscritta dopo il blocco del contesto: passa (secondo giro)", f"{c} {err}")
 c, err = stop(BUONA, tieni=True)
 controlla(c == 2 and "ripetuta" in err, "dopo la riscrittura è segnata: rifarla di nuovo blocca", f"{c} {err}")
+
+# C24 F1e (23/12, dai fatti veri del 21/12: B373, B374, B375, B377): la stessa domanda rifatta INTERA col titolo «DOMANDA
+# B<n> · 🔁 te la ripropongo», senza una parola di Mario in mezzo, è una ripetuta; in breve («🔁 ANCORA APERTA») no.
+INTERA = ("❓ DOMANDE\nDOMANDA B7\n📌 Di cosa parliamo: il colore del tasto in alto nella pagina delle camere. A cosa serve: "
+          "oggi si legge male.\n1 · Verde · 2 · Blu\n💡 Consiglio: la 1, perché si legge meglio.")
+RIFATTA = INTERA.replace("DOMANDA B7", "DOMANDA B7 · 🔁 te la ripropongo")
+IN_BREVE = "**🔁 ANCORA APERTA · B7 · il colore del tasto in alto nella pagina delle camere**\n- 1 · Verde (consiglio)\n- 2 · Blu"
+mario_scrive()
+c, err = stop(INTERA)
+controlla(c == 0, "domanda col numero, prima volta: passa", f"{c} {err}")
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "rifatta intera col «🔁» nel titolo, senza Mario in mezzo: blocca", f"{c} {err}")
+c, err = stop(RIFATTA.replace("DOMANDA B7 ·", "🛑 **DOMANDA B7** ·"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "lo stesso col «🛑» e il grassetto davanti al titolo: blocca", f"{c} {err}")
+c, err = stop(RIFATTA.replace("il colore del tasto in alto", "(corretta) la tinta del bottone"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "rifatta intera con le parole cambiate, stesso numero: blocca", f"{c} {err}")
+c, err = stop("✅ FATTO\n- Continuo.\n\n───\n❓ DOMANDE\n" + IN_BREVE, tieni=True)
+controlla(c == 0 and not err, "la stessa in breve dentro il blocco: passa", f"{c} {err}")
+mario_scrive()
+c, err = stop(INTERA)
+c, err = stop("❓ DOMANDE\nDOMANDA B8\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina. A cosa serve: oggi non si "
+              "sente.\n1 · Campanella · 2 · Voce\n💡 Consiglio: la 1, perché è corta.\n\n" + IN_BREVE, tieni=True)
+controlla(c == 0 and not err, "domanda nuova e la vecchia in breve sotto: passa", f"{c} {err}")
+c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B9"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "la B7 tornata intera con un numero nuovo, con un'altra in mezzo: blocca", f"{c} {err}")
+c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B10"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "stesso testo rifatto subito con un numero nuovo: blocca", f"{c} {err}")
+# una domanda nuova scritta DOPO una riproposta si controlla lo stesso (prima il controllo guardava solo sopra il primo «🔁»)
+mario_scrive()
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce\n\n"
+              "DOMANDA B11\nChe colore per il tasto?")
+controlla(c == 2 and "poco chiara" in err and "📌" in err, "domanda nuova sotto una riproposta: la forma si controlla", f"{c} {err}")
+mario_scrive()
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce")
+controlla(c == 0 and not err, "solo una riproposta corta: nessun controllo di forma", f"{c} {err}")
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce", tieni=True)
+controlla(c == 2 and "ripetuta" in err, "la riproposta corta rifatta uguale senza Mario in mezzo: blocca", f"{c} {err}")
+c, err = stop("❓ DOMANDE\nNel testo cito la riga «🔁 ANCORA APERTA» e la DOMANDA B5.\n📌 Di cosa parliamo: la forma del fondo. A cosa serve: "
+              "si legge meglio.\n1 · Corta · 2 · Lunga\n💡 Consiglio: la 1, perché basta.", tieni=False)
+controlla(c == 0 and not err, "«🔁» citato dentro una frase: la domanda è nuova e in forma, passa", f"{c} {err}")
+
+# C24-n (Mario 24/12, B457 = 1): contano i messaggi in cui la chat si ferma, letti dal registro. Uno di lavoro e il testo scritto a metà
+# turno non lo sono: la domanda torna intera nella fermata, una volta sola
+AGENTE = {"type": "assistant", "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "message": {"content": [
+    {"type": "tool_use", "id": "toolu_a1", "name": "Agent", "input": {"prompt": "x", "run_in_background": True}}]}}
+mario_scrive()
+scrivi(AGENTE)
+c, err = stop(INTERA, tieni=True)
+controlla(c == 0, "domanda nuova in un messaggio di lavoro: passa", f"{c} {err}")
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 0 and not err, "alla fermata torna intera: passa", f"{c} {err}")
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "dopo la fermata, ancora intera: blocca", f"{c} {err}")
+mario_scrive()
+scrivi(AGENTE)
+stop(INTERA, tieni=True)
+scrivi(AGENTE)
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "rifatta intera mentre un aiutante lavora ancora: blocca", f"{c} {err}")
+mario_scrive()
+scrivi({"type": "assistant", "message": {"content": [{"type": "text", "text": INTERA}]}},
+       {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}})
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 0 and not err, "scritta a metà turno, fra gli strumenti: non è la fermata, torna intera", f"{c} {err}")
+mario_scrive()
+scrivi({"type": "assistant", "message": {"content": [{"type": "text", "text": "Le prove sono verdi.\n" + INTERA}]}},
+       {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 6]: manca una cosa"}},
+       {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}})
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "messaggio finale fermato e poi uno strumento: Mario lo vede ancora (video 24/12), rifatta intera è un doppione", f"{c} {err}")
 
 # Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»).
 def turno(*voci):
@@ -130,8 +229,6 @@ def turno(*voci):
 
 
 def stop_media(messaggio, voci, attivo=False, sessione="session_scorte", remoto=""):
-    if os.path.exists(STATO):
-        os.remove(STATO)
     dati = json.dumps({"session_id": sessione, "stop_hook_active": attivo, "last_assistant_message": messaggio,
                        "transcript_path": turno(*voci)})
     r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30,
@@ -192,6 +289,8 @@ FERMA_E_CORTA = ("❓ DOMANDE\n📌 Di cosa parliamo: la regola dei file vecchi,
                  "1 · Accendi (consiglio) · 2 · Resta spento\n⚠️ Aspettano te: 1 · video del logo C464 (Principale 471)")
 c, err = stop_media(FERMA_E_CORTA, [("mario", "?")])
 controlla(c == 0 and not err, "domanda ferma + riga corta che dice «video» senza «───»: passa", f"{c} {err}")
+c, err = stop_media(FERMA_E_CORTA.replace("la regola dei file vecchi, il controllo è pronto", "quanto deve durare il manuale video"), [("mario", "?")])
+controlla(c == 0 and not err, "C24-z n. 7: domanda che parla di un video ma niente si muove: passa", f"{c} {err}")
 # kit 38.27 (Mario 11/11): il promemoria è un blocco, prima la propria catena poi le altre, una riga «- …» per catena.
 BLOCCO = ("✅ FATTO\n- Avvio.\n───\n⚠️ Aspettano te: 2\n- Mia catena: Scorte 70 → 71 · colori del logo, va bene o no\n"
           "- Altre: Principale 471 · video del logo C464")
@@ -309,28 +408,41 @@ controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata q
 oggi = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Rome")).strftime("%d/%m")  # E89
 open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
     f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
-VISTA = os.path.join(GITDIR, "riproposta-vista.json")
 
 
 def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False):
     nome = os.path.join(TMP, "rip.jsonl")
+    righe = [{"type": "user", "message": {"content": "ok"}}]
+    for x in LETTI:  # i messaggi che Mario ha già davanti, poi un avviso ha fatto ripartire la chat
+        righe += [{"type": "assistant", "timestamp": "2026-12-24T08:43:00Z", "message": {"content": [{"type": "text", "text": x}]}},
+                  {"type": "user", "message": {"content": "<task-notification><summary>x</summary></task-notification>"}}]
+    righe.append({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title",
+                                                                "input": {"session_id": bersaglio, "title": titolo}}]}})
     with open(nome, "w") as f:
-        f.write(json.dumps({"type": "user", "message": {"content": "ok"}}) + "\n" + json.dumps(
-            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title",
-                                                           "input": {"session_id": bersaglio, "title": titolo}}]}}) + "\n")
-    if os.path.exists(STATO):
-        os.remove(STATO)
+        f.writelines(json.dumps(r) + "\n" for r in righe)
     r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(
         {"session_id": "s", "stop_hook_active": attivo, "last_assistant_message": messaggio, "transcript_path": nome}),
         capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP,
                                                              CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
+    if r.returncode == 0:
+        LETTI.append(messaggio)
     return r.returncode, r.stderr
 
 
+LETTI = []
+
+
+def mario_riscrive():
+    """Mario scrive: i messaggi di prima non contano più."""
+    LETTI.clear()
+    t = time.time() + len(os.listdir(GITDIR))
+    with open(os.path.join(GITDIR, "scorta-msg.md"), "w") as f:
+        f.write("messaggio\n")
+    os.utime(os.path.join(GITDIR, "scorta-msg.md"), (t, t))
+
+
 FATTO = "✅ FATTO\n- Prove verdi."
-mario_scrive()
-if os.path.exists(VISTA):
-    os.remove(VISTA)
+mario_riscrive()
 c, err = stop_rip(FATTO, attivo=True)
 controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err}")
 c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
@@ -338,44 +450,61 @@ controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue r
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" not in err,
           "C16: righe mie aperte: in fondo al messaggio; la più recente, di oggi, senza CONTROLLO (Mario 21/12)", f"{c} {err}")
+controlla("riscrivilo" not in err and "nasconde" not in err, "il messaggio di prima resta visibile: mai «riscrivilo» (video 24/12)", err)
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "B90" in err, "C24-n: fermata, ma nel messaggio la domanda non è mai arrivata: si chiede ancora", f"{c} {err}")
+stop_rip(FATTO + "\n───\n" + err[err.index("❓ DOMANDE"):], attivo=True)
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16: Mario scrive di nuovo: torna", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu")
 controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
-mario_scrive()
+# video di Mario del 24/12 13:31 (RVC): domanda intera scritta «🔁 ANCORA APERTA · DOMANDA B<n>», presa per un accenno: usciva due volte
+mario_riscrive()
+ANCORA = ("\n───\n❓ DOMANDE\n🔁 ANCORA APERTA · DOMANDA B90 (non è nella pagina: qui lo strumento manca, rispondi in questa chat)\n"
+          "📌 Di cosa parliamo: questa prova del kit. Appena rispondi tolgo le righe di prova e chiudo.\n"
+          "Tengo questa prova o la butto?\n1 · Tenerla: resta una riga sola con l'esito\n2 · Buttarla: non resta niente (consiglio)")
+c, err = stop_rip(FATTO + ANCORA)
+controlla(c == 0 and not err, "domanda intera con «🔁 ANCORA APERTA» davanti: è già riproposta, non si riscrive", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
+mario_riscrive()
+c, err = stop_rip(FATTO + ANCORA.replace("\n1 ·", "\n21 ·").replace("\n2 ·", "\n22 ·"))
+controlla(c == 0 and not err, "… e intera lo è anche coi numeri della seconda, «21 · 22»", f"{c} {err}")
+mario_riscrive()
+c, err = stop_rip(FATTO + "\n───\n🔁 ANCORA APERTA · DOMANDA B90 · il colore")
+controlla(c == 2 and "B90" in err, "accenno senza spiegazione né scelte: la domanda intera si chiede ancora", f"{c} {err}")
+mario_riscrive()
 # C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu", attivo=True)
 controlla(c == 0 and not err, "C16 t6: secondo giro con «🔁»: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t6: … e la riproposta è segnata: niente doppione al messaggio dopo", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
 controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
-c, err = stop_rip(FATTO)
-controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
 # 22/12 (da leggi-video, visto anche qui con B383): una cosa da fare NUOVA, intera nel messaggio, tornava «rimasta indietro»
 DAFARE = os.path.join(TMP, "docs", "DA-FARE.md")
 con_b90 = open(DAFARE).read()
 COSA = "👉 C17: creare la cartella del progetto · A cosa serve: ci va il kit"
 open(DAFARE, "w").write(f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B91 · {COSA}\n")
 MOSTRATA = FATTO + "\n───\n👉 DA FARE TU\n**B91** · crea la cartella: https://esempio.test/nuova\nA cosa serve: ci va il kit."
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(MOSTRATA)
 controlla(c == 0 and not err, "cosa da fare nuova, già intera nel messaggio: non torna «rimasta indietro»", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO + "\n⚠️ Aspettano te: 1\n- Prova r3 · B91 · creare la cartella")
 controlla(c == 2 and "B91" in err, "nominata solo nell'elenco «Aspettano te»: torna", f"{c} {err}")
 open(DAFARE, "a").write(f"- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(MOSTRATA)
 controlla(c == 2 and "B90" in err and "B91" not in err, "cosa mostrata e una domanda aperta: torna solo la domanda", f"{c} {err}")
 open(DAFARE, "w").write(con_b90)
@@ -383,20 +512,20 @@ open(DAFARE, "w").write(con_b90)
 # non si segnano viste; con una domanda NUOVA, o a modo spento, tornano come prima
 SOLO = os.path.join(GITDIR, "da-solo", "s.json")
 os.makedirs(os.path.dirname(SOLO), exist_ok=True)
-mario_scrive()
+mario_riscrive()
 json.dump({"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00"}, open(SOLO, "w"))
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C19: da solo acceso: niente riproposta", f"{c} {err}")
 c, err = stop_rip(BUONA)
 controlla(c == 2 and "B90" in err, "C19: da solo acceso ma domanda nuova: la riproposta c'è", f"{c} {err}")
 json.dump({"attivo": False, "fino": "2099-01-01T00:00:00+00:00"}, open(SOLO, "w"))
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C19: da solo spento: la riproposta torna", f"{c} {err}")
 os.remove(SOLO)
 # C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
 # una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(BUONA)
 controlla(c == 2 and "🔁 DOMANDA B90" in err and "21 · Verde" in err and "CONTROLLO B90" in err,
           "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
@@ -404,15 +533,15 @@ c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre
 controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
-mario_scrive()
+mario_riscrive()
 c, err = stop_rip(BUONA, attivo=True)
 controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
-controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» della trappola 6)", f"{c} {err}")
-mario_scrive()
+controlla(c == 2 and "B90" in err, "C24-n: … ma la vecchia Mario non l'ha ancora letta: torna", f"{c} {err}")
+mario_riscrive()
 c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
 controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")
