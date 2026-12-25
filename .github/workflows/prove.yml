@@ -14,7 +14,9 @@ on:
         default: veloce
 concurrency:
   group: prove-${{ github.ref }}
-  cancel-in-progress: true
+  # Un push sulla PR (synchronize) aspetta il giro in corso, non lo annulla (E64, tre volte: 21, 22 e 25/12). Solo documenti dopo un giro
+  # verde = pochi secondi (passo «Solo documenti?»). Riapertura e «pronta» invece ripartono da capo sull'ultimo commit.
+  cancel-in-progress: ${{ github.event.action != 'synchronize' }}
 jobs:
   prove:
     # PR in bozza (draft) = niente prove (scelta di Mario #128, regola da RVC #118): partono quando la PR è pronta.

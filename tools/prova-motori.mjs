@@ -6,8 +6,10 @@ import { riaggancio, elenco, candidati, testo } from '../worker/src/riaggancio.j
 const K=process.env.GEMINI_API_KEY;if(!K){console.log('manca GEMINI_API_KEY');process.exit(2)}
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1},via=x=>String(x).split(K).join('***').slice(0,220);
 // una fetch che racconta: motore, esito, tempo, motore che ha risposto davvero, stato di pensione
+// 429: quale limite è finito, al giorno o al minuto (`quotaId`), senza altro
+const quota=j=>{const v=((j.error||{}).details||[]).flatMap(d=>d.violations||[]).map(x=>x.quotaId+' = '+x.quotaValue);return v.length?'| limite: '+via(v.join(', ')):''};
 const visti=[]; // esito di ogni richiesta: 0 = nessuna risposta
-const f=async(u,q)=>{const t=Date.now(),m=/models\/([^:?]+):/.exec(u),r=await fetch(u,q).catch(x=>{console.log('  ·',m?m[1]:'elenco','NESSUNA RISPOSTA dopo',(Date.now()-t)+' ms');if(m)visti.push(0);throw x});if(m){visti.push(r.status);const j=await r.clone().json().catch(()=>({}));console.log('  ·',m[1],r.status,(Date.now()-t)+' ms','| risponde:',j.modelVersion||'-','| stato:',JSON.stringify(j.modelStatus||'-'),j.error?'| '+via(j.error.message):'')}return r};
+const f=async(u,q)=>{const t=Date.now(),m=/models\/([^:?]+):/.exec(u),r=await fetch(u,q).catch(x=>{console.log('  ·',m?m[1]:'elenco','NESSUNA RISPOSTA dopo',(Date.now()-t)+' ms');if(m)visti.push(0);throw x});if(m){visti.push(r.status);const j=await r.clone().json().catch(()=>({}));console.log('  ·',m[1],r.status,(Date.now()-t)+' ms','| risponde:',j.modelVersion||'-','| stato:',JSON.stringify(j.modelStatus||'-'),j.error?'| '+via(j.error.message):'',quota(j))}return r};
 // Google sovraccarico su TUTTI i motori (25/12 09:42) non dice niente sul nostro codice: si riprova, al massimo 3 volte. Verde solo se riesce davvero
 const PAUSA=+(process.env.PAUSA_MS||45000),occupati=()=>{const v=visti.filter(x=>x!==404);return v.length>0&&v.every(x=>x===0||x===503||x===429)};
 const conPazienza=async fai=>{for(let i=1;;i++){visti.length=0;const r=await fai();if((r.ok&&!r.riserva)||i===3||!occupati())return r;console.log('  Google sovraccarico su tutti i motori: riprovo fra '+PAUSA/1000+' s ('+i+' di 2)');await new Promise(z=>setTimeout(z,PAUSA))}};
