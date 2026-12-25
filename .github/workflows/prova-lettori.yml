@@ -11,7 +11,7 @@ jobs:
   prova:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'prova-lettori'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow

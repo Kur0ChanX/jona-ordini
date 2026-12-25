@@ -32,6 +32,7 @@ Pagine: https://ai.google.dev/gemini-api/docs/deprecations · https://ai.google.
 4. **Almeno una riserva fuori da Google**, provata ogni settimana.
 5. **Mai spendere da solo.** Con una carta sulla chiave, o se non si sa, entrano solo i nomi di `AMMESSI`. I Pro mai, nemmeno senza carta.
    **Sempre il Flash gratuito più nuovo, pensiero medio** (Mario, 25/12/2026: «Per ogni volta che cambio motore non devo andare io su Claude e dirti quale utilizzare, devi farlo tu, sempre l'equivalente a questo»). Un motore uscito dopo il primo giro va in cima da solo dopo due esami superati di fila. Il livello di pensiero lo mette il server (`pensiero`, di partenza `medium`), mai chi chiama: i motori nuovi rifiutano livelli diversi (`minimal` dà errore 400) e senza livello ragionano al massimo, più lenti.
+   **Più nuovo non vuol dire pronto** (misura del 25/12/2026, 8 fatture vere, pensiero medio): `gemini-4-hydrogen` 8 lette su 8 in 6-20 secondi; `gemini-helium`, uscito da 7 giorni, legge uguale ma 3 su 7 oltre 2 minuti; `gemini-flash-latest` 1 su 7. Un motore lento sta dietro (`LENTI` alla partenza, poi da solo: due richieste vere di fila oltre 40 secondi) e torna in cima dopo 3 notti di fila con l'esame sotto 8 secondi; se ci ricasca, 6 notti, poi 12.
 6. **Chi gestisce lo sa.** Ogni cambio manda un avviso, una volta sola. La persona che usa l'app non vede niente, salvo «letto con la riserva, controlla» sulle foto.
 7. **Il servizio totale non si promette.** Con Google e tutte le riserve fermi l'app lo dice chiaro e lascia scrivere a mano.
 
@@ -93,7 +94,8 @@ Tutti nel registro degli errori del progetto, ma quelli non urgenti sono **infor
 | Tipo | Cosa scrivere | Urgente |
 |---|---|---|
 | `motore` | «Gemini ha cambiato motore, tutto funziona» | no |
-| `migliore` | «È uscito un Flash più nuovo, l'ho provato e uso quello: non devi fare niente» | no |
+| `migliore` | «Un Flash più nuovo è pronto, legge bene ed è veloce: uso quello, non devi fare niente» | no |
+| `lento` | «Il motore è diventato lento, uso un altro e lo riprovo ogni notte» | no |
 | `spostato`, `pensione` | «Google sta cambiando un motore: ci penso io» | no |
 | `nuovo` | «C'è un motore nuovo: non lo uso da solo, perché sulla chiave risulta una carta». Mai «potrebbe costare» a chi è sul piano gratis: con `carta: false` questo avviso non esce | no |
 | `riserva` | «Google non risponde, uso la riserva» | no |

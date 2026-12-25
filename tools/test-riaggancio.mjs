@@ -1,5 +1,5 @@
 // D72: riaggancio automatico dei motori di Gemini (worker/src/riaggancio.js) con un Google finto. Nessuna rete, nessuna chiave vera.
-import { riaggancio, candidati, diagnosi, testo, LIMITI, AMMESSI } from '../worker/src/riaggancio.js';
+import { riaggancio, candidati, diagnosi, testo, LIMITI, AMMESSI, LENTI } from '../worker/src/riaggancio.js';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const FATT='412;6,000;11,50\n087;12,000;1,85\n530;24;1,32\n219;5,000;8,90\n764;25,000;0,78',GIUSTO='ORATA 6 KG\nLIMONI 12 PZ\nTOTALE 48,50\n'+FATT,R=(st,o)=>new Response(JSON.stringify(o),{status:st}),err=(st,m)=>R(st,{error:{message:m}}),dice=(t,x)=>R(200,Object.assign({candidates:[{content:{parts:[{text:'ragiono',thought:true},{text:t}]}}]},x));
 // un mondo finto: motori {id: funzione(corpo) → risposta}, memoria, avvisi, orologio
@@ -7,7 +7,7 @@ function mondo(motori,o={}){const M={motori,t:Date.parse('2026-12-23T03:00:00Z')
   M.f=async(u,q)=>{if(M.giu)throw new Error('rete');if(M.chiave)return err(M.chiave[0],M.chiave[1]);const m=/models\/([^:?]+):generateContent/.exec(u);
     if(!m){M.elenchi++;return R(200,{models:Object.keys(M.motori).map(n=>({name:'models/'+n,supportedGenerationMethods:/embed/.test(n)?['embedContent']:['generateContent']}))})}
     M.log.push(m[1]);const g=M.motori[m[1]];return g?g(JSON.parse(q.body)):err(404,'models/'+m[1]+' is not found for API version v1beta')};
-  M.g=riaggancio(Object.assign({chiave:'finta',leggi:async()=>M.st&&JSON.parse(M.st),scrivi:async s=>{M.scritture++;M.st=JSON.stringify(s)},avvisa:async x=>{M.avvisi.push(x)},f:M.f,ora:()=>M.t},o));
+  M.g=riaggancio(Object.assign({chiave:'finta',lenti:[],leggi:async()=>M.st&&JSON.parse(M.st),scrivi:async s=>{M.scritture++;M.st=JSON.stringify(s)},avvisa:async x=>{M.avvisi.push(x)},f:M.f,ora:()=>M.t},o));
   M.S=()=>JSON.parse(M.st);return M}
 const legge=()=>dice(GIUSTO),come=(v,x)=>()=>dice(GIUSTO,Object.assign({modelVersion:v},x)),tipi=W=>W.avvisi.map(x=>x.tipo).join(),D={contents:[{role:'user',parts:[{text:'ciao'}]}],generationConfig:{temperature:0,thinkingConfig:{thinkingLevel:'minimal'}}},GG=864e5;
 // diagnosi: le parole vere di Google
@@ -94,5 +94,22 @@ r=await W.g.chiama(D);ok(r.motore==='gemini-helium'&&!Object.keys(W.S().senzaPen
 W=mondo({'gemini-flash-latest':come('gemini-3.8-flash'),'gemini-4-hydrogen':legge},{carta:false});await W.g.aggiorna();W.motori['gemini-flash-latest']=come('gemini-4-pro');await W.g.chiama(D);ok((await W.g.chiama(D)).motore==='gemini-4-hydrogen','Google sposta le richieste su un Pro: cambia, anche senza carta');
 for(const x of [FATT,FATT.replace(/,000/g,''),FATT.replace(/;/g,' ; ').replace(/,/g,'.'),'codice;quantità;prezzo\n'+FATT.replace('087','87')]){W=mondo({'gemini-helium':()=>dice(x)},{carta:false});await W.g.aggiorna();ok(W.S().buoni.length===1,'esame: accetta le scritture giuste «'+x.split('\n').at(-1)+'»')}
 W=mondo({'gemini-helium':()=>dice(FATT.replace('530;24;1,32\n',''))},{carta:false});await W.g.aggiorna();ok(!W.S().buoni.length,'esame: una riga saltata non passa');
+// motori lenti (misura del 25/12: Helium legge bene, ma 3 foto su 7 oltre 2 minuti; Hydrogen 8 su 8 in 6-20 s)
+const {lentoMs,veloceMs}=LIMITI;LIMITI.lentoMs=40;LIMITI.veloceMs=40;const piano=async()=>{await new Promise(z=>setTimeout(z,60));return legge()},notteDi=async W=>{W.t+=GG;W.log.length=0;await W.g.aggiorna()};
+ok(LENTI.join()==='gemini-helium,gemini-flash-latest'&&AMMESSI.every(i=>/^gemini-/.test(i)&&!/pro|lite|neon|argon|carbon/.test(i)),'elenchi di partenza: Helium preferito ma lento, nessun Pro né Lite');
+W=mondo({'gemini-helium':piano,'gemini-4-hydrogen':legge,'gemini-flash-latest':legge,'gemini-3.8-flash':legge},{carta:false,lenti:LENTI});
+W.st=JSON.stringify({v:2,uso:'gemini-flash-latest',buoni:['gemini-flash-latest','gemini-helium','gemini-4-hydrogen','gemini-3.8-flash'],visti:['gemini-helium','gemini-flash-latest','gemini-4-hydrogen','gemini-3.8-flash'],elencoT:W.t,esaminati:{'gemini-4-hydrogen':W.t}});
+r=await W.g.chiama(D);ok(r.motore==='gemini-4-hydrogen'&&W.log.length===1&&!W.avvisi.length,'memoria della v132: la prima richiesta usa Hydrogen, nessuno aspetta Helium');
+await notteDi(W);await notteDi(W);await notteDi(W);await notteDi(W);ok(W.S().uso==='gemini-4-hydrogen'&&W.log.filter(i=>i==='gemini-helium').length===1&&!W.avvisi.length,'Helium ancora lento: un esame a notte, resta dietro, nessun avviso');
+W.motori['gemini-helium']=legge;await notteDi(W);await notteDi(W);ok(W.S().uso==='gemini-4-hydrogen','due notti veloci: non basta');
+await notteDi(W);ok(W.S().uso==='gemini-helium'&&W.avvisi.length===1&&W.avvisi[0].tipo==='migliore','tre notti veloci di fila: passa a Helium da solo e lo scrive una volta');
+W.motori['gemini-helium']=piano;await W.g.chiama(D);ok(W.S().uso==='gemini-helium','una richiesta lenta sola (foto pesante): resta');W.motori['gemini-helium']=legge;await W.g.chiama(D);W.motori['gemini-helium']=piano;await W.g.chiama(D);ok(W.S().uso==='gemini-helium','lenta, veloce, lenta: resta');
+r=await W.g.chiama(D);W.log.length=0;const rl=await W.g.chiama(D);ok(r.ok&&rl.motore==='gemini-4-hydrogen'&&W.log.length===1&&W.avvisi.at(-1).tipo==='lento'&&W.avvisi.at(-1).da==='gemini-helium','due lente di fila: dalla richiesta dopo usa Hydrogen, e avvisa');
+W.motori['gemini-helium']=legge;for(let i=0;i<5;i++)await notteDi(W);ok(W.S().uso==='gemini-4-hydrogen','ci è ricascato: ora servono 6 notti');await notteDi(W);ok(W.S().uso==='gemini-helium','alla sesta torna');
+W=mondo({'gemini-4-hydrogen':piano},{carta:false,lenti:LENTI});await W.g.aggiorna();await W.g.chiama(D);await W.g.chiama(D);r=await W.g.chiama(D);ok(r.ok&&r.motore==='gemini-4-hydrogen'&&!W.avvisi.length,'unico motore, anche se lento: resta in servizio');
+W=mondo({'gemini-helium':legge},{carta:false,lenti:LENTI});r=await W.g.chiama(D);ok(r.ok&&r.motore==='gemini-helium','se c\'è solo Helium lo usa lo stesso');
+W=mondo({'gemini-4-hydrogen':legge},{carta:false,lenti:LENTI});await W.g.aggiorna();W.motori['gemini-radon']=piano;await notteDi(W);ok(W.S().uso==='gemini-4-hydrogen'&&W.S().buoni.includes('gemini-radon')&&!W.avvisi.length,'motore nuovo che legge bene ma è lento: aspetta dietro');W.motori['gemini-radon']=legge;for(let i=0;i<3;i++)await notteDi(W);ok(W.S().uso==='gemini-radon'&&tipi(W)==='migliore','diventato veloce: passa in cima da solo');
+W=mondo({'gemini-helium':legge,'gemini-4-hydrogen':legge},{carta:false,lenti:LENTI});await W.g.aggiorna();W.motori['gemini-helium']=()=>err(503,'high demand');await notteDi(W);W.motori['gemini-helium']=legge;await notteDi(W);await notteDi(W);ok(W.S().uso==='gemini-4-hydrogen','una notte sovraccarico: il conto riparte');await notteDi(W);ok(W.S().uso==='gemini-helium','poi tre notti buone e passa');
+Object.assign(LIMITI,{lentoMs,veloceMs});
 // memoria rotta, in lettura e in scrittura
 W=mondo({'gemini-flash-latest':legge},{carta:false,leggi:()=>{throw new Error('database')},scrivi:async()=>{throw new Error('database')}});r=await W.g.chiama(D);ok(r.ok,'memoria che non risponde: funziona lo stesso');

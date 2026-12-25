@@ -20,12 +20,12 @@ const nuovo=()=>({VAPID_JWK:'',GEMINI_KEY:'CHIAVE-SEGRETA',FB_PROJECT:'jona-ordi
 const chiedi=async(env,x={})=>{const r=await worker.fetch(new Request('https://x/gemini',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TOK},body:JSON.stringify({contents:[{role:'user',parts:[{text:'domanda'}]}],...x})}),env),j=await r.json();return{st:r.status,j,t:j.candidates&&j.candidates[0].content.parts[0].text}};
 const stato=env=>JSON.parse(env.ALLEGATI1.raw.prepare("SELECT v FROM prom WHERE id='gemini'").get().v),nera=env=>{try{return env.ALLEGATI1.raw.prepare('SELECT m FROM err ORDER BY id').all().map(x=>x.m)}catch(e){return[]}};
 const notte=async env=>{const a=[];await worker.scheduled({cron:'17 3 * * *'},env,{waitUntil:p=>a.push(Promise.resolve(p).catch(()=>{}))});await Promise.all(a)};
-const E=nuovo();google={'gemini-helium':legge('uno'),'gemini-flash-latest':legge('due'),'gemini-3.8-flash':legge('tre')};
-let r=await chiedi(E);ok(r.st===200&&r.t==='ciao da uno'&&r.j.motore==='gemini-helium','«Chiedi a Jona»: il server sceglie il motore da solo');
+const E=nuovo();google={'gemini-4-hydrogen':legge('uno'),'gemini-3.8-flash':legge('due'),'gemini-3.6-flash':legge('tre')};
+let r=await chiedi(E);ok(r.st===200&&r.t==='ciao da uno'&&r.j.motore==='gemini-4-hydrogen','«Chiedi a Jona»: il server sceglie il motore da solo');
 await notte(E);const n1=stato(E).buoni.length;ok(n1===1,'la notte stessa non rifà gli esami (elenco una volta al giorno)');
 const s1=stato(E);s1.elencoT=0;s1.riserveT=0;E.ALLEGATI1.raw.prepare("UPDATE prom SET v=? WHERE id='gemini'").run(JSON.stringify(s1));await notte(E);ok(stato(E).buoni.length===3&&!nera(E).length,'la notte dopo: 3 motori pronti, riserva provata, nessun avviso');
-delete google['gemini-helium'];r=await chiedi(E,{lettore:'flash'});ok(r.t==='ciao da due'&&r.j.lettore==='flash','motore spento: la foto col lettore «flash» si legge lo stesso');
-ok(nera(E).length===1&&/non va più, ora uso gemini-flash-latest/.test(nera(E)[0]),'nella scatola nera un avviso solo');
+delete google['gemini-4-hydrogen'];r=await chiedi(E,{lettore:'flash'});ok(r.t==='ciao da due'&&r.j.lettore==='flash','motore spento: la foto col lettore «flash» si legge lo stesso');
+ok(nera(E).length===1&&/non va più, ora uso gemini-3.8-flash/.test(nera(E)[0]),'nella scatola nera un avviso solo');
 r=await chiedi(E,{lettore:'f25'});ok(r.t==='ciao da due','app vecchia che chiede il 2.5: risponde il motore buono');
 log=[];r=await chiedi(E,{lettore:'f25',tools:[{google_search:{}}]});ok(log.join()==='gemini-2.5-flash'&&r.st===404,'ricerca Google: strada di prima');
 chiave=[403,'Your API key was reported as leaked.'];r=await chiedi(E,{system_instruction:{parts:[{text:'Sei Jona'}]}});ok(r.st===200&&r.t==='ciao da cloudflare'&&r.j.lettore==='cf'&&cfVisto==='Sei Jona|domanda','chiave rifiutata: «Chiedi a Jona» risponde con Cloudflare, con le istruzioni');
@@ -45,12 +45,12 @@ const manda=async b=>(await worker.fetch(new Request('https://x/promemoria',{met
 const devs=()=>JSON.parse(N.ALLEGATI1.raw.prepare("SELECT v FROM prom WHERE id='piano'").get().v).dev.map(x=>x.endpoint.split('/').pop()).join();
 ok(await manda({dev:[sub('dev')]})===200&&devs()==='dev','piano: il server tiene i telefoni dello sviluppatore');
 await manda({});ok(devs()==='dev','un\'app vecchia che manda il piano non li cancella');
-cfGiu=false;google={'gemini-helium':legge('uno'),'gemini-flash-latest':legge('due')};await chiedi(N);const s3=stato(N);s3.elencoT=0;N.ALLEGATI1.raw.prepare("UPDATE prom SET v=? WHERE id='gemini'").run(JSON.stringify(s3));await notte(N);pushA=[];
-delete google['gemini-helium'];r=await chiedi(N);ok(r.t==='ciao da due'&&!pushA.length,'cambio di motore riuscito: nessuna notifica, solo la scatola nera');
+cfGiu=false;google={'gemini-4-hydrogen':legge('uno'),'gemini-3.8-flash':legge('due')};await chiedi(N);const s3=stato(N);s3.elencoT=0;N.ALLEGATI1.raw.prepare("UPDATE prom SET v=? WHERE id='gemini'").run(JSON.stringify(s3));await notte(N);pushA=[];
+delete google['gemini-4-hydrogen'];r=await chiedi(N);ok(r.t==='ciao da due'&&!pushA.length,'cambio di motore riuscito: nessuna notifica, solo la scatola nera');
 chiave=[403,'Your API key was reported as leaked.'];await chiedi(N);await chiedi(N);ok(pushA.join()==='dev','chiave rifiutata, due richieste: una notifica sola, allo sviluppatore e non allo chef ('+pushA+')');
 const Z=Object.assign(nuovo(),{VAPID_JWK:N.VAPID_JWK});tabelle(Z);Z.ALLEGATI1.raw.prepare("INSERT INTO prom VALUES ('piano',?)").run(JSON.stringify({dev:[sub('dev')]}));pushRotta=true;
 r=await chiedi(Z);ok(r.st===200&&nera(Z).filter(x=>/rifiuta la chiave/.test(x)).length===1,'notifica che non parte: la richiesta risponde lo stesso e l\'avviso resta nella scatola nera');
 // database guasto: Gemini risponde lo stesso
 chiave=null;pushRotta=false;const rotto=()=>{throw new Error('D1_ERROR')},R=Object.assign(nuovo(),{ALLEGATI1:{prepare:()=>({bind:()=>({first:async()=>rotto(),run:async()=>rotto(),all:async()=>rotto()}),run:async()=>rotto(),first:async()=>rotto()}),batch:async()=>rotto()}});
-google={'gemini-helium':legge('uno'),'gemini-flash-latest':legge('due')};r=await chiedi(R);ok(r.t&&/^ciao da/.test(r.t),'database guasto: «Chiedi a Jona» risponde lo stesso ('+r.t+')');
+google={'gemini-4-hydrogen':legge('uno'),'gemini-3.8-flash':legge('due')};r=await chiedi(R);ok(r.t&&/^ciao da/.test(r.t),'database guasto: «Chiedi a Jona» risponde lo stesso ('+r.t+')');
 r=await chiedi(R,{lettore:'flash'});ok(/^ciao da/.test(r.t||''),'database guasto: anche la foto si legge');

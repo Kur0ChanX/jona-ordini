@@ -4,9 +4,10 @@
 # e, per tutte le foto, conta le righe coerenti (quantità × prezzo = importo, come rigaNonTorna).
 # Gira su GitHub (workflow prova-lettori.yml) con i segreti GEMINI_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 # Uso: python3 tools/prova-lettori.py [cartella-uscita]
-import base64, io, json, os, re, sys, time, urllib.error, urllib.request
+import base64, functools, io, json, os, re, sys, time, urllib.error, urllib.request
 from PIL import Image
 
+print = functools.partial(print, flush=True)  # un giro interrotto lascia scritto ciò che ha già letto (25/12: 15 minuti senza una riga)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'prova-lettori'
 os.makedirs(OUT, exist_ok=True)
@@ -33,7 +34,7 @@ def foto(nome):
     im.thumbnail((2000, 2000))  # come shrinkImg dell'app
     b = io.BytesIO(); im.save(b, 'JPEG', quality=85); return base64.b64encode(b.getvalue()).decode()
 
-def post(url, body, hdr, tempo=120):
+def post(url, body, hdr, tempo=70):  # 70 s come il server di Jona (GEM_FOTO_MS): oltre, per chi fotografa è un errore
     r = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'content-type': 'application/json', **hdr})
     try:
         with urllib.request.urlopen(r, timeout=tempo) as x: return 200, json.loads(x.read())
@@ -107,7 +108,7 @@ def prova(x):  # un lettore: tutte le foto
     tot = {'giuste': 0, 'attese': 0, 'righe': 0, 'coerenti': 0, 'conq': 0, 'errori': 0, 'sec': 0.0}
     for f in FOTO:
         t = time.time(); txt, err = run(B64[f]); dt = time.time() - t
-        for _ in range(3):  # 429 e 503 (Google sovraccarico) passano da soli
+        for _ in range(2):  # 429 e 503 (Google sovraccarico) passano da soli
             if txt is not None or not err.startswith(('429', '503')): break
             time.sleep(30 if err.startswith('429') else 8); t = time.time(); txt, err = run(B64[f]); dt = time.time() - t
         tot['sec'] += dt

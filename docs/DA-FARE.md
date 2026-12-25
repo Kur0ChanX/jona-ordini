@@ -13,7 +13,6 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 **🔴 = blocca il lavoro nuovo** (regola di Mario: prima si chiudono queste, poi si va avanti; le rifiniture estetiche non bloccano).
 
 ## 0. Aspetta Mario
-- 25/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r23 · 📮 B65 · ❓ Posso inviare su GitHub (ramo di lavoro di Jona) la riga del diario e le prossime modifiche della v133? Il comando di invio delle 04:40 è stato rifiutato senza motivo scritto · 1 sì (consigliato) · 2 no, mi fermo
 - 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 129 non ci sono ancora
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
