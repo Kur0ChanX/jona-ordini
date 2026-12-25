@@ -14,7 +14,7 @@ Aggiornato: 2026-10-11 (sessione #90: v85 online (PR #96, squash `9cb988a`), D35
 
 ## 0. Aspetta Mario
 - 23/12 · 🟨 Main r18 · 📮 B55 · 👉 D72, attivare le notifiche di Jona sul telefono di Mario (la tua foto in alto → «Attiva le notifiche» → «Consenti»): gli avvisi urgenti dei motori arrivano solo ai telefoni dello sviluppatore
-- 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 126 non ci sono ancora
+- 24/12 · 🟨 Main r18 · 📮 B56 · 👉 D64 e D73, dire sì nella chat Casa del Kit (https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) alle due skill pronte: «accesso garantito» e «Gemini sempre»; nel Kit 129 non ci sono ancora
 - 23/12 · ❗ · 👨🏻‍🍳 🟨 JONA Main r11 · 📮 B43 · 👉 D30, rendere privato il progetto su GitHub: https://github.com/Kur0ChanX/jona-ordini/settings → in fondo «Danger Zone» → «Change visibility» → privato → conferme; poi dire a che passo è
 - 23/12 · 🟨 Main r11 · 📮 B42 · ❓ D69, Quali righe vecchie tolgo dalla lista delle cose da fare? 1 · Tutte tranne la g (consiglio) · 2 · Tutte e 8 · 3 · Nessuna
 - 23/12 · 👨🏻‍🍳 🟨 JONA Main r10 · 📮 B37 · 👉 Prova la guida «Salva l'app sul telefono» sui telefoni veri (Android, iPhone, computer): profilo in alto a destra → «Salva l'app sul telefono» → guarda se i disegni del video sono uguali allo schermo vero; foto o «uguale»
