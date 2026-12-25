@@ -4,7 +4,7 @@
 // Cosa fa da solo
 // - chiede a Google l'elenco dei motori e prova quelli nuovi con un esame (una foto dal testo noto, o l'esame del progetto);
 // - usa sempre il Flash più nuovo: un motore uscito dopo il primo giro va in cima se passa due esami di fila;
-// - motore lento: due richieste vere oltre `lentoMs` di fila e passa dietro; torna in cima da solo dopo 3 notti di esami veloci (poi 6, 12… se ci ricasca);
+// - motore lento: due richieste vere oltre `lentoMs` di fila e passa dietro; torna in cima da solo dopo 3 notti di esami veloci, o almeno pari a quelli del motore in uso (poi 6, 12… se ci ricasca);
 // - mette lui il livello di pensiero (`pensiero`), uguale per tutti: chi chiama non deve sapere che cosa accetta ogni motore;
 // - motore spento: la stessa richiesta passa al successivo; motore occupato o lento: va in fondo alla fila per un po';
 // - motore spostato da Google su un altro (`modelVersion`): lo riesamina, e lo toglie se ora è un Pro o un Lite;
@@ -35,7 +35,7 @@ const PAGA = /(^|-)(pro|carbon|neon|argon)(-|$)/;
 // mai: quelli sopra, di prova o fatti per altro (immagini, voce, dal vivo…)
 const MAI = /(^|-)(pro|carbon|neon|argon|preview|exp|experimental|image|imagen|nano|banana|omni|tts|audio|live|transcribe|translate|embedding|robotics|computer|customtools|veo|lyria|gemma|aqa|learnlm)(-|$)/;
 const MIN = 60000, GIORNO = 1440 * MIN;
-export const LIMITI = { esamiAlGiorno: 3, esamiSenzaMotori: 8, esameMs: 20000, esameNotte: 45000, elencoMs: 10000, elencoOgni: GIORNO, riprovaElenco: 10 * MIN, riesame: 7 * GIORNO, bocciato: 7 * GIORNO, morto: 30 * GIORNO, tentativi: 4, riprova503: 2500, pausaLento: 3 * MIN, pausaMinuto: MIN, pausaQuota: 60 * MIN, lentoMs: 40000, veloceMs: 8000, notti: 3, nottiMax: 30 };
+export const LIMITI = { esamiAlGiorno: 3, esamiSenzaMotori: 8, esameMs: 20000, esameNotte: 45000, elencoMs: 10000, elencoOgni: GIORNO, riprovaElenco: 10 * MIN, riesame: 7 * GIORNO, bocciato: 7 * GIORNO, morto: 30 * GIORNO, tentativi: 4, riprova503: 2500, pausaLento: 3 * MIN, pausaMinuto: MIN, pausaQuota: 60 * MIN, lentoMs: 40000, veloceMs: 8000, pari: 1.25, notti: 3, nottiMax: 30 };
 const FOTO = "iVBORw0KGgoAAAANSUhEUgAAAcwAAAC+AQAAAACQPQJVAAAE5klEQVR42u2ZP4gcVRzHP28yyU6CZgcMcsWRfUUUiQghVcDgjeGK8wpJs6RNk0ZB1oBwRfDeSYqrzIIgYuNpFa+xMkQIyRwe3BYWiRY2B879UQI2syfo7PF2fhYze38C2TdcY+FMs8PsfN7vN29+8+b7nZ8Sjrj1PY681WiN1miN1ughdMEMlKaPUnoVgBXoocUxrojkNDOOSToPrRUREWFK1vJWxpQ8f0s9YPdMRjsHZk9GxXhnEsivP7362JVw9v4DlhN24u9fXloDkNcBy8Z3Y/P1AWU2oXngYB6FMDA95lxRU5oQsA3QLQ53ICVmxoVuFrsqAXwDWAP8wSIXXKhPANADRO/9ExNWKglDBh3AiwE2gC+qVZNvUAePLkVIxUK0hsd0M8ijBODLhFxXQWN81BWIoAx+I8Um0Pdd9zXCwgsCYMtLD1GpK6pfXuvFj9CTBVSmMwdeVOVa27CiAWVGY16GF5dcqAVDmpNDRgZABmdJ3QlrsoA52hZUeweAAJoYN5qjILLnb0K63AN8E0JQJjA2YSEFi2mAx+TeoOYyiQsNzTdwNgNG58ZdIM6Zdi0w1m9k0u9LNt9akw0RyYOWrOWtNGy6FhjPToCU9zgEVKZBpUHqfOiUSSC4OXrwgJUYmDuxEI9DVS1qa7RGa7RGa7RGn49uM5zX3GYlGkbD+QgIWYAVD6WMO2qKT9QbiYRQTARiKiZ8a3jKljJkN80nEry78bczDhmyJfatpjSyqQ3btB+3RNKv7HxL1vKWZA4ZAkSXmCRuAmj4q2NNCiplUCHhWPyMwNwv1FYXDBCyUwG9ju0DtwCY6DRKy5JUQB8w7eFTqtjuyPCsVpnhfB2IP91zSIUPCdzow3c5B14khUwsPVY42hmHXontLcjjRdBAp/RKop3aH2bw1yc9bhdjddmNYEhepZoeqXW9f2aHzDDwNVGVacrOgRd9Epcz3AeIramAThsLeWySMuomHL82tphGaBzv+DlEajTDP4F3d7znGNWwx3qIxXTKGS7uymaVaYpWzwkYU7iMbnlX/CpojMVklFPayYvfXhVUJdtB/ARTeJWu3avl8Wh+3uRRMHnixyulofrzBi9dB+T3z8z4apJfY0/hq7wJIQn8bc1iE8B+MOWeYbrrxB1MgIbE5clqx1GjNVqjNVqjNepCF1Q4CIoGxzYD5QGiB5qh0v3IGfXpACiFngfk+uk2QPp4vCB4xV/6OjKzj4oIsycBkq2H0D61lY13HHJHGnZKWrIoW6XHyFprfclE7mw5HceEd1jlD3SvgW9wy0spvprvyyQvIcMawtMutPzI7+8FSSEYL/MOiB9zSK5vawajL/luKc2owQHQSy4BC6KlAvqs8bM/g3mbkxXQ+6MGh/KBrn5jGl77LfnHhdqDDQ4fRCf4cA3tjOpDPGpwtK8CEb/co2E+5B+3z2GGssGxDOTo1fcASSpe636Dw5okaAAD7Y4aE+w3OAB1DIBGolxRPTCg2geezi4GVIWSSAghXR4lfPzeZAezW6maUuFgg8N7p3go6Oy4UJXtag65a51lA+a74xx3GfWHmQh88vy8mX0VIHnzCbc/5+K0c5VIlEhrTfoJl1AiIq3kWJYznzTdq8TpZ7yUnphELZjwwpEch6gjO478P3lxDI+OnqjfrzVaozVaozX6v0b/BZp8dnOEH2LhAAAAAElFTkSuQmCC";
 const FATTURA = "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";
 const giorno = t => new Date(t).toISOString().slice(0, 10);
@@ -164,6 +164,16 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
     return ok ? "ok" : "male";
   }
 
+  // `id` ha appena fatto l'esame (`esito`, `ms`): è veloce? Di notte Google può essere lento per tutti: sopra `veloceMs` conta il confronto col motore
+  // in uso, esaminato subito dopo (`rif`, una volta a notte). null = non risponde nessuno dei due: quella notte non dice niente
+  async function veloce(s, id, esito, ms, rif) {
+    if (esito === "ok" && ms <= LIMITI.veloceMs) return true;
+    if (!s.uso || s.uso === id) return false;
+    if (!rif.esito) { rif.esito = await esamina(s, s.uso); rif.ms = durata; }
+    if (esito === "ok") return rif.esito !== "ok" || ms <= rif.ms * LIMITI.pari;
+    return rif.esito === "ok" ? false : null;
+  }
+
   // elenco + esami: una volta al giorno dal cron, o subito quando i motori buoni finiscono (`forza`)
   async function aggiorna(forza = false, s0 = null, entro = Infinity) {
     const s = s0 || await carica(), t = ora();
@@ -174,6 +184,7 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
     const e = await elenco(chiave, f), d = diagnosi(e.st, e.msg);
     if (d === "chiave") await chiaveKo(s, e.st, e.msg);
     if (d === "ok") {
+      const rif = {}; // l'esame di stanotte del motore in uso, se serve per il confronto
       chiaveOk(s);
       const { ordine, ignoti } = candidati(e.ids, carta, lite);
       // un motore sparito dall'elenco non è per forza spento: si toglie solo quando risponde «spento»
@@ -188,7 +199,7 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
         if (s.buoni.includes(id) || s.bocciati[id] || s.morti[id]) continue;
         let r = await esamina(s, id, !forza);
         if (r === "ok" && s.nati[id] && !forza) r = await esamina(s, id); // chi va in cima da solo legge bene due volte
-        if (r === "ok" && s.nati[id] && durata > LIMITI.veloceMs) s.lenti[id] = { n: LIMITI.notti, da: LIMITI.notti }; // legge bene ma è lento: aspetta dietro
+        if (r === "ok" && s.nati[id] && !(forza ? durata <= LIMITI.veloceMs : await veloce(s, id, r, durata, rif))) s.lenti[id] = { n: LIMITI.notti, da: LIMITI.notti }; // legge bene ma è lento: aspetta dietro
         if (r === "ok") s.buoni.push(id); else if (r === "spento") s.morti[id] = t; else if (r === "male" || r === "richiesta") s.bocciati[id] = t;
       }
       // riesame di quello in uso: ogni 7 giorni, o subito se Google lo ha spostato. Due letture sbagliate di fila = si cambia
@@ -203,9 +214,9 @@ export function riaggancio({ chiave, leggi, scrivi, avvisa = async () => {}, ris
       }
       // i lenti che starebbero davanti a quello in uso: un esame a notte. Veloci per abbastanza notti di fila = tornano in cima
       if (!forza && s.chiave.ok) for (const id of vivi(s).filter(i => lento(s, i) && grado(s, i, false) < grado(s, s.uso)).sort((a, b) => grado(s, a) - grado(s, b)).slice(0, 2)) {
-        const x = s.lenti[id], e2 = await esamina(s, id, false);
+        const x = s.lenti[id], e2 = await esamina(s, id), v = await veloce(s, id, e2, durata, rif);
         if (e2 === "spento") togli(s, id, s.morti); else if (e2 === "male" || e2 === "richiesta") togli(s, id, s.bocciati);
-        x.n = e2 === "ok" && durata <= LIMITI.veloceMs ? x.n - 1 : x.da;
+        if (v !== null) x.n = v ? x.n - 1 : x.da;
         if (x.n <= 0) { delete s.lenti[id]; s.recidivi[id] = x.da; }
       }
       ordina(s);
