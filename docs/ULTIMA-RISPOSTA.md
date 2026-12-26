@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (25/12/2026 05:00 ora italiana)
+# Ultima risposta di Claude (26/12/2026 11:29 ora italiana)
 
-Questo avviso chiude l'esperimento sui tempi, che avevo già letto: nessuna novità.
+L'avviso riguarda il salvataggio dei documenti di prima: niente da correggere.
