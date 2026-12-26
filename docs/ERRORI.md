@@ -41,7 +41,7 @@ Si legge a ogni avvio. Una lezione per riga, numeri E invariati. Storia completa
 
 - **E63** `lavoro.py firma` stampa il PERCORSO del file col messaggio: si usa `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' --coda '<righe>')"` (Co-Authored nella `--coda`), mai con `-F -`.
 - **E71** Domande a Mario senza numero: pagina «Da fare» bloccata ≠ niente numero. Il B<n> si prende sempre (`tools/domanda.py`).
-- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (`prove.yml` ha `cancel-in-progress`: annulla il giro). Commit locali, push dopo l'unione. Fra push e «pronta» 25 secondi, poi controllo il giro.
+- **E64** PR pronta col giro in corso: niente push sul ramo, NEMMENO di soli documenti (vince sulla skill `pr`; dal 25/12 `prove.yml` li mette in fila). Commit locali, push dopo l'unione. Fra push e «pronta» 25 secondi, poi controllo il giro.
 
 ## Scorta automatica (`scorta.py`)
 - **E28** `scorta.py` salta come «ultimo messaggio di Mario» i testi di sistema (`<task-notification`, `<system-reminder`, `<wake `, `[SYSTEM NOTIFICATION`).
