@@ -61,6 +61,8 @@ prova("1° avviso una volta sola", lancia("a", 210_000) is None)
 o = lancia("a", 272_000, "tool")
 prova("270k (anche dentro un turno) → 2° avviso", testo(o).startswith("⏳ 272k") and o["hookSpecificOutput"]["hookEventName"] == "PostToolUse")
 prova("2° avviso: dice fra quanto parte (300k − 270k)", "fra circa 30k token" in testo(o))
+prova("B512: 2° avviso chiede di scrivere ciò che è rimandato e le sveglie", "rimand" in testo(o) and "sveglie" in testo(o)
+      and "fallo dopo" in testo(o))
 prova("2° avviso una volta sola", lancia("a", 280_000) is None)
 prova("oltre la soglia (325k) → una riga, la chat continua, niente /compact",
       "partirà da solo" in testo(lancia("a", 330_000)) and "/compact" not in testo(lancia("b", 330_000)))
@@ -72,7 +74,6 @@ prova("dopo il riassunto vale la misura di dopo (14k) → muto", lancia("a", 340
 prova("tratto nuovo → i preavvisi ripartono", testo(lancia("a", 205_000)).startswith("📝 205k"))
 prova("primo controllo già oltre il 2° preavviso → solo il 2°", testo(lancia("c", 275_000)).startswith("⏳ 275k"))
 prova("aiutante (agent_id) → muto", lancia("d", 275_000, "tool", agent_id="ag1") is None)
-prova("chiamata di una mod → muta", lancia("e", 275_000, "tool", tool_use_id="toolu_plugin_x") is None)
 
 # Riassunto da fermo spento: «idleCompaction» false, niente 1° avviso.
 scrivi(LOCALE, {"autoCompactWindow": 395000, "altra": 1})

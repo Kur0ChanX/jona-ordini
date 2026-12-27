@@ -17,9 +17,9 @@ Stampa, saltando le parti vuote:
   Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì;
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
-- «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
+- «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
   lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
-  Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: una riga. Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
+  Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
 Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
 la guarda lo Stop, che non ferma: la nota torna col messaggio dopo (.claude/hooks/nota-turno.py).
 Esce 0 niente da sistemare · 1 c'è qualcosa · 2 uso sbagliato. Prova: python3 -I tools/test-fine-turno.py
@@ -48,7 +48,7 @@ def modulo(nome, *pezzi):
 
 def git(progetto, *cosa):
     try:
-        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=20)
+        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=20)  # C24 F3: rami e percorsi
         return r.stdout.rstrip('\n') if r.returncode == 0 else None
     except Exception:  # noqa: BLE001
         return None
@@ -89,7 +89,7 @@ def hook(nome, tetto, dati, progetto):
     return f'{nome}: {testo if len(testo) <= 420 else testo[:419] + "…"}'
 
 
-def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo):
+def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo, registro):
     """→ (blocchi, controlli). `solo` (domande-chiare.da_dire): None = la scelta normale, sennò solo quei numeri. Le stesse se il
     comando si rilancia nel turno."""
     if solo is not None and not set(solo) - set(nuove.split(',')):
@@ -105,7 +105,7 @@ def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo):
     except Exception:  # noqa: BLE001
         pass
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'riproponi.py'), '--titolo', titolo, '--progetto', progetto,
-                        '--nuove', nuove, *(['--solo', ','.join(solo)] if solo is not None else [])], capture_output=True, text=True, timeout=40)
+                        '--nuove', nuove, '--registro', registro or '', *(['--solo', ','.join(solo)] if solo is not None else [])], capture_output=True, text=True, timeout=40)
     if r.returncode:
         return '', 'riproposta non riuscita: ' + r.stderr.strip()[:200]
     if memoria:
@@ -131,8 +131,8 @@ def richieste(progetto, sessione):
 
 
 def una_volta(gitdir, blocco):
-    """Il blocco intero se è cambiato dall'ultima volta che Mario l'ha LETTO, sennò una riga. `uscito` lo scrive nota-turno.py quando
-    il messaggio parte: un blocco stampato qui e mai mandato non è «le stesse di prima» (C24-zg)."""
+    """Il blocco intero se è cambiato dall'ultima volta che Mario l'ha LETTO, sennò niente (C24-yd, Mario 25/12 «se ci sono doppioni»).
+    `uscito` lo scrive nota-turno.py quando il messaggio parte: un blocco stampato qui e mai mandato non è già letto (C24-zg)."""
     file = os.path.join(gitdir, 'ti-devo-visto.json')
     try:
         with open(file, encoding='utf-8') as f:
@@ -144,10 +144,7 @@ def una_volta(gitdir, blocco):
             json.dump({'testo': blocco, 'uscito': uscito}, f, ensure_ascii=False)
     except OSError:
         pass
-    return blocco.split('\n')[0] + UGUALI if blocco and blocco == uscito else blocco
-
-
-UGUALI = ' (le stesse di prima)'
+    return '' if blocco == uscito else blocco
 
 
 def stessa_lista(vecchia, nuova, interi):
@@ -248,7 +245,7 @@ def main():
         dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
                 'Resta scritta in «Aspetta Mario»; adesso solo la riga «📮» del FONDO, intera nel messaggio in cui ti fermi (la ridà questo comando).')
         nuove = ''
-    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir)) \
+    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir), registro) \
         if titolo and not lavora else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''
@@ -296,7 +293,7 @@ def main():
         aspettano = ''
     adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
     if aspettano and stessa_lista(visto.get('fondo'), aspettano, adesso | set(gia)):
-        aspettano = aspettano.split('\n')[0] + UGUALI
+        aspettano = ''
     elif aspettano:
         aspettano = senza_interi(aspettano, adesso)
     if detti:
@@ -309,7 +306,7 @@ def main():
     fondo = [x for x in (devo, aspettano, conta, blocchi) if x]  # le domande per ultime: le legge senza scorrere (Mario 23/12)
     if fondo:
         scade = 'vale finché riparti da sola: se togli la sveglia o fermi l\'aiutante, rilancia questo comando; ' if lavora else ''
-        pezzi.append(f'FONDO ({scade}copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
+        pezzi.append(f'FONDO ({scade}copialo così):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')
     return 1 if da_fare or giusto else 0
 

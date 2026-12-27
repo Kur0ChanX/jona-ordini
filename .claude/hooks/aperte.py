@@ -5,7 +5,7 @@ il suo aperte»: niente lettura delle altre chat, per quelle c'è il filtro dell
 
 A · LISTA. Mario scrive solo «aperte»: la chat gli dà le cose che aspettano lui e tutte le sue richieste non finite. Le
     scrive questo programma, la chat le copia in parole semplici (nessuna ricerca).
-B · UNA VOLTA AL GIORNO la lista torna intera: `tools/fine-turno.py` di solito la accorcia in «(le stesse di prima)»; al
+B · UNA VOLTA AL GIORNO la lista torna intera: `tools/fine-turno.py` di solito la toglie, se è uguale all'ultima letta; al
     primo messaggio del giorno gli si toglie quel ricordo e la rimostra tutta. Nessun testo in più per la chat.
 C · CONTROLLO DI CHIUSURA (`buchi`). Una volta al giorno, nella chat capo: ogni lavoro, proposta o domanda è chiusa, in coda
     o in «Aspetta Mario»? Quello che non lo è arriva a Claude, che lo sistema. Tutto a posto = muto, zero token.
@@ -77,14 +77,14 @@ VOCE = re.compile(r'(?m)^(?=## \d{4}-\d\d-\d\d )')
 # come comincia una risposta senza numero di domanda: una scelta («1», «la 2») o un sì o un no («Si può…?» non è un sì)
 # «2 cose non ho capito» (Mario 24/12) conta, non sceglie: un numero con dietro un nome che si conta non è una risposta
 SI_CONTA = r"(?!\s+(?:cose|volte|minuti|ore|giorni|settimane|mesi|domande|dubbi|problemi|errori|foto|video|righe|persone|punti|messaggi|chat|agenti|modi|strade)\b)"
-SENZA_B = re.compile(r"\W*(\d{2,4})(?!\d)\s*[·:,.=)-]?\s*(?:\d{1,2}|sì|si|no|ok)(?!\w)" + SI_CONTA, re.I)  # «457 1»: il numero senza la b
-SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?\d{1,2}\b" + SI_CONTA + r"|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
+SENZA_B = re.compile(r"\W*(\d{2,4})(?!\d)\s*[·:,.=)-]?\s*(?:[1-4]|sì|si|no|ok)(?!\w)" + SI_CONTA, re.I)  # «457 1»: il numero senza la b
+SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?[1-4]\b" + SI_CONTA + r"|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
 
 
 def risposte_di_mario(progetto):
     """C24 F1f (23/12, dai fatti veri): → numeri delle domande a cui Mario ha risposto, cercati nelle SUE parole: l'archivio
     del ramo e la copia locale non ancora unita (.git/scorta-archivio.md; la B446, «b 446 1», stava solo lì e risultava
-    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1») → quella; non ha scritto numeri, rispondeva a
+    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1», «446 1») → quella; non ha scritto numeri, rispondeva a
     un messaggio con UNA sola domanda e comincia con una scelta («1», «la 2», «si», «no») → quella. Un numero che sta
     solo nel messaggio citato («> Rispondeva a:», che la scorta aggiunge a OGNI suo messaggio dopo una domanda) non è
     una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse appena Mario
@@ -101,7 +101,12 @@ def risposte_di_mario(progetto):
         parole = '\n'.join(r for r in righe if not r.lstrip().startswith('>')).strip()
         sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
         sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
-        citate = set(re.findall(r'\bB(\d+)\b', '\n'.join(r for r in righe if r.lstrip().startswith('>'))))
+        sopra = '\n'.join(r for r in righe if r.lstrip().startswith('>'))
+        # quella con le scelte ha il titolo «DOMANDA B<n>»; le altre del messaggio sono solo nominate (Mario 25/12)
+        citate = set(re.findall(r'\bDOMANDA B(\d+)\b', sopra) or re.findall(r'\bB(\d+)\b', sopra))
+        # «421 1» senza la B (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
+        sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I)
+                if n in citate or os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'))}
         numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
     return numeri
 

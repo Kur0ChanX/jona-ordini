@@ -2,7 +2,7 @@
 # Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
 # sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
 import datetime, zoneinfo
-import json, os, subprocess, sys, tempfile, time
+import importlib.util, json, os, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 ok_n = 0
@@ -95,9 +95,9 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
 controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
-controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
-          "con la nuova torna la vecchia, da ricontrollare; la nuova non due volte", out + err)
-controlla(out.index("Aspettano te") < out.index("🔁 DOMANDA B5"), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
+controlla("🔁 B5 · la vecchia\n" in out and "1 · Sì" not in out.split("FONDO")[1] and "vale per la B9." in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+          "con la nuova torna il nome della vecchia, senza le sue scelte (Mario 25/12), da ricontrollare; la nuova non due volte", out + err)
+controlla(out.index("Aspettano te") < out.index("🔁 B5 · "), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
 controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
           "C24-zg: una domanda già intera sotto non sta anche nella lista", out)
 c, out2, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
@@ -121,7 +121,7 @@ controlla("DOMANDA B5" not in out, "da solo acceso: le domande vecchie aspettano
 controlla("--cercato" in out, "progetto senza piano: come fermarsi quando non resta niente lo dice PRIMA del messaggio, non lo Stop dopo", out + err)
 controlla(json.load(open(SOLO)) == ACCESO, "guardare non cambia la memoria del modo «da solo»", open(SOLO).read())
 c, out, err = lancia("--domanda", "B9")
-controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
+controlla("SVEGLIA" not in out and "🔁 B5 · " in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
 c, out, err = lancia(voci=[{"type": "assistant", "timestamp": "2098-12-31T23:30:00Z", "message": {"content": [
     {"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1}}]}}])
 controlla("SVEGLIA" not in out, "sveglia già messa: zitto", out + err)
@@ -137,7 +137,7 @@ controlla("SVEGLIA (send_later, delay_minutes 1): «da solo, piano:" in out and 
           and "📒" not in out.split("Aspettano te")[0] and "DOMANDA B5" not in out,
           "domanda nuova con una voce libera nel piano: prima il lavoro, titolo verde e sveglia", out + err)
 controlla("--cercato" not in out and "richieste.py riga … aspetta" in out, "… e se quella voce non si può fare dice come scriverlo nel piano", out + err)
-open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B9\n")
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B5\n")
 salva()
 # C24-zj (prova di Mario in RVC, 24/12 13:59): qui diceva insieme «metti la sveglia» e «ecco le domande intere», e dopo il messaggio lo Stop faceva
 # scrivere a Mario «Niente sveglia… Cercato… LAVORO FINITO». Adesso prima del messaggio una cosa sola: c'è altro lavoro? La risposta va al programma
@@ -148,7 +148,7 @@ c, out, err = lancia("--cercato", "guardato", chat=CHAT)
 controlla(c == 1 and "almeno 30 lettere" in out and "DOMANDA B5" not in out, "«cercato» senza dire dove: non basta", out + err)
 DOVE = "passi dei lavori, Da fare, prove e buchi: resta solo ciò che aspetta la scelta di Mario"
 c, out, err = lancia("--cercato", DOVE, chat=CHAT)
-controlla("cerca altro lavoro" not in out and "SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "TITOLO (set_session_title): 📒" in out and DOVE[:20] not in out,
+controlla("cerca altro lavoro" not in out and "SVEGLIA" not in out and "DOMANDA B9 · 🔁" in out and "🔁 B5 · " in out and "TITOLO (set_session_title): 📒" in out and DOVE[:20] not in out,
           "cercato: la chat si ferma, domande intere e titolo giallo, le parole di servizio non escono", out + err)
 FINALE = "✅ FATTO\nLe due prove sono verdi.\n\n" + out[out.index("FONDO"):].split("\n", 1)[1]
 for parole in (FINALE, "✅ FATTO\n\n📮 Domande aperte: 1 · nel messaggio delle 12:19: B9", "✅ FATTO"):
@@ -157,8 +157,13 @@ for parole in (FINALE, "✅ FATTO\n\n📮 Domande aperte: 1 · nel messaggio del
     controlla(r.returncode == 0 and not r.stdout, "… e lo Stop dopo il messaggio tace: niente secondo messaggio", r.stdout + r.stderr)
 json.dump(ACCESO, open(SOLO, "w"))
 c, out, err = lancia("--domanda", "B9", chat=CHAT)
-controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
+controlla("SVEGLIA" not in out and "🔁 B5 · " in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
 aspetta()
+salva()
+c, out, err = lancia(chat=CHAT)
+controlla(c == 1 and "SVEGLIA (send_later" in out and "«scegli il colore» · a metà: B5 ha già la risposta" in out,
+          "E109 (Mario 26/12 «se ne deve accorgere»): risposta data alla B5, il lavoro che l'aspettava riparte da solo", out + err)
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · niente · «scegli il colore» · scelto il blu\n")
 salva()
 c, out, err = lancia("--cercato", DOVE, chat=CHAT)
 controlla("Ho finito quello che potevo fare da solo" in out, "finito tutto e nessuna domanda aperta: la riga che dice a Mario perché si ferma", out + err)
@@ -244,14 +249,13 @@ for voce, nome in ((SERVER, "un server acceso non sveglia nessuno"), (SVEGLIA, "
     controlla("DOMANDA B9" in out and "quando mi fermo" not in out, f"{nome}: è una fermata, la domanda va intera", out + err)
 os.utime(MSG, (2000, 2000))
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
-controlla("GIÀ DETTO" not in out and "⚠️ Aspettano te: 1 (le stesse di prima)" in out and "- " not in out[out.index("⚠️ Aspettano te"):],
-          "Mario ha scritto, lista uguale: una riga", out + err)
+controlla("GIÀ DETTO" not in out and "Aspettano te" not in out and "le stesse" not in out, "C24-yd: Mario ha scritto, lista uguale: niente", out + err)
 aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B12 · 👉 apri la pagina")
 salva()
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
 controlla("⚠️ Aspettano te: 2" in out and "le stesse" not in out and "B12" in out, "lista cambiata: di nuovo intera", out + err)
 # C24-zg (foto di Mario 24/12, RVC: «Aspettano te: 31» intera per la quarta volta): la chat ritocca le righe, e il messaggio con
-# «(le stesse di prima)» cancellava le righe ricordate. Conta ciò che non cambia: il conto e i numeri.
+# la lista corta cancellava le righe ricordate. Conta ciò che non cambia: il conto e i numeri.
 
 
 def mostrato(testo):
@@ -263,11 +267,11 @@ DOPO = [*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e p
 mostrato("✅ FATTO\n- x\n\n⚠️ **Aspettano te: 2**\n\n- [Prova r1 · B12: aprire la pagina](https://example.com/a), quando hai tempo\n- B9, il colore\n\n**DA FARE** niente B77")
 os.utime(MSG, (2100, 2100))
 c, out, err = lancia(voci=DOPO)
-controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: righe ritoccate dalla chat, stessi numeri: una riga", out + err)
-mostrato("✅ FATTO\n- y\n\n⚠️ Aspettano te: 2 (le stesse di prima)\n\n⚙️ Motore: resta com'è")
+controlla("Aspettano te" not in out, "C24-zg: righe ritoccate dalla chat, stessi numeri: niente", out + err)
+mostrato("✅ FATTO\n- y")
 os.utime(MSG, (2200, 2200))
 c, out, err = lancia(voci=DOPO)
-controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: … e al messaggio dopo ancora: non torna intera", out + err)
+controlla("Aspettano te" not in out, "C24-zg: … e al messaggio dopo ancora: non torna", out + err)
 aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B13 · 👉 premi il pulsante")
 salva()
 c, out, err = lancia(voci=DOPO)
@@ -295,11 +299,11 @@ c, out2, err = lancia()
 controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
 os.utime(MSG, (3500, 3500))
 c, out, err = lancia()
-controlla("(1 in coda)\n1. " in out, "C24-zg: il piano non era uscito in nessun messaggio: ancora intero, mai «le stesse di prima»", out + err)
+controlla("(1 in coda)\n1. " in out, "C24-zg: il piano non era uscito in nessun messaggio: ancora intero", out + err)
 mostrato("✅ FATTO\n- z\n\n" + out[out.index("📋 Piano"):].split("───")[0])
 os.utime(MSG, (4000, 4000))
 c, out, err = lancia()
-controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)
+controlla("Piano di lavoro" not in out, "C24-yd: Mario ha scritto, coda uguale: niente", out + err)
 # G2-12 (23/12): il verde messo dall'hook a inizio turno non è una chiamata nel registro: fine-turno.py vedeva ancora il giallo
 # di prima, diceva «a posto», e la chat restava verde con la domanda aperta
 aspetta(NUOVA)
@@ -321,4 +325,13 @@ c, out, err = lancia(titolo="📒 🧩 Prova r1 ❓1 · lavoro")
 controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "niente aspetta più Mario: titolo verde", out + err)
 c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
 controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
+# C24 F3: ramo col nome non UTF-8 già su GitHub: diceva «il ramo «» non è su GitHub»
+strano = os.fsdecode(b"caff\xe8")
+git("checkout", "-q", "-b", strano)
+git("push", "-q", "origin", strano)
+_s = importlib.util.spec_from_file_location("ft_f3", os.path.join(QUI, "fine-turno.py"))
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+manca = _m.non_salvato(P)
+controlla("ramo" not in manca, "F3: ramo col nome non UTF-8 salvato: niente falso allarme", ascii(manca))
 print(f"OK fine-turno: {ok_n} controlli")

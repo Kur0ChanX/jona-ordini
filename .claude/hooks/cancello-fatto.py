@@ -28,9 +28,9 @@ from datetime import datetime
 FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
 STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
 PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
-                   r'|emulators:exec|claude\s+plugin\s+test|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
+                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
 PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
-FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]', re.I)
+FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
 ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
 
 
@@ -312,6 +312,13 @@ def file_tolti(progetto):
 def promesse_rotte(progetto):
     """C469 M9 (E309): commit che tocca Da fare → lo stesso controllo di test-promesse, subito e non al giro."""
     toccati = git_righe(progetto, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')
+    try:  # C24 F1: anche i commit prima, dall'ultimo controllo in ordine (due commit in un comando: HEAD è solo il secondo)
+        with open(os.path.join(progetto, '.git', 'promesse-controllate'), encoding='utf-8') as f:
+            segnato = f.read().strip()
+        if re.fullmatch(r'[0-9a-f]{40,64}', segnato):  # come promesse.py: un segno sporco vale come segno mancante
+            toccati += git_righe(progetto, 'diff', '--name-only', segnato, 'HEAD', '--', *DA_FARE_FILE)
+    except (OSError, ValueError):
+        pass
     if not any(t in DA_FARE_FILE for t in toccati):
         return []
     hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'promesse.py')

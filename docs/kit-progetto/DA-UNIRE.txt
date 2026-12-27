@@ -1,3 +1,0 @@
-# Kit 130 · impronta 34562157
-.claude/hooks/guardia.py · sì di Mario
-.claude/settings.json

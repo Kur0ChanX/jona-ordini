@@ -90,6 +90,12 @@ try:
     t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "npm run build && npx playwright test > out.txt; tail -3 out.txt", "  2 failed\n  40 passed"); t.finale("Fatto.")
     controlla(t.esito()[0] == 2, "uscita con «2 failed» non conta")
 
+    # 25/12: il giro completo del kit è una prova (prima fermava lo stesso il «fatto»); con una rossa non conta.
+    t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "python3 -I tools/tutte-le-prove.py | tail -3", "114 prove · 114 verdi · 0 rosse · 1051 s (4 alla volta)"); t.finale("Fatto.")
+    controlla(t.esito()[0] == 0, "giro completo tutto verde = prova riuscita")
+    t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "python3 -I tools/tutte-le-prove.py | tail -3", "114 prove · 113 verdi · 1 rossa · 1154 s (4 alla volta)"); t.finale("Fatto.")
+    controlla(t.esito()[0] == 2, "giro completo con una rossa non conta")
+
     # C469 fase 2 (rapporto 14 voce 16): «0 failed» è una prova riuscita, «10 failed» no.
     t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "npx vitest run", "Tests  0 failed | 40 passed\n  0 failed"); t.finale("Fatto.")
     controlla(t.esito()[0] == 0, "uscita con «0 failed» = prova riuscita")
@@ -248,6 +254,36 @@ try:
     subprocess.run(git + ["commit", "-q", "-m", "altro"], cwd=progetto, check=True)
     scrivi(progetto, "docs/DA-FARE.md", "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio | Claude | adesso |\n")
     controlla("E309" not in sguardo({"command": "git commit -qm x"}), "commit che non tocca Da fare = niente controllo")
+    # C24 F1: due commit in un comando solo, il primo toglie una promessa: HEAD è il secondo, l'avviso arriva lo stesso.
+    giusta = "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio · prova: foto | Claude | adesso |\n"
+    scrivi(progetto, "docs/DA-FARE.md", giusta + "| C313 | **Orari** 👁 Lo vedi: Inizio · prova: foto | Claude | dopo |\n")
+    subprocess.run(git + ["commit", "-qam", "due promesse"], cwd=progetto, check=True)
+    controlla("E309" not in sguardo({"command": "git commit -qam x"}), "due promesse in ordine = niente avviso")
+    scrivi(progetto, "docs/DA-FARE.md", giusta)
+    subprocess.run(git + ["commit", "-qam", "tolta"], cwd=progetto, check=True)
+    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "un altro"], cwd=progetto, check=True)
+    due = sguardo({"command": "git commit -qam tolta && git commit -q --allow-empty -m 'un altro'"})
+    controlla("E309" in due and "C313: promessa tolta" in due, "F1: promessa tolta nel primo di due commit = avviso", due)
+    scrivi(progetto, "docs/DA-FARE-FATTE.md", "# Finite\n- C313 · **Orari** 👁 Visto da Claude: 23/12 · archivio/C313/a.png\n")
+    subprocess.run(git + ["add", "docs"], cwd=progetto, check=True)
+    subprocess.run(git + ["commit", "-qm", "scritta"], cwd=progetto, check=True)
+    controlla("E309" not in sguardo({"command": "git commit -qm x"}), "F1: scritta fra le finite = l'avviso smette")
+    # C24 F1: un segno sporco vale come segno mancante: si guarda solo HEAD, niente arriva a git e niente si rompe.
+    segno, spia = os.path.join(progetto, ".git", "promesse-controllate"), os.path.join(progetto, "spia.txt")
+    guasti = os.path.join(progetto, ".git", "hook-guasti.log")
+    if os.path.exists(guasti):
+        os.remove(guasti)  # quello dell'entrata rotta, voluto, dei casi di sopra
+    scrivi(progetto, "docs/DA-FARE.md", "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio | Claude | adesso |\n")
+    subprocess.run(git + ["commit", "-qam", "senza prova"], cwd=progetto, check=True)
+    for sporco in (None, "", "HEAD~1", f"--output={spia}", "\x00\n", "non un commit"):
+        if sporco is None:
+            os.remove(segno)
+        else:
+            scrivi(progetto, ".git/promesse-controllate", sporco)
+        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "altro"], cwd=progetto, check=True)
+        esce = sguardo({"command": "git commit -qm x"})
+        controlla("E309" not in esce and not os.path.exists(spia), f"F1: segno {sporco!r}, HEAD non tocca Da fare = come senza segno", esce)
+    controlla(not os.path.exists(guasti), "F1: segno sporco = nessun guasto")
     # C24 F1h (23/12): il registro si legge una volta sola. Il pezzo già letto resta in memoria (.git/cancello-fatto.json) e a
     # ogni fine turno si legge solo il nuovo: prima si rileggeva tutto, e il tempo cresceva con la chat (1,9 s a 205 MB).
     def a_mano(percorso):
@@ -293,6 +329,11 @@ try:
     t.finale("✅ Fatto, funziona.", 400)
     c, err = t.esito()
     controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
+    # C24-yc (25/12): una prova del progetto scritta per node è una prova; un programma qualsiasi no
+    for comando, atteso in (("node tools/test-tetti.mjs", 0), ("node tools/test-tetti.js", 0), ("node tools/tetti.mjs", 2), ("cat tools/test-tetti.json", 2)):
+        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
+        c, err = t.esito()
+        controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
 finally:
     shutil.rmtree(cartella)
 
