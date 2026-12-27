@@ -35,7 +35,8 @@ LUNGA = 420     # caratteri al massimo per nota
 
 
 def percorso(progetto=None):
-    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
+    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                       errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
                        cwd=progetto or os.environ.get('CLAUDE_PROJECT_DIR') or None)
     return os.path.join(r.stdout.strip(), NOME) if r.returncode == 0 and r.stdout.strip() else ''
 
@@ -189,8 +190,6 @@ def stop(dati):
         except OSError:
             segno = 0
         visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
-        if 'le stesse di prima' in fondo.split('\n')[0]:  # le righe non ci sono: valgono quelle dell'ultima volta (C24-zg)
-            fondo = '\n'.join([fondo, *str(ricordo(visto).get('fondo', '')).split('\n')[1:]])
         scrivi(visto, {'segno': segno, 'fondo': fondo})
     if file:
         piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero

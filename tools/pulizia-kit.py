@@ -16,8 +16,8 @@ FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe
 TETTO = 40
 
 
-def git(*a):
-    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True).stdout
+def git(*a):  # C24 F3: surrogateescape e non «�»: il nome di un file torna al disco e a git com'è
+    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True, errors="surrogateescape").stdout
 
 
 def leggi(rel):
@@ -43,6 +43,12 @@ def main():
             continue
         testi[rel] = testo
         (storia if STORIA.search(rel) else vivi).append(testo)
+    if os.path.isfile(os.path.join(RADICE, ".claude/kit-unico.json")):  # C26: i file del kit unico sono fuori da git, ma citano quelli del progetto
+        noti = set(tutti)
+        for r in (leggi("docs/kit-progetto/INSTALLATO.txt")[1] or "").splitlines():
+            rel = r.split("  ", 2)[-1]
+            if rel not in noti and not FUORI.search(rel):
+                vivi.append(leggi(rel)[1] or "")
     vivo, vecchio = "\n".join(vivi), "\n".join(storia)
 
     righe, impronte = [], {}
@@ -93,4 +99,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
     main()

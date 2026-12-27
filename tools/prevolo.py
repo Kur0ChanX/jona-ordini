@@ -61,7 +61,6 @@ FUORI = {
     'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
-    'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
     'soglia-riassunto': 'contesto pieno e riassunto (registro, contatori)',
     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
@@ -78,9 +77,12 @@ class Scaduto(BaseException):
 def hook_dello_stop(progetto):
     """→ [(nome, argomenti)] degli hook dell'evento Stop di .claude/settings.json, in ordine. Errore se illeggibile."""
     with open(os.path.join(progetto, '.claude', 'settings.json'), encoding='utf-8') as f:
-        impostazioni = json.load(f)
+        gruppi = list((json.load(f).get('hooks') or {}).get('Stop') or [])
+    if os.path.isfile(os.path.join(progetto, '.claude', 'kit-unico.json')):  # C26: i controlli del kit stanno nel kit unico; se manca, errore: mai «tutto bene · 0 controlli»
+        with open(os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente', 'unico', 'impostazioni.json'), encoding='utf-8') as f:
+            gruppi += json.load(f)['hooks'].get('Stop') or []
     out = []
-    for gruppo in (impostazioni.get('hooks') or {}).get('Stop') or []:
+    for gruppo in gruppi:
         for h in gruppo.get('hooks') or []:
             comando = str(h.get('command') or '')
             m = HOOK.search(comando)
@@ -104,7 +106,8 @@ def registro_di_base(progetto):
 
 def cartella_git(progetto):
     try:
-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
+        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                           errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
                            cwd=progetto, env=senza_git(os.environ))
         return r.stdout.strip() if r.returncode == 0 else ''
     except Exception:

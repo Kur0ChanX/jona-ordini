@@ -106,13 +106,14 @@ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|An
 DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
 TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
 ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
-# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata.
-DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
+# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
+DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
 # sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
-RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
+# C24-yr: anche «salvata, ma non parte»: la chat che può svegliare solo un dispositivo fidato di Mario (`wake_warning`).
+RIFIUTO = re.compile(r"lineage[ _]depth|wake_warning.{0,60}won.t run", re.I)
 SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
                  "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
 SFONDO_NOMI = ("Workflow", "Monitor")
@@ -548,16 +549,18 @@ def inizio_turno(d):
 
 def turno(percorso):
     """(righe del turno in corso, compresa quella d'inizio; come è iniziato; chiave della riga d'inizio)."""
-    with open(percorso, encoding="utf-8", errors="replace") as h:
-        righe = h.read().splitlines()
-    for i in range(len(righe) - 1, -1, -1):
-        if '"user"' not in righe[i]:
+    righe = []
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+    from fondo_registro import righe_dal_fondo
+    for r in righe_dal_fondo(percorso):
+        righe.append(r)
+        if '"user"' not in r:
             continue
-        d = jl(righe[i])
+        d = jl(r)
         tipo = inizio_turno(d)
         if tipo:
-            return righe[i:], tipo, str(d.get("uuid") or d.get("timestamp") or i)
-    return righe, None, ""
+            return righe[::-1], tipo, str(d.get("uuid") or d.get("timestamp") or "")
+    return righe[::-1], None, ""
 
 
 def senza_aspettano(t):
@@ -799,9 +802,9 @@ def decidi(dati, segna=True):
                      if chiede else "Un 👉 DA FARE TU resta in sospeso e la sveglia va messa lo stesso. ") + senno)
     elif dove == CERCA:
         motivo = (f"{SEGNO}: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non "
-                  f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, funzioni mancanti, "
-                  f"migliorie, prove mancanti (skill nuova-funzione). Trovato: scrivilo nel piano e vai avanti, o la sveglia (send_later, "
-                  f"delay_minutes 1). Niente: {NIENTE}. Se il messaggio è già scritto, chiudi con UNA riga senza ripeterlo.")
+                  f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, "
+                  f"prove mancanti. Trovato: scrivilo nel piano e vai avanti, o la sveglia (send_later, "
+                  f"delay_minutes 1). Funzioni nuove e migliorie: le proponi, non le fai. Niente: {NIENTE}. Se il messaggio è già scritto, chiudi con UNA riga senza ripeterlo.")
     elif (dove == FERMA and s.get("attivo") and not secondo and not s.get("tetto_detto") and data(s.get("fino"))
             and not acceso(s, ora)
             and (s.get("giri", 0) >= MAX_GIRI or fine_modo(s) > ora - D.timedelta(hours=1))):

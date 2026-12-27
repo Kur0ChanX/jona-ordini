@@ -6,8 +6,7 @@ controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M�
 testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
 importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
 sotto, token stimati dai caratteri). Nella casa del kit (c'è casa/elenco.txt) controlla il manifesto; negli altri progetti
-`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai. Al primo avvio anche
-«AMBIENTE»: la sessione guarda se l'ambiente è condiviso con l'organizzazione (un hook non lo può sapere).
+`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai.
 Nel cloud, in testa, «ATTENZIONE guardia dell'ambiente» se lo script d'avvio non ha messo la guardia (C569, E607).
 Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle Preferenze ricevute da claude.ai.
 Prende il posto della riga «Preferenze del kit» di avvio-check.py. Non blocca mai (uscita 0).
@@ -23,7 +22,7 @@ import time
 
 KIT = "docs/kit-progetto"
 IMPORTA = "@docs/kit-progetto/REGOLE.md"
-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
+TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7390))  # token, tetti di Mario (23/10; REGOLE 7390 dal kit 130 C24-zz; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
 CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
 PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
 # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
@@ -57,23 +56,7 @@ def leggi(base, rel):
         return None
 
 
-AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
-            "tuoi strumenti); condiviso, o non riesci a saperlo → una riga a Mario nel blocco «⚠️» del messaggio (le chiavi "
-            "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
 SUBITO = "subito solo se serve: python3 -I tools/scarica-kit.py --cambiati --cartella <scratchpad>/kit-nuovo."
-
-
-def ambiente(base):
-    """C17 K11: la riga AMBIENTE solo la prima volta in questo contenitore (segno in .git/kit-ambiente-detto)."""
-    segno = os.path.join(base, ".git", "kit-ambiente-detto")
-    if os.path.exists(segno):
-        return ""
-    try:
-        if os.path.isdir(os.path.join(base, ".git")):
-            open(segno, "w").close()
-    except OSError:
-        pass
-    return AMBIENTE
 
 
 def coda(base, data_fonte):
@@ -98,12 +81,15 @@ def coda(base, data_fonte):
 def controlla_casa(base, qui, impronta_qui=None):
     """C17 K11: il kit della casa pubblica (tools/scarica-kit.py --versione) contro quello di qui. Nella casa stessa
     (c'è casa/elenco.txt) la fonte non si legge: si guarda solo che nessun file sia fuori dai due elenchi."""
+    if os.path.isfile(os.path.join(base, ".claude", "kit-unico.json")):
+        return ""  # C26: il kit sta nel contenitore unico e si cambia da solo (guscio.py): qui niente da installare
     if os.path.exists(os.path.join(base, "casa", "elenco.txt")):
         mk = os.path.join(base, "tools", "manifesto-kit.py")
         if not os.path.exists(mk):
             return ""
         try:
-            r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
+            r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True,
+                               errors="replace", timeout=20, cwd=base)  # C24 F3: dice i nomi dei file, anche non UTF-8
         except Exception:
             return ""
         if r.returncode != 2:
@@ -227,7 +213,6 @@ def controlla(base):
                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
                   + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
-    avvisi.append(ambiente(base))
     return " ".join(a for a in avvisi if a)
 
 
@@ -367,7 +352,7 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|AMBIENTE|SPAZZATURA|Kit \d)", testo)
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit \d)", testo)
                     if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
 
 
