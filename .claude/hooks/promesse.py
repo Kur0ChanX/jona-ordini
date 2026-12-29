@@ -8,7 +8,7 @@ La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Claude: <data> ·
 Tre modi:
   (nessun argomento) hook Stop: se il messaggio finale promette a Mario qualcosa al futuro («caricherò», «lo metto»,
       «vedrai», «entra nella v100», «diventano interi appena…») e la frase non parla di una voce con 👁 (almeno 2 parole
-      in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
+      in comune col titolo in grassetto o col «Lo vedi»), lo dice UNA volta (una nota per il messaggio dopo, `nota-turno.py`: dal 21/12 non ferma più il turno).
       Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
       («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola
@@ -27,6 +27,13 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+sys.dont_write_bytecode = True  # niente __pycache__ nel progetto: due chat lo salverebbero in due modi
+try:
+    import messaggio
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = None
 
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
@@ -59,22 +66,13 @@ PROMESSE = [
 # sono il prossimo passo del lavoro in corso, che sta già in coda al file del lavoro. Ferma solo con un segno dell'app
 # o un tempo oltre la sessione nella stessa frase («poi pubblico la versione», «dopo lo metto online»).
 PASSO = re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito)\s+(?:{PRESENTE})\b", re.I)
-CODICE = re.compile(r'```.*?```', re.S)
 # C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
 STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
 CITAZIONE = re.compile(r'«[^»\n]*»')
-INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
-# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla riga che lo contiene al «───» dopo, o alla fine) è un parere, non una
-# promessa: regola sulla forma del messaggio, non sul senso delle frasi.
-PARERE = re.compile(r'💡\s?(?:\*\*)?PARERE')
-FINE_SALTO = re.compile(r'^\s*─{3,}')
 SEPARATORE = re.compile(r'^\s*\|?\s*:?-{3,}')
 SCELTA = re.compile(r'^[\s>*_-]*\d+\s*·')
-# Risparmio 25 (blocchi falsi del 12/11): righe non mie, che ripetono parole d'altri: «Ho capito: …» (la domanda di
-# Mario) e il blocco «⚠️ Aspettano te: N» con le righe «- …» sotto (domande delle catene)
+# Risparmio 25 (blocchi falsi del 12/11): riga che ripete parole d'altri: «Ho capito: …» (la domanda di Mario)
 HO_CAPITO = re.compile(r'^[\s>*_]*Ho capito\s*:', re.I)
-ASPETTANO = re.compile(r'^[\s>*_]*(?:[⚠⏳]️?\s*)?Aspettano te\s*(?::|$)', re.I)  # intestazione, non una frase
-VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
 SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
 CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
 NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
@@ -260,34 +258,19 @@ def controlla(progetto):
 
 def frasi_promesse(testo):
     """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
-    testo = CITAZIONE.sub('«»', CODICE.sub('', testo or ''))
-    trovate, salto, aspettano, parere = [], False, False, False
-    righe = testo.splitlines()
+    righe = CITAZIONE.sub('«»', messaggio.senza(testo, 'fondo', 'parere', 'domande', 'passi')).splitlines()
+    trovate = []
     # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
     # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
     testate = {i for i in range(len(righe) - 1)
                if righe[i].lstrip().startswith('|') and SEPARATORE.match(righe[i + 1])}
     for i, riga in enumerate(righe):
-        if PARERE.search(riga):  # C19 T1 D3: dentro il «💡 PARERE» fino al «───»
-            parere = True
-        if parere:
-            parere = not FINE_SALTO.match(riga)
-            salto = salto and parere  # il «───» chiude anche un blocco ❓/👉 aperto prima, come sempre
-            continue
         if i in testate:
-            continue
-        aspettano = bool(ASPETTANO.match(riga)) or (aspettano and bool(VOCE_ELENCO.match(riga)))
-        if aspettano:
             continue
         if HO_CAPITO.match(riga):  # la prima frase ripete Mario; il resto (il parere) si controlla come sempre
             fine = re.search(r'[.;!?](?:\s|$)', riga)
             riga = riga[fine.end():] if fine else ''
-        if FINE_SALTO.match(riga):
-            salto = False
-            continue
-        if INIZIO_SALTO.match(riga):
-            salto = True
-        if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
+        if not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
             continue
         for modello in PROMESSE + [PASSO]:
             frase = None

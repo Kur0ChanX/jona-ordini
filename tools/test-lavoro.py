@@ -158,11 +158,25 @@ with tempfile.TemporaryDirectory() as base:
     t = leggi(prog, 'C7-prova.md')
     controlla(u3[0] == 0 and t.count('PUNTO ESATTO (19/12 1') == 1 and t.endswith('(19/12 14:03): terzo\n'),
               'punto: due righe dello strumento (merge di due chat) → ne resta una')
+    # RVC 28/12: col nome di un file il punto diventava quel nome, e quello di prima si perdeva senza dirlo
+    for args in (('punto', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', 'fatto', '--punto', f'{CARTELLA}/C7-prova.md')):
+        prima = leggi(prog, 'C7-prova.md')
+        u5 = lancia(prog, *args)
+        controlla(u5[0] == 1 and '- <' in u5[2] and leggi(prog, 'C7-prova.md') == prima, f'{args[0]} col nome di un file: errore, niente cambiato {u5}')
     u4 = lancia(prog, 'punto', 'C7', 'x' * 1200)
     controlla(u4[0] == 0 and 'ponte' in u4[1], 'punto lungo: avviso che il ponte mostra solo la coda')
 u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fable · 19/12 10:00 · base abc1234 · 1 passi\n'
                    '### Passi\n- [ ] 🧠 P1 a\n'}, 'punto', 'C7', 'x')
 controlla(u == 1 and 'sigill' in e and t.endswith('- [ ] 🧠 P1 a\n'), 'punto: file che finisce dentro un piano sigillato → errore, file uguale')
+
+# C32: diario nuovo sopra un punto di giorni prima: lo dice (28/12: 4 file su 18 col punto vecchio, e un lavoro già fatto rimesso in programma)
+VECCHIO = '# C7\n## Diario\n- 16/12 10:00 · a\n\nPUNTO ESATTO (%s): fare la b\n'
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b')
+controlla(u == 0 and 'il punto esatto resta quello del 16/12 10:00' in o and t.endswith('PUNTO ESATTO (16/12 10:00): fare la b\n'), f'riga senza punto, punto di un altro giorno: lo dice, il file non cambia · {o}')
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '19/12 09:00'}, 'riga', 'C7', 'fatta la b')
+controlla(u == 0 and 'il punto esatto resta' not in o, 'punto di oggi: niente nota a ogni riga')
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b', '--punto', 'fare la c')
+controlla(u == 0 and 'il punto esatto resta' not in o, 'riga e punto insieme: niente nota')
 
 # ---------- file trovato dal prefisso ----------
 F = {'C1-a.md': '# C1\n', 'C10-b.md': '# C10\n', 'C7-x.md': '# x\n', 'C7-y.md': '# y\n'}
@@ -306,6 +320,45 @@ with tempfile.TemporaryDirectory() as base:
     controlla(lancia(prog, 'firma', 'codice nuovo', '--senza-prove', 'boh', env=S)[0] == 1, 'firma --senza-prove senza un perché vero → uscita 1')
     u = lancia(prog, 'firma', 'y', '--senza-prove', 'qui manca il programma delle prove', '--coda', 'Co-Authored-By: Data <d@e>', env=S)
     controlla(u[0] == 0 and open(u[1], encoding='utf-8').read().endswith('\n\nCo-Authored-By: Data <d@e>\n'), 'firma: --coda e --senza-prove insieme')
+    # Kit 144: dal giro intero verde cambiano solo le carte del lavoro → basta il giro corto; un programma cambiato, o un giro rosso, vuole quello intero
+    corte = lambda: lancia(prog, 'solo-carte')[1]
+    segna = lambda *x: lancia(prog, 'prove', lancia(prog, 'impronta')[1], *x)
+    # Kit 145: il diario si salva subito (REGOLE), anche con un programma a metà FUORI dal commit; con codice nell'indice, o indice vuoto (`commit -a`), come prima
+    git(prog, 'reset', '-q')
+    os.remove(esito)
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: indice vuoto e codice cambiato → rifiuta come prima')
+    git(prog, 'add', CARTELLA)
+    u = lancia(prog, 'firma', 'diario', env=S)
+    controlla(u[0] == 0 and 'Prove: non servono' in open(u[1], encoding='utf-8').read(), 'Kit 145: nell\'indice solo il diario, codice cambiato fuori → passa e lo dice: ' + u[2])
+    git(prog, 'add', 'tools/x.py')
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: diario e codice nell\'indice → rifiuta come prima')
+    git(prog, 'reset', '-q', '--', 'tools/x.py')
+    os.makedirs(os.path.join(prog, 'archivio'))
+    git(prog, 'mv', 'tools/x.py', 'archivio/x.py')
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: un programma SPOSTATO in archivio è codice tolto → rifiuta')
+    git(prog, 'mv', 'archivio/x.py', 'tools/x.py')
+    git(prog, 'reset', '-q')
+    segna('5', '0')
+    os.remove(esito)
+    controlla(corte() == '', 'solo-carte: nessun giro ancora → no')
+    segna('5', '0')
+    scrivi_file(prog, 'docs/DA-FARE.md', '# Da fare\n- una riga nuova\n')
+    controlla(corte() == 'si' and lancia(prog, 'firma', 'carte', env=S)[0] == 1, 'solo-carte: cambiata una riga di Da fare → sì, ma senza giro non si firma')
+    segna('2', '0', 'corto')
+    u = lancia(prog, 'firma', 'carte', env=S)
+    controlla(u[0] == 0 and 'Prove: 2 verdi su 2 (giro corto: ' in open(u[1], encoding='utf-8').read(), 'giro corto verde → firma, e il commit dice che è corto')
+    scrivi_file(prog, 'docs/DA-FARE.md', '# Da fare\n- un\'altra\n')
+    controlla(corte() == 'si', 'solo-carte: dopo un giro corto un\'altra carta → ancora corto')
+    segna('2', '1', 'corto')
+    controlla(corte() == 'si' and lancia(prog, 'firma', 'carte', env=S)[0] == 1, 'giro corto rosso → niente firma; corretta la carta, di nuovo corto')
+    scrivi_file(prog, 'tools/x.py', 'a = 4\n')
+    controlla(corte() == '', 'solo-carte: cambiato un programma → giro intero')
+    segna('5', '1')
+    controlla(corte() == '', 'solo-carte: ultimo giro intero rosso → giro intero')
+    vecchia = lancia(prog, 'impronta')[1]
+    scrivi_file(prog, 'tools/x.py', 'a = 5\n')
+    lancia(prog, 'prove', vecchia, '5', '0')
+    controlla(corte() == '', 'solo-carte: programma cambiato mentre le prove giravano → giro intero')
     controlla(lancia(prog, 'prove', '', '5', '0')[0] == 1 and lancia(prog, 'prove', i1[1], 'x', '0')[0] == 1, 'prove: impronta vuota o numeri sbagliati → uscita 1')
     u = lancia(base, 'impronta')
     controlla(u[0] == 0 and u[1] == '', 'impronta: fuori da un repo → niente, uscita 0')

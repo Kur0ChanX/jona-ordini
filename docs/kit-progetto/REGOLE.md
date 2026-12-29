@@ -1,4 +1,4 @@
-# Regole di lavoro · Kit 140 · 27/12/2026
+# Regole di lavoro · Kit 148 · 29/12/2026
 
 Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», lette dal file prima di quel lavoro (con lo strumento Skill restano in chat per sempre).
 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.
@@ -16,7 +16,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio tra parentesi.
 - Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `⚠️ ATTENZIONE` (solo se serve).
 - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola).
-- **Motore e pensiero li sceglie solo Mario**: mai consigli né righe sul motore. Con Fable solo ciò che Opus non sa fare, poi mi fermo del tutto: «🛑 Ora metti Opus» (→ skill `fable-opus`). Con Opus tutto, al massimo.
+- **Motore e pensiero li sceglie solo Mario**: un suo ordine parte subito e intero, anche a limite vicino; mai consigli. Con Fable solo ciò che Opus non sa fare, poi mi fermo del tutto: «🛑 Ora metti Opus» (→ skill `fable-opus`). Con Opus tutto, al massimo.
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
 - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (scritto fra gli strumenti resta in mezzo). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
 - **Turni**: i messaggi di Mario mi arrivano anche a turno aperto: lo chiudo a pezzo finito e spedito; le aggiunte in coda (→ skill `domande`). Comandi lunghi in sottofondo.
@@ -35,7 +35,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 
 ## Domande a Mario
 - Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
-- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, in fondo, nel blocco `❓ DOMANDE`, **una sola con le scelte** (1, 2, 3, 4) e il mio consiglio, altre 2 al massimo solo nominate; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
+- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, nel blocco `❓ DOMANDE`, **al massimo 3, ognuna con le scelte** 1, 2, 3, 4, il mio consiglio e come si risponde («521 1»); solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
 - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
 - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario, salvo una correzione verde del kit nella sua casa (→ skill `chat-parallela`).
 
@@ -82,5 +82,5 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
 - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
 - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
-- Aiutanti (agenti): **solo se li chiede Mario**; se servono lo propongo e intanto vado avanti da solo. Sempre Opus, salvo suo ordine; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
-- Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
+- Aiutanti: **solo se li chiede Mario**; se servono li propongo. Sempre Opus, salvo suo ordine; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
+- Manuali, versioni, prezzi, servizi, notizie e lavori nuovi su Claude (novità e guide di oggi): skill `ricerca-aggiornata`, mai a memoria.

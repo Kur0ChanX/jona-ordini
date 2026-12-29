@@ -8,6 +8,7 @@ rosso chiusa · nero bloccata. La SIGLA solo davanti a «Main». Di ogni progett
     "titoli": {"sigla": "ABC", "forma": "cerchi", "capo": "<nome della chat capo, se non è Main>"}
 Senza: cerchi, e per sigla la prima parola del nome del repo. Si legge anche la forma di prima (colore, icona, senza sigla).
 Non è un hook: lo usano titolo-forma.py, titolo-giallo.py, tools/titolo.py e tools/domanda.py. Prova: tools/test-titoli.py"""
+import hashlib
 import json
 import os
 import re
@@ -47,15 +48,78 @@ def con_stato(titolo, i):
     return t.replace(s, FORME[SEGNI[s][0]][i], 1) if s else t
 
 
-def config(progetto):
-    """→ {'sigla', 'forma', 'capo'} del progetto; mai un errore."""
-    dati = {}
+def scritti(progetto):
+    """→ la voce "titoli" di .claude/progetto.json; {} se manca o è rotta."""
     try:
         with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
             dati = json.load(f).get('titoli') or {}
-        dati = dati if isinstance(dati, dict) else {}
+        return dati if isinstance(dati, dict) else {}
     except (OSError, ValueError, TypeError, AttributeError):
-        pass
+        return {}
+
+
+OCCUPATE = 'BCDEM'  # B = domande di prima, C = lavori, D = decisioni, E = errori, M = migliorie: una lettera sola fra queste non è di un progetto
+
+
+LETTERA = re.compile(rf'(?![{OCCUPATE}]$)[A-Z]{{1,2}}')
+# Kit 144: la lettera arriva col kit, senza scriverla in ogni progetto né chiederla a un'altra chat (così due non scelgono la stessa). La chiave è
+# l'impronta del nome del repo, perché questo file è pubblico e i nomi no: python3 -c "import sys; sys.path.insert(0, '.claude/hooks'); import titoli; print(titoli.impronta('.'))"
+LETTERE = {
+    'e9e8d24b96': {'': 'R', 'concierge': 'RC'}, '4fdc08f036': {'': 'P'}, '09e1de1901': {'': 'S'}, 'c9b022ed9f': {'': 'J'},
+    '0e6297bd8a': {'': 'MC'}, 'd88f3820c8': {'': 'DI'}, '6da6640686': {'': 'ED'},
+    '2a229bc94b': {'': 'PA'}, '71f1a4dd0a': {'': 'BD'}, 'fba0643f8e': {'': 'ST'},
+}
+
+
+def impronta(progetto):
+    """→ 10 cifre calcolate dal nome del repo di origin (minuscolo); '' se non si legge."""
+    nome = nome_del_repo(progetto).lower()
+    return hashlib.sha256(nome.encode()).hexdigest()[:10] if nome else ''
+
+
+def lettere(progetto):
+    """→ {'': 'R', 'concierge': 'RC'}: la lettera delle domande del progetto (Mario 28/12: «R e poi il suo numero») e quelle delle chat che ne hanno
+    una loro nello stesso repo, col conto in comune. Da LETTERE; vince chi è scritto in .claude/progetto.json › "titoli" › "lettera" e "lettere"."""
+    dati = scritti(progetto)
+    sue = dati.get('lettere') if isinstance(dati.get('lettere'), dict) else {}
+    scritte = {**{str(k).strip().lower(): v for k, v in sue.items()}, '': dati.get('lettera')}
+    return {**LETTERE.get(impronta(progetto), {}), **{k: v for k, v in scritte.items() if LETTERA.fullmatch(str(v or ''))}}
+
+
+def lettera(progetto, chat=''):
+    """→ la lettera di quella chat, sennò del progetto; 'B' (i numeri di prima) se non si sa."""
+    mie = lettere(progetto)
+    return mie.get(chat.strip().lower()) or mie.get('') or 'B'
+
+
+def sigle(progetto=None):
+    """Le lettere che in questo progetto vogliono dire «domanda», da mettere in una ricerca: '(?:RC|R|B)'. Le altre no: «D4» è una decisione,
+    «MB520» una scheda madre. Accanto a «📮» o «DOMANDA» invece ogni lettera va bene."""
+    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return '(?:' + '|'.join(sorted({'B', *lettere(progetto).values()}, key=lambda s: (-len(s), s))) + ')'
+
+
+def codice(n, progetto, chat=''):
+    """506 → «R506»: il nome con cui la domanda è salvata qui (una chiusa di prima resta «B506»), sennò quello che prende adesso."""
+    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    mie = sigle(progetto)
+    for s in mie[3:-1].split('|'):
+        if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'{s}{n}.txt')):
+            return f'{s}{n}'
+    for nome in ('DA-FARE.md', 'DA-FARE-FATTE.md'):
+        try:
+            with open(os.path.join(progetto, 'docs', nome), encoding='utf-8', errors='replace') as f:
+                m = re.search(rf'📮 ({mie}{n})\b', f.read())
+        except OSError:
+            continue
+        if m:
+            return m[1]
+    return f'{lettera(progetto, chat)}{n}'
+
+
+def config(progetto):
+    """→ {'sigla', 'forma', 'capo'} del progetto; mai un errore."""
+    dati = scritti(progetto)
     sigla = str(dati.get('sigla') or '').strip().upper()
     if not re.fullmatch(r'[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7}', sigla):
         sigla = sigla_del_repo(progetto)
@@ -63,16 +127,20 @@ def config(progetto):
     return {'sigla': sigla, 'forma': forma if forma in FORME else 'cerchi', 'capo': ' '.join(str(dati.get('capo') or '').split())}
 
 
-def sigla_del_repo(progetto):
-    """Prima parola del nome del repo di origin, in maiuscolo, fino a 8 lettere; '' se non si legge (letta dal file: niente git)."""
+def nome_del_repo(progetto):
+    """Il nome del repo di origin; '' se non si legge (letto dal file: niente git)."""
     try:
         with open(os.path.join(progetto, '.git', 'config'), encoding='utf-8') as f:
             url = re.search(r'\[remote "origin"\][^\[]*?url\s*=\s*(\S+)', f.read())
-        nome = url[1].rstrip('/').removesuffix('.git').replace(':', '/').split('/')[-1]
-        parola = re.match(r'[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9]+', nome)
-        return parola[0].upper()[:8] if parola else ''
+        return url[1].rstrip('/').removesuffix('.git').replace(':', '/').split('/')[-1]
     except (OSError, UnicodeDecodeError, TypeError):
         return ''
+
+
+def sigla_del_repo(progetto):
+    """Prima parola del nome del repo, in maiuscolo, fino a 8 lettere; '' se non si legge."""
+    parola = re.match(r'[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9]+', nome_del_repo(progetto))
+    return parola[0].upper()[:8] if parola else ''
 
 
 def giusto(titolo, progetto):

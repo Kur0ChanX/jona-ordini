@@ -66,6 +66,9 @@ controlla(c == 0 and "DA SISTEMARE" not in out and "TITOLO" not in out and "DOMA
 open(os.path.join(P, "nuovo.txt"), "w").write("x")
 c, out, err = lancia()
 controlla(c == 1 and "1 file non ancora in un commit (nuovo.txt)" in out, "file non salvato: lo dice col nome", out + err)
+controlla("git stash" not in out, "senza domanda: niente passi in più", out)
+c, out, err = lancia("--domanda", "B1")
+controlla(c == 1 and "git stash push" in out and "in-sospeso.patch" in out, "C19-f: domanda e file non salvati, dà la via d'uscita", out + err)
 git("add", "-A"); git("commit", "-q", "-m", "x")
 c, out, err = lancia()
 controlla(c == 1 and "1 commit non ancora su GitHub" in out, "commit non mandato: lo dice", out + err)
@@ -93,10 +96,19 @@ aspetta(NUOVA, VECCHIA)
 salva()
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
 controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
+c, out, err = lancia("--domanda", "B9", titolo="📒 🧩 Prova r1 ❓2 · scegli il colore del tasto")
+controlla("al massimo 3 parole" in out and "TITOLO (set" not in out, "Kit 145: titolo già dato e troppo lungo, senza --cosa: lo dice qui, non lo nega l'hook dopo (28/12)", out + err)
+CATENE = os.path.join(P, "docs", "CHI-FA-COSA.md")
+open(CATENE, "w").write("## Catene\n| Catena | Forma |\n|---|---|\n| Casa del Kit | libri |\n")
+c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto", titolo="📗 🧩 Casa del Kit r1 · lavoro")
+controlla("al massimo 3 parole" in out and "TITOLO (set" not in out, "Kit 145: anche con una catena di più parole", out + err)
+c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore", titolo="📗 🧩 Casa del Kit r1 · lavoro")
+controlla("TITOLO (set_session_title):" in out and "Casa del Kit r1 · scegli colore" in out, "… e col «cosa fa» corto lo propone", out + err)
+os.remove(CATENE)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
-controlla("🔁 B5 · la vecchia\n" in out and "1 · Sì" not in out.split("FONDO")[1] and "vale per la B9." in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
-          "con la nuova torna il nome della vecchia, senza le sue scelte (Mario 25/12), da ricontrollare; la nuova non due volte", out + err)
+controlla("🔁 B5 · la vecchia · 1 = Sì" in out and "1 · Sì" not in out.split("FONDO")[1] and "«5 1»" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+          "con la nuova torna la vecchia in una riga con le scelte (Mario 28/12), da ricontrollare; la nuova non due volte", out + err)
 controlla(out.index("Aspettano te") < out.index("🔁 B5 · "), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
 controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
           "C24-zg: una domanda già intera sotto non sta anche nella lista", out)
@@ -174,6 +186,12 @@ json.dump(dict(ACCESO, attivo=False), open(SOLO, "w"))
 c, out, err = lancia(chat=CHAT)
 controlla("SVEGLIA (send_later" in out and "metti il logo nuovo" in out and "DOMANDA B5" not in out,
           "nessun ordine ma una voce libera: il piano accende da solo, sveglia e niente domande intere", out + err)
+# C30 (Mario 27/12 18:52 «perché ti sei fermato.?»): nella chat dove la piattaforma rifiuta la sveglia, qui non usciva una parola sul lavoro libero
+json.dump(dict(ACCESO, senza_sveglia=True), open(SOLO, "w"))
+for extra in ((), ("--domanda", "B9")):
+    c, out, err = lancia(*extra, chat=CHAT)
+    controlla(c == 1 and "metti il logo nuovo" in out and "stesso turno" in out and "SVEGLIA (" not in out and "TITOLO" not in out and "FONDO" not in out,
+              f"sveglia rifiutata e lavoro libero ({' '.join(extra) or 'nessuna domanda'}): dice di continuare, titolo e fondo dopo", out + err)
 json.dump(dict(ACCESO, giri=29), open(SOLO, "w"))
 RIPARTITA = {"type": "user", "uuid": "sv1", "origin": {"kind": "task-notification"}, "message": {"role": "user", "content":
              "<task-notification><summary>1 unread notification (scheduled trigger: 1)</summary></task-notification>"}}

@@ -168,10 +168,15 @@ controlla(impronta(P) == PRIMA, "forme sbagliate: niente scritto")
 c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--guarda")
 controlla(c == 0 and "forma giusta" in out, "--guarda sulla forma giusta: passa", out + err)
 controlla(impronta(P) == PRIMA and numero_preso(P) == "", "--guarda: nessun numero, niente scritto", out)
+# C24-yj (Mario 25/12: «sottolineandomi le parti più importanti»): senza grassetto avvisa e basta; il titolo in grassetto non conta
+controlla("in **grassetto**" in out, "nessuna parola in grassetto fuori dal titolo: lo dice, senza rifiutare", out + err)
+c, out, err = lancia(file_blocco("grassetto", GIUSTA.replace("1 · Sì: metti", "1 · **Sì**: metti")), *BASE, "--guarda")
+controlla(c == 0 and "in **grassetto**" not in out, "la scelta in grassetto: niente avviso", out + err)
 
 # 4. La stessa corretta: numero preso, riga di oggi, titolo giallo col « ❓1», blocco con «DOMANDA B347».
 c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--lavoro", "C17")
 controlla(c == 0, "forma giusta: esce 0", out + err)
+controlla("in **grassetto**" in out.split("--- blocco da incollare ---")[0], "l'avviso esce anche col numero preso, prima del blocco", out + err)
 controlla(numero_preso(P) == "347", "numero B347 preso con numero-scheda.py", numero_preso(P))
 mie = [r for r in righe_zero(P) if "B347" in r]
 controlla(len(mie) == 1 and re.match(rf"^- {OGGI} · 📒 Casa del Kit r9 · 📮 B347 · ❓ C17, ", mie[0]),
@@ -261,7 +266,29 @@ for nome, scelte_, atteso in (
     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
 
 # Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·»: i numeri restano (B433 = 1),
-# le scelte le ha solo la prima (Mario 25/12)
+# al massimo 3 per messaggio, ognuna con le sue (Mario 28/12)
+# Kit 144 (Mario 28/12): la lettera del progetto, e quella della chat che ne ha una sua (Concierge nel repo di RVC), con lo stesso conto
+DL = progetto("lettere")
+os.makedirs(os.path.join(DL, ".claude"), exist_ok=True)
+with open(os.path.join(DL, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
+    f.write('{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
+codici = []
+for nome in ("RVC", "Concierge"):
+    with open(os.path.join(DL, ".git", "scorta-msg.md"), "w", encoding="utf-8") as f:
+        f.write("vai")
+    os.utime(os.path.join(DL, ".git", "scorta-msg.md"), (time.time() - 60,) * 2)
+    testo = GIUSTA.replace("il testo delle regole del kit", f"la pagina di {nome}")
+    c, uscita, err = lancia(file_blocco(f"lettere-{nome}", testo), "--progetto", DL, "--registro", registro(f"regl-{nome}", [utente("vai"), titolo(f"📗 🧩 {nome} r9 · regole unite")]))
+    m = re.search(r"(?m)^(R|RC)(\d+) preso", uscita)
+    codici.append(m[0][:-6] if m else "")
+    controlla(c == 0 and m and f"DOMANDA {codici[-1]}" in uscita.split("--- blocco da incollare ---")[-1] and f"📮 {codici[-1]} ·" in open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read()
+              and os.path.isfile(os.path.join(DL, "docs", "domande", codici[-1] + ".txt")), f"{nome}: lettera sua nel numero, nella riga, nel testo salvato e nel blocco", uscita + err)
+controlla(codici[0].startswith("R") and codici[1].startswith("RC") and codici[1][2:].isdigit() and int(codici[1][2:]) == int(codici[0][1:]) + 1, f"R e RC: un conto solo · {codici}")
+# Aiutante 28/12: un blocco «DOMANDA P1204» in un progetto con la R copriva la R1204 di qui, testo compreso
+prima_p = open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read()
+c, uscita, err = lancia(file_blocco("altrui", GIUSTA.replace("**DOMANDA**", f"**DOMANDA P{codici[0][1:]}**").replace("il testo delle regole del kit", "cosa mangiamo stasera")), "--progetto", DL,
+                        "--registro", registro("regp", [utente("vai"), titolo("📗 🧩 RVC r9 · regole unite")]))
+controlla(c == 2 and "P" in err and open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read() == prima_p, "codice con la lettera di un altro progetto: si ferma e non copre la domanda di qui", uscita + err)
 D2 = progetto("due")
 RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
 DUE = ["--progetto", D2, "--registro", RD]
@@ -273,8 +300,8 @@ controlla(c == 0 and "\n1 · Sì" in uno and "Domanda nuova n." not in uno, "la 
 SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
 c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
 blocco2 = due.split("--- blocco da incollare ---")[-1]
-controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "NON si incolla" in due,
-          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e dice che nel messaggio va solo il nome", due + err)
+controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "si incolla sotto" in due,
+          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e si incolla sotto la prima", due + err)
 prima_riga, (c, ancora, err) = righe_zero(D2), lancia(file_blocco("due-2b", blocco2), *DUE)
 controlla(c == 0 and "già preso" in ancora and righe_zero(D2) == prima_riga and ancora.split("--- blocco da incollare ---")[-1] == blocco2,
           "il blocco pronto ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
@@ -316,5 +343,18 @@ for nome, guasto in (("doppio", "è anche nel conto di un'altra chat"), ("senza-
     c, out, err = lancia(file_blocco(nome, GIUSTA), "--progetto", D3, "--registro", registro("reg-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")]))
     controlla(c == 0 and "DOMANDA B347" in out and sum("B347" in r for r in righe_zero(D3)) == 1, f"{nome}: la domanda si scrive lo stesso", out + err)
     controlla(guasto in out + err, f"{nome}: l'avviso si legge", out + err)
+
+# C19-f (28/12, B518): scritta in chat a mano senza numero, il numero preso dopo → segnata letta oggi, non torna intera
+for nome, testo, attesa in (("a-mano", GIUSTA, True), ("mai-scritta", "✅ FATTO\n- pronto il piano.", False)):
+    D4 = progetto("letta-" + nome)
+    detto = {"type": "assistant", "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": testo}]}}
+    fermata = {"type": "user", "isMeta": True, "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "user", "content": "Stop hook feedback:\nmanca il numero"}}
+    reg = registro("reg-letta-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite"), detto, fermata, titolo("📒 🧩 Casa del Kit r9 · regole unite")])
+    c, out, err = lancia(file_blocco("letta-" + nome, GIUSTA), "--progetto", D4, "--registro", reg)
+    preso = re.search(r"DOMANDA B(\d+)", out)
+    file = os.path.join(D4, ".git", "domande-lette.json")
+    lette = json.load(open(file, encoding="utf-8"))["lette"] if os.path.isfile(file) else {}
+    controlla(c == 0 and preso and (lette.get(preso.group(1)) == "intera") is attesa and ("ce l'ha già davanti" in out) is attesa,
+              f"C19-f, domanda {nome}: {'già letta oggi' if attesa else 'ancora da leggere'}", out + err + str(lette))
 
 print(f"ok {ok_n} controlli · ERRORI: 0")

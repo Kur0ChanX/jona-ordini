@@ -31,7 +31,7 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
 Ordine della coda: quelle che Mario ha messo in testa, poi la priorità, poi le rotte (erano fatte), poi quelle a metà (un lavoro iniziato si chiude prima del nuovo),
 poi le più vecchie; in fondo quelle che aspettano.
 «aspetta» vuole qualcosa che la sveglia: una domanda B… che è in «## 0. Aspetta Mario» (tolta la riga = Mario ha risposto = la voce
-torna a metà, in testa), l'altra chat che lo fa («chat <nome> session_…»: torna in testa ogni 3 ore, per riguardarla), o «fino al GG/MM».
+torna a metà, in testa), l'altra chat che lo fa («chat <nome> session_…»: lei la trova fra le sue, qui torna in testa ogni 3 ore, per riguardarla), o «fino al GG/MM».
 File: docs/richieste/<AAAA-MM>-<sessione>.md, uno per chat e mese (due chat non si scontrano: chi cambia
 la riga di un'altra chat la riscrive nel suo file con «· v2», e vale la versione più alta); docs/richieste/inizio-<sessione>.txt
 = da quando ogni messaggio è dovuto: parte da solo dai messaggi delle ultime 24 ore, il passato è un giro a parte (ma una
@@ -45,6 +45,11 @@ import re
 import subprocess
 import sys
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+from titoli import sigle  # noqa: E402
+
+LETTERE = sigle()  # le lettere delle domande in questo progetto
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTELLA, DA_FARE, TI_DEVO = 'docs/richieste', 'docs/DA-FARE.md', '📋 Piano di lavoro'
@@ -254,14 +259,14 @@ def priorita(dettaglio):
 def domande_aperte(progetto):
     """I codici ancora in «## 0. Aspetta Mario» (dopo 📮; senza 📮, tutti); None se il progetto non ha quella parte."""
     m = re.search(r'^## 0\. Aspetta Mario.*?(?=^## |\Z)', leggi(progetto, DA_FARE) or '', re.M | re.S)
-    return (set(re.findall(r'📮 ?(B\d+)', m[0])) or set(re.findall(r'\bB\d+\b', m[0]))) if m else None
+    return (set(re.findall(r'📮 ?([A-Z]{1,2}\d+)', m[0])) or set(re.findall(r'\b' + LETTERE + r'\d+\b', m[0]))) if m else None
 
 
 def sveglia(progetto, chiave, cosa):
     """(stato, nota) di una voce «aspetta». Mario 26/12: «inizi una cosa, te ne dico un'altra e quella vecchia la lasci
     ferma»: la B499 aveva la risposta e il lavoro dormiva ancora. Dorme solo ciò che ha qualcosa che lo sveglia: una domanda
     ancora aperta, un'altra chat (si riguarda ogni 3 ore), una data. Senza, torna fra le voci a metà, che si fanno per prime."""
-    codici, aperte = re.findall(r'\bB\d+\b', cosa), domande_aperte(progetto)
+    codici, aperte = re.findall(r'\b' + LETTERE + r'\d+\b', cosa), domande_aperte(progetto)
     chat, vista, fino = CHAT.search(cosa), VISTA.search(cosa), FINO.search(cosa)
     if chat:
         nome = ' '.join(CHAT.sub('', VISTA.sub('', cosa)).split()).replace(' :', ':').strip(' :·')
@@ -275,7 +280,8 @@ def sveglia(progetto, chiave, cosa):
         except ValueError:  # 31/02
             arrivato = True
         return ('metà', f'è arrivato il {fino[1]}/{fino[2]}') if arrivato else ('data', cosa)
-    if codici and (aperte is None or aperte & set(codici)):
+    numero = lambda c: c.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ')   # la B520 aperta adesso si chiama R520 (Kit 144): conta il numero
+    if codici and (aperte is None or {numero(c) for c in aperte} & {numero(c) for c in codici}):
         return 'aspetta', cosa
     return ('metà', f'{codici[0]} ha già la risposta') if codici else ('metà', f'nessuno la sveglia ({cosa})') if aperte is not None else ('aspetta', cosa)
 
@@ -356,13 +362,21 @@ def chat_mie(progetto, sessione):
     return (sessione, *(c['ids'] if c else ()))
 
 
+def aspetta_me(x, mie):
+    """La voce <x> di un'altra chat aspetta una delle <mie>? La vede anche chi è aspettato: prima lo sapeva solo chi aspettava (Kit 148)."""
+    chat = CHAT.search(x[7]) if x[5] == 'aspetta' else None
+    return bool(chat) and x[0][8:-3] not in mie and any(chat[0].startswith('session_' + m) for m in mie)
+
+
 def coda(progetto, sessione=''):
     """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno.
     sessione = solo le voci di quella chat, e delle chat morte della sua catena (docs/CHI-FA-COSA.md «Catene»)."""
     mie = chat_mie(progetto, sessione) if sessione else ()
-    rotte = {(q, p) for q, p, _ in cadute(progetto)}
     fuori, tutte = set(), righe(progetto)
-    for nome, q, _, _, _, e, parole, dett in tutte:
+    for x in tutte:
+        nome, q, _, _, _, e, parole, dett = x
+        if sessione and aspetta_me(x, mie):
+            fuori.add((priorita(dett)[0], 1, q, parole, 'metà', f'ti aspetta la chat {nome[8:-3]}, è in {CARTELLA}/{nome}'))
         if sessione and nome[8:-3] not in mie:
             continue  # la voce è della chat che ha scritto la sua ultima riga: mai due chat sullo stesso lavoro
         if e in APERTI:
@@ -373,7 +387,7 @@ def coda(progetto, sessione=''):
                 nota = next((x[6] for x in tutte if x[5] in APERTI and breve(x[1]) == resto), '')
                 posto, e = (3, 'dopo') if nota else (2, 'coda')
             fuori.add((p, posto, q, parole, e, nota))
-        elif (q, parole) in rotte:
+        elif regge(progetto, q, e, dett):  # la SUA prova: un'altra chat può avere la stessa ora e le stesse parole (K142)
             fuori.add((1, 0, q, parole, 'rotta', ''))
     return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
 
@@ -477,6 +491,9 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi='', ver
     if not parole or len(parole.split()) > 12:
         return 'servono le parole di Mario, da 1 a 12'
     if esito == 'aspetta' and CHAT.search(dettaglio):
+        suo = CHAT.search(dettaglio)[0]
+        if any(x[1:4] == (k[0], k[1], n) and suo.startswith('session_' + x[0][8:-3]) and aspetta_me(x, chat_mie(progetto, sessione)) for x in righe(progetto)):
+            return 'quella chat aspetta proprio te: questa la fai tu (se ti manca qualcosa di suo: «metà», e un messaggio a lei con cosa manca)'
         dettaglio = VISTA.sub('', dettaglio) + f' · vista {adesso():%Y-%m-%d %H:%M}'  # guardata adesso: l'ora la mette il programma
     perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
     if perche:
@@ -537,6 +554,9 @@ def main(argv):
         progetto, argv = os.path.abspath(argv[1]), argv[2:]
     sessione = scorta().sessione_di({})
     cosa = argv[0] if argv else ''
+    if cosa == 'righe' and argv[1:]:  # «righe --help» restava ad aspettare il testo per sempre (Casa del Kit, 28/12)
+        print('NON scritte: «righe» non vuole altro, le legge da stdin (<<\'FINE\'), una per riga: GG/MM HH:MM | [n/N |] esito | parole | [p1 |] dettaglio')
+        return 2
     if cosa in ('riga', 'righe', 'mancano'):
         inizia(progetto, sessione)
     if cosa in ('riga', 'righe'):

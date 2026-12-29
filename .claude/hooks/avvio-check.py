@@ -54,6 +54,8 @@ INIZIO = time.time()
 # C352: l'hook ha 90 s (settings.json); se li supera viene fermato e tutto l'avviso di avvio si perde (P47: 112 fetch,
 # 65 s). Oltre TEMPO_MAX i controlli lenti si saltano e l'avviso lo dice.
 TEMPO_MAX = 45
+# C30 (27/12): oltre questi secondi l'avvio dice quanto è durata ogni parte. AVVIO_TEMPO_DETTO solo per le prove
+TEMPO_DETTO = int(os.environ.get("AVVIO_TEMPO_DETTO") or 15)
 # C469 A9: tetto duro di ogni comando git dell'avvio (dopo restano messaggi, promesse e Aspetta Mario, ~5 s) e tetto del
 # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
 TEMPO_DURO = 75
@@ -1083,7 +1085,7 @@ def aspetta_mario(riavvio=False):
              + (f"; 🔎 Da provare: {controlli}, controlli e non domande: li faccio io, mai in chat, neanche il conto (B363)"
                 if controlli else "") + "): titolo VERDE della tua catena, « ❓N» = tutte le righe aperte della tua catena, "
              "anche appena aperta (B363); il blocco «⚠️ Aspettano te: N» una volta per ogni messaggio di Mario, come lo dà `python3 -I tools/fine-turno.py` (skill `domande`) "
-             "(C347, E179, C469); quando ti fermi una domanda intera, con foto e video (E240, E247), le altre solo nominate: "
+             "(C347, E179, C469); quando ti fermi al massimo 3 domande, con foto e video (E240, E247), come le dà lui: "
              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
     stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
@@ -1184,8 +1186,8 @@ def pagina_qui():
     except (OSError, ValueError, AttributeError):
         return True
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
-# C572: «📮 B<n>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
-NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
+# C572: «📮 <lettera><numero>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
+NELLA_PAGINA = re.compile(r"📮\s*([A-Z]{1,2}\d+)\b")
 # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
 # di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
 # = normale. Ordine: 🛑, poi ❗, poi le altre; a parità la più vecchia. Il titolo (titolo-giallo.py) non lo guarda.
@@ -1238,7 +1240,7 @@ def da_ripetere(voci):
         return ""
     chiave, nome, numero, titolo, _ = min(vecchie, key=lambda v: v[0][1:])
     peso = {0: ", decisiva", 1: ", importante"}.get(chiave[1], "")
-    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): {' '.join(x for x in (nome, numero) if x)} · "
+    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera): {' '.join(x for x in (nome, numero) if x)} · "
             f"{titolo.replace('🛑', '').strip()} (dal {chiave[2]:%d/%m}{peso})")
     try:
         with open(os.path.join(cartella, RIPETUTA), "w", encoding="utf-8") as f:
@@ -1253,7 +1255,8 @@ PAGELLA = "pagella-settimana.json"  # in .git/: la settimana ISO dell'ultimo «�
 
 def pagella_settimana():
     """C19 T5 P2: la prima volta in una settimana ISO nuova (ora italiana, come F38) → la riga che NOMINA la pagella;
-    non la lancia (l'avvio ha un tetto di tempo). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
+    non la lancia (l'avvio ha un tetto di tempo). Nella Casa del Kit (c'è docs/novita-claude.md) nomina anche il giro delle
+    novità di Claude, che lei legge per tutti i progetti (C31, B515). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
     che non ce l'hanno): '' e niente segnato. Segno non scritto → '' (sennò tornerebbe a ogni avvio)."""
     cartella = os.path.join(CWD or ".", ".git")
     if not os.path.isdir(cartella) or not os.path.isfile(os.path.join(CWD or ".", "tools", "registro.py")):
@@ -1271,7 +1274,10 @@ def pagella_settimana():
             json.dump({"settimana": settimana}, f)
     except OSError:
         return ""
-    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
+    giro = ("\n📰 Novità di Claude della settimana, le leggi tu per tutti i progetti: python3 -I tools/novita-claude.py --giro, poi i voti in "
+            "docs/novita-claude.md e --segna (skill ricerca-aggiornata «Il giro del lunedì»)")
+    casa = os.path.isfile(os.path.join(CWD or ".", "docs", "novita-claude.md"))
+    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella" + (giro if casa else "")
 
 
 def freno():
@@ -1297,7 +1303,7 @@ def ripeti_avvio():
     if not prima.startswith("📣"):
         return ""
     return (prima + ". Prima controlla che valga ancora (skill `domande` «Domande scadute»): vale → rifalla in chat, intera, "
-            "una sola, con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
+            "con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
 
 
 def segni_conflitto():
@@ -1320,15 +1326,18 @@ def segni_conflitto():
 
 def link_chat(nome, numero=""):
     """L'indirizzo della chat «Nome r<N>», dal contatore delle versioni (.claude/riassunti/<Nome>.json): la sessione che è
-    arrivata a quel numero, sennò l'ultima; "" se il contatore non c'è (la voce resta scritta, mai un link sbagliato)."""
+    arrivata a quel numero, sennò l'ultima; se poi una chat nuova ha ereditato le sue domande (`erede`), quella: la vecchia è
+    chiusa (C34, 28/12). "" se il contatore non c'è (la voce resta scritta, mai un link sbagliato)."""
     try:
         with open(os.path.join(CWD or ".", ".claude", "riassunti", re.sub(r"\s+", "-", nome.strip()) + ".json"), encoding="utf-8") as f:
             sessioni = json.load(f)["sessioni"]
         coppie = sorted((int(v.get("r") or 0), k) for k, v in sessioni.items() if re.fullmatch(r"\w+", k))
+        eredi = [c for c in coppie if sessioni[c[1]].get("erede") is True]
     except Exception:  # noqa: BLE001
         return ""
     n = int(numero[1:]) if re.fullmatch(r"r\d+", numero) else 0
     buone = [c for c in coppie if n and c[0] >= n] or coppie[-1:]
+    buone = [c for c in eredi[-1:] if c > buone[0]] or buone
     return "https://claude.ai/code/session_" + buone[0][1] if buone else ""
 
 
@@ -1404,7 +1413,7 @@ def aspettano_te(catena="", quante=3):
 
     def corto(r, fine):
         resto = r[fine:].lstrip(" ·")
-        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
+        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 <lettera><numero> · ❓ …») senza il segno
         if resto.startswith("📌") or not resto.strip():
             m = re.search(r"Di cosa parliamo:\s*", resto)
             resto = resto[m.end():] if m else resto
@@ -1436,12 +1445,12 @@ def aspettano_te(catena="", quante=3):
     voci, oggi = [], oggi_italiano()
     for i, r in enumerate(righe):
         pagina = NELLA_PAGINA.search(r)
-        if pagina:  # C572: B<n> dalla riga, il titolo corto dal resto
+        if pagina:  # C572: <lettera><numero> dalla riga, il titolo corto dal resto
             r = (r[:pagina.start()] + r[pagina.end():].lstrip(" ·")).strip()
         nome, numero, fine = di_chi(r)
         quando = giorno_scritto(r, oggi) or datetime.date.max  # senza giorno: in fondo
         mia = 0 if catena and (nome == catena or (nome in capo and catena in capo)) else 1
-        titolo = f"B{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
+        titolo = f"{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
         peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
         voci.append(((mia, peso, quando, i), nome, numero, titolo, "🛑" in r))
     voci.sort(key=lambda v: v[0])
@@ -1555,9 +1564,9 @@ def tutte_aperte(voce=""):
             if voce and (not c or c.group(1) != voce):
                 continue
             quando = giorno_scritto(r, oggi)
-            b = re.search(r"📮\s*(B\d+)", r)
+            b = re.search(r"📮\s*([A-Z]{1,2}\d+)", r)
             segno = next((s for s in ("🛑", "👉", "🔎") if s in r), "❓")
-            cosa = re.split(r"📮\s*B\d+\s*·\s*", r, maxsplit=1)[-1]
+            cosa = re.split(r"📮\s*[A-Z]{1,2}\d+\s*·\s*", r, maxsplit=1)[-1]
             cosa = re.sub(r"^C\d+[,:]\s*", "", re.sub(r"^[❓👉🔎🛑\s·]+", "", cosa)).replace("|", "/")
             cosa = re.sub(r"https?://\S+", "(link)", cosa)  # un link tagliato non funziona: intero sta nella riga
             cosa = cosa if len(cosa) <= 90 else cosa[:89].rstrip() + "…"
@@ -1682,7 +1691,7 @@ if __name__ == "__main__":
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
             avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
-        if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
+        if time.time() - INIZIO > TEMPO_DETTO:  # quale passo è lento
             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
     except Scaduto:
         fatti = len(tempi)
