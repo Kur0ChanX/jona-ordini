@@ -3,17 +3,17 @@
 
 La regola c'era (skill chat-parallela «Aiutanti»: aiutante dedicato col motore leggero, mai `general-purpose`), ma
 mancavano gli aiutanti dedicati: misura 12-14/12, 22 aiutanti su 22 generici, 15 col motore della chat (Fable, il più
-caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` (Sonnet) e `analista.md` (Opus).
+caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` e `analista.md`, tutti e due Opus (Mario 25/12).
 
 PreToolUse su `Agent`: tipo generico (`general-purpose`, `claude` o nessuno) SENZA `model` → nega e dice cosa usare.
-Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta (anche `fable`,
-skill fable-opus). Il pensiero della chat principale non cambia: cambia solo chi fa il lavoro meccanico.
+Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta. Il pensiero della
+chat principale non cambia: cambia solo chi fa il lavoro meccanico.
 Ricerche sul web e studi (20/12, Mario: «immaginati uno studio con fable o opus max … e la base della ricerca la fa sonnet
 medio dai non esiste è un problema»): un aiutante il cui brief usa strumenti o parole del web (web_search, WebFetch,
-Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku, anche `cercatore` senza `model`) o con pensiero
+Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku) o con pensiero
 basso, medio o non scelto → nega. Passano `fork` (motore della chat) e Opus o Fable con `effort` alto, extra o max;
 un motore sotto quello della chat (Opus con la chat su Fable; motore letto dal registro `transcript_path`) o non
-scelto (Explore, Plan… senza `model`) → nega.
+scelto (Explore, Plan… senza `model`) → nega. Motore o pensiero che Mario ha nominato negli ultimi messaggi → passa: li sceglie lui (Kit 148).
 Un guasto dell'hook lascia passare (non ferma il lavoro). Prova: python3 -I tools/test-aiutanti.py
 """
 import json
@@ -21,12 +21,19 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+sys.dont_write_bytecode = True
+try:
+    from mittente import scelte_di_mario
+except ImportError:  # kit installato a metà: vale il motore di serie, come prima
+    def scelte_di_mario(registro):
+        return set()
+
 GENERICI = {'', 'general-purpose', 'claude'}
 MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat (12-14/12: 15 aiutanti su 22 con Fable, '
-          'un terzo della spesa). Usa `cercatore` (Sonnet: cercare, leggere, misurare, raccogliere dati, far girare '
-          'prove) o `analista` (Opus: rapporti con giudizio, revisioni, verifiche); per un lavoro che chiede un motore '
-          'preciso scrivi `model` (Fable solo col piano della skill fable-opus). Se nell\'elenco non ci sono, scrivi '
-          '`model`.')
+          'un terzo della spesa). Aiutanti solo se li ha chiesti Mario, e Opus salvo suo ordine: usa `cercatore` (cercare, '
+          'leggere, misurare, raccogliere dati, far girare prove) o `analista` (rapporti con giudizio, revisioni, '
+          'verifiche). Se nell\'elenco non ci sono, scrivi `model: "opus"`.')
 
 RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
                      r'|\bsul\s+web\b', re.I)
@@ -38,7 +45,7 @@ _CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|
 DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
 LEGGERI = ('sonnet', 'haiku')
 PIENI = {'high', 'xhigh', 'max'}
-MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
+MOTORE_DEL_TIPO = {'cercatore': 'opus', 'analista': 'opus'}
 ORDINE = ('haiku', 'sonnet', 'opus', 'fable')  # dal più leggero al più forte
 
 
@@ -77,15 +84,16 @@ def ricerca_debole(i, registro=''):
     if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
         return ''
     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
-    if any(x in motore for x in LEGGERI):
+    suoi = scelte_di_mario(registro) if registro else set()
+    if any(x in motore for x in LEGGERI) and famiglia(motore) not in suoi:
         return f'motore leggero ({motore})'
     if not famiglia(motore):  # Explore, Plan, web-fetch…: motore loro, non si sa quale (spesso leggero)
         return f'motore non scelto ({tipo or "?"} senza `model`)'
     chat = motore_della_chat(registro) if registro else ''
-    if chat and ORDINE.index(famiglia(motore)) < ORDINE.index(chat):
+    if chat and famiglia(motore) not in suoi and ORDINE.index(famiglia(motore)) < ORDINE.index(chat):
         return f'motore {famiglia(motore)}, sotto quello della chat ({chat})'
     pensiero = str(i.get('effort') or '').strip().lower()
-    return '' if pensiero in PIENI else f'pensiero {pensiero or "non scelto (resta medio)"}'
+    return '' if pensiero in PIENI or pensiero in suoi else f'pensiero {pensiero or "non scelto (resta medio)"}'
 
 
 def nega(motivo):

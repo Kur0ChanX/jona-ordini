@@ -59,6 +59,19 @@ try:
     c, e = lancia(giro, conv=vuota)
     controlla(c == 0 and e == "", "secondo tentativo: passa (una volta sola)", e)
 
+    # SPA 28/12: il nome del comando dentro un testo scritto in un file non è un giro; un testo eseguito sì.
+    c, e = lancia("cat > nota.md <<'FINE'\nlancia npx playwright test x\nFINE\ngit status", sessione="t1", conv=vuota)
+    controlla(c == 0 and e == "", "«npx playwright test» dentro un testo scritto in un file: passa", e)
+    c, e = lancia("python3 - <<'FINE'\nopen('n.md','w').write('npx playwright test')\nFINE", sessione="t1", conv=vuota)
+    controlla(c == 0 and e == "", "lo stesso, scritto con python: passa", e)
+    for n, (com, nome) in enumerate((
+            ("cat > nota.md <<'FINE'\nciao\nFINE\nnpx playwright test x", "giro vero dopo il testo"),
+            ("bash <<'FINE'\nnpx playwright test x\nFINE", "testo dato a bash"),
+            ("cat <<'FINE' | sh\nnpx vitest run\nFINE", "testo passato a sh"),
+            ("python3 - <<'FINE'\nimport subprocess\nsubprocess.run('npx vitest run', shell=True)\nFINE", "python che lancia"))):
+        c, e = lancia(com, sessione=f"t2{n}", conv=vuota)
+        controlla(c == 2, nome + ": fermo", e)
+
     c, e = lancia("npx vitest run", sessione="s2", conv=vuota)
     controlla(c == 2, "altra sessione, vitest: fermo", e)
     c, e = lancia("npm run prove:regole", sessione="s3", conv=vuota)
@@ -67,6 +80,14 @@ try:
     letta = conversazione("letta", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
     c, e = lancia("npx vitest run", sessione="s4", conv=letta)
     controlla(c == 0 and e == "", "regola già letta: passa", e)
+    # Kit 148: letta con un comando vale come con Read; nominarla e basta no
+    for n, (com, passa) in enumerate((("sed -n 1,80p .claude/rules/prove.md", True), ("cd app && cat ../.claude/rules/prove.md", True),
+                                      ("git log -- .claude/rules/prove.md", False), ("ls; echo cat rules", False))):
+        a_mano = conversazione(f"a-mano-{n}", [])
+        with open(a_mano, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": com}}]}}) + "\n")
+        c, e = lancia("npx vitest run", sessione=f"m{n}", conv=a_mano)
+        controlla((c == 0) == passa, f"«{com}»: {'passa' if passa else 'fermo'}", e)
     # C575 D4: una volta per tratto. Regola letta PRIMA di un riassunto: dopo il riassunto si rilegge (il riassunto la toglie).
     dopo_rias = conversazione("dopo-riassunto", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
     with open(dopo_rias, "a", encoding="utf-8") as f:

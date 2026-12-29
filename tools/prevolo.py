@@ -61,14 +61,13 @@ FUORI = {
     'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
-    'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
     'soglia-riassunto': 'contesto pieno e riassunto (registro, contatori)',
     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
 }
 HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
 # C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
-MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
+MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json', 'da-solo/*.json')  # Kit 145: riparte da sola?
 
 
 class Scaduto(BaseException):
@@ -78,9 +77,12 @@ class Scaduto(BaseException):
 def hook_dello_stop(progetto):
     """→ [(nome, argomenti)] degli hook dell'evento Stop di .claude/settings.json, in ordine. Errore se illeggibile."""
     with open(os.path.join(progetto, '.claude', 'settings.json'), encoding='utf-8') as f:
-        impostazioni = json.load(f)
+        gruppi = list((json.load(f).get('hooks') or {}).get('Stop') or [])
+    if os.path.isfile(os.path.join(progetto, '.claude', 'kit-unico.json')):  # C26: i controlli del kit stanno nel kit unico; se manca, errore: mai «tutto bene · 0 controlli»
+        with open(os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente', 'unico', 'impostazioni.json'), encoding='utf-8') as f:
+            gruppi += json.load(f)['hooks'].get('Stop') or []
     out = []
-    for gruppo in (impostazioni.get('hooks') or {}).get('Stop') or []:
+    for gruppo in gruppi:
         for h in gruppo.get('hooks') or []:
             comando = str(h.get('command') or '')
             m = HOOK.search(comando)
@@ -104,7 +106,8 @@ def registro_di_base(progetto):
 
 def cartella_git(progetto):
     try:
-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
+        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                           errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
                            cwd=progetto, env=senza_git(os.environ))
         return r.stdout.strip() if r.returncode == 0 else ''
     except Exception:
@@ -127,7 +130,7 @@ def prepara(progetto, finta, registro, bozza):
                 os.path.join('.claude', 'progetto.json')):
         copia(os.path.join(progetto, rel), os.path.join(finta, rel))
     # C17 (21/12): senza i numeri delle schede il pre-volo diceva «tutto bene» e lo Stop vero fermava («scheda mancante»)
-    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande')):
+    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande'), os.path.join('docs', 'richieste')):
         if os.path.isdir(os.path.join(progetto, rel)):
             shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))
     riassunti = os.path.join(progetto, '.claude', 'riassunti')
@@ -139,7 +142,7 @@ def prepara(progetto, finta, registro, bozza):
     vera = cartella_git(progetto)
     for nome in MEMORIA_GIT if vera else ():
         for da in glob.glob(os.path.join(vera, nome)):
-            copia(da, os.path.join(finta, '.git', os.path.basename(da)))
+            copia(da, os.path.join(finta, '.git', os.path.relpath(da, vera)))
     os.makedirs(os.path.join(finta, 'tmp'))
     trascrizione = os.path.join(finta, 'registro.jsonl')
     with open(trascrizione, 'wb') as f:

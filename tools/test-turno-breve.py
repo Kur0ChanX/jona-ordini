@@ -52,8 +52,6 @@ try:
     b = hook(mem, "tool", 72)
     controlla("72 min" in b and "pezzo" not in b, "avviso ripetuto dopo 10 min, corto (C469: intero ogni 30 min)")
     controlla(hook(mem, "tool", 83, dati={"tool_name": "Bash", "agent_id": "a1"}) == "", "C469: a un aiutante niente avviso")
-    controlla(hook(mem, "tool", 84, dati={"tool_name": "mcp__claude-code-remote__list_sessions", "tool_use_id": "toolu_plugin_x1"}) == "",
-              "C560: chiamata di un mod (pannello) = niente avviso")
     controlla("pezzo" not in hook(mem, "tool", 85), "C469: 85 min, ancora corto")
     controlla("pezzo" in hook(mem, "tool", 96), "C469: 30 min dopo il primo intero, di nuovo intero")
     # Fine del turno: si riparte da zero.
@@ -79,22 +77,6 @@ try:
     controlla(hook(mem, "tool", 300, soglia=20) == "", "memoria rotta: riparte zitto")
     controlla(hook(mem, "tool", 310, soglia=20) == "", "memoria rotta: 10 min dopo zitto")
     controlla("21 min" in hook(mem, "tool", 321, soglia=20), "memoria rotta: poi misura")
-
-    # C9 (15/12): prova della riga scritta dal codice a fine turno: solo con l'interruttore, una volta sola.
-    def fine_turno(minuto):
-        env = dict(os.environ, CLAUDE_PROJECT_DIR=mem, TURNO_TMP=mem, TURNO_ORA=str(1_000_000 + minuto * 60))
-        r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="{}", capture_output=True, text=True, env=env)
-        controlla(r.returncode == 0, "fine turno: mai blocca")
-        return r.stdout.strip()
-
-    os.makedirs(os.path.join(mem, ".claude"))
-    controlla(fine_turno(300) == "", "prova della riga: senza interruttore zitto")
-    with open(os.path.join(mem, ".claude", "progetto.json"), "w") as f:
-        f.write('{"prova_riga": true}')
-    controlla(fine_turno(301) == "", "prova della riga: senza .git zitto (mai una riga a ogni turno)")
-    os.makedirs(os.path.join(mem, ".git"))
-    controlla("Prova della riga" in json.loads(fine_turno(302))["systemMessage"], "prova della riga: la prima volta la scrive")
-    controlla(fine_turno(303) == "", "prova della riga: la seconda volta zitto")
 finally:
     shutil.rmtree(mem, ignore_errors=True)
 

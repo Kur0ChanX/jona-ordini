@@ -104,6 +104,18 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
 os.remove(NOTE)
 c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri.", "stop", extra=[*detto, SVEGLIA])
 controlla(c == 0 and not os.path.exists(NOTE), "svegliata e dice solo il nuovo: niente nota", err)
+# C32 (E93 di Magic Cross): una domanda uscita in un messaggio di lavoro la fa riscrivere il fondo di fine-turno.py: le sue righe non sono un doppione
+CHIEDE = ("\n\n───\n❓ DOMANDE\nDOMANDA B9 · Di che colore facciamo il pulsante della stampa?\n📌 Di cosa parliamo: il pulsante in fondo alla pagina.\n"
+          "1 · **Blu, come gli altri.** 👍 Si riconosce subito fra gli altri pulsanti\n2 · **Rosso acceso.** 👍 Si vede da lontano, anche al sole\n"
+          "💡 Consiglio la 1: chi lo usa oggi sa già dove toccare.")
+lavoro = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + CHIEDE}]}}]
+c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + CHIEDE, "stop", extra=[*lavoro, SVEGLIA])
+controlla(c == 0 and not os.path.exists(NOTE), "C32: la domanda riscritta dal fondo non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
+c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
+controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
+os.remove(NOTE)
+c, out, err = lancia("nota-turno", "- La stampa delle camere ora esce in ordine di piano." + CHIEDE, "stop", extra=[*detto, SVEGLIA])
+controlla(not os.path.exists(NOTE), "C32: una riga già detta e una domanda nuova: il messaggio serve, niente nota", os.path.exists(NOTE) and open(NOTE).read())
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, MARIO])
 controlla(not os.path.exists(NOTE), "Mario ha scritto in mezzo: ripetere si può", err)
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META])
@@ -166,4 +178,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
           "accesa in .claude/settings.json (UserPromptSubmit)")
 controlla(any("nota-turno.py" in h["command"] and "stop" in h["command"] for b in S["hooks"]["Stop"] for h in b["hooks"]),
           "… e allo Stop")
+# C24 F3: progetto in una cartella col nome non UTF-8
+strano = os.path.join(P, os.fsdecode(b"caff\xe8"))
+subprocess.run(["git", "init", "-q", strano], check=True)
+try:
+    nota = nt.percorso(strano)
+except UnicodeDecodeError as e:
+    nota = repr(e)
+controlla(nota == os.path.join(os.path.realpath(strano), ".git", "note-turno.json"), "F3: cartella col nome non UTF-8", ascii(nota))
 print(f"OK nota-turno: {ok_n} controlli")

@@ -366,6 +366,22 @@ with tempfile.TemporaryDirectory() as BASE:
               and "b.txt" in nel_commit(d) and detto(d).count("pronto, NON installato") == 1 and "installato da solo" in detto(d),
               "caso 6: tolto DA-UNIRE.txt → si installa senza aspettare le 2 ore", (n, detto(d)))
 
+    # 6a · C29 (Mario 26/12): il kit che aspetta non resta muto: dal giorno dopo una riga al giorno, finché DA-UNIRE.txt c'è
+    d = progetto("c6a", cambi={"a.txt": "a1\nriga del progetto\n"})
+    data = {"GIT_COMMITTER_DATE": f"{T0} +0000", "GIT_AUTHOR_DATE": f"{T0} +0000"}
+    lavora(d, "due", T0, extra=data)
+    lavora(d, "due", T0 + 5 * ORA)
+    controlla("KIT FERMO" not in detto(d), "caso 6a: il primo giorno basta la domanda", detto(d))
+    with open(os.path.join(d, *DA_UNIRE.split("/")), "a", encoding="utf-8") as f:
+        f.write(".claude/settings.json · sì di Mario\n")
+    lavora(d, "due", T0 + 26 * ORA)
+    lavora(d, "due", T0 + 29 * ORA)
+    controlla(detto(d).count("KIT FERMO DA 1 GIORNO: ") == 1 and "(2 file in" in detto(d) and "Gli altri li unisci tu" in detto(d)
+              and "Aspettano il sì di Mario: .claude/settings.json. Diglielo ADESSO" in detto(d),
+              "caso 6a: il giorno dopo lo ridice, una volta, coi file che aspettano Mario", detto(d))
+    lavora(d, "due", T0 + 24 * 6 * ORA + 9)
+    controlla(detto(d).count("KIT FERMO DA") == 2 and "KIT FERMO DA 6 GIORNI" in detto(d), "caso 6a: dopo 6 giorni lo dice ancora", detto(d))
+
     # 6b · unito un file preso da un modello ma coi segnaposto → non installa e dice quali; riempiti → installa al turno dopo
     d = progetto("c6b", cambi={"a.txt": "a1\nriga del progetto\n"})
     lavora(d, "due", T0)
@@ -596,6 +612,26 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
+
+    # 20b · C24-zy (RVC, 24/12 23:22: 82 prove a due alla volta non finite in 300 secondi): insieme quante ne regge il computer, da 2 a 4.
+    # Ogni prova finta aspetta di vedere le altre: a meno alla volta non si incontrano e sono rosse
+    quante = max(2, min(4, os.cpu_count() or 2))
+    INCONTRO = ("import os, sys, time\nopen('.git/viva-' + str(os.getpid()), 'w').close()\nfine = time.monotonic() + 8\n"
+                f"while sum(x.startswith('viva-') for x in os.listdir('.git')) < {quante}:\n"
+                "    time.sleep(0.05)\n    if time.monotonic() > fine:\n        sys.exit(1)\n")
+    pubblica("insieme", 82, k82({f"tools/test-insieme-{i}.py": ("uguale", INCONTRO) for i in range(quante)}))
+    d = progetto("c20b")
+    lavora(d, "insieme", T0, tetti="rilancio=9999")
+    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d), f"caso 20b: {quante} prove insieme", detto(d))
+
+    # 20c · una prova rossa per caso (test-scorta.py in RVC, 25/12: 1 volta su 3) non ferma il kit: le rosse si rifanno una volta sul kit
+    # nuovo; verde la seconda = installato, e l'avviso lo dice. Rossa due volte = rossa (casi 5 e 21)
+    CASO = "import os, sys\nif os.path.exists('.git/gia'):\n    sys.exit(0)\nopen('.git/gia', 'w').close()\nprint('ERR  per caso')\nsys.exit(1)\n"
+    pubblica("caso", 82, k82({"tools/test-caso.py": ("uguale", CASO)}))
+    d = progetto("c20c")
+    lavora(d, "caso", T0)
+    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d) and "test-caso.py" in detto(d) and "«ERR  per caso»" in detto(d)
+              and not segni(d), "caso 20c: rossa una volta sola → installato, e l'avviso la nomina", (detto(d), stato(d)))
 
     # 21 · tempo che non basta per rilanciare le rosse → la riga dell'ANNULLO lo dice
     d = progetto("c21")

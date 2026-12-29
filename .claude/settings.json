@@ -69,11 +69,6 @@
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" avvio 2>/dev/null || true",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
-            "timeout": 10
           }
         ]
       },
@@ -190,11 +185,6 @@
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
-            "timeout": 10
-          },
-          {
-            "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
             "timeout": 10
           },
@@ -255,7 +245,7 @@
         ]
       },
       {
-        "matcher": "mcp__claude-code-remote__request_credential",
+        "matcher": "mcp__claude-code-remote__request_credential|mcp__claude-code-remote__confirm_repository_trust",
         "hooks": [
           {
             "type": "command",
@@ -265,7 +255,7 @@
         ]
       },
       {
-        "matcher": "Artifact",
+        "matcher": "Artifact|mcp__claude-artifacts__publish_version|mcp__claude-artifacts__publish_files|mcp__claude-artifacts__edit_version",
         "hooks": [
           {
             "type": "command",
@@ -275,7 +265,7 @@
         ]
       },
       {
-        "matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
+        "matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
         "hooks": [
           {
             "type": "command",
@@ -377,21 +367,12 @@
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" tool 2>/dev/null || true",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/impegno-check.py\" 2>/dev/null || true"
           }
         ]
       },
       {
         "matcher": "Edit|Write",
         "hooks": [
-          {
-            "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
-            "timeout": 30
-          },
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py\" scritto 2>/dev/null || true",
@@ -402,6 +383,11 @@
       {
         "matcher": "Edit|Write|Bash",
         "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
+            "timeout": 30
+          },
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-snelli.py\" 2>/dev/null || true",
@@ -421,6 +407,11 @@
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ora-futura.py\" 2>/dev/null || true",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-vecchi.py\" dopo 2>/dev/null || true",
+            "timeout": 10
           }
         ]
       },
@@ -430,6 +421,17 @@
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/uscite-corte.py\" 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" tool 2>/dev/null || true",
             "timeout": 10
           }
         ]
@@ -459,6 +461,7 @@
       "ShowOnboardingRolePicker",
       "AskUserQuestion",
       "ScheduleWakeup",
+      "MarkChapter",
       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
       "mcp__claude-code-remote__archive_session",
       "mcp__claude-code-remote__unarchive_session",
@@ -480,6 +483,8 @@
       "mcp__claude-code-remote__switch_environment",
       "mcp__claude-code-remote__get_environment",
       "mcp__claude-code-remote__create_trigger",
+      "mcp__claude-code-remote__offer_new_repository",
+      "mcp__claude-code-remote__resolve_project_session",
       "mcp__Claude_Docs__*",
       "mcp__claude-artifacts__*"
     ]
@@ -532,6 +537,5 @@
     "claude-api": "name-only",
     "artifact-capabilities": "name-only"
   },
-  "effortLevel": "medium",
   "autoCompactWindow": 395000
 }

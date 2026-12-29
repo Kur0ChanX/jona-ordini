@@ -19,6 +19,7 @@ Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o sen
 MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
 `origin`, scritture fuori dai file del kit e dal suo stato. Stato (mai nel repo, sparisce col contenitore) in
 `.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, lucchetto-di (il processo), in-corso, da-dire.txt, rosse.txt.
+Prove rosse: rifatte una volta sul kit nuovo; verdi la seconda = installato, e l'avviso le nomina (C24-zy).
 Tempo: 540 secondi in tutto, e un tetto per pezzo (TETTI); rimettere e chiudere hanno un tempo loro; a 600 muore comunque.
 Il LAVORO si stacca dal processo che lo lancia (un figlio con una sessione sua) e l'hook torna subito: un hook «async»
 muore quando Claude Code esce (prova dal vivo (d) del 20/12, `claude -p`), e un lavoro morto a metà ferma quel kit.
@@ -39,10 +40,11 @@ import time
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (f"{KP}/VERSIONE", f"{KP}/INSTALLATO.txt", f"{KP}/DA-UNIRE.txt",
                                                     f"{KP}/ESITO-KIT.txt", f"{KP}/KIT-FERMO.txt")
-DUE_ORE, LUCCHETTO_VIVO = 7200, 900
+DUE_ORE, LUCCHETTO_VIVO, GIORNO = 7200, 900, 86400
 LENTE_MAX = 3  # volte che lo stesso kit può finire il tempo, o morire a metà, prima di fermarsi qui
-TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 300, "una": 240,
-         "rilancio": 60, "commit": 5, "insieme": 2}
+TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 400, "una": 240,
+         "rilancio": 60, "commit": 5,
+         "insieme": max(2, min(4, os.cpu_count() or 2))}  # C24-zy: 82 prove a due alla volta 222 s a computer libero, a quattro 138
 RE_ESITO = re.compile(r"^ESITO (\S+) kit=(\S+) impronta=(\S+) scritti=(\d+) tolti=(\d+) da-unire=(\d+)$")
 RE_KIT = re.compile(r"Kit (\d+) ·")
 RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
@@ -234,6 +236,21 @@ class Lavoro:
         testa = (leggi(self.git_dir, "HEAD") or "").strip()
         return testa[len("ref: refs/heads/"):] if testa.startswith("ref: refs/heads/") else None
 
+    def kit_fermo(self):
+        """C29 (Mario 26/12 16:05): la domanda del kit si diceva una volta sola; persa quella, un progetto è rimasto indietro di 6
+        versioni e nessuno l'ha saputo. Finché DA-UNIRE.txt c'è, dal giorno dopo la chat lo sente una volta al giorno."""
+        nato = self.git("log", "-1", "--diff-filter=A", "--format=%ct", "--", DA_UNIRE)[1].strip()
+        giorni = int((self.ora() - int(nato)) // GIORNO) if nato.isdigit() else 0
+        if giorni < 1:
+            return
+        righe = [r.strip() for r in (leggi(self.base, DA_UNIRE) or "").splitlines() if r.strip() and not r.startswith("#")]
+        suoi = [r.split(" · ")[0].strip() for r in righe if r.endswith("· sì di Mario")]
+        self.dire(f"fermo:{nato}:{giorni}", (
+            f"KIT FERMO DA {giorni} GIORN{'O' if giorni == 1 else 'I'}: questo progetto non riceve più le correzioni ({len(righe)} file in {DA_UNIRE}). "
+            + (f"Aspettano il sì di Mario: {', '.join(suoi)}. Diglielo ADESSO, nel prossimo messaggio: cosa cambia in quei file, a parole "
+               "semplici, e la domanda sì o no; e la riga in «## 0. Aspetta Mario» di docs/DA-FARE.md, se non c'è già. " if suoi else "")
+            + ("Gli altri li unisci tu, oggi." if len(suoi) < len(righe) else "")).strip())
+
     def repo_a_posto(self):
         """Senza rete e senza lanciare git: ramo di lavoro, niente a metà, indice libero."""
         ramo, voluto = self.ramo(), (leggi(self.base, ".claude", "ramo-di-lavoro.txt") or "").strip()
@@ -406,6 +423,7 @@ class Lavoro:
             if uscita == 10 and "aspetta la chat" in testo:
                 self.stato["aspetta"] = "da unire"
                 self.salva()
+                self.kit_fermo()
             return self.chiudi()
         uscita, testo = self.py("scarica-kit.py", "--versione", tetto="versione")
         n, imp = numero_impronta(testo.splitlines()[-1] if uscita == 0 and testo else "")
@@ -476,6 +494,11 @@ class Lavoro:
         rosse, lente = self.prove(nomi, "prove")
         if lente or self.resta() <= 0:
             return self.fallito(n, kit, tempo=", ".join(os.path.basename(p) for p in lente[:5]) or "tutto il lavoro")
+        per_caso = {}  # C24-zy: rossa una volta e verde rifatta: non ferma il kit, ma si dice
+        if rosse and self.resta() > 2 * self.tetti["rilancio"]:
+            ancora, lente = self.prove(rosse, "rilancio")
+            per_caso = {os.path.basename(p): self.righe.pop(os.path.basename(p), "") for p in rosse if p not in ancora + lente}
+            rosse = ancora + lente
         if rosse:
             return self.fallito(n, kit, rosse=sorted(rosse))  # finiscono in ordine sparso
         casa = re.search(r"\(commit ([0-9a-f]{7,40})\)", testo)
@@ -489,6 +512,9 @@ class Lavoro:
         if self.del_progetto:  # B455 (Mario 24/12): il difetto del progetto non ferma il kit e non si nasconde
             coda += (" DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:"
                      + "".join(f"\n- {r}" for r in sorted(set(self.del_progetto))))
+        if per_caso:
+            coda += (" Rosse una volta e verdi rifatte subito, da dire alla casa del kit: "
+                     + " · ".join(f"{p}: «{r}»" for p, r in sorted(per_caso.items())) + ".")
         if sha is None:
             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
                                       "locale non è riuscito (git occupato): i file sono scritti e NON salvati (elenco in "

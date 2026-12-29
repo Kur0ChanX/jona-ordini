@@ -3,6 +3,7 @@
 # dentro i giri). Uno strumento che dà il verde va provato: se sbaglia lui, sbagliano tutti i giri dopo.
 # Uso: python3 -I tools/test-tutte-le-prove.py
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -99,6 +100,12 @@ with tempfile.TemporaryDirectory() as base:
     controlla("ROSSA test-rotta.py · esce 1" in u, "2 il nome della rossa", u)
     controlla("    riga 4\n" in u and "    riga 8\n" in u and "riga 3" not in u, "2 le ultime 5 righe", u)
     controlla("4 prove · 3 verdi · 1 rossa · " in u, "2 il totale", u)
+    d = nuova(base, "rossa-che-parla", uno=VERDE, parla="print('ok uno')\nprint('FALLITA: il bordo · manca')\nraise SystemExit(1)\n")
+    c, u = gira(d)
+    controlla(c == 1 and "\nROSSA test-parla.py · esce 1 · FALLITA: il bordo · manca\n" in "\n" + u, "2 il perché sta nella riga del nome (C29)", u)
+    d = nuova(base, "rossa-che-cade", uno=VERDE, cade="raise OSError('cartella piena')\n")
+    c, u = gira(d)
+    controlla(c == 1 and "\nROSSA test-cade.py · esce 1 · OSError: cartella piena\n" in "\n" + u, "2 caduta senza FALLITA: l'ultima riga (C29)", u)
     controlla("test-uno.py" not in u, "2 le verdi non si nominano", u)
 
     # 3 · errore di Python e codice diverso da 1: rosse tutte e due; la riga lunga è tagliata
@@ -118,6 +125,27 @@ with tempfile.TemporaryDirectory() as base:
     c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
     controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
 
+    # C24-d (24/12): a macchina carica 7 prove su 118 rosse solo perché lente, con ogni tetto di tempo provato. Dopo `--tempo` conta il
+    # LAVORO del processore: chi lavora va avanti, chi non lavora più o gira a vuoto si ferma, e c'è un tetto a tutto
+    BRUCIA = "import subprocess, sys\nfor _ in %s:\n    subprocess.run([sys.executable, '-c', 'import time\\nt = time.process_time()\\nwhile time.process_time() < t + 0.15: pass'])\n"
+    d = nuova(base, "lavora", lenta=BRUCIA % "range(30)")
+    c, u = gira(d, "--tempo", "2")
+    controlla(c == 0 and "1 prova · 1 verde" in u, "4a lenta ma al lavoro, oltre il suo tempo: verde", u)
+    d = nuova(base, "figlio-suo", staccato="import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'import time\\nfor _ in range(40):\\n"
+              "    t = time.process_time()\\n    while time.process_time() < t + 0.03: pass\\n    time.sleep(0.12)'], start_new_session=True)\n")
+    c, u = gira(d, "--tempo", "2")
+    controlla(c == 0 and "1 prova · 1 verde" in u, "4a conta anche il lavoro di un figlio con una sessione sua", u)
+    d = nuova(base, "a-vuoto", ciclo="import time\nt = time.time()\nwhile time.time() < t + 60:\n    pass\n",
+              sonnecchia="import time\nfor _ in range(1200):\n    time.sleep(0.05)\n")  # finiti: se il programma è rotto non restano accesi
+    t0 = time.monotonic()
+    c, u = gira(d, "--tempo", "2")
+    controlla(c == 1 and re.search(r"ROSSA test-ciclo\.py · gira a vuoto: un processo solo ha lavorato \d s", u), "4b un giro senza fine si ferma, e si dice", u)
+    controlla(re.search(r"ROSSA test-sonnecchia\.py · tempo scaduto dopo \d s: da 2 s non lavora più", u), "4b chi si sveglia solo per guardare l'ora non lavora", u)
+    controlla(time.monotonic() - t0 < 30, "4b si ferma presto", time.monotonic() - t0)
+    d = nuova(base, "senza-fine", infinita=BRUCIA % "range(300)")
+    c, u = gira(d, "--tempo", "1", "--tetto", "4")
+    controlla(c == 1 and re.search(r"ROSSA test-infinita\.py · tempo scaduto dopo [4-9] s: tetto di 4 s", u), "4c lavora senza finire mai: c'è un tetto", u)
+
     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
     segno = os.path.join(base, "pid-figlio")
     lenta = ("import subprocess, sys, time\n"
@@ -128,7 +156,7 @@ with tempfile.TemporaryDirectory() as base:
     t0 = time.monotonic()
     c, u = gira(d, "--tempo", "2")
     durata = time.monotonic() - t0
-    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s" in u, "4 tempo scaduto → rossa", u)
+    controlla(c == 1 and re.search(r"ROSSA test-lenta\.py · tempo scaduto dopo \d s: da 2 s non lavora più", u), "4 bloccata → rossa", u)
     controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
     controlla(durata < 30, "4 non aspetta la prova lenta", durata)
     pid = int(open(segno).read())
@@ -206,10 +234,10 @@ with tempfile.TemporaryDirectory() as base:
     subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)
     copia, stato = os.path.join(d, "tutte-le-prove.py"), os.path.join(prog, ".git", "lavoro-prove.json")
 
-    def giro_vero(*opz):
+    def giro_vero(*opz, robot=""):
         # la cartella temporanea è della prova: un giro vero pulisce quelle vecchie (B451), e qui non deve toccare quelle vere
         r = subprocess.run([sys.executable, "-I", copia, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base))
+                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base, CI=robot))
         return r.returncode, r.stdout + r.stderr
 
     c, u = giro_vero()
@@ -218,12 +246,63 @@ with tempfile.TemporaryDirectory() as base:
                          text=True, timeout=30).stdout.strip()
     controlla(c == 0 and letto.get("prove") == 1 and letto.get("rosse") == 0 and letto.get("impronta") == imp and len(imp) == 64,
               "11 giro vero verde → esito in .git/ con l'impronta dei file", (u, letto))
+    if os.path.isfile(os.path.join(QUI, "test-giro-notte.py")):  # solo nella casa: un nome cambiato spegnerebbe il giro corto in silenzio
+        with open(os.path.join(QUI, "tutte-le-prove.py"), encoding="utf-8") as f:
+            elenco = json.loads("[" + f.read().split("PROVE_CARTE = (", 1)[1].split(")", 1)[0] + "]")
+        perse = [x for x in elenco if not os.path.isfile(os.path.join(QUI, x))]
+        controlla(elenco and not perse, "11 giro corto: le prove dell'elenco PROVE_CARTE ci sono tutte", perse)
+    # Kit 144: dal giro intero verde è cambiata solo una carta del lavoro → girano le sole PROVE_CARTE, e l'esito lo dice; --tutte le fa tutte
+    import re
+    with open(copia, encoding="utf-8") as f:
+        intero = f.read()
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"(?ms)^PROVE_CARTE = \(.*?\)$", 'PROVE_CARTE = ("test-uno.py",)', intero, count=1))
+    with open(os.path.join(d, "test-zero.py"), "w", encoding="utf-8") as f:
+        f.write(VERDE)
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 cambiato un programma: giro intero", u)
+    os.makedirs(os.path.join(prog, "docs"), exist_ok=True)
+    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n")
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto: 1 prove su 2" in u and json.load(open(stato, encoding="utf-8")).get("corto") is True, "11 cambiata solo una carta: giro corto, segnato come corto", u)
+    with open(copia, encoding="utf-8") as f:
+        due = f.read()
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(due.replace('PROVE_CARTE = ("test-uno.py",)', 'PROVE_CARTE = ("test-uno.py", "test-solo-della-casa.py")'))
+    giro_vero()
+    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n- riga\n")
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 progetto senza le prove misurate nella casa: sempre giro intero", u)
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(due)
+    giro_vero()
+    c, u = giro_vero(robot="true")
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 sul robot di GitHub (prima di un'uscita): sempre giro intero", u)
+    c, u = giro_vero("--tutte")
+    controlla(c == 0 and "giro corto" not in u and "corto" not in json.load(open(stato, encoding="utf-8")), "11 --tutte: giro intero lo stesso", u)
+    os.remove(os.path.join(d, "test-zero.py"))
+    os.remove(os.path.join(prog, "docs", "DA-FARE.md"))
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(intero)
+    c, u = giro_vero()
+    letto = json.load(open(stato, encoding="utf-8"))
     altra = nuova(base, "esito/altra", due=ROTTA)
     c, u = giro_vero("--cartella", altra)
     controlla(c == 1 and json.load(open(stato, encoding="utf-8")) == letto, "11 --cartella non tocca l'esito del giro vero", u)
+    finta = os.path.join(d, "uscita-kit.py")  # E98: a giro verde si vede subito se il kit esce davvero (solo nella casa)
+    with open(finta, "w", encoding="utf-8") as f:
+        f.write("import os, sys\nprint('NON ESCE: manca esci' if sys.argv[1:] == ['pronto'] and os.path.isdir('tools') else 'BOH')\nsys.exit(1)\n")
+    c, u = giro_vero()
+    controlla(c == 0 and u.strip().endswith("uscita del kit: NON ESCE: manca esci"), "11 casa del kit, giro verde: dice se il kit esce", u)
+    c, u = giro_vero("--cartella", nuova(base, "esito/terza", tre=VERDE))
+    controlla(c == 0 and "uscita del kit" not in u, "11 prove finte con --cartella: dell'uscita non parla", u)
     with open(os.path.join(d, "test-due.py"), "w", encoding="utf-8") as f:
         f.write(ROTTA)
     c, u = giro_vero()
+    controlla("uscita del kit" not in u, "11 giro rosso: dell'uscita non parla", u)
+    os.remove(finta)
     letto = json.load(open(stato, encoding="utf-8"))
     controlla(c == 1 and letto.get("prove") == 2 and letto.get("rosse") == 1, "11 giro vero con una rossa → esito rosso", (u, letto))
     os.remove(os.path.join(d, "lavoro.py"))
@@ -235,7 +314,7 @@ with tempfile.TemporaryDirectory() as base:
     d = nuova(base, "lunghe", pacchetto_nuovo="import time\ntime.sleep(3)\nprint('SPIA-VERDE')\n",
               lenta="import time\ntime.sleep(3)\n")
     c, u = gira(d, "--tempo", "1")
-    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
+    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo " in u and "test-pacchetto-nuovo" not in u,
               "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
 
 # 11 · E89: ogni prova gira con un orologio dove NON è il giorno italiano, qualunque sia l'ora: un programma che prende

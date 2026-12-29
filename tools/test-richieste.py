@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/richieste.py (C16): ogni messaggio di Mario ha un esito, ogni «fatta» una prova che si ritrova.
 # Progetto finto in una cartella temporanea. Uso: python3 -I tools/test-richieste.py
+import importlib.util
 import os, shutil, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -134,7 +135,7 @@ controlla(any("10:02" in x for x in r("campione")[1].splitlines()[:3]), "campion
 
 # Mario 22/12 00:26 e 00:30: ogni richiesta resta in sospeso finché non è fatta (in coda, a metà, in attesa di lui), in una
 # coda con le priorità; «tu che te le spunti quando hai fatto, ti recuperi quelle che ancora non hai fatto»
-scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:08 · logo\n- 21/12 10:05 · resto del pulsante\n- 21/12 10:04 · le altre due\n- 19/12 09:00 · vecchia\n")
+scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:08 · logo\n- 21/12 10:05 · resto del pulsante\n- 21/12 10:04 · le altre due\n- 19/12 09:00 · vecchia\n## 0. Aspetta Mario\n- 21/12 · 📮 B381 · il colore\n")
 c, u = r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante")
 controlla(c == 1 and "prova della parte fatta" in u, "a metà senza la prova della parte fatta: rifiutata", u)
 controlla(r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante", "app.md «Il tasto nuovo»")[0] == 0, "a metà: prova della parte fatta, il resto in Da fare")
@@ -172,7 +173,7 @@ controlla(c == 0 and "logo" in u, "numero oltre il blocco letto: la coda di ades
 scrivi("app.md", "Tutto cambiato.\n")
 controlla("1. 21/12 · «lascia perdere il pulsante» · a metà" not in r("conto")[1] and r("verifica")[0] == 1, "la parte fatta si rompe: verifica lo dice")
 # --- la prossima da fare da solo (Mario 22/12 01:42) e le voci ferme perché ne aspettano un'altra ---
-scrivi("docs/DA-FARE.md", "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n")
+scrivi("docs/DA-FARE.md", "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n## 0. Aspetta Mario\n- 20/12 · 📮 B12 · la scelta\n")
 scrivi("archivio/messaggi-mario/2026-12.md", "# Archivio\n" + "".join(
     f"\n## 2026-12-20 09:0{i} · {s}\nmessaggio {i}\n> Rispondeva a: niente\n" for i, s in ((1, IO), (2, IO), (3, IO), (4, IO), (5, ALTRA))))
 shutil.rmtree(os.path.join(P, "docs", "richieste"))
@@ -198,6 +199,58 @@ controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 09:01")[0] 
 controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 23:59")[0] == 1, "aspetta una voce che non c'è: rifiutata")
 scrivi("docs/richieste/2026-12-" + IO + ".md", open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read() + f"2026-12-20 09:02 · {IO} · 1/1 · niente · «cambia i colori» · non serve più · v9\n")
 controlla(r("prossima")[1] == "20/12 · «metti il logo» · in coda", "chiusa l'altra, la voce torna libera da sola", r("prossima"))
+
+
+# --- E-riprende (Mario 26/12 15:38: «inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma»): il kit unico era
+# «aspetta B499», Mario aveva risposto alle 11:23 e la voce dormiva ancora. Dorme solo ciò che ha qualcosa che lo sveglia.
+AF = "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n## 0. Aspetta Mario\n%s## Lavori\n- dopo la B12 si fa il resto\n"
+CHAT = "session_01CCCCCCCCCC"
+shutil.rmtree(os.path.join(P, "docs", "richieste"))
+scrivi("docs/DA-FARE.md", AF % "- 20/12 · 📮 B12 · la scelta (era con la B13)\n")
+controlla(r("riga", "20/12 09:04", "aspetta", "la scelta", "p1 B12, poi il resto")[0] == 0 and r("prossima") == (0, ""), "domanda aperta: la voce dorme", r("prossima"))
+scrivi("docs/DA-FARE.md", AF % "- 20/12 · 📮 RC12 · la scelta (era con la B13)\n")
+controlla(r("prossima") == (0, ""), "Kit 144: la B12 aperta adesso si chiama RC12: chi l'aspettava dorme ancora", r("prossima"))
+scrivi("docs/DA-FARE.md", AF % "- 21/12 · 📮 B14 · un'altra cosa, nata dalla B12\n")
+controlla(r("prossima") == (0, "20/12 · «la scelta» · a metà: B12 ha già la risposta"), "Mario ha risposto (via la riga 📮): il lavoro si sveglia da solo", r("prossima"))
+controlla("1. 20/12 · «la scelta» · a metà: B12 ha già la risposta · urgente" in r("conto")[1] and "in attesa di te" not in r("conto")[1], "… e a Mario non risulta più in attesa di lui", r("conto")[1])
+for falsa in ("B12", "un suo messaggio in chat", "permesso nella chat Alfa"):
+    c, u = r("riga", "20/12 09:01", "aspetta", "metti il logo", falsa)
+    controlla(c == 1 and "nessuno la sveglia" in u, f"si scrive solo con una sveglia vera: «{falsa}» rifiutata", u)
+controlla(r("riga", "20/12 09:01", "aspetta", "metti il logo", f"p1 chat Alfa {CHAT}: il permesso")[0] == 0, "aspetta un'altra chat: si scrive col suo indirizzo")
+b = r("conto", ora="2026-12-22 00:59")[1]
+controlla("1 in attesa di un'altra chat" in b and "«metti il logo» · in attesa di un'altra chat: chat Alfa" in b and CHAT not in b, "Mario legge che aspetta una chat, non lui", b)
+controlla("metti il logo" in r("prossima", ora="2026-12-22 01:01")[1] and "riguarda" in r("prossima", ora="2026-12-22 01:01")[1], "dopo 3 ore torna in cima: va riguardata", r("prossima", ora="2026-12-22 01:01"))
+controlla(r("riga", "20/12 09:01", "aspetta", "metti il logo", f"p1 chat Alfa {CHAT}: il permesso", ora="2026-12-22 01:02")[0] == 0
+          and "metti il logo" not in r("prossima", ora="2026-12-22 03:00")[1], "riguardata: altre 3 ore")
+f = open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read()
+controlla(f.count(" · vista ") == 1 and " · vista 2026-12-22 01:02" in f, "l'ora la mette il programma, una sola", f)
+# Kit 148 (RVC, 29/12: un pezzo fermo 5 giorni, due chat si rimandavano a vicenda ogni 3 ore): chi è aspettato lo vede subito fra le cose sue
+def aspetta_l_altra(chi, altra, ora):
+    return r("riga", "20/12 09:03", "aspetta", "il font", f"p1 chat Beta session_{altra}xyz", chi=chi, ora=ora)
+
+
+controlla(aspetta_l_altra(IO, ALTRA, "2026-12-22 01:03")[0] == 0 and "il font" not in r("prossima", ora="2026-12-22 01:04")[1], "aspetto un'altra chat: da me dorme")
+u = r("prossima", chi=ALTRA, ora="2026-12-22 01:04")[1]
+controlla("«il font» · a metà: ti aspetta" in u and IO in u, "… e l'altra chat la trova subito fra le cose da fare", u)
+b = r("conto", ora="2026-12-22 01:04")[1]
+controlla(b.count("«il font»") == 1 and "«il font» · in attesa di un'altra chat" in b, "a Mario resta una voce sola", b)
+c, u = aspetta_l_altra(ALTRA, IO, "2026-12-22 01:05")
+controlla(c == 1 and "aspetta proprio te" in u, "due chat non possono aspettarsi a vicenda", u)
+controlla(r("riga", "20/12 09:03", "aspetta", "il font", "fino al 03/01", chi=ALTRA, ora="2026-12-22 01:06")[0] == 0 and "il font" not in r("prossima", chi=ALTRA, ora="2026-12-22 01:07")[1]
+          and "il font" not in r("prossima", ora="2026-12-23 01:07")[1], "presa dall'altra con una sua riga: non è più in lista due volte")
+os.remove(os.path.join(P, "docs", "richieste", f"2026-12-{ALTRA}.md"))
+controlla(r("riga", "20/12 09:02", "aspetta", "cambia i colori", "la pagella, fino al 28/12")[0] == 0 and "cambia i colori" not in r("prossima", ora="2026-12-27 23:59")[1]
+          and "1 con una data" in r("conto")[1], "con una data dorme fino a quel giorno", r("conto")[1])
+controlla("«cambia i colori» · a metà: è arrivato il 28/12" in r("conto", ora="2026-12-28 00:01")[1], "… e quel giorno si sveglia", r("conto", ora="2026-12-28 00:01")[1])
+controlla(r("riga", "20/12 09:03", "aspetta", "il font", "fino al 03/01")[0] == 0 and "«il font» · con una data" in r("conto", ora="2026-12-31 10:00")[1]
+          and "«il font» · a metà" in r("conto", ora="2027-01-03 00:01")[1], "data dell'anno dopo")
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · il suo parere sulla pagina\n")
+controlla("a metà: nessuno la sveglia" in r("prossima")[1], "riga vecchia senza sveglia: torna in cima, si riscrive una volta", r("prossima"))
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:03 · {IO} · 1/1 · aspetta · «il font» · p2 · il suo parere\n2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · B12\n")
+controlla("«la scelta» · a metà: B12" in r("prossima")[1], "prima quella a cui Mario ha già risposto, anche se è più nuova", r("prossima"))
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · B12\n")
+scrivi("docs/DA-FARE.md", "- scelta. 📋 20/12 09:04\n")
+controlla(r("prossima") == (0, "") and "in attesa di te: B12" in r("conto")[1], "progetto senza «Aspetta Mario»: non si giudica", r("conto")[1])
 
 
 def comandi_git():
@@ -244,5 +297,68 @@ c, u = r("riga", "22/12 08:30", "fatta", "guarda questa schermata", "commit " + 
 controlla(c == 0 and "2 messaggi" not in u, "messaggio e foto nello stesso minuto: un esito solo basta", u)
 c, u = r("riga", "22/12 08:01", "fatta", "foto guardata", "commit " + sha[:10], ora="2026-12-22 12:00")
 controlla(c == 0, "l'esito scritto sulla foto allegata si può ancora dare (le righe già scritte non cadono)", u)
+FILE_IO = os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md")
+# C24 F4 D: tre risposte insieme si scrivono col nome della domanda; resta una risposta, non una richiesta da chiudere
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## 2026-12-22 {q} · {IO}\n{x}\n" for q, x in (("11:01", "1, B421 2, B430 1"), ("11:02", "421 1 e 430 2"),
+                                                                        ("11:03", "1 e poi metti la foto"))))
+m = r("mancano", ora="2026-12-22 12:00")[1]
+controlla("11:01" not in m and "11:02" not in m and "11:03" in m, "più risposte col nome della domanda: nessun esito da scrivere; con una richiesta dentro sì", m)
+# C24 M6 (23/12): il registro della chat segna quando Mario ha spedito, l'archivio quando l'hook l'ha letto: un minuto di
+# differenza in 37 messaggi su 132, e `riga` rifiutava l'ora che la chat aveva davanti
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## {q} · {s}\n{x}\n" for q, s, x in (
+        ("2026-12-22 11:20", IO, "spedito un minuto prima"), ("2026-12-22 11:29", IO, "primo dei due vicini"),
+        ("2026-12-22 11:31", IO, "secondo dei due vicini"), ("2026-12-22 11:41", IO, "mio, vicino a quello di un'altra chat"),
+        ("2026-12-22 11:39", ALTRA, "di un'altra chat"), ("2026-12-01 00:00", IO, "spedito a novembre, letto a dicembre"),
+        ("2026-12-22 23:59", IO, "scritto un attimo prima di mezzanotte"))))
+c, u = r("riga", "22/12 11:19", "niente", "un minuto prima", "prova del test")
+controlla(c == 0 and "(archiviato alle 11:20)" in u and "2026-12-22 11:20 · " + IO in open(FILE_IO, encoding="utf-8").read(),
+          "ora di un minuto prima, un messaggio solo: è lui, scritto con l'ora dell'archivio e detto", u)
+c, u = r("riga", "22/12 11:21", "niente", "un minuto dopo", "prova del test")
+controlla(c == 0 and "(archiviato alle 11:20)" in u, "ora di un minuto dopo: lo stesso", u)
+c, u = r("riga", "22/12 11:20", "niente", "ora esatta", "prova del test")
+controlla(c == 0 and u == "22/12 11:20 niente", "ora esatta: niente cambia", u)
+c, u = r("riga", "22/12 11:30", "niente", "quale dei due", "prova del test")
+controlla(c == 1 and "nessun messaggio di Mario" in u and "22/12 11:29" in u and "22/12 11:31" in u, "due vicini: rifiutata, con le ore fra cui scegliere", u)
+c, u = r("riga", "22/12 11:40", "niente", "il mio", "prova del test")
+controlla(c == 0 and "11:41" in u, "uno mio e uno di un'altra chat: il mio, come con l'ora esatta", u)
+c, u = r("riga", "22/12 11:23", "niente", "tre minuti", "prova del test")
+controlla(c == 1 and "nessun messaggio" in u and "11:20" not in u, "oltre un minuto: rifiutata come prima", u)
+c, u = r("riga", "30/11 23:59", "niente", "a cavallo del mese", "prova del test")
+controlla(c == 0 and "(archiviato alle 00:00)" in u and "2026-12-01 00:00" in open(FILE_IO, encoding="utf-8").read(), "a cavallo di mezzanotte e del mese", u)
+c, u = r("riga", "2026-12-23 00:00", "niente", "mezzanotte dopo", "prova del test")
+controlla(c == 0 and "(archiviato alle 23:59)" in u, "a cavallo di mezzanotte, dall'altra parte, con la data intera", u)
+c, u = r("righe", entrata="22/12 11:19 | niente | un minuto prima | prova del test\n22/12 11:29 | niente | primo | prova del test\n")
+controlla(c == 0 and "(archiviato alle 11:20)" in u and "11:29" not in u and "2 scritte" in u, "tante righe insieme: dice solo quelle con l'ora diversa", u)
+# C24 F3: nel ramo il file ha un byte non UTF-8, sul disco è già corretto: la prova si controlla lo stesso
+with open(os.path.join(P, "app.md"), "wb") as f:
+    f.write(b"Il caff\xe8 e il tasto rosso ci sono.\n")
+git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
+scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
+c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
+controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
+# K142 (da Magic Cross, 27/12): lo stesso messaggio di Mario in due chat, «fatta» di qua e senza la sua voce di là: di qua non è «da rifare»
+CONTINUA = "continua con tutto quello che puoi"
+for chi, resto in ((IO, "fatta · «%s» · prova: app.md «il tasto rosso ci sono»" % CONTINUA), (ALTRA, "metà · «%s» · p2" % CONTINUA)):
+    with open(os.path.join(P, "docs", "richieste", "2026-12-%s.md" % chi), "a", encoding="utf-8") as f:
+        f.write("\n2026-12-24 19:51 · %s · 1/1 · %s\n" % (chi, resto))
+spec = importlib.util.spec_from_file_location("richieste_k142", os.path.join(QUI, "richieste.py"))
+RI = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(RI)
+sue = lambda chi: [x[4] for x in RI.coda(P, chi) if x[2] == "2026-12-24 19:51"]
+controlla(sue(IO) == [], "K142: la riga fatta di questa chat non è «da rifare» per la riga rotta di un'altra", sue(IO))
+controlla(sue(ALTRA) == ["metà"], "K142: di là resta aperta", sue(ALTRA))
+scrivi("app.md", "Il tasto non c'è più.\n")
+controlla(sue(IO) == ["rotta"], "K142: la SUA prova sparita → «da rifare»", sue(IO))
+# Casa del Kit 28/12: «righe --help» restava ad aspettare il testo per sempre, con la tastiera aperta
+p = subprocess.Popen([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "richieste.py"), "--progetto", T, "righe", "--help"],
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(os.environ, CLAUDE_CODE_REMOTE_SESSION_ID=IO))
+try:
+    esce = p.wait(timeout=10)
+except subprocess.TimeoutExpired:
+    esce = "appeso"
+    p.terminate()
+controlla(esce == 2 and "stdin" in p.stdout.read(), "«righe» con una parola in più: spiega ed esce, non resta appeso", esce)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")

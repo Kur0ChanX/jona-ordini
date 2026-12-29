@@ -75,7 +75,7 @@ def leggi(rel):
 
 
 def comando(*a, tempo=60):
-    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
+    return subprocess.run(a, cwd=P, capture_output=True, text=True, errors="replace", timeout=tempo).stdout  # C24 F3: qui si conta soltanto
 
 
 def mediana(v):
@@ -89,10 +89,23 @@ def progetto():
             "flussi_github": len(glob.glob(os.path.join(P, ".github/workflows/*.y*ml")))}
 
 
+def ganci():
+    """{evento: gruppi} dei controlli accesi qui; C26: col kit unico quelli del kit stanno nella sua tabella, non nel progetto."""
+    out = {ev: list(g) for ev, g in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items()}
+    if os.path.isfile(os.path.join(P, ".claude/kit-unico.json")):
+        try:
+            with open(os.path.expanduser("~/.kit-ynoy/corrente/unico/impostazioni.json"), encoding="utf-8") as f:
+                for ev, g in json.load(f)["hooks"].items():
+                    out.setdefault(ev, []).extend(x for x in g if x not in out[ev])
+        except (OSError, ValueError, KeyError):
+            pass
+    return out
+
+
 def kit():
     eventi = {}
     try:
-        for ev, gruppi in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items():
+        for ev, gruppi in ganci().items():
             eventi[ev] = sum(len(g.get("hooks", [])) for g in gruppi)
     except Exception:
         eventi = {"errore": 1}
@@ -110,7 +123,7 @@ def kit():
         interruttori = []
     try:
         fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
-                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
+                      for g in ganci().get("Stop", [])
                       for x in g.get("hooks", [])]
     except Exception:
         fine_turno = []
@@ -333,7 +346,7 @@ def pezzi_comando(cmd, filtra):
     return ps
 
 
-CODICE = ('sessioni/', 'tools/', 'ambiente/', '.claude/')
+CODICE = ('tools/', 'ambiente/', '.claude/')
 CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
          'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
 CHAT_T = {'mcp__claude-code-remote__' + x for x in
@@ -368,7 +381,7 @@ def categoria(nome, inp):
         return 1
     if nome in CHAT_T or (bash and any(p in cmd for p in CHAT_B)):
         return 2
-    if nome in PAGINA:
+    if nome in PAGINA or nome.startswith('mcp__claude-artifacts__'):
         return 3
     if bash:
         ps = pezzi_comando(cmd, True)
@@ -441,7 +454,7 @@ SENZA_NUMERO = {'Modo «da solo»': 'da-solo.py'}
 def nomi_fine_turno():
     try:
         return [(re.findall(r'[\w\-]+\.(?:py|sh|js)', h.get('command', '')) or ['?'])[0]
-                for g in json.loads(leggi('.claude/settings.json') or '{}').get('hooks', {}).get('Stop', [])
+                for g in ganci().get('Stop', [])
                 for h in g.get('hooks', [])]
     except Exception:
         return []
@@ -774,7 +787,7 @@ def ore_di_mario(righe, dentro):
             o = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
             testi = [b.get('text', '') for b in ([{'type': 'text', 'text': c}] if isinstance(c, str) else c or [])
                      if isinstance(b, dict) and b.get('type') == 'text']
-            testi = [t for t in testi if ((o == 'human') if o else not (cc.NON_MARIO.match(t) or r.get('isMeta')))]
+            testi = [t for t in testi if ((o == 'human') if o else cc.mittente.di_mario(t) and not r.get('isMeta'))]
         for t in testi:
             ora_t = leggi_ora(quando)
             prima = visti.get(t)
@@ -1263,6 +1276,103 @@ def giorni_veri(reg, da, a):
     return None
 
 
+# C25-f · I CONSUMI DELLA CHAT, ogni settimana accanto a quella prima (Mario 25/12: «ogni tanto devi prendere questi valori di riferimento»).
+CAUSE = ('risposte', 'rilettura', 'pezzi nuovi', 'dopo un riassunto', 'a freddo')
+
+
+def allegati(reg, dentro):
+    """→ (ultimo elenco di ciò che la piattaforma carica sempre, {skill: volte che è stata rimessa dopo un riassunto})."""
+    fisso, skill = {}, Conta()
+    with open(reg, encoding='utf-8', errors='replace') as f:
+        for riga in f:
+            if '"prompt_snapshot"' not in riga and '"invoked_skills"' not in riga:
+                continue
+            try:
+                r = json.loads(riga)
+                a = r['attachment']
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not isinstance(a, dict) or r.get('isSidechain') or not dentro(r.get('timestamp')):
+                continue
+            if a.get('type') == 'prompt_snapshot' and a.get('tools'):
+                fisso = a
+            elif a.get('type') == 'invoked_skills':
+                skill.update({str(x.get('name')).split(':')[-1] for x in a.get('skills') or []})
+    return fisso, skill
+
+
+# Kit 144 (Mario 28/12 «stando attento a token»): quante chiamate su 100 servono solo a tenere in ordine (diario, titoli, salvataggi, fine turno).
+# È una STIMA per eccesso: un comando che lavora e salva insieme conta come servizio. Vale il confronto fra settimane, non la cifra da sola.
+SERVIZIO_STRUMENTI = re.compile(r'(?:^|__)(?:set_session_title|send_later|get_session|get_trigger|list_triggers|delete_trigger|ReadNotifications|WrapUp)$')
+SERVIZIO_COMANDI = re.compile(r'\b(?:lavoro|richieste|fine-turno|numero-scheda|titolo|prevolo|pagina-kit)\.py\b|\bgit (?:push|commit|fetch)\b')
+
+
+def servizio(reg, dentro):
+    """→ chiamate di servizio su 100 chiamate con strumenti, della chat; None = nessuna."""
+    viste = {}  # una risposta sta su più righe del registro, una per pezzo: conta una volta, e di servizio solo se lo sono tutti i pezzi
+    with open(reg, encoding='utf-8', errors='replace') as f:
+        for riga in f:
+            if '"tool_use"' not in riga or '"assistant"' not in riga:
+                continue
+            try:
+                r = json.loads(riga)
+                if r.get('type') != 'assistant' or r.get('isSidechain') or not dentro(r.get('timestamp')):
+                    continue
+                for x in r['message']['content']:
+                    if x.get('type') == 'tool_use':
+                        e = SERVIZIO_STRUMENTI.search(x['name']) or x['name'] == 'Bash' and SERVIZIO_COMANDI.search(str(x['input'].get('command')))
+                        viste[r['message']['id']] = bool(e) and viste.get(r['message']['id'], True)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+    return round(100 * sum(viste.values()) / len(viste), 1) if viste else None
+
+
+def consumi(G, reg, da, a):
+    """I numeri che dicono se la chat costa più o meno di prima, e per quale causa. None = nessuna risposta nella finestra."""
+    dentro = lambda t: bool(t) and da <= t < a
+    chat = [e for e in G['chat'] if dentro(e['t0'])]
+    if not chat:
+        return None
+    usd = dict.fromkeys(CAUSE, 0.0)
+    for e in chat:
+        if ha_prezzo(e['modello']):
+            inp, out, w5, w1, rd = gt.prezzo(e['modello'], e['ctx'])
+            usd['risposte'] += e['out'] * out / 1e6
+            usd['rilettura'] += (e['rd'] * rd + e['inp'] * inp) / 1e6
+            usd['dopo un riassunto' if e['post'] else 'a freddo' if e['ricostr'] else 'pezzi nuovi'] += (e['w5'] * w5 + e['w1'] * w1) / 1e6
+    basi = [r['base'] for r in G['riassunti'] if r.get('primo') is not None and dentro(G['chat'][r['primo']]['t0'])]
+    fisso, skill = allegati(reg, dentro)
+    lungo = lambda x: len(json.dumps(x, ensure_ascii=False))
+    usati = {n for e in chat for n in e['strumenti']}
+    fermi = sorted(((lungo(x), x.get('name')) for x in fisso.get('tools') or [] if x.get('name') not in usati), reverse=True)
+    return {'riassunti': len(basi), 'ripartenza': round(statistics.median(basi)) if basi else None,
+            'strumenti_caratteri': lungo(fisso['tools']) if fisso else None, 'istruzioni_caratteri': lungo(fisso.get('systemPrompt')) if fisso else None,
+            'mai_usati': [n for _, n in fermi], 'mai_usati_caratteri': sum(k for k, _ in fermi) if fisso else None,
+            'skill_rimesse': dict(skill.most_common()), 'servizio_pct': servizio(reg, dentro), 'usd': {k: round(v, 4) for k, v in usd.items()}}
+
+
+def righe_consumi(E, prima):
+    """Tre righe a schermo; fra parentesi la settimana prima, la spesa al giorno se si sa quanti giorni coprono."""
+    U = E.get('consumi')
+    if not U:
+        return ['consumi della chat: nessun dato']
+    prima = prima or {}
+    PU = prima.get('consumi') if isinstance(prima.get('consumi'), dict) else {}
+    g, gp = E.get('giorni_veri'), prima.get('giorni_veri')
+    mila = lambda x: None if x is None else round(x / 1000)
+    con = lambda ora, p, unita='': 'nessun dato' if ora is None else f"{ora}{unita}{freccia(ora, p)}" + ('' if p is None else f" ({p})")
+    nomi = [n.split('__')[-1] for n in U['mai_usati']]
+    al_giorno = lambda x, giorni: round(x / giorni, 2) if x is not None and giorni else None
+    return [f"consumi della chat · ripartenza dopo un riassunto {con(mila(U['ripartenza']), mila(PU.get('ripartenza')), 'k token')}, {U['riassunti']} riassunti · "
+            f"sempre caricati, in migliaia di caratteri: strumenti {con(mila(U['strumenti_caratteri']), mila(PU.get('strumenti_caratteri')))}, "
+            f"istruzioni {con(mila(U['istruzioni_caratteri']), mila(PU.get('istruzioni_caratteri')))}",
+            f"  di servizio {con(U.get('servizio_pct'), PU.get('servizio_pct'), ' chiamate su 100')} · mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
+            + (f", {mila(U['mai_usati_caratteri'])} mila caratteri: {', '.join(nomi[:PRIMI])}" if nomi else '')
+            + (' · skill rimesse dopo i riassunti: ' + ', '.join(f'{n} {v}' for n, v in list(U['skill_rimesse'].items())[:5]) if U['skill_rimesse'] else ''),
+            '  spesa ' + ('al giorno' if g else 'in tutto') + ': ' + ' · '.join(
+                f"{k} {con(al_giorno(U['usd'][k], g) if g else round(U['usd'][k], 2), al_giorno((PU.get('usd') or {}).get(k), gp) if g else None, ' $')}" for k in CAUSE)]
+
+
 # C25 P1 · BILANCIO DEL KIT: cinque numeri dentro la pagella. Solo git, file e registro già scritti; None = «nessun dato».
 RITOCCO_S = 48 * 3600       # stessa funzione toccata di nuovo entro 48 ore = rilavoro
 GIT_GIORNI = 14             # il conto da git non guarda più indietro di così
@@ -1282,7 +1392,7 @@ def peso_kit():
     righe = lambda t: t.count('\n')
     prova = lambda n: n.startswith(('test-', 'giro-'))
     try:
-        voci = sum(len(g.get('hooks', [])) for gruppi in json.loads(leggi('.claude/settings.json'))['hooks'].values() for g in gruppi)
+        voci = sum(len(g.get('hooks', [])) for gruppi in ganci().values() for g in gruppi) or None
     except (ValueError, KeyError, TypeError, AttributeError):
         voci = None
     programmi = [somma('tools', m, righe, lambda n: not prova(n)) for m in ('*.py', '*.mjs')]
@@ -1469,7 +1579,8 @@ def pagella(reg, giorni, ora):
     E['giorni_veri'] = giorni_veri(reg, da, a)
     with senza_fermarsi():
         b = blocchi(reg, da, a)
-        C, _ = casi_bolletta(reg, da, a)
+        C, G = casi_bolletta(reg, da, a)
+    E['consumi'] = consumi(G, reg, da, a)
     E['bilancio']['avvisi'] = b['turni_con_avviso'] if (E['giorni_veri'] or 0) >= AVVISI_GIORNI else None    # mai zero al posto di «non si sa»
     R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
           'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
@@ -1508,13 +1619,15 @@ def riga_pagella(E):
             'aiutanti_usd': round(A['usd'], 4) if A else None,
             'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
             'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None,
+            'consumi': E.get('consumi'),
             'bilancio': {k: x for k, x in E['bilancio'].items()
                          if k not in ('variazioni', 'giorni_in_comune', 'rilavoro_senza')}}
 
 
 def storia_pagella(E, scrivi_riga):
     """→ (riga della settimana prima o None, 'nuova' | 'aggiornata' | None). La «prima» è l'ultima settimana più vecchia
-    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce. Righe illeggibili: restano come sono.
+    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce, salvo che la
+    vecchia copra almeno un giorno in più ('tenuta': dopo un riavvio il registro è corto). Righe illeggibili: restano come sono.
     Scrive in un file accanto e poi lo sostituisce (mai un file a metà). Non fa commit."""
     file = os.path.join(P, STORIA_PAGELLA)
     righe = []
@@ -1537,6 +1650,8 @@ def storia_pagella(E, scrivi_riga):
         return prima, None
     nuova = json.dumps(riga_pagella(E), ensure_ascii=False)
     pos = [i for i, v in enumerate(lette) if v and v.get('settimana') == E['settimana']]
+    if pos and (lette[pos[0]].get('giorni_veri') or 0) >= (E.get('giorni_veri') or 0) + 1:
+        return prima, 'tenuta'
     if pos:
         righe[pos[0]] = nuova
         righe = [x for i, x in enumerate(righe) if i not in pos[1:]]
@@ -1609,8 +1724,10 @@ def tabella_pagella(E, prima, stato):
             c('$ rifare', quota(E['rifare_usd'], g), quota(prima.get('rifare_usd'), gp), '{:.2f}'),
             c('errori tornati (nella settimana)', (R or {}).get('tornati'), prima.get('errori_tornati')),
             c('$ aiutanti', quota(A['usd'], g) if A else None, quota(prima.get('aiutanti_usd'), gp), '{:.2f}')]))
+    righe += righe_consumi(E, prima) if E['controlli'] is not None else []
     righe += righe_bilancio(E, prima)
     righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
+                                                   'tenuta': 'resta la riga di prima, più completa: questa copre meno giorni',
                                                    'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
     return '\n'.join(righe)
 

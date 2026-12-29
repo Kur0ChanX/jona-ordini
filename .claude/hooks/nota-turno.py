@@ -29,13 +29,22 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True  # niente __pycache__ nel progetto: due chat lo salverebbero in due modi
+try:
+    import messaggio
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = mittente = None
+
 NOME = 'note-turno.json'
 QUANTE = 6      # note al massimo, le più nuove
 LUNGA = 420     # caratteri al massimo per nota
 
 
 def percorso(progetto=None):
-    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
+    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                       errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
                        cwd=progetto or os.environ.get('CLAUDE_PROJECT_DIR') or None)
     return os.path.join(r.stdout.strip(), NOME) if r.returncode == 0 and r.stdout.strip() else ''
 
@@ -84,10 +93,22 @@ def ferma(nome, testo, sessione=''):
     return False
 
 
+def file_mostrato(sessione):
+    """Un file per chat, e lo scrive solo domande-chiare.py: i controlli dello Stop corrono insieme e in note-turno.json si coprirebbero."""
+    file = percorso()
+    return os.path.join(os.path.dirname(file), 'mostrato-' + (re.sub(r'[^\w-]', '', sessione) or 'chat') + '.json') if file else ''
+
+
+def mostrato(testo, controlli, sessione):
+    """Ciò che un programma ha scritto a Mario sotto il messaggio (domande-chiare.py): la chat non lo vede, qui lo riceve intero col messaggio
+    dopo. → True se la nota è scritta."""
+    file = file_mostrato(sessione)
+    if file:
+        scrivi(file, [{'nome': 'mostrato', 'testo': testo + ('\n\n' + controlli if controlli else '')}])
+    return bool(file)
+
+
 CODA = 3_000_000  # byte del registro da leggere, dalla fine
-MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
-                      r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
-FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
 
 
 def finali(registro):
@@ -114,11 +135,12 @@ def finali_con_ora(registro):
             continue
         if not isinstance(d, dict) or d.get('isSidechain'):
             continue
+        a = d.get('attachment')
+        if isinstance(a, dict) and a.get('type') == 'hook_system_message' and a.get('hookEvent') == 'Stop':
+            out.append((str(d.get('timestamp') or ''), str(a.get('content') or '')))  # l'ha scritto un programma, Mario l'ha letto (C25)
+            continue
         if d.get('type') == 'attachment':  # messaggio di Mario arrivato a metà turno (visto nel registro il 21/12 21:56)
-            a = d.get('attachment') if isinstance(d.get('attachment'), dict) else {}
-            c = a.get('prompt') if a.get('type') == 'queued_command' else None
-            c = c if isinstance(c, str) else '\n'.join(str(b.get('text') or '') for b in c or [] if isinstance(b, dict))
-            if c.strip() and not MACCHINA.match(c):
+            if mittente.voce_di_mario(d):
                 out, testo = [], ''
             continue
         c = (d.get('message') or {}).get('content') if isinstance(d.get('message'), dict) else None
@@ -141,7 +163,7 @@ def finali_con_ora(registro):
             if testo:
                 out.append((ora, testo))
             testo, fermato = '', False
-            if not d.get('isMeta') and not MACCHINA.match(scritto):
+            if mittente.voce_di_mario(d) or not scritto and not d.get('isMeta'):
                 out = []  # ha scritto Mario: da qui si riparte
     return out
 
@@ -149,7 +171,6 @@ def finali_con_ora(registro):
 # C24-n (video di Mario del 24/12, B457 = 1): di notte 38 messaggi, quasi tutti di 600-1.300 lettere, coi numeri che cambiavano
 # dall'uno all'altro. Mentre la chat lavora e Mario non scrive basta una riga; il riassunto va nel messaggio in cui si ferma.
 CRONACA_RIGHE, CRONACA_LETTERE = 3, 500
-DOMANDE_O_PASSI = re.compile(r'(?m)^[\s>*_#]*(?:❓|👉)')
 
 
 def lavora_ancora(dati):
@@ -161,9 +182,9 @@ def lavora_ancora(dati):
 
 
 def righe_piene(testo):
-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
+    """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
     out = []
-    for r in FONDO.sub('', testo).split('\n'):
+    for r in messaggio.senza(testo, 'fondo', 'domande').split('\n'):
         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
             out.append(r)
@@ -182,16 +203,13 @@ def stop(dati):
     if not isinstance(testo, str) or not testo.strip():
         return 0
     file = percorso()
-    m = FONDO.search(testo)
-    if file and m:
+    fondo = messaggio.blocco(testo, 'fondo').strip()
+    if file and fondo:
         try:
             segno = os.path.getmtime(os.path.join(os.path.dirname(file), 'scorta-msg.md'))
         except OSError:
             segno = 0
-        visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
-        if 'le stesse di prima' in fondo.split('\n')[0]:  # le righe non ci sono: valgono quelle dell'ultima volta (C24-zg)
-            fondo = '\n'.join([fondo, *str(ricordo(visto).get('fondo', '')).split('\n')[1:]])
-        scrivi(visto, {'segno': segno, 'fondo': fondo})
+        scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': fondo})
     if file:
         piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero
         p, piatto = ricordo(piano), ' '.join(testo.replace('*', '').split())
@@ -199,15 +217,14 @@ def stop(dati):
         if voci and p.get('uscito') != p['testo'] and sum(v in piatto for v in voci) * 2 > len(voci):
             scrivi(piano, dict(p, uscito=p['testo']))
     prima = finali(dati.get('transcript_path') or '')
-    corpo = DOMANDE_O_PASSI.split(testo)[0]
-    righe = righe_piene(corpo)
+    righe = righe_piene(messaggio.senza(testo, *messaggio.CHIEDONO))
     troppo = prima and (len(righe) > CRONACA_RIGHE or sum(map(len, righe)) > CRONACA_LETTERE) and lavora_ancora(dati)
     if troppo:
         ferma('cronaca', f'Mario non ha scritto e tu stai ancora lavorando: {len(righe)} righe di cronaca. Mentre lavori UNA riga (il pezzo '
               'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
               str(dati.get('session_id') or ''))
     doppie = ripetute(testo, prima)
-    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
+    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not messaggio.blocco(testo, 'domande')):  # con una domanda il messaggio serve
         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
               'solo il nuovo, e se non c\'è niente di nuovo per lui una riga.', str(dati.get('session_id') or ''))
@@ -237,10 +254,16 @@ def ramo_da_rifare():
 
 def inizio(dati):
     ramo_da_rifare()
+    mia = str(dati.get('session_id') or '')
+    suo = file_mostrato(mia)
+    for n in leggi(suo):
+        print('👁 SOTTO IL TUO MESSAGGIO DI PRIMA il programma ha mostrato a Mario questa cosa ancora aperta (tu non lo vedevi). Se risponde col '
+              'solo numero, vale questa; non ripeterla. Un CONTROLLO qui sotto è per te: superata con prova → togli la riga da docs/DA-FARE.md e '
+              f'dillo in una riga.\n{n["testo"]}')
+        os.remove(suo)
     file = percorso()
     if not file or not os.path.isfile(file):
         return 0
-    mia = str(dati.get('session_id') or '')
     note = leggi(file)
     mie = [n for n in note if n.get('sessione') in ('', mia)]
     if mie:

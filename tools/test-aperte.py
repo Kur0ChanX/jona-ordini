@@ -123,6 +123,44 @@ with tempfile.TemporaryDirectory() as d:
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     b = buchi()
     controlla('B144' in b, '«2 cose non ho capito» sotto UNA sola domanda: non è la scelta 2')
+    # Mario 25/12, «solo 123 e 4»: un «21» non è una scelta; e un «1» risponde alla domanda con le scelte, non a quelle solo nominate accanto
+    for n in (105, 106, 107):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    con_nomi = open(f'{d}/.git/scorta-archivio.md', encoding='utf-8').read()
+    scrivi(d, '.git/scorta-archivio.md', con_nomi + '\n## 2026-12-25 23:10 · x\n105 21\n\n## 2026-12-25 23:12 · x\n1\n\n> Rispondeva a:\n> DOMANDA B106\n'
+           '> 1 · Sì · 2 · No\n> 🔁 B107 · il logo\n> Per rispondere basta il numero: vale per la B106.\n')
+    b = buchi()
+    controlla('B105' in b and 'B107' in b and 'B106' not in b, '«105 21» non risponde; «1» risponde solo alla domanda con le scelte')
+    for n in (105, 106, 107):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    # Mario 23/12 20:43 «421 1, 420 2»: più risposte senza la b nella stessa riga
+    for n in (420, 421, 423):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    prima_arch = open(f'{d}/.git/scorta-archivio.md', encoding='utf-8').read()
+    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-24 08:55 · x\n421 1, 420 2\n\n## 2026-12-24 08:56 · x\nla 423 non mi piace, 999 1\n')
+    b = buchi()
+    controlla(not re.search('B42[01]', b), '«421 1, 420 2»: due risposte')
+    controlla('B423' in b and 'B999' not in b, 'numero nominato senza una scelta, o senza una domanda: non è una risposta')
+    for n in (420, 421, 423):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    # Kit 144: la lettera del progetto, scritta da Mario come viene; «D44» in un documento è una decisione
+    scrivi(d, '.claude/progetto.json', '{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
+    messe_via = os.path.join(d, 'domande-di-prima')  # la frase ne mostra al massimo otto
+    os.rename(os.path.join(d, 'docs/domande'), messe_via)
+    for n in ('R430', 'RC431', 'R432', 'R433'):
+        scrivi(d, f'docs/domande/{n}.txt', f'DOMANDA {n}')
+    scrivi(d, 'docs/domande/B44.txt', 'DOMANDA B44')
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nLa decisione D44 = sì\n')
+    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-28 16:00 · x\n430 1, RC431 2\n\n## 2026-12-28 16:01 · x\nr432 1\n\n## 2026-12-28 16:02 · x\nS433 1\n')
+    b = buchi()
+    controlla(not re.search('R430|RC431|R432', b), '«430 1, RC431 2» e «r432 1»: tre risposte, con la lettera o senza')
+    controlla('R433' in b, '«S433 1» è la domanda di un altro progetto: la R433 resta aperta')
+    controlla('B44' in b, '«la decisione D44 = sì» non chiude la domanda B44')
+    shutil.rmtree(os.path.join(d, 'docs/domande'))
+    os.rename(messe_via, os.path.join(d, 'docs/domande'))
+    for x in ('.claude/progetto.json', 'docs/lavori-in-corso/C6-pannello.md'):
+        os.remove(os.path.join(d, x))
+    scrivi(d, '.git/scorta-archivio.md', prima_arch)
     for n in (141, 144):
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\nMario 22/12 (parole intere, risposta alla B18): «…»\n')
