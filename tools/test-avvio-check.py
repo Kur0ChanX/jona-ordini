@@ -122,6 +122,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
     uscita = avvio()
     controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
+    controlla("Avvio lento" not in uscita, "avvio veloce: nessuna riga coi secondi")
+    env["AVVIO_TEMPO_DETTO"] = "0"  # C30 (27/12): due riavvii da 44 e 41 secondi, sotto i 45 di prima: non si sapeva quale parte
+    lento = avvio()
+    controlla("Avvio lento (" in lento and "ramo " in lento and "scorte " in lento, "avvio oltre il tempo detto: dice i secondi di ogni parte")
+    del env["AVVIO_TEMPO_DETTO"]
     testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
                  "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
     scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
@@ -369,9 +374,9 @@ with tempfile.TemporaryDirectory() as tmp:
     # C572 P4c (Concierge 84): con «→ 52» (passata alla chat dopo) il titolo resta il testo, non «→ 52»
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
-                                "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 B250 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
+                                "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 RC1000 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
     pagina = blocco("Giri", "9")
-    controlla("- 🛑 Giri · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
+    controlla("- 🛑 Giri · RC1000 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 RC1000 (Kit 144: la lettera è quella della riga, a 3 e a 4 cifre): " + repr(pagina))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     if shutil.which("node"):  # una bacheca.mjs finta (B455: quella vera è un file del progetto che ospita il kit)
@@ -477,7 +482,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "F38: il conto delle ❗ nascoste: " + repr(tre))
     subprocess.run(["git", "init", "-q", tmp], check=True)
     primo = blocco38("Principale")
-    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
+    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
               and primo[1] == "⚠️ Aspettano te: 5", "F38: primo giro del giorno → in testa la più importante non di oggi, senza «🛑»: " + repr(primo))
     controlla(blocco38("Principale")[0] == "⚠️ Aspettano te: 5", "F38: stesso giorno → non si ripete")
     stato = [n for n in os.listdir(os.path.join(tmp, ".git")) if "ripet" in n]
@@ -486,7 +491,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(righe38.replace("- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n", ""))
     dopo = blocco38("Giri", oggi="2026-12-20")
-    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · B7 · Colori del menu")
+    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · B7 · Colori del menu")
               and dopo[0].endswith("(dal 09/11, importante)"),
               "F38: giorno nuovo → la ❗ più vecchia (Mario ha risposto alla 🛑): " + repr(dopo[0]))
     controlla(blocco38("Giri", oggi="2026-12-20")[0].startswith("⚠️"), "F38: giorno nuovo, secondo giro → niente")
@@ -515,7 +520,7 @@ with tempfile.TemporaryDirectory() as tmp:
     vecchio, os.environ["AVVIO_OGGI"] = av.CWD, "2026-12-19"
     av.CWD = tmp
     r = rip() if rip else ""
-    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · Colori del menu")
+    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · Colori del menu")
               and "Domande scadute" in r and "🛑" not in r, "F38: avvio → riga «📣» col rimando: " + repr(r))
     controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
     av.CWD = vecchio
@@ -539,6 +544,15 @@ with tempfile.TemporaryDirectory() as tmp:
               "T5 P2: prima volta nella settimana → la riga")
     controlla(giro("2026-12-19") == "" and giro("2026-12-20") == "", "T5 P2: stessa settimana ISO (sab, dom) → niente")
     controlla(giro("2026-12-21").startswith("📊 Pagella") and giro("2026-12-27") == "", "T5 P2: lunedì dopo → di nuovo, una volta")
+    os.makedirs(os.path.join(tmp, "docs"))
+    lista = os.path.join(tmp, "docs", "novita-claude.md")
+    open(lista, "w").close()
+    r = giro("2026-12-28")
+    controlla(r.startswith("📊 Pagella") and "novita-claude.py --giro" in r and "--segna" in r and giro("2026-12-29") == "",
+              "C31: nella Casa del Kit (c'è docs/novita-claude.md) la riga ricorda anche il giro delle novità, una volta: " + repr(r))
+    os.remove(lista)
+    controlla("--giro" not in giro("2027-01-04"), "C31: in un altro progetto niente giro, lo fa la Casa del Kit per tutti")
+    os.rmdir(os.path.join(tmp, "docs"))
     stato = subprocess.run(["git", "-C", tmp, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
     dentro = os.listdir(os.path.join(tmp, ".git"))
     controlla(stato.strip() == "?? tools/registro.py" and getattr(av, "PAGELLA", "?") in dentro,
@@ -944,6 +958,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche 
     casa7, reg7 = os.path.join(tmp, "casa7"), os.path.join(tmp, "chat7.jsonl")
     os.makedirs(os.path.join(repo, "tools"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cerca-chat.py"), os.path.join(repo, "tools", "cerca-chat.py"))
+    os.makedirs(os.path.join(repo, ".claude", "hooks"), exist_ok=True)  # cerca-chat.py legge lì le lettere delle domande
+    for modulo in ("titoli.py", "mittente.py"):
+        shutil.copy(os.path.join(os.path.dirname(HOOK), modulo), os.path.join(repo, ".claude", "hooks", modulo))
     with open(reg7, "w") as f:
         for i, r in enumerate([{"type": "user"}, {"type": "system", "compactMetadata": {}}] + [{"type": "user"}] * 4):
             f.write(json.dumps({**r, "uuid": f"u{i}", "timestamp": f"2026-12-08T10:0{i}:00.000Z", "message": {"content": "x"}}) + "\n")
@@ -1052,6 +1069,15 @@ with tempfile.TemporaryDirectory() as tmp:
     v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
     controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia](" + B + "01CCC)"],
               "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
+    # C34 (28/12): riaperta la Casa del Kit in una chat nuova, le domande di prima portavano ancora alla chat vecchia, chiusa
+    nuova = {"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9, "erede": True}}}
+    v = link_voci(nuova, riga)
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit](" + B + "01BBB)"],
+              "C34: chat riaperta in una nuova che ha ereditato: il link porta alla nuova: " + repr(v))
+    v = link_voci({"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}, "01WTjqUbbb": {"r": 9, "erede": True}}}, riga, "cse_01WTjqUbbb")
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · è in questa chat"], "C34: aperta è la chat nuova: niente link: " + repr(v))
+    v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2, "erede": True}, "01BBB": {"r": 9}}}, riga)
+    controlla(v[1].endswith("](" + B + "01AAA)"), "C34: dopo di lei nessuna ha ereditato: resta la sua chat: " + repr(v))
     # E77 (video di Mario, 22/12): niente link dove il tocco non porta da nessuna parte
     due = {"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}}, "Vecchia": {"01WTjqUbbb": {"r": 3}}}
     altra = "- 16/12 · 🟡 Vecchia r3 · 📮 B25 · 👉 C9: caricare il plugin di prova\n"

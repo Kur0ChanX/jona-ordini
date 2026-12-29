@@ -46,13 +46,23 @@ def scrivi(p, testo):
         raise
 
 
+def adesso():
+    """Ora italiana (le macchine del cloud vanno in UTC); senza fusi sulla macchina lo dice."""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M:%S')
+    except Exception:                                            # noqa: BLE001  (niente fusi: meglio UTC scritto che un'ora muta)
+        return time.strftime('%d/%m %H:%M:%S', time.gmtime()) + ' UTC'
+
+
 def nota(*parole):
     p = os.path.join(CASA, 'registro.txt')
     try:
         if os.path.exists(p) and os.path.getsize(p) > 200_000:
             os.replace(p, p + '.vecchio')
         with open(p, 'a', encoding='utf-8') as f:
-            f.write(time.strftime('%d/%m %H:%M:%S ') + ' '.join(map(str, parole)) + '\n')
+            f.write(adesso() + ' ' + ' '.join(map(str, parole)) + '\n')
     except OSError:
         pass
 
@@ -207,6 +217,17 @@ SENZA = ('⚠️ KIT NON CARICATO: non riesco a prendere il kit dal contenitore 
          'del kit sono spenti: niente comandi che cancellano o riscrivono, e dillo subito a Mario in una riga.')
 
 
+def mi_usa():
+    """La chat è in un progetto col segnale del kit unico, o in una cartella che ne contiene uno. Gli altri lavorano con le loro copie:
+    «kit acceso, le regole sono cambiate» lì è falso (C32, seconda chat di prova del 26/12)."""
+    qui = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    try:
+        dentro = [d.path for d in os.scandir(qui) if d.is_dir()]
+    except OSError:
+        dentro = []
+    return any(os.path.isfile(os.path.join(c, '.claude/kit-unico.json')) for c in [qui, *dentro])
+
+
 def butta(cartella):
     if cartella and os.path.dirname(os.path.realpath(cartella)) == os.path.realpath(CASA) and '/kit-' in cartella:
         import shutil
@@ -258,7 +279,7 @@ def main(ev):
     except Exception as e:                           # disco pieno: il kit che c'è serve lo stesso
         nota('prendi:', type(e).__name__, e)
         novita, frase = False, '' if kit() else SENZA
-    dire = [frase]
+    dire = [frase if frase and mi_usa() else '']
     # impostazioni azzerate da fuori, o accensione interrotta a metà: rimetto i controlli
     if kit() and ('.kit-ynoy/corrente/' not in leggi(IMPOSTAZIONI) or leggi(ACCESO) != kit().get('sha256')):
         r = python(os.path.join(COR, 'attiva.py'), 'accendi')

@@ -11,7 +11,7 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
 - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
   aspettare Mario («<icona> <giallo> <Nome> r<N> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
-- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
+- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero del messaggio.
   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
 Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole almeno una riga aperta nella sezione 0.
 Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
@@ -58,7 +58,10 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True  # niente __pycache__ nel progetto: due chat lo salverebbero in due modi
 try:
+    import messaggio  # noqa: E402
+    import mittente  # noqa: E402
     import titoli as forma_titoli  # noqa: E402
 except ImportError as guasto:  # kit installato a metà: si scrive il guasto (tools/controlli-rotti.py) e il titolo passa
     if __name__ != '__main__':
@@ -73,35 +76,18 @@ except ImportError as guasto:  # kit installato a metà: si scrive il guasto (to
 # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
 ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
 
-BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
-TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVARE)', re.M)
 # C561: riga di «0. Aspetta Mario» che è un controllo: «🔎» fra i segni subito dopo la data («- 30/11 · 🔎 · 📒 Bacheca 24 · …»,
 # anche dopo 🔴 · 🛑 · 📨). Stessa regola in avvio-check.py e in tools/atlante/bacheca.mjs (SEGNI_INIZIO), E158.
 CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
 TITOLO = re.compile(r'(?:^|__)set_session_title$')
 GIALLI = forma_titoli.GIALLI
+LETTERE = forma_titoli.sigle()  # le lettere delle domande in questo progetto
 ROSSI = forma_titoli.ROSSI
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 
 
 DECISIVA = '🛑'
-
-
-# C527 (Codice 33-34): il blocco «⚠️ Aspettano te» elenca domande di ALTRE chat (anche 🛑): fino al prossimo «───» o al blocco ❓ non conta.
-ASPETTANO_TE = re.compile(r'^.*⚠️\W*aspettano te.*$(?:\n(?!───|\W*❓).*)*', re.I | re.M)
-
-
-def decisiva(testo):
-    return DECISIVA in ASPETTANO_TE.sub(' ', BLOCCHI_CODICE.sub(' ', testo))
-
-
-# C16 (20/12): un blocco «🔁 te la ripropongo» (tools/riproponi.py) è una cosa già chiesta, con la sua riga: non chiede di nuovo
-RIPROPOSTA = re.compile(r'(?m)^[\s>*#_]*(?:❓[^\n]*|👉\s*DA FARE TU[^\n]*)\n(?=[^\n]*🔁)')
-
-
-def tocca_a_mario(testo):
-    return bool(TOCCA_A_MARIO.search(RIPROPOSTA.sub('', BLOCCHI_CODICE.sub(' ', testo))))
 
 
 def chiesto(percorso):
@@ -123,7 +109,7 @@ def chiesto(percorso):
             if isinstance(contenuto, str):
                 contenuto = [{'type': 'text', 'text': contenuto}]
             for b in contenuto if isinstance(contenuto, list) else []:
-                if isinstance(b, dict) and b.get('type') == 'text' and tocca_a_mario(str(b.get('text', ''))):
+                if isinstance(b, dict) and b.get('type') == 'text' and messaggio.chiede(str(b.get('text', ''))):
                     return True
     return False
 
@@ -229,7 +215,7 @@ def righe_aspetta(progetto):
 
 # C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
 CATENA = forma_titoli.CATENA  # legge la forma nuova (icona, colore, sigla) e quella di prima
-DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
+DOMANDE_NELLA_RIGA = re.compile(r'(?<!\d)([1-9]) domande\b')  # un conto vero: «3600 domande» è una notizia
 VERDI = forma_titoli.VERDI
 
 
@@ -350,18 +336,10 @@ def riparte(dati):
         return False
 
 
-def senza_fondo(finale):
-    """→ il messaggio senza il fondo «⚠️ Aspettano te»."""
-    try:
-        return nota_turno().FONDO.sub('', finale or '')
-    except Exception:  # noqa: BLE001
-        return finale or ''
-
-
 def parte_nuova(finale):
     """→ il messaggio senza il fondo e senza ciò che è riproposto («🔁»)."""
     nuovo = []
-    for r in senza_fondo(finale).split('\n'):
+    for r in messaggio.senza(finale, 'fondo').split('\n'):
         if '🔁' in r:
             break
         nuovo.append(r)
@@ -370,44 +348,38 @@ def parte_nuova(finale):
 
 def numerata(finale):
     """Il messaggio fa una domanda nuova col suo numero («DOMANDA B78»)?"""
-    return bool(re.search(r'DOMANDA\W{0,4}B\d', parte_nuova(finale)))
-
-
-TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}B(\d+)\b(.*)$')
+    return bool(re.search(r'DOMANDA\W{0,4}[A-Z]{1,2}\d', parte_nuova(finale)))
 
 
 def chieste(finale):
     """C24 F1g (23/12, dai fatti veri): → i numeri delle domande NUOVE che il messaggio fa: le righe che APRONO con «DOMANDA
-    B<n>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
+    <lettera><numero>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
     citato dentro una frase non è una domanda (22/12 11:37: fermata ingiusta, la riga della domanda vera c'era; E414), e
     dove sta nel messaggio non conta: una domanda nuova scritta sotto una riproposta è nuova lo stesso (prima sfuggiva).
     Stessa regola di `pezzi()` in domande-chiare.py."""
-    return [n for n, resto in TESTA_DOMANDA.findall(senza_fondo(finale)) if '🔁' not in resto]
+    return [re.sub(r'\D', '', c) for c in messaggio.nuove(finale)]
 
 
 def righe_sue(finale, righe):
-    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
+    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero (G2-12); [] se la domanda nuova
     non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
     nuovo = parte_nuova(finale)
-    di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
+    di = lambda n: [r for r in righe if re.search(rf'\b{LETTERE}{n}\b', r)]  # noqa: E731
     numeri = chieste(finale)
     if numeri:
         return [r for n in numeri for r in di(n)] if all(di(n) for n in numeri) else []
-    citate = [r for n in re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
+    citate = [r for n in re.findall(r'DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
     if citate:
         return citate
     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
         return []
     m = re.search(r'👉|🔎', nuovo)
-    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
+    return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else messaggio.senza(finale, 'fondo')) for r in di(n)]
 
 
 def di_macchina(testo):
-    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)? L'elenco è in nota-turno.py."""
-    try:
-        return bool(nota_turno().MACCHINA.match(str(testo or '')))
-    except Exception:  # noqa: BLE001  modulo che manca: come prima
-        return False
+    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)?"""
+    return bool(str(testo or '').strip()) and not mittente.di_mario(str(testo))
 
 
 def inizio(dati):
@@ -469,7 +441,7 @@ def main():
     if dati.get('stop_hook_active'):
         return 0
     finale = dati.get('last_assistant_message')
-    domanda = isinstance(finale, str) and tocca_a_mario(finale)
+    domanda = isinstance(finale, str) and messaggio.chiede(finale)
     titoli = titoli_del_turno(dati.get('transcript_path') or '')
     if titoli is None:
         return 0
@@ -498,12 +470,12 @@ def main():
         return 0
     giorno = oggi()
     manca_titolo = domanda and not titoli
-    # La riga si riconosce dal numero B del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
+    # La riga si riconosce dal numero del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
     # La data di oggi serve solo a una domanda senza numero (fino al 23/12 bastava la riga di oggi di un'ALTRA domanda, giro del
     # kit); senza domanda (giallo e basta) basta che ci sia una riga
     sue = righe_sue(finale, righe or [])
     manca_riga = righe is not None and not (sue or (righe and not domanda) or (not numerata(finale) and any(giorno in r for r in righe)))
-    manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
+    manca_stop = (domanda and messaggio.decisiva(finale) and righe is not None and not manca_riga
                   and not any((giorno in r or r in sue) and DECISIVA in r for r in righe))
     if not manca_titolo and not manca_riga and not manca_stop:
         giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
@@ -521,7 +493,7 @@ def main():
     if manca_riga:
         cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
                     f'(«- {giorno} · <segno giallo> <Nome> r<N> · <cosa deve fare Mario>», es. «🟡 Dov\'è r8»; domanda rifatta: '
-                    'il suo numero B nel messaggio, la data resta quella di quando è nata), poi commit e push')
+                    'il suo numero nel messaggio, la data resta quella di quando è nata), poi commit e push')
     if manca_stop:
         cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
                     '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')

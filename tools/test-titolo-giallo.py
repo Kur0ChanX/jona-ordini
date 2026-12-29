@@ -238,6 +238,13 @@ with open(os.path.join(TRE, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
     f.write("# Da fare\n\n## 0. Aspetta Mario\n- 04/11 · 🛑 · 🟡 Principale 1 · Planning (C444): 3 domande (colonne, dove)\n- 04/11 · 🟡 Principale 1 · linguette\n- 04/11 · 💛 Scorte 2 · altro\n\n## 1. Claude da solo\n")
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 · lavoro"), esito()], progetto=TRE)
 controlla(c == 2 and "Principale 1 ❓4 · lavoro" in err, "una riga con «3 domande» conta 3 (3 + 1 = 4), le altre catene no", err)
+# Caso vero (Kit 141): «3600 domande» dentro una notizia non è un conto, il titolo giusto diventava «❓3602»
+NOTIZIA = os.path.join(TMP, "notizia")
+os.makedirs(os.path.join(NOTIZIA, "docs"), exist_ok=True)
+with open(os.path.join(NOTIZIA, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("# Da fare\n\n## 0. Aspetta Mario\n- 04/11 · 🛑 · 🟡 Principale 1 · gioca un livello (1200 parole, 3600 domande)\n- 04/11 · 🟡 Principale 1 · 2 domande: colonne, dove\n\n## 1. Claude da solo\n")
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 · lavoro"), esito()], progetto=NOTIZIA)
+controlla(c == 2 and "Principale 1 ❓3 · lavoro" in err, "«3600 domande» in una notizia conta 1, «2 domande» conta 2 (1 + 2 = 3)", err)
 c, err = stop(SOLO, [titolo("🟢 🧪 Scorte 3 · lavoro"), esito(), utente("1"), esito()])
 controlla(c == 0, "altra catena senza righe sue: niente segno, passa", err)
 # B311 (Mario 10/12): dopo il riassunto il titolo ha la versione «r<N>» al posto del numero; contano le righe «Nome r<N>».
@@ -342,10 +349,10 @@ controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: verde
 # C16 (20/12): i blocchi «🔁 te la ripropongo» non sono richieste nuove (niente riga di oggi)
 import importlib.util as _U
 _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.loader.exec_module(tg)
-controlla(not tg.tocca_a_mario("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
+controlla(not tg.messaggio.chiede("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
           "C16: sola domanda 🔁: non chiede la riga di oggi")
-controlla(not tg.tocca_a_mario("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
-controlla(tg.tocca_a_mario("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
+controlla(not tg.messaggio.chiede("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
+controlla(tg.messaggio.chiede("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
 # C24-zj: se la chat riparte lo dice un posto solo (da-solo.py `decidi`), lo stesso che decide sveglia e domande. Prima qui bastava un send_later
 # qualunque nel turno: verde con un promemoria fra 2 giorni, giallo con un aiutante al lavoro o con la sveglia messa nel turno prima
 import datetime as _D

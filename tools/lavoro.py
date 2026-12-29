@@ -43,6 +43,10 @@ PONTE = 850  # il ponte mostra ~900 caratteri di coda per file (1800 diviso due 
 # E44 (C19 T5): file che le prove NON guardano (diari e misure che cambiano a ogni turno). Tutto il resto, cambiato
 # dopo l'ultimo giro di prove, ferma la firma. Una prova che legge uno di questi file veri è l'errore E43.
 FUORI_PROVE = ('docs/lavori-in-corso/', 'docs/misure/', 'archivio/', 'proposte/', '.claude/riassunti/')
+# Kit 144 (Mario 28/12 «stando attento a token»; quel giorno 12 giri interi da 15 minuti, almeno 4 solo per una riga di Da fare): carte del lavoro, che
+# le prove leggono ma che non cambiano nessun programma. Se dal giro intero verde sono cambiate solo loro, bastano le prove che le leggono davvero.
+CARTE = ('docs/DA-FARE.md', 'docs/DA-FARE-FATTE.md', 'docs/richieste/', 'docs/domande/', 'docs/CHI-FA-COSA.md', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA.md',
+         'docs/ULTIMO-MESSAGGIO.md')
 ESITO_PROVE = 'lavoro-prove.json'  # dentro .git/: lo scrive tutte-le-prove.py a giro finito, lo legge la firma
 # Copia di guardia.py (la prova controlla che siano uguali): col messaggio in un file la guardia non lo vede più.
 SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
@@ -177,6 +181,10 @@ def lavora(c, testo_riga, testo_punto):
                     detto.append(f'nota: {len(mano)} righe con «PUNTO ESATTO» scritte a mano restano (righe {", ".join(mano[:3])})')
             if len(testo_punto) > PONTE:
                 detto.append(f'nota: punto di {len(testo_punto)} caratteri, il ponte dopo il riassunto ne mostra ~900')
+        else:  # C32: un punto di giorni prima sotto un diario nuovo fa rifare lavoro già fatto
+            quando = next((r[14:25] for r in reversed(righe) if PUNTO.match(r)), ora)
+            if quando[:5] != ora[:5]:
+                detto.append(f'nota: il punto esatto resta quello del {quando}; non vale più? Rilancia con «punto»')
         nuovo = a_capo.join(righe) + a_capo
         if nuovo != testo:
             scrivi(percorso, nuovo)
@@ -199,14 +207,14 @@ def scrivi(percorso, testo):
         raise
 
 
-def impronta():
-    """Impronta dei file che le prove guardano, com'è ORA sul disco: non cambia con `git add` né col commit.
+def impronta(senza=()):
+    """Impronta dei file che le prove guardano (meno quelli in `senza`), com'è ORA sul disco: non cambia con `git add` né col commit.
     '' = qui non c'è un repo."""
     codice, uscita, _ = git('ls-files', '-c', '-o', '--exclude-standard', '-z')
     if codice:
         return ''
     h = hashlib.sha256()
-    for p in sorted({x for x in uscita.split('\0') if x and not x.startswith(FUORI_PROVE)}):
+    for p in sorted({x for x in uscita.split('\0') if x and not x.startswith(FUORI_PROVE + tuple(senza))}):
         h.update(p.encode('utf-8', 'replace') + b'\0')
         try:
             with open(p, 'rb') as f:
@@ -229,13 +237,30 @@ def file_esito():
     return git('rev-parse', '--git-path', ESITO_PROVE)[1]
 
 
-def segna_prove(imp, quante, rosse):
-    """Lo chiama tutte-le-prove.py a giro finito: l'impronta è quella presa PRIMA di lanciare le prove."""
+def stato_prove():
+    try:
+        with open(file_esito(), encoding='utf-8') as f:
+            stato = json.load(f)
+        return stato if isinstance(stato, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def solo_carte():
+    """True = dall'ultimo giro INTERO verde i programmi sono gli stessi: al massimo sono cambiate le CARTE."""
+    codice = stato_prove().get('codice')
+    return bool(codice) and codice == impronta(CARTE)
+
+
+def segna_prove(imp, quante, rosse, corto=''):
+    """Lo chiama tutte-le-prove.py a giro finito: l'impronta è quella presa PRIMA di lanciare le prove. `codice` è l'impronta senza le carte
+    dell'ultimo giro intero verde: un giro corto la tiene, un file cambiato mentre le prove girano la toglie."""
     p = file_esito()
     if not re.fullmatch(r'[0-9a-f]{64}', imp) or not quante.isdigit() or not rosse.isdigit() or not p:
         esci('prove <impronta> <quante> <rosse>: impronta di 64 cifre e due numeri, dentro un repo')
+    codice = stato_prove().get('codice', '') if corto else impronta(CARTE) if rosse == '0' and imp == impronta() else ''
     with open(p, 'w', encoding='utf-8') as f:
-        json.dump({'impronta': imp, 'prove': int(quante), 'rosse': int(rosse)}, f)
+        json.dump(dict({'impronta': imp, 'prove': int(quante), 'rosse': int(rosse), 'codice': codice}, **({'corto': True} if corto else {})), f)
 
 
 def prove_a_posto(senza):
@@ -248,20 +273,22 @@ def prove_a_posto(senza):
     diversi = cambiati()
     if diversi == []:
         return ''
+    indice = git('diff', '--cached', '--name-only', '--no-renames', '-z', 'HEAD')[1]
+    if indice and not [p for p in indice.split('\0') if p and not p.startswith(FUORI_PROVE)]:  # il diario si salva subito (Kit 145); indice vuoto = `commit -a`
+        return 'Prove: non servono, nel commit solo file che le prove non guardano (gli altri cambiati restano fuori)'
     primo = f' (primo: {diversi[0]})' if diversi else ''
     rilancia = 'lancia `python3 -I tools/tutte-le-prove.py` e leggi l\'esito in una variabile'
+    stato = stato_prove()
     try:
-        with open(file_esito(), encoding='utf-8') as f:
-            stato = json.load(f)
         quante, rosse, imp = int(stato['prove']), int(stato['rosse']), str(stato['impronta'])
-    except (OSError, ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError):
         esci(f'file cambiati{primo} e nessun giro di prove in questo contenitore: {rilancia} (E44)')
     if rosse or not quante:
         esci(f'l\'ultimo giro di prove è ROSSO ({rosse} su {quante}): correggi, poi {rilancia}; mai un commit con una '
              'prova rossa (E44)')
     if imp != impronta():
         esci(f'file cambiati DOPO l\'ultimo giro di prove{primo}: {rilancia} (E43)')
-    return f'Prove: {quante} verdi su {quante} (giro intero, sui file di questo commit)'
+    return f'Prove: {quante} verdi su {quante} (' + ('giro corto: dal giro intero verde sono cambiate solo le carte del lavoro' if stato.get('corto') else 'giro intero') + ', sui file di questo commit)'
 
 
 def firma(titolo, coda, senza=None):
@@ -329,6 +356,8 @@ def salvato():
 
 
 def testo_di(arg):
+    if os.path.isfile(arg):  # RVC 28/12: il punto diventava il nome del file, e quello di prima si perdeva
+        esci(f'«{arg}» è un file: per scriverne il testo usa «- < {arg}»')
     return sys.stdin.read() if arg == '-' else arg
 
 
@@ -338,7 +367,7 @@ def main(a):
         os.chdir(radice)
     if a[:1] == ['riga'] and (len(a) == 3 or len(a) == 5 and a[3] == '--punto'):
         testo = testo_di(a[2])
-        punto = a[4] if len(a) == 5 else None
+        punto = testo_di(a[4]) if len(a) == 5 else None
         if a[2] == '-':
             testo, segno, resto = ('\n' + testo).partition('\nPUNTO:')
             punto = resto if segno else punto
@@ -351,13 +380,15 @@ def main(a):
         firma(a[1], opzioni.get('--coda'), opzioni.get('--senza-prove'))
     elif a == ['impronta']:
         print(impronta())
-    elif a[:1] == ['prove'] and len(a) == 4:
+    elif a == ['solo-carte']:
+        print('si' if solo_carte() else '')
+    elif a[:1] == ['prove'] and (len(a) == 4 or len(a) == 5 and a[4] == 'corto'):
         segna_prove(*a[1:])
     elif a == ['salvato']:
         return salvato()
     else:
         esci('uso: riga <C> <testo|-> [--punto <testo>] · punto <C> <testo|-> · firma <titolo> [--coda <righe>] '
-             '[--senza-prove <perché>] · salvato · impronta · prove <impronta> <quante> <rosse>')
+             '[--senza-prove <perché>] · salvato · impronta · solo-carte · prove <impronta> <quante> <rosse> [corto]')
     return 0
 
 

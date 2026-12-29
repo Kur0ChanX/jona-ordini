@@ -23,8 +23,13 @@ except ImportError:  # pragma: no cover
     fcntl = None
 
 PROVA = re.compile(r'\bnpx\s+(vitest|playwright\s+test)\b|\bnpm\s+(run\s+)?(test|prove[\w:-]*)\b|\bemulators:exec\b')
+# Testo scritto in un file dentro il comando (cat > nota.md <<'FINE' … FINE): non lancia niente (SPA, 28/12). Resta da
+# guardare se quel testo lo esegue una shell o un programma che lancia comandi.
+TESTO = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)^[ \t]*\2[ \t]*$", re.S | re.M)
+ESEGUE = re.compile(r'\b(ba|z|da)?sh\b(?!\S)|\bssh\b|subprocess|os\.system|child_process')
 # Percorsi che caricano (o sono) la regola delle prove: gli stessi `paths:` di `.claude/rules/prove.md`.
 CARICA = re.compile(r'(^|/)(tests/|playwright\.config\.js$|vitest(\.regole)?\.config\.js$|\.github/workflows/|\.claude/rules/prove\.md$)')
+LETTA_A_MANO = re.compile(r'\b(?:cat|sed\s+-n|head|less)\b[^\n;|&]*rules/prove\.md')  # Kit 148: letta con un comando vale come con Read
 # E485: comandi che cambiano le regole o i file sotto le prove.
 SCRIVE_REGOLE = re.compile(r'firestore\.rules')
 SCRITTURA = re.compile(r"sed\s+-i|open\([^)]*['\"][wa]['\"]|>\s*\S*firestore\.rules|\b(cp|mv|tee|patch)\b|\.write\(|write_text|\bgit\s+apply\b")
@@ -32,6 +37,14 @@ GIT_CAMBIA = re.compile(r'\bgit\s+(merge|pull|checkout|stash|switch|rebase|cherr
 FERMO = ('E485: le prove stanno girando (lucchetto /tmp/rvc-prove.lock preso). Cambiare `firestore.rules` o fare '
          'merge/checkout adesso rompe il giro (il simulatore ricarica le regole a metà, E477). Aspetta la fine delle '
          'prove, poi rifai lo stesso comando.')
+
+
+def senza_testo(comando):
+    """Il comando senza i testi che scrive nei file; un testo che viene eseguito resta."""
+    def giudica(m):
+        riga = comando[:m.start()].rsplit('\n', 1)[-1] + ' ' + m.group(3)
+        return m.group(0) if ESEGUE.search(riga) or ESEGUE.search(m.group(4)) else m.group(3)
+    return TESTO.sub(giudica, comando)
 
 
 def prove_in_corso():
@@ -78,8 +91,8 @@ def confini(percorso):
 
 
 def gia_letta(percorso):
-    """Vero se DOPO l'ultimo riassunto la conversazione ha aperto la regola o un file delle prove con Read, Edit o
-    Write (C575 D4: il riassunto toglie le regole di zona dalla memoria)."""
+    """Vero se DOPO l'ultimo riassunto la conversazione ha aperto la regola (anche con un comando) o un file delle prove con Read,
+    Edit o Write (C575 D4: il riassunto toglie le regole di zona dalla memoria)."""
     letta = False
     try:
         with open(percorso, encoding='utf-8', errors='ignore') as f:
@@ -90,9 +103,11 @@ def gia_letta(percorso):
                 if '"tool_use"' not in riga:
                     continue
                 for blocco in (json.loads(riga).get('message') or {}).get('content') or []:
-                    if (isinstance(blocco, dict) and blocco.get('type') == 'tool_use'
-                            and blocco.get('name') in ('Read', 'Edit', 'Write')
-                            and CARICA.search(str((blocco.get('input') or {}).get('file_path') or ''))):
+                    if not isinstance(blocco, dict) or blocco.get('type') != 'tool_use':
+                        continue
+                    dato = blocco.get('input') or {}
+                    if (blocco.get('name') in ('Read', 'Edit', 'Write') and CARICA.search(str(dato.get('file_path') or ''))
+                            or blocco.get('name') == 'Bash' and LETTA_A_MANO.search(str(dato.get('command') or ''))):
                         letta = True
     except Exception:
         return False
@@ -112,7 +127,7 @@ def main():
             return 0
     except Exception:  # noqa: BLE001  (lo scrive la coda in fondo)
         raise
-    if not PROVA.search(comando):
+    if not PROVA.search(senza_testo(comando)):
         return 0
     # Kit 21.1: un progetto senza `.claude/rules/prove.md` (senza il modulo «app con prove») non ha niente da leggere.
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
